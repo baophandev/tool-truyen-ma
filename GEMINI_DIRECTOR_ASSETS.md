@@ -166,6 +166,8 @@ Mỗi công trình có kích thước và vai trò thị giác riêng, **chỉ �
 | `detail_fish_splash` | Cá lóc quẫy nước dưới kênh đêm | Bóng đen thân cá lóc uốn cong vọt nhẹ trên mặt nước kênh tối kèm các vòng sóng lan tỏa và giọt nước bắn tung tóe trắng bạc, neo mặt nước `Y=800px` | Cả 5 Ground Slots (Ground/Mặt nước Y=800px) |
 | `detail_falling_coconut` | Trái dừa khô rụng bịch xuống đất | Trái dừa khô vỏ sẫm màu nằm lăn trên nền đất ven gốc dừa kèm vệt chuyển động rơi thẳng đứng từ trên cao xuống và bụi đất nhẹ bắn lên ở `Y=800px` | Cả 5 Ground Slots (Ground only Y=800px) |
 | `detail_rooster_crowing` | Bóng gà trống gáy sáng phía xa | Bóng đen con gà trống vươn cổ cất tiếng gáy sáng đầu tiên trên bờ rào/mái rơm với sóng âm thanh mờ nhạt lan tỏa trong sương sớm | Cả 5 Ground Slots và 3 Air Slots |
+| `detail_wet_footprints` | Dấu chân trần ướt sũng quanh nhà | Chuỗi dấu bàn chân trần ướt sũng nước bùn loang lổ trên nền đất ngoài hiên và dưới bệ cửa sổ (`Y=800px`), mô phỏng dấu vết thực thể ma đi chân đất lép nhép vòng quanh nhà tìm lối vào | Cả 5 Ground Slots (Ground only Y=800px) |
+| `detail_water_spinach_garden` | Luống rau muống ven mương vườn quê | Cụm dây và lá rau muống xanh sẫm mọc lan sát mép đất ẩm ven vườn chuối dừa miền Tây (`Y=800px`), phong cách bóng đen tối giản 2D silhouette | Cả 5 Ground Slots (Ground only Y=800px) |
 
 #### Cấu trúc JSON mẫu cho cụm bối cảnh miền Tây đêm & rạng sáng:
 ```json
@@ -1742,6 +1744,30 @@ Khi phân cảnh xuất hiện các công trình đặc biệt (Cầu thang gỗ
   "narrative_note": "Tổ hợp kinh dị sông nước hoàn hảo: actor_drowning_victim ở pose_drowning chìm sâu ngập cằm vùng vẫy bọt khí; actor_swimming_rescuer ở pose_swimming đang rẽ sóng bơi tới cứu; actor_floating_corpse_swamp ở pose_floating_corpse dập dềnh bập bềnh trôi sông giữa các bụi lục bình detail_water_hyacinth và xuồng ba lá structure_wooden_sampan."
 }
 ```
+
+---
+
+## 10. GÓC NHÌN ĐẶC BIỆT: POV THỨ NHẤT & CẢNH MẶT BÀN (PERSPECTIVE MODES)
+
+Ngoài góc nhìn ngang mặc định (`"perspective": "side_stage"`), hệ thống hỗ trợ thêm 2 góc nhìn điện ảnh để cắt cảnh đa dạng hơn:
+
+### 10.1. Góc Nhìn Thứ Nhất (`"perspective": "pov_handheld"`)
+- **Vai trò:** Nhìn trực tiếp từ mắt nhân vật xuống đôi tay vươn ra từ cạnh dưới màn hình (`Y = 1080`), giữ nguyên bối cảnh/công trình/thời tiết phía sau.
+- **Cấu trúc `pov_config`:**
+  - `hand_mode`: `"right_hand"` | `"left_hand"` | `"two_hands"`
+  - `held_item`: Mọi `HeldItemId` (có phiên bản POV chi tiết cao cho `item_flashlight`, `item_smartphone`, `item_mysterious_note`, `item_book`, `item_yellow_talisman`, `item_oil_lamp`).
+  - `sleeve_style`: `"modern_casual"` | `"tattered_tunic"` | `"ao_dai_ba_ba"` | `"doctor_coat"` | `"shrouded_cloak"` | `"bare_arm"`
+  - `hand_motion`: `"steady"` | `"breathing_sway"` | `"nervous_tremor"` | `"raising_up"`
+  - `note_text`: Chữ hiển thị trên giấy hoặc màn hình điện thoại (tùy chọn).
+  - `show_flashlight_beam`: `true` / `false` (bật tia sáng đèn pin hoặc quầng sáng đèn dầu).
+
+### 10.2. Cảnh Mặt Bàn Top-Down (`"perspective": "tabletop_topdown"`)
+- **Vai trò:** Quay từ trên xuống mặt bàn (hoặc chiếu cói/bàn đá) phủ toàn khung `1920 x 1080`, cho phép bày biện đạo cụ tự do theo tọa độ `(x, y)` và đặt tay ở mép bàn.
+- **Bề mặt bàn (`tabletop_config.surface`):** `old_wood_table`, `tattered_cloth_table`, `bamboo_mat`, `hospital_metal_tray`, `stone_altar`.
+- **Đôi tay mép bàn (`tabletop_config.edge_hands`):** `"none"` | `"left_resting"` | `"right_resting"` | `"both_resting"`.
+- **15 Đạo cụ mặt bàn (`tabletop_config.props[].asset_id`):**
+  - `prop_mysterious_note`, `prop_open_book`, `prop_old_photo`, `prop_candle_melted`, `prop_incense_bowl`, `prop_oil_lamp`, `prop_smartphone`, `prop_blood_knife`, `prop_yellow_talisman`, `prop_porcelain_bowl`, `prop_vintage_radio`, `prop_matchbox`, `prop_blood_stain`, `prop_betel_tray`, `prop_hand_resting`.
+
 
 
 

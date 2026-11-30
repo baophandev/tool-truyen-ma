@@ -346,6 +346,16 @@ export const DETAIL_RULES: Record<DetailId, DetailRule> = {
     allowedSlots: ALL_SLOT_IDS,
     reason: "Bóng đen con gà trống vươn cổ cất tiếng gáy sáng đầu tiên trên bờ rào hoặc mái rơm với sóng âm thanh mờ nhạt lan tỏa trong sương sớm (hỗ trợ mọi Ground & Air Slots).",
   },
+  detail_wet_footprints: {
+    name: "Dấu chân trần ướt sũng quanh nhà",
+    allowedSlots: ALL_GROUND_SLOT_IDS,
+    reason: "Chuỗi dấu bàn chân trần ướt sũng nước bùn loang lổ trên nền đất ngoài hiên và dưới bệ cửa sổ (Y=800px), mô phỏng dấu vết thực thể ma đi chân đất lép nhép vòng quanh nhà tìm lối vào.",
+  },
+  detail_water_spinach_garden: {
+    name: "Luống rau muống ven mương vườn quê",
+    allowedSlots: ALL_GROUND_SLOT_IDS,
+    reason: "Cụm dây và lá rau muống xanh sẫm mọc lan sát mép đất ẩm ven vườn chuối dừa miền Tây (Y=800px), phong cách bóng đen tối giản 2D silhouette.",
+  },
 };
 
 const AIR_POSES: CharacterPoseId[] = ["pose_floating", "pose_hanging"];

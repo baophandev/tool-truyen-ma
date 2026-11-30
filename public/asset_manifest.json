@@ -15,43 +15,81 @@
         "id": "rural_graveyard",
         "name": "Bãi tha ma nông thôn",
         "desc": "Khu nghĩa địa âm u hoang tàn, bia đá rêu phong nghiêng ngả, rặng tre ma mị và sương mù dày đặc",
-        "sky_options": ["clear_day", "golden_sunset", "morning_dawn", "blood_moon", "foggy_night", "eclipse_abyss"]
+        "sky_options": [
+          "clear_day",
+          "golden_sunset",
+          "morning_dawn",
+          "blood_moon",
+          "foggy_night",
+          "eclipse_abyss"
+        ]
       },
       {
         "id": "abandoned_village",
         "name": "Đường làng hoang vắng",
         "desc": "Con đường đất quanh co vắng lặng, lều tranh xiêu vẹo rách nát, cây đa cổ thụ u uất",
-        "sky_options": ["clear_day", "golden_sunset", "morning_dawn", "stormy_dark", "foggy_night", "blood_moon"]
+        "sky_options": [
+          "clear_day",
+          "golden_sunset",
+          "morning_dawn",
+          "stormy_dark",
+          "foggy_night",
+          "blood_moon"
+        ]
       },
       {
         "id": "cursed_swamp",
         "name": "Đầm lầy u minh",
         "desc": "Vùng nước chết tĩnh mịch ngập chìm trong sương độc, lau sậy khẳng khiu, cây khô mục và bãi tha ma sình lầy",
-        "sky_options": ["clear_day", "golden_sunset", "morning_dawn", "eclipse_abyss", "foggy_night", "stormy_dark"]
+        "sky_options": [
+          "clear_day",
+          "golden_sunset",
+          "morning_dawn",
+          "eclipse_abyss",
+          "foggy_night",
+          "stormy_dark"
+        ]
       },
       {
         "id": "modern_indoor",
         "name": "Hành lang & Không gian trong nhà hiện đại",
         "desc": "Hành lang bệnh viện, sảnh khách sạn, siêu thị bỏ hoang hoặc nhà hàng u ám với trần nhà ống tuýp, sàn gạch bóng loáng và cửa thoát hiểm",
-        "sky_options": ["flickering_fluorescent", "dim_indoor_night"]
+        "sky_options": [
+          "flickering_fluorescent",
+          "dim_indoor_night"
+        ]
       },
       {
         "id": "vehicle_interior",
         "name": "Khoang xe bus & Tàu xe kinh dị",
         "desc": "Không gian bên trong xe buýt, xe khách hoặc toa tàu ma quái với trần uốn cong, ô cửa sổ đêm nhìn ra đường vắng, hàng ghế hành khách, cột vịn tay màu vàng và sàn cao su chống trượt",
-        "sky_options": ["flickering_fluorescent", "foggy_night", "stormy_dark"]
+        "sky_options": [
+          "flickering_fluorescent",
+          "foggy_night",
+          "stormy_dark"
+        ]
       },
       {
         "id": "urban_night_market",
         "name": "Khu chợ đêm & Đường phố đô thị",
         "desc": "Con phố đô thị sầm uất u tối về đêm với dãy nhà cao tầng mờ ảo, đèn neon rực rỡ chớp nháy, dây điện chằng chịt, lều bạt chợ đêm bày bán cổ vật, mặt đường nhựa ướt sũng bóng nước và hơi nước bốc lên từ nắp cống ngầm",
-        "sky_options": ["foggy_night", "stormy_dark", "blood_moon", "dim_indoor_night"]
+        "sky_options": [
+          "foggy_night",
+          "stormy_dark",
+          "blood_moon",
+          "dim_indoor_night"
+        ]
       },
       {
         "id": "thatched_house_interior",
         "name": "Không gian bên trong căn nhà lá",
         "desc": "Không gian bên trong căn nhà lá vách nứa đơn sơ rách nát với mái tranh xơ xác rủ vì kèo tre, đòn dông buộc lạt mây, vách đan nan tre, cửa sổ liếp hé mở nhìn ra bóng tre đêm và nền đất nện cổ truyền",
-        "sky_options": ["dim_indoor_night", "foggy_night", "stormy_dark", "blood_moon"]
+        "sky_options": [
+          "dim_indoor_night",
+          "foggy_night",
+          "stormy_dark",
+          "blood_moon"
+        ]
       }
     ],
     "sky_presets": [
@@ -197,7 +235,10 @@
         "id": "creepy_banyan_tree",
         "name": "Cây đa cổ thụ cành trơ trụi",
         "semantic_role": "Tạo vẻ thê lương, nơi trú ngụ của bóng ma",
-        "allowed_slots": ["far_left", "far_right"],
+        "allowed_slots": [
+          "far_left",
+          "far_right"
+        ],
         "layer": "midground",
         "width": 520,
         "height": 650,
@@ -207,7 +248,11 @@
         "id": "ancient_tomb",
         "name": "Ngôi mộ cổ nứt nẻ và bia đá",
         "semantic_role": "Tâm điểm hiện tượng dị thường",
-        "allowed_slots": ["mid_left", "center", "mid_right"],
+        "allowed_slots": [
+          "mid_left",
+          "center",
+          "mid_right"
+        ],
         "layer": "midground",
         "width": 320,
         "height": 260,
@@ -217,7 +262,11 @@
         "id": "dilapidated_hut",
         "name": "Căn lều tranh xiêu vẹo",
         "semantic_role": "Nơi trú ẩn hoặc nguồn cơn rùng rợn",
-        "allowed_slots": ["far_left", "center", "far_right"],
+        "allowed_slots": [
+          "far_left",
+          "center",
+          "far_right"
+        ],
         "layer": "midground",
         "width": 500,
         "height": 380,
@@ -227,7 +276,11 @@
         "id": "abandoned_shrine",
         "name": "Miếu hoang cô hồn cổ kính",
         "semantic_role": "Nơi thờ cúng quỷ dị bị bỏ hoang, đèn lồng rách và bàn thờ nghi ngút âm khí",
-        "allowed_slots": ["mid_left", "center", "mid_right"],
+        "allowed_slots": [
+          "mid_left",
+          "center",
+          "mid_right"
+        ],
         "layer": "midground",
         "width": 420,
         "height": 340,
@@ -237,7 +290,11 @@
         "id": "broken_wooden_bridge",
         "name": "Cầu khỉ gãy nhịp qua đầm lầy",
         "semantic_role": "Chặn lối thoái lui, tay ma vươn lên từ nước đen",
-        "allowed_slots": ["far_left", "center", "far_right"],
+        "allowed_slots": [
+          "far_left",
+          "center",
+          "far_right"
+        ],
         "layer": "midground",
         "width": 460,
         "height": 210,
@@ -247,7 +304,13 @@
         "id": "scarecrow_of_the_damned",
         "name": "Bù nhìn rơm bị quỷ ám",
         "semantic_role": "Vật canh giữ kỳ quái, đầu bao rách nát và quạ vây quanh",
-        "allowed_slots": ["far_left", "mid_left", "center", "mid_right", "far_right"],
+        "allowed_slots": [
+          "far_left",
+          "mid_left",
+          "center",
+          "mid_right",
+          "far_right"
+        ],
         "layer": "midground",
         "width": 240,
         "height": 330,
@@ -257,7 +320,11 @@
         "id": "creepy_well",
         "name": "Giếng cạn oan hồn",
         "semantic_role": "Nơi xuất hiện bóng ma trồi lên từ đáy giếng sâu",
-        "allowed_slots": ["mid_left", "center", "mid_right"],
+        "allowed_slots": [
+          "mid_left",
+          "center",
+          "mid_right"
+        ],
         "layer": "midground",
         "width": 260,
         "height": 220,
@@ -267,7 +334,10 @@
         "id": "haunted_gallows_tree",
         "name": "Cây treo cổ rủ cành liễu ma mị",
         "semantic_role": "Khơi gợi án mạng thê lương, thòng lọng đung đưa kẽo kẹt",
-        "allowed_slots": ["far_left", "far_right"],
+        "allowed_slots": [
+          "far_left",
+          "far_right"
+        ],
         "layer": "midground",
         "width": 450,
         "height": 580,
@@ -277,7 +347,11 @@
         "id": "hospital_operating_bed",
         "name": "Giường mổ bệnh viện rỉ sét",
         "semantic_role": "Tâm điểm kinh hoàng hiện đại, đệm ố vấy máu, cọc truyền dịch và đèn phẫu thuật",
-        "allowed_slots": ["mid_left", "center", "mid_right"],
+        "allowed_slots": [
+          "mid_left",
+          "center",
+          "mid_right"
+        ],
         "layer": "midground",
         "width": 300,
         "height": 240,
@@ -287,7 +361,11 @@
         "id": "hotel_reception_desk",
         "name": "Quầy lễ tân khách sạn u ám",
         "semantic_role": "Quầy gỗ cổ, chuông dịch vụ bí ẩn, sổ đăng ký khách và giá treo chìa khóa phòng",
-        "allowed_slots": ["mid_left", "center", "mid_right"],
+        "allowed_slots": [
+          "mid_left",
+          "center",
+          "mid_right"
+        ],
         "layer": "midground",
         "width": 300,
         "height": 220,
@@ -297,7 +375,11 @@
         "id": "supermarket_shelf_aisle",
         "name": "Dãy kệ hàng siêu thị hoang tàn",
         "semantic_role": "Kệ thép cao nhiều tầng chất đầy hàng hóa đổ nát, dây lòng thòng và biển số dãy",
-        "allowed_slots": ["far_left", "center", "far_right"],
+        "allowed_slots": [
+          "far_left",
+          "center",
+          "far_right"
+        ],
         "layer": "midground",
         "width": 260,
         "height": 380,
@@ -307,7 +389,11 @@
         "id": "creepy_elevator_doors",
         "name": "Cửa thang máy rùng rợn hé mở",
         "semantic_role": "Cửa thang máy kim loại hé mở khe đen ngòm, mắt đỏ rực và đèn báo tầng âm 4",
-        "allowed_slots": ["mid_left", "center", "mid_right"],
+        "allowed_slots": [
+          "mid_left",
+          "center",
+          "mid_right"
+        ],
         "layer": "midground",
         "width": 280,
         "height": 360,
@@ -317,7 +403,11 @@
         "id": "dining_table_chairs",
         "name": "Bàn ăn nhà hàng khăn rách",
         "semantic_role": "Bàn ăn phủ khăn trải bàn rách rưới, hai ghế tựa cao, chân nến và chai rượu bám bụi",
-        "allowed_slots": ["mid_left", "center", "mid_right"],
+        "allowed_slots": [
+          "mid_left",
+          "center",
+          "mid_right"
+        ],
         "layer": "midground",
         "width": 250,
         "height": 200,
@@ -327,7 +417,11 @@
         "id": "bus_interior",
         "name": "Buồng lái tài xế & Máy bán vé xe bus",
         "semantic_role": "Buồng lái tài xế xe bus với vô lăng thép, bảng đồng hồ LED đỏ, hộp thu vé tự động, ghế lái thủy lực và kính chiếu hậu góc rộng",
-        "allowed_slots": ["mid_left", "center", "mid_right"],
+        "allowed_slots": [
+          "mid_left",
+          "center",
+          "mid_right"
+        ],
         "layer": "midground",
         "width": 340,
         "height": 310,
@@ -337,7 +431,11 @@
         "id": "creepy_bathtub",
         "name": "Bồn tắm rỉ sét ngập máu",
         "semantic_role": "Bồn tắm chân vuốt quái thú vintage, thành bồn vấy máu rỉ sét, nước đục ngầu lập lòe vệt tóc và vòi đồng nhỏ giọt máu",
-        "allowed_slots": ["mid_left", "center", "mid_right"],
+        "allowed_slots": [
+          "mid_left",
+          "center",
+          "mid_right"
+        ],
         "layer": "midground",
         "width": 300,
         "height": 180,
@@ -347,7 +445,13 @@
         "id": "market_stall_tent",
         "name": "Quầy hàng / Lều bạt chợ đêm",
         "semantic_role": "Khung lều bạt chữ A rách mép, bóng đèn tròn vàng ấm đung đưa, quầy gỗ phủ khăn nỉ đỏ bày đồ cổ, bình gốm nứt và hộp gỗ quỷ ám",
-        "allowed_slots": ["far_left", "mid_left", "center", "mid_right", "far_right"],
+        "allowed_slots": [
+          "far_left",
+          "mid_left",
+          "center",
+          "mid_right",
+          "far_right"
+        ],
         "layer": "midground",
         "width": 320,
         "height": 280,
@@ -357,7 +461,13 @@
         "id": "abandoned_subway_station",
         "name": "Cổng vào & ga tàu điện ngầm bỏ hoang",
         "semantic_role": "Lối xuống hầm ga metro hoang phế, bậc thang bê tông nứt nẻ dẫn vào vực thẳm đen ngòm, lan can sắt gỉ, đèn quả cầu chập chờn và biển hiệu SUBWAY vỡ nát",
-        "allowed_slots": ["far_left", "mid_left", "center", "mid_right", "far_right"],
+        "allowed_slots": [
+          "far_left",
+          "mid_left",
+          "center",
+          "mid_right",
+          "far_right"
+        ],
         "layer": "midground",
         "width": 380,
         "height": 360,
@@ -367,7 +477,13 @@
         "id": "rusty_train_tracks_tunnel",
         "name": "Đường ray tàu & Đường hầm rỉ sét ẩm mốc",
         "semantic_role": "Vòm hầm đường sắt ngầm bê tông sâu hun hút, hai thanh ray thép rỉ sét ánh kim, tà vẹt gỗ mục nát, cáp điện lòng thòng, ống nước rỉ giọt và đèn tín hiệu đỏ ma quái",
-        "allowed_slots": ["far_left", "mid_left", "center", "mid_right", "far_right"],
+        "allowed_slots": [
+          "far_left",
+          "mid_left",
+          "center",
+          "mid_right",
+          "far_right"
+        ],
         "layer": "midground",
         "width": 420,
         "height": 385,
@@ -377,7 +493,13 @@
         "id": "structure_old_apartment_gate",
         "name": "Cổng sắt chung cư cũ",
         "semantic_role": "Cổng sắt hoen gỉ khóa xích của khu chung cư cũ nát, khối nhà tập thể u ám phía sau với chuồng cọp lồng sắt, đèn tường chập chờn, nơi nhân vật kiệt sức gục ngã",
-        "allowed_slots": ["far_left", "mid_left", "center", "mid_right", "far_right"],
+        "allowed_slots": [
+          "far_left",
+          "mid_left",
+          "center",
+          "mid_right",
+          "far_right"
+        ],
         "layer": "midground",
         "width": 460,
         "height": 450,
@@ -387,7 +509,13 @@
         "id": "structure_wooden_sampan",
         "name": "Xuồng ba lá / Ghe nước miền Tây",
         "semantic_role": "Chiếc xuồng ba lá gỗ miền Tây đậu trên con kênh nước nổi âm u, chất đầy bông súng, bông điên điển, gác mái dầm và buộc cọc tre mé kênh, gợi ký ức thê lương vùng sông nước",
-        "allowed_slots": ["far_left", "mid_left", "center", "mid_right", "far_right"],
+        "allowed_slots": [
+          "far_left",
+          "mid_left",
+          "center",
+          "mid_right",
+          "far_right"
+        ],
         "layer": "midground",
         "width": 456,
         "height": 130,
@@ -397,7 +525,13 @@
         "id": "structure_monkey_bridge",
         "name": "Cầu khỉ miền Tây",
         "semantic_role": "Cây cầu khỉ tre miền Tây chênh vênh với chân tre cắm chữ X buộc dây lạt, thân cầu uốn cong và tay vịn một bên bắc ngang con kênh tối giữa bụi dừa nước và lục bình",
-        "allowed_slots": ["far_left", "mid_left", "center", "mid_right", "far_right"],
+        "allowed_slots": [
+          "far_left",
+          "mid_left",
+          "center",
+          "mid_right",
+          "far_right"
+        ],
         "layer": "midground",
         "width": 490,
         "height": 210,
@@ -407,7 +541,11 @@
         "id": "structure_wooden_coffin",
         "name": "Cỗ quan tài gỗ đặt trong nhà",
         "semantic_role": "Cỗ quan tài gỗ truyền thống đặt trên hai đôn gỗ kê cao, nắp vát cạnh chạm khắc chữ Thọ, ánh nến vàng hắt nhẹ lên nắp hòm và dải băng tang trắng rủ mép",
-        "allowed_slots": ["mid_left", "center", "mid_right"],
+        "allowed_slots": [
+          "mid_left",
+          "center",
+          "mid_right"
+        ],
         "layer": "midground",
         "width": 380,
         "height": 165,
@@ -417,7 +555,13 @@
         "id": "structure_bamboo_bed_net",
         "name": "Giường tre nông thôn giăng mùng ngủ",
         "semantic_role": "Giường tre nông thôn 4 cọc tre vươn cao treo mùng vải trắng mỏng bán trong suốt rủ quanh giường, bên trong có gối và chiếu cói, hỗ trợ nhìn xuyên thấu nhân vật nằm co ro bên trong",
-        "allowed_slots": ["far_left", "mid_left", "center", "mid_right", "far_right"],
+        "allowed_slots": [
+          "far_left",
+          "mid_left",
+          "center",
+          "mid_right",
+          "far_right"
+        ],
         "layer": "midground",
         "width": 370,
         "height": 290,
@@ -427,7 +571,11 @@
         "id": "structure_wooden_latch_door",
         "name": "Cánh cửa gỗ cũ cài then ngang có khe hở chân cửa",
         "semantic_role": "Khung cửa gỗ ghép từ nhiều tấm ván dọc nứt nẻ lọt ánh sáng xanh đêm lạnh, thanh then cài gỗ ngang tại tầm cao Y=580px, khe hở 15px sát đất cho vệt nước bùn tràn qua. Hỗ trợ tùy chọn isShaking: true để cửa rung bần bật khi có ma quỷ đập cửa (mặc định đứng yên)",
-        "allowed_slots": ["mid_left", "center", "mid_right"],
+        "allowed_slots": [
+          "mid_left",
+          "center",
+          "mid_right"
+        ],
         "supports_shaking": true,
         "layer": "midground",
         "width": 260,
@@ -438,7 +586,13 @@
         "id": "structure_rural_passenger_bus",
         "name": "Xe đò khách cũ vùng quê",
         "semantic_role": "Xe khách cổ điển thập niên 90-2000 dạng hộp bo tròn góc, giá chở hàng chằng bạt trên nóc, các ô cửa sổ kính chữ nhật tối màu, đèn pha trước chiếu luồng sáng vàng mờ nhạt",
-        "allowed_slots": ["far_left", "mid_left", "center", "mid_right", "far_right"],
+        "allowed_slots": [
+          "far_left",
+          "mid_left",
+          "center",
+          "mid_right",
+          "far_right"
+        ],
         "layer": "midground",
         "width": 540,
         "height": 270,
@@ -448,7 +602,10 @@
         "id": "structure_coconut_banana_grove",
         "name": "Rặng dừa nước và bụi chuối rậm rạp",
         "semantic_role": "Thân dừa cao vươn nghiêng duyên dáng với tán lá xòe hình lược răng cưa đặc trưng, bên dưới là bụi chuối rậm rạp với các tàu lá bản to rủ xuống xào xạc",
-        "allowed_slots": ["far_left", "far_right"],
+        "allowed_slots": [
+          "far_left",
+          "far_right"
+        ],
         "layer": "midground",
         "width": 370,
         "height": 480,
@@ -458,7 +615,13 @@
         "id": "structure_wooden_chair",
         "name": "Ghế gỗ tựa",
         "semantic_role": "Chiếc ghế gỗ tựa gia đình mộc mạc trang nhã, lưng tựa nan cao vút từ Y=-72px lên Y=-198px, tay vịn gỗ thanh lịch; tương tác vừa khít 100% với tư thế ngồi pose_sitting và pose_sitting_twisted_legs tại mặt ghế Y=-72px, chân chạm đất phẳng phiu; hỗ trợ xoay hướng facing: left | right",
-        "allowed_slots": ["far_left", "mid_left", "center", "mid_right", "far_right"],
+        "allowed_slots": [
+          "far_left",
+          "mid_left",
+          "center",
+          "mid_right",
+          "far_right"
+        ],
         "layer": "midground",
         "width": 140,
         "height": 220,
@@ -468,7 +631,13 @@
         "id": "structure_wooden_bed",
         "name": "Giường ngủ gỗ",
         "semantic_role": "Chiếc giường đôi gỗ gia đình ấm áp, vách đầu giường gỗ thanh lịch cao Y=-195px có gối nằm kê đầu tại X=-65px, mặt nệm chiếu phẳng phiu tại Y=-80px và chăn gấp gọn gàng; tương tác hoàn hảo với tư thế nằm pose_lying_down (offsetY: -80) hoặc tư thế ngồi pose_sitting ở mép giường",
-        "allowed_slots": ["far_left", "mid_left", "center", "mid_right", "far_right"],
+        "allowed_slots": [
+          "far_left",
+          "mid_left",
+          "center",
+          "mid_right",
+          "far_right"
+        ],
         "layer": "midground",
         "width": 320,
         "height": 235,
@@ -478,7 +647,11 @@
         "id": "structure_small_wooden_table",
         "name": "Bàn gỗ nhỏ nông thôn",
         "semantic_role": "Bàn gỗ nhỏ mộc mạc đặt đèn dầu hột vịt và radio cassette cổ, gốc neo [bottom-center] tiếp đất Y=800px, mặt bàn cao Y=-75px khớp với đạo cụ đặt trên bàn",
-        "allowed_slots": ["mid_left", "center", "mid_right"],
+        "allowed_slots": [
+          "mid_left",
+          "center",
+          "mid_right"
+        ],
         "layer": "midground",
         "width": 140,
         "height": 75,
@@ -488,7 +661,12 @@
         "id": "structure_wooden_window",
         "name": "Cửa sổ gỗ ván lùa/chống nông thôn",
         "semantic_role": "Khung cửa sổ ván gỗ hai cánh khép hờ chừa khe dọc ở giữa hắt ánh sương lạnh mờ ảo ra ngoài màn đêm, có các thanh song cửa dọc; neo theo trục sàn Y=800px nhưng khung cửa sổ treo ở tầm cao Y=-260px đến Y=-120px",
-        "allowed_slots": ["far_left", "mid_left", "mid_right", "far_right"],
+        "allowed_slots": [
+          "far_left",
+          "mid_left",
+          "mid_right",
+          "far_right"
+        ],
         "layer": "midground",
         "width": 130,
         "height": 260,
@@ -498,7 +676,11 @@
         "id": "structure_ancestor_altar",
         "name": "Bàn thờ tổ tiên vách lá (Án gian cổ)",
         "semantic_role": "Án gian gỗ ba tầng chạm khắc cổ kính đặt sát vách nứa căn nhà lá, có yếm đỏ rách mép tua rua, khung di ảnh tổ tiên cổ kính, bài vị chữ Nho, bát hương gốm men rạn nghi ngút ba làn khói hương u uất và đôi chân nến đồng le lói ánh vàng ma mị",
-        "allowed_slots": ["mid_left", "center", "mid_right"],
+        "allowed_slots": [
+          "mid_left",
+          "center",
+          "mid_right"
+        ],
         "layer": "midground",
         "width": 240,
         "height": 340,
@@ -508,7 +690,13 @@
         "id": "structure_hammock",
         "name": "Võng dù miền quê đung đưa",
         "semantic_role": "Võng dù hoặc võng lưới miền quê treo giữa hai cột nhà gỗ, đung đưa kẽo kẹt chậm rãi giữa đêm tối; tương tác hoàn hảo với tư thế nằm võng pose_lying_hammock (offsetY: -60) hoặc ngồi đung đưa",
-        "allowed_slots": ["far_left", "mid_left", "center", "mid_right", "far_right"],
+        "allowed_slots": [
+          "far_left",
+          "mid_left",
+          "center",
+          "mid_right",
+          "far_right"
+        ],
         "layer": "midground",
         "width": 300,
         "height": 230,
@@ -518,7 +706,13 @@
         "id": "structure_wooden_stairs",
         "name": "Cầu thang gỗ cũ kỹ rùng rợn",
         "semantic_role": "Cầu thang gỗ cũ kỹ rùng rợn dẫn lên gác lửng / tầng trên, ván bậc thang kêu cót két, lan can tay vịn gỗ cổ quái, gầm cầu thang tối om có màng nhện; tương tác với bước leo thang pose_climbing_stairs hoặc đứng trên gác lửng offsetY: -180",
-        "allowed_slots": ["far_left", "mid_left", "center", "mid_right", "far_right"],
+        "allowed_slots": [
+          "far_left",
+          "mid_left",
+          "center",
+          "mid_right",
+          "far_right"
+        ],
         "layer": "midground",
         "width": 260,
         "height": 280,
@@ -528,7 +722,13 @@
         "id": "structure_overgrown_ruins",
         "name": "Nền nhà hoang um tùm cỏ dại",
         "semantic_role": "Phế tích nền đất cũ của căn nhà lá đã sụp đổ hoàn toàn bên mé kênh, chỉ còn vài cột gỗ mục gãy đổ, gạch vụn rêu phong và những bụi cỏ dại, lau sậy mọc um tùm cao ngang gối",
-        "allowed_slots": ["far_left", "mid_left", "center", "mid_right", "far_right"],
+        "allowed_slots": [
+          "far_left",
+          "mid_left",
+          "center",
+          "mid_right",
+          "far_right"
+        ],
         "layer": "midground",
         "width": 350,
         "height": 165,
@@ -538,7 +738,13 @@
         "id": "structure_thatched_tile_house",
         "name": "Căn nhà lá lợp ngói máng cũ miền Tây",
         "semantic_role": "Ngôi nhà cấp bốn nông thôn Nam Bộ kết hợp vách lá dừa nước và phần mái lợp ngói máng âm dương cũ kỹ rêu phong, có hàng hiên thấp và bậu cửa gỗ",
-        "allowed_slots": ["far_left", "mid_left", "center", "mid_right", "far_right"],
+        "allowed_slots": [
+          "far_left",
+          "mid_left",
+          "center",
+          "mid_right",
+          "far_right"
+        ],
         "layer": "midground",
         "width": 448,
         "height": 260,
@@ -550,18 +756,58 @@
     "ground": {
       "ground_y": 800,
       "slots": [
-        { "id": "far_left", "x": 250, "y": 800, "desc": "Cạnh trái mặt đất" },
-        { "id": "mid_left", "x": 600, "y": 800, "desc": "Nửa trái mặt đất" },
-        { "id": "center", "x": 960, "y": 800, "desc": "Trung tâm mặt đất" },
-        { "id": "mid_right", "x": 1320, "y": 800, "desc": "Nửa phải mặt đất" },
-        { "id": "far_right", "x": 1670, "y": 800, "desc": "Cạnh phải mặt đất" }
+        {
+          "id": "far_left",
+          "x": 250,
+          "y": 800,
+          "desc": "Cạnh trái mặt đất"
+        },
+        {
+          "id": "mid_left",
+          "x": 600,
+          "y": 800,
+          "desc": "Nửa trái mặt đất"
+        },
+        {
+          "id": "center",
+          "x": 960,
+          "y": 800,
+          "desc": "Trung tâm mặt đất"
+        },
+        {
+          "id": "mid_right",
+          "x": 1320,
+          "y": 800,
+          "desc": "Nửa phải mặt đất"
+        },
+        {
+          "id": "far_right",
+          "x": 1670,
+          "y": 800,
+          "desc": "Cạnh phải mặt đất"
+        }
       ]
     },
     "air": {
       "slots": [
-        { "id": "air_left", "x": 400, "y": 350, "desc": "Khoảng không trên cao bên trái" },
-        { "id": "air_center", "x": 960, "y": 280, "desc": "Khoảng không trên cao chính giữa" },
-        { "id": "air_right", "x": 1520, "y": 350, "desc": "Khoảng không trên cao bên phải" }
+        {
+          "id": "air_left",
+          "x": 400,
+          "y": 350,
+          "desc": "Khoảng không trên cao bên trái"
+        },
+        {
+          "id": "air_center",
+          "x": 960,
+          "y": 280,
+          "desc": "Khoảng không trên cao chính giữa"
+        },
+        {
+          "id": "air_right",
+          "x": 1520,
+          "y": 350,
+          "desc": "Khoảng không trên cao bên phải"
+        }
       ]
     }
   },
@@ -570,12 +816,30 @@
       "standard_height": 300,
       "anchor": "bottom-center [0, 0]",
       "sockets": {
-        "ground": [0, 0],
-        "hip": [0, -90],
-        "shoulder_left": [-25, -190],
-        "shoulder_right": [25, -190],
-        "neck": [0, -210],
-        "head": [0, -234]
+        "ground": [
+          0,
+          0
+        ],
+        "hip": [
+          0,
+          -90
+        ],
+        "shoulder_left": [
+          -25,
+          -190
+        ],
+        "shoulder_right": [
+          25,
+          -190
+        ],
+        "neck": [
+          0,
+          -210
+        ],
+        "head": [
+          0,
+          -234
+        ]
       }
     },
     "bases": [
@@ -924,51 +1188,185 @@
       }
     ],
     "held_items": [
-      { "id": "none", "name": "Không cầm đồ vật" },
-      { "id": "item_storm_lantern", "name": "Đèn bão sắt cổ phát sáng" },
-      { "id": "item_paper_lantern", "name": "Đèn lồng giấy đỏ cầm tay" },
-      { "id": "item_soul_candle", "name": "Nến cầu hồn sáp chảy" },
-      { "id": "item_peach_wood_sword", "name": "Kiếm gỗ đào trừ tà" },
-      { "id": "item_yellow_talisman", "name": "Lá bùa vàng trấn yểm" },
-      { "id": "item_rusty_sickle", "name": "Liềm gỉ vương máu" },
-      { "id": "item_ritual_bell", "name": "Chuông đồng triệu hồn" },
-      { "id": "item_tattered_doll", "name": "Búp bê vải rách kinh dị" },
-      { "id": "item_tattered_umbrella", "name": "Ô giấy dầu cổ rách nát" },
-      { "id": "item_flashlight", "name": "Đèn pin rọi nón sáng kinh dị" },
-      { "id": "item_scalpel", "name": "Dao mổ phẫu thuật sắc lạnh" },
-      { "id": "item_smartphone", "name": "Điện thoại di động phát sáng" },
-      { "id": "item_severed_head", "name": "Thủ cấp đứt lìa vương máu" },
-      { "id": "item_mysterious_note", "name": "Mẩu giấy bí ẩn vương máu" },
-      { "id": "item_offering_toys", "name": "Nải chuối và đồ chơi đất nung cúng cô hồn" },
-      { "id": "item_areca_palm_fan", "name": "Quạt mo cau" },
-      { "id": "item_fresh_ginger", "name": "Lát gừng tươi" },
-      { "id": "item_oil_lamp", "name": "Đèn dầu hột vịt cầm tay" },
-      { "id": "item_incense_sticks", "name": "Nén / Bó nhang đang cháy cầm tay khấn vái" },
-      { "id": "item_book", "name": "Cuốn sách giấy bìa cũ" },
-      { "id": "item_betel_quid", "name": "Miếng trầu têm cánh phượng" }
+      {
+        "id": "none",
+        "name": "Không cầm đồ vật"
+      },
+      {
+        "id": "item_storm_lantern",
+        "name": "Đèn bão sắt cổ phát sáng"
+      },
+      {
+        "id": "item_paper_lantern",
+        "name": "Đèn lồng giấy đỏ cầm tay"
+      },
+      {
+        "id": "item_soul_candle",
+        "name": "Nến cầu hồn sáp chảy"
+      },
+      {
+        "id": "item_peach_wood_sword",
+        "name": "Kiếm gỗ đào trừ tà"
+      },
+      {
+        "id": "item_yellow_talisman",
+        "name": "Lá bùa vàng trấn yểm"
+      },
+      {
+        "id": "item_rusty_sickle",
+        "name": "Liềm gỉ vương máu"
+      },
+      {
+        "id": "item_ritual_bell",
+        "name": "Chuông đồng triệu hồn"
+      },
+      {
+        "id": "item_tattered_doll",
+        "name": "Búp bê vải rách kinh dị"
+      },
+      {
+        "id": "item_tattered_umbrella",
+        "name": "Ô giấy dầu cổ rách nát"
+      },
+      {
+        "id": "item_flashlight",
+        "name": "Đèn pin rọi nón sáng kinh dị"
+      },
+      {
+        "id": "item_scalpel",
+        "name": "Dao mổ phẫu thuật sắc lạnh"
+      },
+      {
+        "id": "item_smartphone",
+        "name": "Điện thoại di động phát sáng"
+      },
+      {
+        "id": "item_severed_head",
+        "name": "Thủ cấp đứt lìa vương máu"
+      },
+      {
+        "id": "item_mysterious_note",
+        "name": "Mẩu giấy bí ẩn vương máu"
+      },
+      {
+        "id": "item_offering_toys",
+        "name": "Nải chuối và đồ chơi đất nung cúng cô hồn"
+      },
+      {
+        "id": "item_areca_palm_fan",
+        "name": "Quạt mo cau"
+      },
+      {
+        "id": "item_fresh_ginger",
+        "name": "Lát gừng tươi"
+      },
+      {
+        "id": "item_oil_lamp",
+        "name": "Đèn dầu hột vịt cầm tay"
+      },
+      {
+        "id": "item_incense_sticks",
+        "name": "Nén / Bó nhang đang cháy cầm tay khấn vái"
+      },
+      {
+        "id": "item_book",
+        "name": "Cuốn sách giấy bìa cũ"
+      },
+      {
+        "id": "item_betel_quid",
+        "name": "Miếng trầu têm cánh phượng"
+      }
     ],
     "shoulder_items": [
-      { "id": "none", "name": "Không vác đồ vật", "desc": "Hai vai trống không" },
-      { "id": "shoulder_carrying_pole", "name": "Đòn gánh tre hai thúng quang dầu", "desc": "Đòn gánh tre uốn cong đặt ngang vai, hai đầu móc dây quang treo hai thúng nan tre đung đưa nhịp nhàng" },
-      { "id": "shoulder_coffin_pole", "name": "Đòn khiêng áo quan / đòn sóc", "desc": "Thanh đòn gỗ vuông vức vác ngang bờ vai quấn dây thừng gai chắc nịch" },
-      { "id": "shoulder_hoe", "name": "Cuốc cày rỉ sét vác vai", "desc": "Cán tre vác chéo qua vai, lưỡi cuốc sắt đen gỉ xám vương bùn đất chạng vạng" },
-      { "id": "shoulder_sack", "name": "Bao tải gai cũ kỹ vác trĩu vai", "desc": "Bao tải vải thô phồng tròn vác trĩu đè lên một bên vai sau lưng" },
-      { "id": "shoulder_firewood_bundle", "name": "Bó củi khô buộc lạt mây", "desc": "Chùm cành cây khô khẳng khiu buộc chặt bằng hai vòng lạt tre vàng" }
+      {
+        "id": "none",
+        "name": "Không vác đồ vật",
+        "desc": "Hai vai trống không"
+      },
+      {
+        "id": "shoulder_carrying_pole",
+        "name": "Đòn gánh tre hai thúng quang dầu",
+        "desc": "Đòn gánh tre uốn cong đặt ngang vai, hai đầu móc dây quang treo hai thúng nan tre đung đưa nhịp nhàng"
+      },
+      {
+        "id": "shoulder_coffin_pole",
+        "name": "Đòn khiêng áo quan / đòn sóc",
+        "desc": "Thanh đòn gỗ vuông vức vác ngang bờ vai quấn dây thừng gai chắc nịch"
+      },
+      {
+        "id": "shoulder_hoe",
+        "name": "Cuốc cày rỉ sét vác vai",
+        "desc": "Cán tre vác chéo qua vai, lưỡi cuốc sắt đen gỉ xám vương bùn đất chạng vạng"
+      },
+      {
+        "id": "shoulder_sack",
+        "name": "Bao tải gai cũ kỹ vác trĩu vai",
+        "desc": "Bao tải vải thô phồng tròn vác trĩu đè lên một bên vai sau lưng"
+      },
+      {
+        "id": "shoulder_firewood_bundle",
+        "name": "Bó củi khô buộc lạt mây",
+        "desc": "Chùm cành cây khô khẳng khiu buộc chặt bằng hai vòng lạt tre vàng"
+      }
     ],
     "head_items": [
-      { "id": "none", "name": "Đầu trần", "desc": "Không đội nón hay phụ kiện" },
-      { "id": "head_conical_hat", "name": "Nón lá cổ truyền chóp nhọn", "desc": "Nón lá chóp nhọn nan tre, quai vải mềm che nghiêng nửa khuôn mặt ma mị" },
-      { "id": "head_funeral_band", "name": "Dải khăn tang trắng xô gai", "desc": "Khăn tang trắng quấn quanh trán thắt nút sau gáy, hai dải khăn dài rủ xơ xác qua vai" },
-      { "id": "head_straw_hat", "name": "Mũ cói / mũ rơm rách vành", "desc": "Mũ cói nông dân tròn vành tua rua rách mép tả tơi che nắng gió" },
-      { "id": "head_talisman_mask", "name": "Lá bùa vàng trấn yểm dán trán", "desc": "Lá bùa giấy vàng viết chu sa dán từ giữa trán rủ xuống che kín mắt mũi trừ tà" },
-      { "id": "head_basket", "name": "Thúng / Mẹt tre đội đầu", "desc": "Mẹt tre đan mộc mạc đội thăng bằng trên đỉnh đầu có khăn đệm vải đen" }
+      {
+        "id": "none",
+        "name": "Đầu trần",
+        "desc": "Không đội nón hay phụ kiện"
+      },
+      {
+        "id": "head_conical_hat",
+        "name": "Nón lá cổ truyền chóp nhọn",
+        "desc": "Nón lá chóp nhọn nan tre, quai vải mềm che nghiêng nửa khuôn mặt ma mị"
+      },
+      {
+        "id": "head_funeral_band",
+        "name": "Dải khăn tang trắng xô gai",
+        "desc": "Khăn tang trắng quấn quanh trán thắt nút sau gáy, hai dải khăn dài rủ xơ xác qua vai"
+      },
+      {
+        "id": "head_straw_hat",
+        "name": "Mũ cói / mũ rơm rách vành",
+        "desc": "Mũ cói nông dân tròn vành tua rua rách mép tả tơi che nắng gió"
+      },
+      {
+        "id": "head_talisman_mask",
+        "name": "Lá bùa vàng trấn yểm dán trán",
+        "desc": "Lá bùa giấy vàng viết chu sa dán từ giữa trán rủ xuống che kín mắt mũi trừ tà"
+      },
+      {
+        "id": "head_basket",
+        "name": "Thúng / Mẹt tre đội đầu",
+        "desc": "Mẹt tre đan mộc mạc đội thăng bằng trên đỉnh đầu có khăn đệm vải đen"
+      }
     ],
     "leg_items": [
-      { "id": "none", "name": "Chân tự do", "desc": "Không bị gông cùm hay thương tích" },
-      { "id": "leg_iron_chains", "name": "Cùm xích sắt hoen rỉ cổ chân", "desc": "Hai vòng cùm sắt đen rỉ ôm hai cổ chân, xích lê loẹt quẹt sát mặt đất khi bước đi" },
-      { "id": "leg_wooden_shackles", "name": "Gông cùm gỗ kẹp mắt cá chân", "desc": "Gông cùm gỗ kẹp chặt hai mắt cá chân có then chốt sắt tử tù" },
-      { "id": "leg_bloody_bandage", "name": "Băng vải trắng vấy máu quấn chân", "desc": "Dải băng vải xô quấn quanh cẳng chân rỉ vệt máu đỏ tươi" },
-      { "id": "leg_muddy_splatter", "name": "Vệt bùn sình lầy đầm lầy bám chân", "desc": "Bùn đen nâu ngập từ bàn chân lên ống chân sau khi lội kênh rạch" }
+      {
+        "id": "none",
+        "name": "Chân tự do",
+        "desc": "Không bị gông cùm hay thương tích"
+      },
+      {
+        "id": "leg_iron_chains",
+        "name": "Cùm xích sắt hoen rỉ cổ chân",
+        "desc": "Hai vòng cùm sắt đen rỉ ôm hai cổ chân, xích lê loẹt quẹt sát mặt đất khi bước đi"
+      },
+      {
+        "id": "leg_wooden_shackles",
+        "name": "Gông cùm gỗ kẹp mắt cá chân",
+        "desc": "Gông cùm gỗ kẹp chặt hai mắt cá chân có then chốt sắt tử tù"
+      },
+      {
+        "id": "leg_bloody_bandage",
+        "name": "Băng vải trắng vấy máu quấn chân",
+        "desc": "Dải băng vải xô quấn quanh cẳng chân rỉ vệt máu đỏ tươi"
+      },
+      {
+        "id": "leg_muddy_splatter",
+        "name": "Vệt bùn sình lầy đầm lầy bám chân",
+        "desc": "Bùn đen nâu ngập từ bàn chân lên ống chân sau khi lội kênh rạch"
+      }
     ]
   },
   "details": [
@@ -976,189 +1374,370 @@
       "id": "detail_black_crow",
       "name": "Quạ đen mắt trắng",
       "semantic_role": "Điềm báo xui xẻo, có thể đậu đất hoặc bay trên cao",
-      "allowed_slots": ["far_left", "mid_left", "center", "mid_right", "far_right", "air_left", "air_center", "air_right"],
+      "allowed_slots": [
+        "far_left",
+        "mid_left",
+        "center",
+        "mid_right",
+        "far_right",
+        "air_left",
+        "air_center",
+        "air_right"
+      ],
       "anchor": "bottom-center"
     },
     {
       "id": "detail_will_o_wisp",
       "name": "Đốm ma trơi lân tinh",
       "semantic_role": "Ngọn lửa hồn ma bay lơ lửng hoặc là là giữa bãi tha ma",
-      "allowed_slots": ["air_left", "air_center", "air_right", "mid_left", "center", "mid_right"],
+      "allowed_slots": [
+        "air_left",
+        "air_center",
+        "air_right",
+        "mid_left",
+        "center",
+        "mid_right"
+      ],
       "anchor": "bottom-center"
     },
     {
       "id": "detail_blood_lantern",
       "name": "Đèn lồng giấy đỏ rách",
       "semantic_role": "Ánh sáng ma mị hắt đỏ rực một góc, đặt đất hoặc treo hai rìa trên cao",
-      "allowed_slots": ["far_left", "mid_left", "center", "mid_right", "far_right", "air_left", "air_right"],
+      "allowed_slots": [
+        "far_left",
+        "mid_left",
+        "center",
+        "mid_right",
+        "far_right",
+        "air_left",
+        "air_right"
+      ],
       "anchor": "bottom-center"
     },
     {
       "id": "detail_incense_bowl",
       "name": "Bát hương tàn & Nến cầu hồn",
       "semantic_role": "Khói hương nghi ngút đặt tiếp đất trước mộ hoặc miếu giữa sân khấu",
-      "allowed_slots": ["mid_left", "center", "mid_right"],
+      "allowed_slots": [
+        "mid_left",
+        "center",
+        "mid_right"
+      ],
       "anchor": "bottom-center"
     },
     {
       "id": "detail_skull_pile",
       "name": "Đống đầu lâu & Xương khô",
       "semantic_role": "Tàn tích rùng rợn đặt trên mặt đất Y=800px",
-      "allowed_slots": ["far_left", "mid_left", "center", "mid_right", "far_right"],
+      "allowed_slots": [
+        "far_left",
+        "mid_left",
+        "center",
+        "mid_right",
+        "far_right"
+      ],
       "anchor": "bottom-center"
     },
     {
       "id": "detail_hanging_talisman",
       "name": "Dây bùa trấn yểm",
       "semantic_role": "Dây bùa chú đỏ vàng giăng ngang trên không trung",
-      "allowed_slots": ["air_left", "air_center", "air_right"],
+      "allowed_slots": [
+        "air_left",
+        "air_center",
+        "air_right"
+      ],
       "anchor": "bottom-center"
     },
     {
       "id": "detail_iv_drip_stand",
       "name": "Cột truyền dịch y tế rỉ máu",
       "semantic_role": "Cột truyền dịch di động có bánh xe, túi dịch và ống truyền rỉ máu tiếp đất Y=800px",
-      "allowed_slots": ["far_left", "mid_left", "center", "mid_right", "far_right"],
+      "allowed_slots": [
+        "far_left",
+        "mid_left",
+        "center",
+        "mid_right",
+        "far_right"
+      ],
       "anchor": "bottom-center"
     },
     {
       "id": "detail_shopping_cart",
       "name": "Xe đẩy siêu thị rỉ sét",
       "semantic_role": "Xe đẩy kim loại rỉ sét bỏ quên giữa hành lang siêu thị tiếp đất Y=800px",
-      "allowed_slots": ["far_left", "mid_left", "center", "mid_right", "far_right"],
+      "allowed_slots": [
+        "far_left",
+        "mid_left",
+        "center",
+        "mid_right",
+        "far_right"
+      ],
       "anchor": "bottom-center"
     },
     {
       "id": "detail_surveillance_camera",
       "name": "Camera an ninh chớp đỏ",
       "semantic_role": "Camera giám sát treo trần hoặc góc tường cao chớp đèn đỏ liên tục",
-      "allowed_slots": ["air_left", "air_center", "air_right"],
+      "allowed_slots": [
+        "air_left",
+        "air_center",
+        "air_right"
+      ],
       "anchor": "top-center"
     },
     {
       "id": "detail_flickering_ceiling_lamp",
       "name": "Đèn huỳnh quang trần chập chờn",
       "semantic_role": "Đèn tuýp huỳnh quang công nghiệp treo lơ lửng trên không trung chập chờn phát sáng",
-      "allowed_slots": ["air_left", "air_center", "air_right"],
+      "allowed_slots": [
+        "air_left",
+        "air_center",
+        "air_right"
+      ],
       "anchor": "top-center"
     },
     {
       "id": "detail_broken_mirror",
       "name": "Gương nhà tắm vỡ nứt vấy máu",
       "semantic_role": "Gương nhà tắm treo tường nứt mạng nhện chằng chịt, dấu bàn tay đẫm máu cào xước",
-      "allowed_slots": ["far_left", "mid_left", "center", "mid_right", "far_right", "air_left", "air_center", "air_right"],
+      "allowed_slots": [
+        "far_left",
+        "mid_left",
+        "center",
+        "mid_right",
+        "far_right",
+        "air_left",
+        "air_center",
+        "air_right"
+      ],
       "anchor": "bottom-center"
     },
     {
       "id": "detail_muddy_water_puddle",
       "name": "Vũng nước ướt sũng lẫn bùn non loang trên nền đất",
       "semantic_role": "Vệt nước bùn non đục ngầu tràn qua khe cửa bò lan trên sàn đất, bề mặt có các gợn sóng phản chiếu ánh sáng mờ và đốm bùn đặc",
-      "allowed_slots": ["far_left", "mid_left", "center", "mid_right", "far_right"],
+      "allowed_slots": [
+        "far_left",
+        "mid_left",
+        "center",
+        "mid_right",
+        "far_right"
+      ],
       "anchor": "bottom-center"
     },
     {
       "id": "detail_oil_lamp",
       "name": "Đèn dầu hột vịt / Đèn dầu cổ để bàn",
       "semantic_role": "Bầu đèn tròn nhỏ bằng thủy tinh bên dưới, ống khói thủy tinh thon eo, ngọn lửa bấc vàng cam leo lét với quầng sáng tỏa tròn xung quanh",
-      "allowed_slots": ["far_left", "mid_left", "center", "mid_right", "far_right"],
+      "allowed_slots": [
+        "far_left",
+        "mid_left",
+        "center",
+        "mid_right",
+        "far_right"
+      ],
       "anchor": "bottom-center"
     },
     {
       "id": "detail_vintage_radio",
       "name": "Đài radio cassette cổ chạy pin",
       "semantic_role": "Hình chữ nhật ngang nhỏ gọn, có ăng-ten kim loại kéo dài chéo lên trên, hai loa tròn hai bên và dải tần số ở giữa phát sáng yếu ớt",
-      "allowed_slots": ["mid_left", "center", "mid_right"],
+      "allowed_slots": [
+        "mid_left",
+        "center",
+        "mid_right"
+      ],
       "anchor": "bottom-center"
     },
     {
       "id": "detail_water_hyacinth",
       "name": "Bụi lục bình dày đặc trôi nổi",
       "semantic_role": "Cụm lá tròn phình cuống xốp bồng bềnh trên mặt nước, điểm xuyết chùm hoa tím nhạt u ám và rễ ngầm chìm dưới nước",
-      "allowed_slots": ["far_left", "mid_left", "center", "mid_right", "far_right"],
+      "allowed_slots": [
+        "far_left",
+        "mid_left",
+        "center",
+        "mid_right",
+        "far_right"
+      ],
       "anchor": "bottom-center"
     },
     {
       "id": "detail_child_sandals",
       "name": "Đôi dép trẻ con bỏ lại trên mặt đất",
       "semantic_role": "Đôi dép nhựa / dép tổ ong trẻ em nhỏ xíu nằm chỏng chơ lệch nhau sát mép đất đầu cầu khỉ, vương chút bùn ướt lạnh lẽo trong đêm sương",
-      "allowed_slots": ["far_left", "mid_left", "center", "mid_right", "far_right"],
+      "allowed_slots": [
+        "far_left",
+        "mid_left",
+        "center",
+        "mid_right",
+        "far_right"
+      ],
       "anchor": "bottom-center"
     },
     {
       "id": "detail_offering_tray_toys",
       "name": "Mẹt đồ cúng cô hồn trên đất (Nải chuối, nhang & đồ chơi đất nung)",
       "semantic_role": "Mẹt tre lót lá chuối đặt tiếp đất Y=800px, bên trên có nải chuối chín, vài món đồ chơi con nít bằng đất nung nhỏ (nồi đất, chén đất, con giống) và một nén nhang đang cháy đỏ tỏa làn khói trắng mỏng cuộn lên không trung",
-      "allowed_slots": ["far_left", "mid_left", "center", "mid_right", "far_right"],
+      "allowed_slots": [
+        "far_left",
+        "mid_left",
+        "center",
+        "mid_right",
+        "far_right"
+      ],
       "anchor": "bottom-center"
     },
     {
       "id": "detail_matchbox",
       "name": "Hộp quẹt diêm cổ để bàn",
       "semantic_role": "Bao diêm giấy nhỏ màu vàng nâu cũ kỹ đặt trên mặt bàn gỗ cạnh đèn dầu hột vịt (hỗ trợ offsetY âm để đặt trên bàn)",
-      "allowed_slots": ["far_left", "mid_left", "center", "mid_right", "far_right"],
+      "allowed_slots": [
+        "far_left",
+        "mid_left",
+        "center",
+        "mid_right",
+        "far_right"
+      ],
       "anchor": "bottom-center"
     },
     {
       "id": "detail_water_droplets",
       "name": "Giọt nước nhỏ tí tách bên ngoài cửa sổ",
       "semantic_role": "Chuỗi giọt nước đọng và rơi tí tách tạo vòng gợn sóng nhỏ ngay bên ngoài bệ cửa sổ gỗ trong đêm khuya, gợi dấu vết thực thể ướt sũng đứng rình rập",
-      "allowed_slots": ["far_left", "mid_left", "center", "mid_right", "far_right", "air_left", "air_center", "air_right"],
+      "allowed_slots": [
+        "far_left",
+        "mid_left",
+        "center",
+        "mid_right",
+        "far_right",
+        "air_left",
+        "air_center",
+        "air_right"
+      ],
       "anchor": "bottom-center"
     },
     {
       "id": "detail_porridge_bowl",
       "name": "Bát cháo trắng & muỗng sứ",
       "semantic_role": "Tô/bát cháo trắng bốc làn khói ấm mỏng cùng chiếc muỗng sứ đặt trên mặt bàn gỗ nông thôn (hỗ trợ offsetY âm để đặt khớp mặt bàn)",
-      "allowed_slots": ["far_left", "mid_left", "center", "mid_right", "far_right"],
+      "allowed_slots": [
+        "far_left",
+        "mid_left",
+        "center",
+        "mid_right",
+        "far_right"
+      ],
       "anchor": "bottom-center"
     },
     {
       "id": "detail_npc_silhouette_standing",
       "name": "Bóng người NPC đứng (Cơ thể thuần)",
       "semantic_role": "Bóng đen cơ thể người đơn giản không gương mặt, không quần áo, dùng để xếp thêm người đứng trong cảnh đông đúc",
-      "allowed_slots": ["far_left", "mid_left", "center", "mid_right", "far_right"],
+      "allowed_slots": [
+        "far_left",
+        "mid_left",
+        "center",
+        "mid_right",
+        "far_right"
+      ],
       "anchor": "bottom-center"
     },
     {
       "id": "detail_npc_silhouette_walking",
       "name": "Bóng người NPC bước đi (Cơ thể thuần)",
       "semantic_role": "Bóng đen cơ thể người đang sải bước (không gương mặt, không quần áo), dùng để mô tả người qua đường hoặc dòng người đi lại",
-      "allowed_slots": ["far_left", "mid_left", "center", "mid_right", "far_right"],
+      "allowed_slots": [
+        "far_left",
+        "mid_left",
+        "center",
+        "mid_right",
+        "far_right"
+      ],
       "anchor": "bottom-center"
     },
     {
       "id": "detail_npc_crowd_group",
       "name": "Nhóm đông người NPC đứng tụ tập (4 người)",
       "semantic_role": "Cụm 4 bóng người cơ thể thuần không gương mặt, không quần áo đứng tụ tập với chiều cao và tư thế khác nhau để tạo nhanh cảnh đám đông",
-      "allowed_slots": ["far_left", "mid_left", "center", "mid_right", "far_right"],
+      "allowed_slots": [
+        "far_left",
+        "mid_left",
+        "center",
+        "mid_right",
+        "far_right"
+      ],
       "anchor": "bottom-center"
     },
     {
       "id": "detail_npc_crowd_walking",
       "name": "Đoàn người NPC di chuyển (4 người)",
       "semantic_role": "Cụm 4 bóng người cơ thể thuần không gương mặt, không quần áo đang bước đi cùng chiều cho cảnh chợ đêm đông đúc hoặc đoàn người di chuyển",
-      "allowed_slots": ["far_left", "mid_left", "center", "mid_right", "far_right"],
+      "allowed_slots": [
+        "far_left",
+        "mid_left",
+        "center",
+        "mid_right",
+        "far_right"
+      ],
       "anchor": "bottom-center"
     },
     {
       "id": "detail_fish_splash",
       "name": "Cá lóc quẫy nước dưới kênh đêm",
       "semantic_role": "Bóng đen thân cá lóc uốn cong vọt nhẹ trên mặt nước kênh tối kèm các vòng sóng lan tỏa và giọt nước bắn tung tóe trắng bạc, neo mặt nước Y=800px",
-      "allowed_slots": ["far_left", "mid_left", "center", "mid_right", "far_right"],
+      "allowed_slots": [
+        "far_left",
+        "mid_left",
+        "center",
+        "mid_right",
+        "far_right"
+      ],
       "anchor": "bottom-center"
     },
     {
       "id": "detail_falling_coconut",
       "name": "Trái dừa khô rụng bịch xuống đất",
       "semantic_role": "Trái dừa khô vỏ sẫm màu nằm lăn trên nền đất ven gốc dừa kèm vệt chuyển động rơi thẳng đứng từ trên cao xuống và bụi đất nhẹ bắn lên ở Y=800px",
-      "allowed_slots": ["far_left", "mid_left", "center", "mid_right", "far_right"],
+      "allowed_slots": [
+        "far_left",
+        "mid_left",
+        "center",
+        "mid_right",
+        "far_right"
+      ],
       "anchor": "bottom-center"
     },
     {
       "id": "detail_rooster_crowing",
       "name": "Bóng gà trống gáy sáng phía xa",
       "semantic_role": "Bóng đen con gà trống vươn cổ cất tiếng gáy sáng đầu tiên trên bờ rào/mái rơm với sóng âm thanh mờ nhạt lan tỏa trong sương sớm",
-      "allowed_slots": ["far_left", "mid_left", "center", "mid_right", "far_right", "air_left", "air_center", "air_right"],
+      "allowed_slots": [
+        "far_left",
+        "mid_left",
+        "center",
+        "mid_right",
+        "far_right",
+        "air_left",
+        "air_center",
+        "air_right"
+      ],
+      "anchor": "bottom-center"
+    },
+    {
+      "id": "detail_wet_footprints",
+      "name": "Dấu chân trần ướt sũng quanh nhà",
+      "semantic_role": "Chuỗi dấu bàn chân trần ướt sũng nước bùn loang lổ trên nền đất ngoài hiên và dưới bệ cửa sổ (Y=800px), mô phỏng dấu vết thực thể ma đi chân đất lép nhép vòng quanh nhà tìm lối vào.",
+      "allowed_slots": ["far_left", "mid_left", "center", "mid_right", "far_right"],
+      "anchor": "bottom-center"
+    },
+    {
+      "id": "detail_water_spinach_garden",
+      "name": "Luống rau muống ven mương vườn quê",
+      "semantic_role": "Cụm dây và lá rau muống xanh sẫm mọc lan sát mép đất ẩm ven vườn chuối dừa miền Tây (Y=800px), phong cách bóng đen tối giản 2D silhouette.",
+      "allowed_slots": ["far_left", "mid_left", "center", "mid_right", "far_right"],
       "anchor": "bottom-center"
     }
   ],
@@ -1170,7 +1749,12 @@
       "targetOffsetY": "Tinh chỉnh tọa độ Y tại Điểm B (chỉ dùng cho pose trên không; pose tiếp đất luôn khóa Y=800)",
       "startTimeSec": "Thời điểm bắt đầu rời Điểm A (giây, mặc định 0)",
       "endTimeSec": "Thời điểm chạm Điểm B (giây, mặc định duration_sec)",
-      "easing": ["linear", "ease_in_out", "ease_in", "ease_out"],
+      "easing": [
+        "linear",
+        "ease_in_out",
+        "ease_in",
+        "ease_out"
+      ],
       "autoFaceTarget": "Boolean - tự quay mặt về phía Điểm B khi di chuyển (mặc định true)",
       "movingPose": "CharacterPoseId dùng trong lúc đang di chuyển (ví dụ pose_walking hoặc pose_floating)"
     }
@@ -1179,13 +1763,49 @@
     "version": "1.0",
     "description": "Hệ thống góc máy và cự ly ống kính điện ảnh (Multi-Layer Parallax 2.5D)",
     "shot_types": [
-      { "id": "extreme_wide", "name": "Đại cảnh", "default_zoom": 0.88, "desc": "Bao quát mênh mông, nhân vật lọt thỏm cô độc" },
-      { "id": "wide", "name": "Toàn cảnh", "default_zoom": 1.0, "desc": "Khung nhìn tiêu chuẩn toàn bộ sân khấu 1920x1080" },
-      { "id": "medium_wide", "name": "Trung toàn cảnh", "default_zoom": 1.45, "desc": "Từ đầu gối lên, tương tác bối cảnh" },
-      { "id": "medium", "name": "Trung cảnh", "default_zoom": 1.9, "desc": "Từ thắt lưng lên, nhấn mạnh cử chỉ tay và vũ khí" },
-      { "id": "close_up", "name": "Cận cảnh", "default_zoom": 2.85, "desc": "Từ ngực lên đầu, thấy rõ biểu cảm khuôn mặt kinh hoàng" },
-      { "id": "extreme_close_up", "name": "Đặc tả", "default_zoom": 4.3, "desc": "Tập trung tối đa vào đôi mắt rỉ máu hoặc nụ cười quái dị" },
-      { "id": "dutch_tilt", "name": "Góc nghiêng ma mị", "default_zoom": 1.6, "default_dutch": -7.5, "desc": "Góc quay nghiêng tạo cảm giác điên loạn, tà khí" }
+      {
+        "id": "extreme_wide",
+        "name": "Đại cảnh",
+        "default_zoom": 0.88,
+        "desc": "Bao quát mênh mông, nhân vật lọt thỏm cô độc"
+      },
+      {
+        "id": "wide",
+        "name": "Toàn cảnh",
+        "default_zoom": 1.0,
+        "desc": "Khung nhìn tiêu chuẩn toàn bộ sân khấu 1920x1080"
+      },
+      {
+        "id": "medium_wide",
+        "name": "Trung toàn cảnh",
+        "default_zoom": 1.45,
+        "desc": "Từ đầu gối lên, tương tác bối cảnh"
+      },
+      {
+        "id": "medium",
+        "name": "Trung cảnh",
+        "default_zoom": 1.9,
+        "desc": "Từ thắt lưng lên, nhấn mạnh cử chỉ tay và vũ khí"
+      },
+      {
+        "id": "close_up",
+        "name": "Cận cảnh",
+        "default_zoom": 2.85,
+        "desc": "Từ ngực lên đầu, thấy rõ biểu cảm khuôn mặt kinh hoàng"
+      },
+      {
+        "id": "extreme_close_up",
+        "name": "Đặc tả",
+        "default_zoom": 4.3,
+        "desc": "Tập trung tối đa vào đôi mắt rỉ máu hoặc nụ cười quái dị"
+      },
+      {
+        "id": "dutch_tilt",
+        "name": "Góc nghiêng ma mị",
+        "default_zoom": 1.6,
+        "default_dutch": -7.5,
+        "desc": "Góc quay nghiêng tạo cảm giác điên loạn, tà khí"
+      }
     ],
     "motion_types": [
       "static",
@@ -1202,6 +1822,64 @@
       "subtle_handheld",
       "creepy_tremor",
       "heavy_jumpscare"
+    ],
+    "perspectives": [
+      "side_stage",
+      "pov_handheld",
+      "tabletop_topdown"
+    ]
+  },
+  "pov_assets": {
+    "hand_modes": [
+      "right_hand",
+      "left_hand",
+      "two_hands"
+    ],
+    "sleeve_styles": [
+      "modern_casual",
+      "tattered_tunic",
+      "ao_dai_ba_ba",
+      "doctor_coat",
+      "shrouded_cloak",
+      "bare_arm"
+    ],
+    "hand_motions": [
+      "steady",
+      "breathing_sway",
+      "nervous_tremor",
+      "raising_up"
+    ]
+  },
+  "tabletop_assets": {
+    "surfaces": [
+      "old_wood_table",
+      "tattered_cloth_table",
+      "bamboo_mat",
+      "hospital_metal_tray",
+      "stone_altar"
+    ],
+    "edge_hands": [
+      "none",
+      "left_resting",
+      "right_resting",
+      "both_resting"
+    ],
+    "props": [
+      "prop_mysterious_note",
+      "prop_open_book",
+      "prop_old_photo",
+      "prop_candle_melted",
+      "prop_incense_bowl",
+      "prop_oil_lamp",
+      "prop_smartphone",
+      "prop_blood_knife",
+      "prop_yellow_talisman",
+      "prop_porcelain_bowl",
+      "prop_vintage_radio",
+      "prop_matchbox",
+      "prop_blood_stain",
+      "prop_betel_tray",
+      "prop_hand_resting"
     ]
   }
 }

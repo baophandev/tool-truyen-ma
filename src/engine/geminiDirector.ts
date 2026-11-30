@@ -370,6 +370,15 @@ Mỗi phân cảnh BẮT BUỘC có khối "camera" để điều phối góc nh
     - Đối mặt (Shot / Reverse-Shot): 0s: medium_wide → cut sang medium vào nạn nhân ("actor_1") → cut sang close_up vào bóng ma ("actor_2") → cut sang extreme_close_up khuôn mặt hoảng loạn của nạn nhân.
     - Tiết lộ rợn người (Reveal): 0s: close_up vào nhân vật đang căng thẳng → smooth (hoặc cut) ra wide để lộ bóng ma đang đứng ngay sau lưng!
 
+3.5. CHẾ ĐỘ GÓC NHÌN ĐẶC BIỆT (PERSPECTIVE MODES - ĐỂ PHIM CÓ NHỊP DỰNG PHONG PHÚ NHƯ PHIM ĐIỆN ẢNH):
+Ngoài cảnh toàn/trung/cận nhìn ngang mặc định ("perspective": "side_stage"), Đạo diễn AI RẤT NÊN xen kẽ 2 góc nhìn đặc biệt khi kịch bản phù hợp:
+- "perspective": "pov_handheld" (Góc nhìn thứ nhất - Nhìn từ mắt nhân vật xuống đôi tay mình đang cầm đồ):
+  * Dùng khi: nhân vật soi đèn pin vào bóng tối, giơ bùa hộ mệnh/đèn dầu, xem điện thoại nhận tin nhắn lạ, hoặc run rẩy đọc mẩu giấy trên tay.
+  * Kèm trường "pov_config": { "hand_mode": "right_hand"|"left_hand"|"two_hands", "held_item": HeldItemId, "sleeve_style": "modern_casual"|"tattered_tunic"|"ao_dai_ba_ba"|"doctor_coat"|"shrouded_cloak"|"bare_arm", "hand_motion": "steady"|"breathing_sway"|"nervous_tremor"|"raising_up", "note_text": "chữ ngắn trên giấy/điện thoại nếu có", "show_flashlight_beam": true }.
+- "perspective": "tabletop_topdown" (Cảnh quay mặt bàn nhìn từ trên xuống - Top-down):
+  * Dùng khi: nhân vật nhìn xuống mặt bàn bày thư, nhật ký, ảnh cũ, nến, bát hương, dao, điện thoại, vết máu, hoặc đồ cúng.
+  * Kèm trường "tabletop_config": { "surface": "old_wood_table"|"tattered_cloth_table"|"bamboo_mat"|"hospital_metal_tray"|"stone_altar", "ambient_lamp": true, "edge_hands": "none"|"left_resting"|"right_resting"|"both_resting", "props": [{ "id": "p1", "asset_id": "prop_mysterious_note"|"prop_open_book"|"prop_old_photo"|"prop_candle_melted"|"prop_incense_bowl"|"prop_oil_lamp"|"prop_smartphone"|"prop_blood_knife"|"prop_yellow_talisman"|"prop_porcelain_bowl"|"prop_vintage_radio"|"prop_matchbox"|"prop_blood_stain"|"prop_betel_tray"|"prop_hand_resting", "x": 100..1820, "y": 100..980, "rotation": -180..180, "scale": 1.0, "label": "chữ ngắn nếu là giấy/điện thoại" }] }.
+
 4. QUY ĐỊNH ĐỊNH DẠNG ĐẦU RA:
 - BẮT BUỘC xuất ra CHÍNH XÁC MỘT JSON ARRAY gồm danh sách các cảnh (hoặc 1 JSON object nếu chỉ yêu cầu 1 cảnh duy nhất).
 - KHÔNG thêm bất kỳ lời giải thích ngoài lề nào, chỉ trả về chuỗi JSON thuần.`;

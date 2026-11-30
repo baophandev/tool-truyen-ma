@@ -32,6 +32,15 @@ import type {
   CameraShakeIntensity,
   CameraTransitionType,
   EasingType,
+  ScenePerspective,
+  POVConfig,
+  POVHandMode,
+  POVSleeveStyle,
+  POVHandMotion,
+  TabletopConfig,
+  TabletopSurfaceId,
+  TabletopPropId,
+  TabletopPropConfig,
 } from "./types";
 import {
   DETAIL_RULES,
@@ -311,6 +320,8 @@ const VALID_DETAILS: DetailId[] = [
   "detail_fish_splash",
   "detail_falling_coconut",
   "detail_rooster_crowing",
+  "detail_wet_footprints",
+  "detail_water_spinach_garden",
 ];
 const VALID_FACINGS: FacingDirection[] = ["left", "right"];
 const VALID_SLOTS: SlotId[] = [
@@ -350,6 +361,60 @@ export const VALID_CAMERA_SHAKES: CameraShakeIntensity[] = [
   "subtle_handheld",
   "creepy_tremor",
   "heavy_jumpscare",
+];
+
+export const VALID_SCENE_PERSPECTIVES: ScenePerspective[] = [
+  "side_stage",
+  "pov_handheld",
+  "tabletop_topdown",
+];
+
+export const VALID_POV_HAND_MODES: POVHandMode[] = [
+  "right_hand",
+  "left_hand",
+  "two_hands",
+];
+
+export const VALID_POV_SLEEVE_STYLES: POVSleeveStyle[] = [
+  "bare_arm",
+  "tattered_tunic",
+  "modern_casual",
+  "doctor_coat",
+  "ao_dai_ba_ba",
+  "shrouded_cloak",
+];
+
+export const VALID_POV_HAND_MOTIONS: POVHandMotion[] = [
+  "steady",
+  "breathing_sway",
+  "nervous_tremor",
+  "raising_up",
+];
+
+export const VALID_TABLETOP_SURFACES: TabletopSurfaceId[] = [
+  "old_wood_table",
+  "tattered_cloth_table",
+  "bamboo_mat",
+  "hospital_metal_tray",
+  "stone_altar",
+];
+
+export const VALID_TABLETOP_PROPS: TabletopPropId[] = [
+  "prop_mysterious_note",
+  "prop_open_book",
+  "prop_old_photo",
+  "prop_candle_melted",
+  "prop_incense_bowl",
+  "prop_oil_lamp",
+  "prop_smartphone",
+  "prop_blood_knife",
+  "prop_yellow_talisman",
+  "prop_porcelain_bowl",
+  "prop_vintage_radio",
+  "prop_matchbox",
+  "prop_blood_stain",
+  "prop_betel_tray",
+  "prop_hand_resting",
 ];
 
 /**
@@ -964,10 +1029,89 @@ export function validateDirectorScript(script: any): { valid: boolean; errors: s
     }
   }
 
+  // Perspective Normalization ("side_stage" | "pov_handheld" | "tabletop_topdown")
+  const perspective: ScenePerspective = VALID_SCENE_PERSPECTIVES.includes(script.perspective)
+    ? script.perspective
+    : "side_stage";
+
+  // POV Config Normalization
+  let pov_config: POVConfig | undefined = undefined;
+  if (perspective === "pov_handheld" || (script.pov_config && typeof script.pov_config === "object")) {
+    const rawPov = (script.pov_config || {}) as any;
+    const held_item: HeldItemId = VALID_HELD_ITEMS.includes(rawPov.held_item)
+      ? rawPov.held_item
+      : "item_flashlight";
+    const hand_mode: POVHandMode = VALID_POV_HAND_MODES.includes(rawPov.hand_mode)
+      ? rawPov.hand_mode
+      : held_item === "item_book" || held_item === "item_mysterious_note" || held_item === "item_offering_toys"
+      ? "two_hands"
+      : "right_hand";
+    const sleeve_style: POVSleeveStyle = VALID_POV_SLEEVE_STYLES.includes(rawPov.sleeve_style)
+      ? rawPov.sleeve_style
+      : "modern_casual";
+    const hand_motion: POVHandMotion = VALID_POV_HAND_MOTIONS.includes(rawPov.hand_motion)
+      ? rawPov.hand_motion
+      : "breathing_sway";
+    const aim_x =
+      typeof rawPov.aim_x === "number" && !isNaN(rawPov.aim_x)
+        ? Math.max(120, Math.min(1800, rawPov.aim_x))
+        : 960;
+    const aim_y =
+      typeof rawPov.aim_y === "number" && !isNaN(rawPov.aim_y)
+        ? Math.max(80, Math.min(920, rawPov.aim_y))
+        : 450;
+
+    pov_config = {
+      hand_mode,
+      held_item,
+      sleeve_style,
+      hand_motion,
+      ...(typeof rawPov.note_text === "string" && rawPov.note_text.trim()
+        ? { note_text: rawPov.note_text.trim().slice(0, 120) }
+        : {}),
+      aim_x,
+      aim_y,
+      show_flashlight_beam: rawPov.show_flashlight_beam !== false,
+    };
+  }
+
+  // Tabletop Config Normalization
+  let tabletop_config: TabletopConfig | undefined = undefined;
+  if (perspective === "tabletop_topdown" || (script.tabletop_config && typeof script.tabletop_config === "object")) {
+    const rawTbl = (script.tabletop_config || {}) as any;
+    const surface: TabletopSurfaceId = VALID_TABLETOP_SURFACES.includes(rawTbl.surface)
+      ? rawTbl.surface
+      : "old_wood_table";
+    const rawProps = Array.isArray(rawTbl.props) ? rawTbl.props : [];
+    const props: TabletopPropConfig[] = rawProps
+      .filter((p: any) => p && typeof p === "object" && VALID_TABLETOP_PROPS.includes(p.asset_id))
+      .map((p: any, idx: number) => ({
+        id: typeof p.id === "string" && p.id.trim() ? p.id.trim() : `tprop_${idx + 1}`,
+        asset_id: p.asset_id,
+        x: typeof p.x === "number" && !isNaN(p.x) ? Math.max(100, Math.min(1820, p.x)) : 960,
+        y: typeof p.y === "number" && !isNaN(p.y) ? Math.max(100, Math.min(980, p.y)) : 540,
+        rotation: typeof p.rotation === "number" && !isNaN(p.rotation) ? Math.max(-180, Math.min(180, p.rotation)) : 0,
+        scale: typeof p.scale === "number" && !isNaN(p.scale) ? Math.max(0.5, Math.min(2.5, p.scale)) : 1,
+        ...(typeof p.label === "string" && p.label.trim() ? { label: p.label.trim().slice(0, 100) } : {}),
+        ...(typeof p.zIndex === "number" && !isNaN(p.zIndex) ? { zIndex: p.zIndex } : {}),
+      }));
+
+    const VALID_EDGE_HANDS = ["none", "left_resting", "right_resting", "both_resting"];
+    const edge_hands = VALID_EDGE_HANDS.includes(rawTbl.edge_hands) ? rawTbl.edge_hands : "none";
+
+    tabletop_config = {
+      surface,
+      props,
+      ambient_lamp: rawTbl.ambient_lamp !== false,
+      edge_hands,
+    };
+  }
+
   const normalized: DirectorSceneScript = {
     scene_id,
     title,
     duration_sec,
+    ...(perspective !== "side_stage" ? { perspective } : {}),
     theme,
     weather,
     lighting: {
@@ -982,6 +1126,8 @@ export function validateDirectorScript(script: any): { valid: boolean; errors: s
     actors,
     details,
     ...(space_divider ? { space_divider } : {}),
+    ...(pov_config ? { pov_config } : {}),
+    ...(tabletop_config ? { tabletop_config } : {}),
     dialogue,
     subtitle_style,
     subtitle_anim,

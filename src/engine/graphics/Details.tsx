@@ -42,6 +42,8 @@ export const DetailRenderer: React.FC<DetailRendererProps> = ({
       {id === "detail_fish_splash" && <FishSplash />}
       {id === "detail_falling_coconut" && <FallingCoconut />}
       {id === "detail_rooster_crowing" && <RoosterCrowing />}
+      {id === "detail_wet_footprints" && <WetFootprints />}
+      {id === "detail_water_spinach_garden" && <WaterSpinachGarden />}
 
       {showAnchor && (
         <g className="detail-debug-anchor" pointerEvents="none">
@@ -1794,5 +1796,116 @@ const RoosterCrowing: React.FC = () => {
     </g>
   );
 };
+
+/**
+ * 28. WET FOOTPRINTS (Dấu chân trần ướt sũng quanh nhà)
+ * Trail of bare, muddy footprints leading around the porch and beneath the window.
+ * Anchored at [bottom-center] (0, 0).
+ */
+const WetFootprints: React.FC = () => {
+  const prints = [
+    { x: -64, y: 2, rot: -6, scale: 0.92 },
+    { x: -32, y: -4, rot: 4, scale: 0.96 },
+    { x: 0, y: 2, rot: -5, scale: 1.0 },
+    { x: 34, y: -3, rot: 5, scale: 0.98 },
+    { x: 66, y: 3, rot: -4, scale: 0.94 },
+  ];
+
+  return (
+    <g className="detail-wet-footprints">
+      {/* Subtle damp mud trail smear */}
+      <ellipse cx="0" cy="1" rx="82" ry="9" fill="#06080B" opacity="0.45" />
+
+      {prints.map((p, idx) => (
+        <g key={idx} transform={`translate(${p.x}, ${p.y}) rotate(${p.rot}) scale(${p.scale})`}>
+          {/* Heel & sole impression */}
+          <path
+            d="M -9 0 C -11 -3, -5 -5, 1 -4 C 6 -3, 10 -1, 9 2 C 8 4, 2 5, -3 4 C -7 3, -9 2, -9 0 Z"
+            fill="#0A0E14"
+            stroke="#38BDF8"
+            strokeWidth="0.6"
+            strokeOpacity="0.32"
+          />
+          {/* Toe impressions */}
+          <circle cx="11" cy="-2.2" r="1.5" fill="#0A0E14" />
+          <circle cx="12.5" cy="-0.3" r="1.2" fill="#0A0E14" />
+          <circle cx="12.2" cy="1.6" r="1.1" fill="#0A0E14" />
+          <circle cx="10.8" cy="3.1" r="1.0" fill="#0A0E14" />
+          {/* Glistening water rim */}
+          <ellipse cx="0" cy="0" rx="7" ry="2.2" fill="none" stroke="#94A3B8" strokeWidth="0.6" opacity="0.35" />
+          {/* Tiny mud splash droplets */}
+          <circle cx="-12" cy="3.5" r="1.1" fill="#0B1117" opacity="0.8" />
+          <circle cx="7" cy="-5.2" r="0.9" fill="#38BDF8" opacity="0.28" />
+        </g>
+      ))}
+    </g>
+  );
+};
+
+/**
+ * 29. WATER SPINACH GARDEN (Luống rau muống ven mương vườn quê)
+ * Low earthen garden bed covered in trailing stems and pointed arrowhead water spinach leaves.
+ * Anchored at [bottom-center] (0, 0).
+ */
+const WaterSpinachGarden: React.FC = () => {
+  const clusters = [
+    { x: -68, scale: 0.9, flip: 1 },
+    { x: -34, scale: 1.05, flip: -1 },
+    { x: 0, scale: 1.1, flip: 1 },
+    { x: 36, scale: 1.0, flip: -1 },
+    { x: 70, scale: 0.88, flip: 1 },
+  ];
+
+  return (
+    <g className="detail-water-spinach-garden">
+      {/* Low raised muddy soil bed at [0, 0] */}
+      <path
+        d="M -98 2 Q -88 -8, -50 -7 L 50 -7 Q 88 -8, 98 2 Q 55 7, 0 6 Q -55 7, -98 2 Z"
+        fill="#0D100E"
+        stroke="#1E2923"
+        strokeWidth="1"
+      />
+      <ellipse cx="0" cy="-2" rx="84" ry="3.5" fill="#16211B" opacity="0.65" />
+
+      {/* Clusters of trailing water spinach stems & arrowhead leaves */}
+      {clusters.map((c, idx) => (
+        <g key={idx} transform={`translate(${c.x}, -4) scale(${c.scale * c.flip}, ${c.scale})`}>
+          {/* Stems */}
+          <path d="M -4 2 Q -10 -14, -18 -26" fill="none" stroke="#132A1E" strokeWidth="2.1" strokeLinecap="round" />
+          <path d="M 0 2 Q 2 -18, 4 -34" fill="none" stroke="#183827" strokeWidth="2.2" strokeLinecap="round" />
+          <path d="M 4 2 Q 12 -12, 20 -22" fill="none" stroke="#132A1E" strokeWidth="1.9" strokeLinecap="round" />
+
+          {/* Pointed arrowhead leaves (lá rau muống nhọn) */}
+          <path
+            d="M -18 -26 C -25 -32, -28 -41, -22 -48 C -17 -41, -13 -33, -18 -26 Z"
+            fill="#143323"
+            stroke="#4ADE80"
+            strokeWidth="0.6"
+            strokeOpacity="0.28"
+          />
+          <path
+            d="M 4 -34 C -2 -44, 0 -54, 6 -60 C 11 -52, 11 -42, 4 -34 Z"
+            fill="#1A422E"
+            stroke="#4ADE80"
+            strokeWidth="0.65"
+            strokeOpacity="0.32"
+          />
+          <path
+            d="M 20 -22 C 26 -28, 32 -32, 34 -39 C 26 -37, 19 -31, 20 -22 Z"
+            fill="#122B1E"
+            stroke="#4ADE80"
+            strokeWidth="0.55"
+            strokeOpacity="0.24"
+          />
+          <path
+            d="M -7 -16 C -15 -20, -21 -18, -24 -24 C -16 -25, -10 -22, -7 -16 Z"
+            fill="#0F2419"
+          />
+        </g>
+      ))}
+    </g>
+  );
+};
+
 
 

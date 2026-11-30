@@ -893,10 +893,11 @@ export const AiDirectorModal: React.FC<AiDirectorModalProps> = ({
     const parsed = parseRes.data;
 
     if (parsed && (Array.isArray(parsed.characters) || Array.isArray(parsed.environments) || Array.isArray(parsed.sceneDrafts))) {
+      const draftCount = Array.isArray(parsed.sceneDrafts) ? parsed.sceneDrafts.length : 0;
       return {
         success: true,
         culturalTheme: parsed.culturalTheme || "Tiền kỳ tự định nghĩa (Gemini Web)",
-        summary: parsed.summary || `Đã nạp trực tiếp từ Gemini Web: ${parsed.characters?.length || 0} diễn viên, ${parsed.environments?.length || 0} bối cảnh, ${parsed.sceneDrafts?.length || 0} phân cảnh.`,
+        summary: parsed.summary || `Đã nạp trực tiếp từ Gemini Web: ${parsed.characters?.length || 0} diễn viên, ${parsed.environments?.length || 0} bối cảnh${draftCount > 0 ? `, ${draftCount} phân cảnh` : ""}.`,
         characters: Array.isArray(parsed.characters) ? parsed.characters : [],
         environments: Array.isArray(parsed.environments) ? parsed.environments : [],
         sceneDrafts: Array.isArray(parsed.sceneDrafts)
@@ -959,13 +960,14 @@ export const AiDirectorModal: React.FC<AiDirectorModalProps> = ({
     // Check if it's Tab 0 Pre-prod format
     const directResult = tryParseDirectPreProdJson(breakdownInput);
     if (!directResult) {
-      setPreProdError("Nội dung trong khung không chứa các trường hợp lệ của Bước 0 (cần ít nhất 'characters' hoặc 'environments' hoặc 'sceneDrafts').");
+      setPreProdError("Nội dung trong khung không chứa các trường hợp lệ của Bước 0 (cần ít nhất 'characters' hoặc 'environments').");
       return;
     }
 
     setProjectRaccordResult(directResult);
+    const draftCount = directResult.sceneDrafts?.length || 0;
     setPreProdNotice(
-      `✅ Đã nhận diện JSON hợp lệ từ Gemini Web (${directResult.characters?.length || 0} diễn viên, ${directResult.environments?.length || 0} bối cảnh, ${directResult.sceneDrafts?.length || 0} phân cảnh). Nhấn "Áp Dụng Làm Dự Án Mới" bên dưới để hoàn tất!`
+      `✅ Đã nhận diện JSON hợp lệ từ Gemini Web (${directResult.characters?.length || 0} diễn viên, ${directResult.environments?.length || 0} bối cảnh${draftCount > 0 ? `, ${draftCount} phân cảnh` : ""}). Nhấn "Áp Dụng Làm Dự Án Mới" bên dưới để hoàn tất!`
     );
   };
 
@@ -991,8 +993,9 @@ export const AiDirectorModal: React.FC<AiDirectorModalProps> = ({
     if (directResult) {
       setErrorMessage(null);
       setProjectRaccordResult(directResult);
+      const draftCount = directResult.sceneDrafts?.length || 0;
       setPreProdNotice(
-        `✅ Đã nhận diện JSON hợp lệ từ Gemini Web (${directResult.characters?.length || 0} diễn viên, ${directResult.environments?.length || 0} bối cảnh, ${directResult.sceneDrafts?.length || 0} phân cảnh)! Bạn có thể nhấn nút "Áp Dụng Làm Dự Án Mới" bên dưới.`
+        `✅ Đã nhận diện JSON hợp lệ từ Gemini Web (${directResult.characters?.length || 0} diễn viên, ${directResult.environments?.length || 0} bối cảnh${draftCount > 0 ? `, ${draftCount} phân cảnh` : ""})! Bạn có thể nhấn nút "Áp Dụng Làm Dự Án Mới" bên dưới.`
       );
       return;
     }

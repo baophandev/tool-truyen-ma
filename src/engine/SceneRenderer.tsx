@@ -30,6 +30,13 @@ import { StructureRenderer } from "./graphics/Structures";
 import { CharacterRig } from "./graphics/CharacterRig";
 import { DetailRenderer } from "./graphics/Details";
 import { SpaceDividerRenderer } from "./graphics/SpaceDivider";
+import { POVHandLayer } from "./graphics/POVHandLayer";
+import {
+  TableSurfaceLayer,
+  TabletopEdgeHandsLayer,
+  TabletopPropRenderer,
+  TABLETOP_PROP_CATALOG,
+} from "./graphics/TabletopLayer";
 import { soundEngine } from "./AudioSynthesizer";
 import { evaluateActorAtTime } from "./motionUtils";
 import { evaluateCameraAtTime, CAMERA_SHOT_PRESETS } from "./cameraUtils";
@@ -59,11 +66,12 @@ interface SceneRendererProps {
   onUpdateActorTargetPosition?: (actorId: string, targetSlot: SlotId, targetOffsetX: number, targetOffsetY: number) => void;
   onUpdateStructurePosition?: (structIndex: number, slot: GroundSlotId, offsetX: number, offsetY: number) => void;
   onUpdateDetailPosition?: (detailId: string, slot: SlotId, offsetX: number, offsetY: number) => void;
+  onUpdateTabletopPropPosition?: (propId: string, x: number, y: number) => void;
   svgRef?: React.RefObject<SVGSVGElement | null>;
 }
 
 interface DragSession {
-  type: "actor" | "actor_target" | "structure" | "detail";
+  type: "actor" | "actor_target" | "structure" | "detail" | "tabletop_prop";
   id: string; // actorId, detailId, or String(index)
   index?: number;
   entityLabel: string;
@@ -99,9 +107,11 @@ export const SceneRenderer: React.FC<SceneRendererProps> = ({
   onUpdateActorTargetPosition,
   onUpdateStructurePosition,
   onUpdateDetailPosition,
+  onUpdateTabletopPropPosition,
   svgRef: externalSvgRef,
 }) => {
   const { theme, lighting, environment_items = [], actors = [], details = [], dialogue } = script;
+  const perspective = script.perspective || "side_stage";
   const internalSvgRef = useRef<SVGSVGElement | null>(null);
   const activeSvgRef = externalSvgRef || internalSvgRef;
   const worldLayerRef = useRef<SVGGElement | null>(null);
@@ -149,6 +159,16 @@ export const SceneRenderer: React.FC<SceneRendererProps> = ({
       if (!struct) return null;
       const rule = getAllowedSlotsForStructure(struct.asset_id);
       return { ...rule, label: `Công trình: ${STRUCTURE_RULES[struct.asset_id]?.name || struct.asset_id}` };
+    }
+    if (entity.type === "tabletop_prop") {
+      const prop = script.tabletop_config?.props.find((p) => p.id === entity.id);
+      if (!prop) return null;
+      const meta = TABLETOP_PROP_CATALOG.find((m) => m.id === prop.asset_id);
+      return {
+        allowedSlots: [],
+        reason: "Đặt tự do trên toàn bộ bề mặt bàn (X, Y)",
+        label: `Đồ vật trên bàn: ${meta?.name || prop.asset_id}`,
+      };
     }
     const detail = details.find((d) => d.id === entity.id);
     if (!detail) return null;
@@ -358,6 +378,39 @@ export const SceneRenderer: React.FC<SceneRendererProps> = ({
     );
   };
 
+  const handleTabletopPropPointerDown = (e: React.PointerEvent, propId: string) => {
+    e.stopPropagation();
+    const prop = script.tabletop_config?.props.find((p) => p.id === propId);
+    if (!prop) return;
+    if (onSelectEntity) onSelectEntity({ type: "tabletop_prop", id: propId });
+    if (!interactiveDrag) return;
+    try {
+      (e.currentTarget as Element).setPointerCapture(e.pointerId);
+    } catch {
+      // Safe catch
+    }
+    const pt = getSvgCoordinates(e);
+    const meta = TABLETOP_PROP_CATALOG.find((m) => m.id === prop.asset_id);
+    const session: DragSession = {
+      type: "tabletop_prop",
+      id: propId,
+      entityLabel: meta?.name || prop.asset_id,
+      allowedSlots: [],
+      ruleReason: "Đặt tự do trên mặt bàn",
+      initialPointerSvg: pt,
+      initialEntityCoords: { x: prop.x, y: prop.y },
+      currentCoords: { x: prop.x, y: prop.y },
+      candidateSlot: "center",
+      offsetX: 0,
+      offsetY: 0,
+      isSnapped: false,
+      isOverAllowedZone: true,
+      hasMoved: false,
+    };
+    dragSessionRef.current = session;
+    setDragSession(session);
+  };
+
   // Commit drag to parent state ONLY on release and strictly within allowed slots
   const commitDragSession = () => {
     const session = dragSessionRef.current;
@@ -367,6 +420,15 @@ export const SceneRenderer: React.FC<SceneRendererProps> = ({
     setDragSession(null);
 
     if (!session.hasMoved) return;
+
+    if (session.type === "tabletop_prop" && onUpdateTabletopPropPosition) {
+      onUpdateTabletopPropPosition(
+        session.id,
+        Math.round(session.currentCoords.x),
+        Math.round(session.currentCoords.y)
+      );
+      return;
+    }
 
     const finalSlot = session.candidateSlot;
     const useZeroOffset = dragSnapMode === "strict_slot" || !session.isOverAllowedZone;
@@ -429,6 +491,19 @@ export const SceneRenderer: React.FC<SceneRendererProps> = ({
     const dx = currSvg.x - session.initialPointerSvg.x;
     const dy = currSvg.y - session.initialPointerSvg.y;
     const hasMoved = session.hasMoved || Math.hypot(dx, dy) > 4;
+
+    if (session.type === "tabletop_prop") {
+      const nextX = Math.max(100, Math.min(1820, Math.round(session.initialEntityCoords.x + dx)));
+      const nextY = Math.max(100, Math.min(980, Math.round(session.initialEntityCoords.y + dy)));
+      const nextSession: DragSession = {
+        ...session,
+        currentCoords: { x: nextX, y: nextY },
+        hasMoved,
+      };
+      dragSessionRef.current = nextSession;
+      setDragSession(nextSession);
+      return;
+    }
 
     const targetX = Math.max(80, Math.min(1840, session.initialEntityCoords.x + dx));
     let targetY = Math.max(130, Math.min(GROUND_Y + 60, session.initialEntityCoords.y + dy));
@@ -567,6 +642,57 @@ export const SceneRenderer: React.FC<SceneRendererProps> = ({
         {/* COMMON SVG DEFINITIONS */}
         <SvgDefs />
 
+        {perspective === "tabletop_topdown" ? (
+          <g id="layer-tabletop-world" ref={worldLayerRef} transform={cameraState.worldTransform}>
+            <TableSurfaceLayer
+              surface={script.tabletop_config?.surface || "old_wood_table"}
+              ambientLamp={script.tabletop_config?.ambient_lamp !== false}
+            />
+            {[...(script.tabletop_config?.props || [])]
+              .sort((a, b) => (a.zIndex ?? 0) - (b.zIndex ?? 0))
+              .map((prop) => {
+                const isSelected =
+                  effectiveSelection?.type === "tabletop_prop" && effectiveSelection.id === prop.id;
+                const isBeingDragged =
+                  dragSession?.type === "tabletop_prop" && dragSession.id === prop.id;
+                const displayX = isBeingDragged ? dragSession.currentCoords.x : prop.x;
+                const displayY = isBeingDragged ? dragSession.currentCoords.y : prop.y;
+
+                return (
+                  <g
+                    key={`tprop-${prop.id}`}
+                    transform={`translate(${displayX}, ${displayY}) rotate(${prop.rotation || 0})`}
+                    className={`${interactiveDrag ? "cursor-grab active:cursor-grabbing" : "cursor-pointer"}`}
+                    onPointerDown={(e) => handleTabletopPropPointerDown(e, prop.id)}
+                  >
+                    {interactiveDrag && (
+                      <rect x="-110" y="-110" width="220" height="220" fill="transparent" />
+                    )}
+                    {(isSelected || isBeingDragged) && (
+                      <circle
+                        cx="0"
+                        cy="0"
+                        r="86"
+                        fill="none"
+                        stroke="#F59E0B"
+                        strokeWidth="3.5"
+                        strokeDasharray="7,5"
+                        className="anim-pulse-slow"
+                      />
+                    )}
+                    <TabletopPropRenderer
+                      assetId={prop.asset_id}
+                      scale={prop.scale || 1}
+                      label={prop.label}
+                      currentTime={currentTime}
+                    />
+                  </g>
+                );
+              })}
+            <TabletopEdgeHandsLayer edgeHands={script.tabletop_config?.edge_hands || "none"} />
+          </g>
+        ) : (
+          <>
         {/* LAYER 0 (z-index 0): SKY, MOON, CLOUDS, THUNDER (Damped Parallax: 0.15) */}
         <g id="layer-0-sky" transform={cameraState.skyTransform}>
           <SkyLayer
@@ -999,6 +1125,16 @@ export const SceneRenderer: React.FC<SceneRendererProps> = ({
             theme={theme}
           />
         </g>
+          </>
+        )}
+
+        {/* FIRST-PERSON POV FOREGROUND LAYER (Hands + Detailed Held Item) */}
+        {perspective === "pov_handheld" && (
+          <POVHandLayer
+            config={script.pov_config || { held_item: "item_flashlight" }}
+            currentTime={currentTime}
+          />
+        )}
 
         {/* SCREEN-SPACE CINEMATIC VIGNETTE (Tối 4 góc điện ảnh, neo cố định toàn màn hình 1920x1080) */}
         {showVignette && (
@@ -1015,7 +1151,7 @@ export const SceneRenderer: React.FC<SceneRendererProps> = ({
         )}
 
         {/* DEBUG GIZMO OVERLAY: GROUND PLANE & ALLOWED/LOCKED SLOT MARKERS */}
-        {(showGizmo || Boolean(dragSession) || (interactiveDrag && Boolean(activeRuleAllowedSlots))) && (
+        {perspective !== "tabletop_topdown" && (showGizmo || Boolean(dragSession) || (interactiveDrag && Boolean(activeRuleAllowedSlots))) && (
           <g id="debug-gizmo-layer" pointerEvents="all">
             {/* Continuous Ground Runway Glow when Ground Line placement is allowed anywhere */}
             {activeRuleAllowedSlots && supportsContinuousGroundPlacement(activeRuleAllowedSlots) && (

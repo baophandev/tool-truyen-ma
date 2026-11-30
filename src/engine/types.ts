@@ -103,7 +103,9 @@ export type DetailId =
   | "detail_npc_crowd_walking"
   | "detail_fish_splash"
   | "detail_falling_coconut"
-  | "detail_rooster_crowing";
+  | "detail_rooster_crowing"
+  | "detail_wet_footprints"
+  | "detail_water_spinach_garden";
 
 export type CharacterBaseId =
   | "male_adult"
@@ -397,10 +399,82 @@ export interface DirectorCameraConfig {
   keyframes?: CameraKeyframe[];       // Đa góc máy theo mốc thời gian trong cùng 1 phân cảnh (AI hoặc người dùng đạo diễn)
 }
 
+export type ScenePerspective = "side_stage" | "pov_handheld" | "tabletop_topdown";
+
+export type POVHandMode = "right_hand" | "left_hand" | "two_hands";
+
+export type POVSleeveStyle =
+  | "bare_arm"
+  | "tattered_tunic"
+  | "modern_casual"
+  | "doctor_coat"
+  | "ao_dai_ba_ba"
+  | "shrouded_cloak";
+
+export type POVHandMotion =
+  | "steady"
+  | "breathing_sway"
+  | "nervous_tremor"
+  | "raising_up";
+
+export interface POVConfig {
+  hand_mode?: POVHandMode;
+  held_item: HeldItemId;
+  sleeve_style?: POVSleeveStyle;
+  hand_motion?: POVHandMotion;
+  note_text?: string;
+  aim_x?: number;
+  aim_y?: number;
+  show_flashlight_beam?: boolean;
+}
+
+export type TabletopSurfaceId =
+  | "old_wood_table"
+  | "tattered_cloth_table"
+  | "bamboo_mat"
+  | "hospital_metal_tray"
+  | "stone_altar";
+
+export type TabletopPropId =
+  | "prop_mysterious_note"
+  | "prop_open_book"
+  | "prop_old_photo"
+  | "prop_candle_melted"
+  | "prop_incense_bowl"
+  | "prop_oil_lamp"
+  | "prop_smartphone"
+  | "prop_blood_knife"
+  | "prop_yellow_talisman"
+  | "prop_porcelain_bowl"
+  | "prop_vintage_radio"
+  | "prop_matchbox"
+  | "prop_blood_stain"
+  | "prop_betel_tray"
+  | "prop_hand_resting";
+
+export interface TabletopPropConfig {
+  id: string;
+  asset_id: TabletopPropId;
+  x: number;
+  y: number;
+  rotation?: number;
+  scale?: number;
+  label?: string;
+  zIndex?: number;
+}
+
+export interface TabletopConfig {
+  surface: TabletopSurfaceId;
+  props: TabletopPropConfig[];
+  ambient_lamp?: boolean;
+  edge_hands?: "none" | "left_resting" | "right_resting" | "both_resting";
+}
+
 export interface DirectorSceneScript {
   scene_id: string;
   title?: string;
   duration_sec?: number;
+  perspective?: ScenePerspective; // Mặc định "side_stage" (cảnh nhìn ngang); hỗ trợ "pov_handheld" & "tabletop_topdown"
   theme: ThemeId;
   weather?: WeatherEffectId; // Hiệu ứng thời tiết cấp phân cảnh (none, heavy_rain, storm_thunder, haunted_mist...)
   lighting: DirectorLightingConfig;
@@ -409,6 +483,8 @@ export interface DirectorSceneScript {
   actors: ActorConfig[];
   details?: DetailItemConfig[];
   space_divider?: SpaceDividerConfig | boolean | GroundSlotId; // Cột / Vách ngăn kiến trúc chia 2 không gian độc lập
+  pov_config?: POVConfig;
+  tabletop_config?: TabletopConfig;
   dialogue?: string;
   subtitle_style?: SubtitleStyleId;
   subtitle_anim?: SubtitleAnimId;
@@ -488,4 +564,5 @@ export type SelectedEntity =
   | { type: "actor"; id: string }
   | { type: "structure"; index: number }
   | { type: "detail"; id: string }
+  | { type: "tabletop_prop"; id: string }
   | null;

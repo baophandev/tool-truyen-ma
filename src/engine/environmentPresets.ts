@@ -650,6 +650,390 @@ export const DEFAULT_NAMED_ENVIRONMENTS: NamedEnvironmentPreset[] = [
       },
     ],
   },
+  {
+    id: "env_trong_nha_la_ba_ngoai",
+    name: "Bên Trong Căn Nhà Lá Bà Ngoại",
+    description: "Gian nhà lá lợp ngói máng cũ miền Tây với vách nứa, hai giường tre kê đối diện, cửa sổ gỗ nhìn ra mé kênh, bàn gỗ nhỏ đặt đèn dầu, hộp quẹt, đài radio và cánh cửa gỗ cài then ngang có khe hở sát nền đất.",
+    theme: "thatched_house_interior",
+    lighting: {
+      sky_preset: "dim_indoor_night",
+      fog_density: 0.45,
+      thunder_flash: false,
+    },
+    environment_items: [
+      {
+        asset_id: "structure_bamboo_bed_net",
+        slot: "far_left",
+        scale: 0.95,
+      },
+      {
+        asset_id: "structure_wooden_window",
+        slot: "mid_left",
+        offsetX: -40,
+        scale: 1.0,
+      },
+      {
+        asset_id: "structure_small_wooden_table",
+        slot: "center",
+        scale: 1.0,
+      },
+      {
+        asset_id: "structure_wooden_latch_door",
+        slot: "far_right",
+        scale: 1.0,
+      },
+    ],
+    details: [
+      {
+        id: "det_oil_lamp_table",
+        asset_id: "detail_oil_lamp",
+        slot: "center",
+        offsetX: -25,
+        offsetY: -75,
+        scale: 0.95,
+      },
+      {
+        id: "det_radio_table",
+        asset_id: "detail_vintage_radio",
+        slot: "center",
+        offsetX: 30,
+        offsetY: -75,
+        scale: 0.85,
+      },
+      {
+        id: "det_matchbox_table",
+        asset_id: "detail_matchbox",
+        slot: "center",
+        offsetX: 0,
+        offsetY: -75,
+        scale: 0.8,
+      },
+      {
+        id: "det_mud_puddle_door",
+        asset_id: "detail_muddy_water_puddle",
+        slot: "far_right",
+        offsetX: -20,
+        offsetY: 0,
+        scale: 1.0,
+      },
+      {
+        id: "det_water_droplets_window",
+        asset_id: "detail_water_droplets",
+        slot: "mid_left",
+        offsetX: -40,
+        offsetY: -130,
+        scale: 1.0,
+      },
+    ],
+  },
+  {
+    id: "env_ngoai_san_va_me_kenh",
+    name: "Ngoài Sân Nhà Lá, Vườn Dừa Chuối & Mé Kênh Cầu Khỉ",
+    description: "Khung cảnh bên ngoài căn nhà lá lợp ngói máng cũ dựng sát mé kênh miền Tây, phía sau là vườn dừa và bụi chuối um tùm, phía trước là con đường đất nhỏ dẫn ra cầu khỉ bắc ngang dòng nước tối.",
+    theme: "cursed_swamp",
+    lighting: {
+      sky_preset: "foggy_night",
+      fog_density: 0.65,
+      thunder_flash: false,
+    },
+    environment_items: [
+      {
+        asset_id: "structure_coconut_banana_grove",
+        slot: "far_left",
+        scale: 1.0,
+      },
+      {
+        asset_id: "structure_thatched_tile_house",
+        slot: "mid_left",
+        scale: 1.0,
+      },
+      {
+        asset_id: "structure_monkey_bridge",
+        slot: "mid_right",
+        offsetX: 30,
+        scale: 1.0,
+      },
+    ],
+    details: [
+      {
+        id: "det_fish_splash_canal",
+        asset_id: "detail_fish_splash",
+        slot: "far_right",
+        offsetX: -30,
+        scale: 1.0,
+      },
+      {
+        id: "det_falling_coconut_yard",
+        asset_id: "detail_falling_coconut",
+        slot: "far_left",
+        offsetX: 70,
+        scale: 1.0,
+      },
+      {
+        id: "det_wet_footprints_yard",
+        asset_id: "detail_wet_footprints",
+        slot: "center",
+        scale: 1.0,
+      },
+      {
+        id: "det_rooster_dawn",
+        asset_id: "detail_rooster_crowing",
+        slot: "air_right",
+        offsetY: 110,
+        scale: 0.8,
+      },
+    ],
+  },
+  {
+    id: "env_nha_nguoi_benh_dau_xom",
+    name: "Nhà Người Bệnh Nặng Ở Đầu Xóm (Cách 200m)",
+    description: "Không gian song song cách nhà ngoại hai trăm mét ở đầu xóm vào đêm thứ chín, nơi bà ngoại thật đang ngồi bên giường chăm sóc một người bà con bệnh nặng.",
+    theme: "thatched_house_interior",
+    lighting: {
+      sky_preset: "dim_indoor_night",
+      fog_density: 0.35,
+      thunder_flash: false,
+    },
+    environment_items: [
+      {
+        asset_id: "structure_bamboo_bed_net",
+        slot: "center",
+        scale: 1.0,
+      },
+      {
+        asset_id: "structure_wooden_chair",
+        slot: "mid_right",
+        facing: "left",
+        scale: 1.0,
+      },
+      {
+        asset_id: "structure_small_wooden_table",
+        slot: "mid_left",
+        scale: 0.9,
+      },
+    ],
+    details: [
+      {
+        id: "det_lamp_sick_room",
+        asset_id: "detail_oil_lamp",
+        slot: "mid_left",
+        offsetY: -75,
+        scale: 0.95,
+      },
+    ],
+  },
+  {
+    id: "env_hoi_tuong_kenh_mua_nuoc_noi",
+    name: "Con Kênh Mùa Nước Nổi & Cầu Khỉ (Hồi Tưởng 40 Năm Trước)",
+    description: "Cảnh hồi tưởng chiều tối mùa nước nổi mênh mông 40 năm trước: chiếc xuồng ba lá chở bông súng, bông điên điển của Hai Lụa bơi về gần cầu khỉ nơi thằng Tí trượt chân rơi xuống dòng nước xiết và bụi lục bình.",
+    theme: "cursed_swamp",
+    lighting: {
+      sky_preset: "golden_sunset",
+      fog_density: 0.55,
+      thunder_flash: false,
+    },
+    environment_items: [
+      {
+        asset_id: "structure_wooden_sampan",
+        slot: "mid_left",
+        scale: 1.0,
+      },
+      {
+        asset_id: "structure_monkey_bridge",
+        slot: "mid_right",
+        scale: 1.0,
+      },
+      {
+        asset_id: "structure_coconut_banana_grove",
+        slot: "far_right",
+        scale: 1.0,
+      },
+    ],
+    details: [
+      {
+        id: "det_hyacinth_flashback",
+        asset_id: "detail_water_hyacinth",
+        slot: "center",
+        scale: 1.1,
+      },
+      {
+        id: "det_sandals_besau",
+        asset_id: "detail_child_sandals",
+        slot: "mid_right",
+        offsetX: -60,
+        scale: 1.0,
+      },
+      {
+        id: "det_villagers_flashback",
+        asset_id: "detail_npc_crowd_group",
+        slot: "far_left",
+        scale: 0.95,
+      },
+    ],
+  },
+  {
+    id: "env_vuon_rau_va_cho_nho_dau_xom",
+    name: "Vườn Rau Muống & Chợ Nhỏ Đầu Xóm Ban Ngày",
+    description: "Không gian sinh hoạt ban ngày yên bình khi Minh theo bà ra vườn hái rau muống và phụ bà gánh hàng ra cái chợ nhỏ đầu xóm bán.",
+    theme: "abandoned_village",
+    lighting: {
+      sky_preset: "clear_day",
+      fog_density: 0.05,
+      thunder_flash: false,
+    },
+    environment_items: [
+      {
+        asset_id: "structure_coconut_banana_grove",
+        slot: "far_left",
+        scale: 1.0,
+      },
+      {
+        asset_id: "market_stall_tent",
+        slot: "center",
+        scale: 1.0,
+      },
+    ],
+    details: [
+      {
+        id: "det_water_spinach_patch",
+        asset_id: "detail_water_spinach_garden",
+        slot: "mid_left",
+        scale: 1.0,
+      },
+      {
+        id: "det_market_crowd",
+        asset_id: "detail_npc_crowd_walking",
+        slot: "mid_right",
+        scale: 0.95,
+      },
+    ],
+  },
+  {
+    id: "env_nen_dat_hoang_cuoi_xom",
+    name: "Nền Đất Hoang Cuối Xóm (Nơi Nhà Hai Lụa Từng Ở)",
+    description: "Phế tích nền đất hoang um tùm cỏ dại cách nhà bà ngoại 200m ở cuối xóm, nơi bà ngoại đặt nải chuối, cây nhang và bộ đồ chơi đất nung xuống khấn vái cầu siêu.",
+    theme: "abandoned_village",
+    lighting: {
+      sky_preset: "golden_sunset",
+      fog_density: 0.35,
+      thunder_flash: false,
+    },
+    environment_items: [
+      {
+        asset_id: "structure_overgrown_ruins",
+        slot: "center",
+        scale: 1.05,
+      },
+      {
+        asset_id: "structure_coconut_banana_grove",
+        slot: "far_right",
+        scale: 1.0,
+      },
+    ],
+    details: [
+      {
+        id: "det_offering_tray_ruins",
+        asset_id: "detail_offering_tray_toys",
+        slot: "mid_left",
+        offsetX: 40,
+        scale: 1.0,
+      },
+      {
+        id: "det_hyacinth_ruins",
+        asset_id: "detail_water_hyacinth",
+        slot: "far_left",
+        scale: 1.0,
+      },
+    ],
+  },
+  {
+    id: "env_ben_xe_do_dau_cau_khi",
+    name: "Đầu Cầu Khỉ & Bến Xe Đò Về Thành Phố",
+    description: "Con đường đất ven đồng chiều dẫn ra đầu cầu khỉ nơi xe đò đón Minh về thành phố; bà ngoại đứng vẫy tay tiễn và bóng cô Hai Lụa áo bà ba trắng đứng lặng lẽ bên mé kênh.",
+    theme: "abandoned_village",
+    lighting: {
+      sky_preset: "golden_sunset",
+      fog_density: 0.3,
+      thunder_flash: false,
+    },
+    environment_items: [
+      {
+        asset_id: "structure_rural_passenger_bus",
+        slot: "far_left",
+        offsetX: 30,
+        scale: 1.0,
+      },
+      {
+        asset_id: "structure_monkey_bridge",
+        slot: "center",
+        scale: 1.0,
+      },
+      {
+        asset_id: "structure_coconut_banana_grove",
+        slot: "far_right",
+        scale: 1.0,
+      },
+    ],
+    details: [
+      {
+        id: "det_hyacinth_bus_stop",
+        asset_id: "detail_water_hyacinth",
+        slot: "mid_right",
+        scale: 1.0,
+      },
+    ],
+  },
+  {
+    id: "env_dam_tang_ba_ngoai",
+    name: "Gian Nhà Đám Tang Bà Ngoại (Một Năm Sau)",
+    description: "Không gian đám tang bà ngoại vào lúc 2 giờ sáng một năm sau: cỗ quan tài gỗ đặt trang nghiêm giữa nhà với ngọn đèn dầu lay động và bàn thờ nghi ngút khói hương.",
+    theme: "thatched_house_interior",
+    lighting: {
+      sky_preset: "dim_indoor_night",
+      fog_density: 0.4,
+      thunder_flash: false,
+    },
+    environment_items: [
+      {
+        asset_id: "structure_wooden_coffin",
+        slot: "center",
+        scale: 1.0,
+      },
+      {
+        asset_id: "structure_ancestor_altar",
+        slot: "far_left",
+        scale: 0.95,
+      },
+      {
+        asset_id: "structure_wooden_chair",
+        slot: "mid_right",
+        facing: "left",
+        scale: 1.0,
+      },
+    ],
+    details: [
+      {
+        id: "det_coffin_oil_lamp",
+        asset_id: "detail_oil_lamp",
+        slot: "center",
+        offsetX: -115,
+        scale: 1.0,
+      },
+      {
+        id: "det_coffin_incense",
+        asset_id: "detail_incense_bowl",
+        slot: "center",
+        offsetX: 115,
+        scale: 1.0,
+      },
+      {
+        id: "det_mourner_silhouette",
+        asset_id: "detail_npc_silhouette_standing",
+        slot: "far_right",
+        scale: 0.95,
+      },
+    ],
+  },
 ];
 
 export const STORAGE_KEY_ISOLATED = "limbo_project_isolated";

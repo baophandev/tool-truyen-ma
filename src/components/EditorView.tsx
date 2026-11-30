@@ -33,12 +33,29 @@ import type {
   CameraTransitionType,
   SpaceDividerConfig,
   SpaceDividerStyle,
+  ScenePerspective,
+  POVConfig,
+  POVHandMode,
+  POVSleeveStyle,
+  POVHandMotion,
+  TabletopConfig,
+  TabletopSurfaceId,
+  TabletopPropId,
+  TabletopPropConfig,
 } from "../engine/types";
 import { CAMERA_SHOT_PRESETS } from "../engine/cameraUtils";
 import { generateTimedSubtitleCues } from "../engine/subtitleUtils";
 import { SceneRenderer, type DragSnapMode } from "../engine/SceneRenderer";
 import { ALL_SLOTS, GROUND_Y } from "../engine/constants";
 import { HELD_ITEM_CATALOG } from "../engine/graphics/HandheldItems";
+import {
+  POV_SLEEVE_CATALOG,
+  POV_HAND_MOTION_CATALOG,
+} from "../engine/graphics/POVHandLayer";
+import {
+  TABLETOP_SURFACE_CATALOG,
+  TABLETOP_PROP_CATALOG,
+} from "../engine/graphics/TabletopLayer";
 import {
   SHOULDER_ITEM_CATALOG,
   HEAD_ITEM_CATALOG,
@@ -952,6 +969,22 @@ export const EditorView: React.FC<EditorViewProps> = ({
           onUpdateDetailPosition={(detailId, slot, offsetX, offsetY) => {
             updateDetail(detailId, { slot, offsetX, offsetY });
             selectEntityUnified({ type: "detail", id: detailId });
+          }}
+          onUpdateTabletopPropPosition={(propId, x, y) => {
+            const curTbl: TabletopConfig = scene.tabletop_config || {
+              surface: "old_wood_table",
+              props: [],
+              ambient_lamp: true,
+              edge_hands: "none",
+            };
+            onChangeScene({
+              ...scene,
+              tabletop_config: {
+                ...curTbl,
+                props: curTbl.props.map((p) => (p.id === propId ? { ...p, x, y } : p)),
+              },
+            });
+            selectEntityUnified({ type: "tabletop_prop", id: propId });
           }}
         />
 
@@ -3170,6 +3203,345 @@ export const EditorView: React.FC<EditorViewProps> = ({
                   <span>Về Toàn Cảnh Mặc Định</span>
                 </button>
               )}
+            </div>
+
+            {/* Section 0: Scene Perspective Mode (Side Stage vs POV Handheld vs Tabletop Top-down) */}
+            <div className="bg-neutral-900/70 border border-neutral-800 rounded-xl p-3.5 flex flex-col gap-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <label className="text-xs font-bold text-amber-300">
+                  0. Góc Nhìn Sân Khấu (Perspective Mode):
+                </label>
+                <span className="text-[11px] text-neutral-400">
+                  Chuyển đổi giữa cảnh toàn nhìn ngang, góc nhìn thứ nhất cầm đồ, hoặc cảnh quay mặt bàn
+                </span>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                {(
+                  [
+                    {
+                      id: "side_stage" as ScenePerspective,
+                      title: "Cảnh Nhìn Ngang (Side Stage)",
+                      desc: "Mặc định: Toàn cảnh / Trung cảnh / Cận cảnh sân khấu 2D",
+                    },
+                    {
+                      id: "pov_handheld" as ScenePerspective,
+                      title: "Góc Nhìn Thứ Nhất (POV)",
+                      desc: "Nhìn từ mắt nhân vật xuống tay đang cầm đèn pin, thư, điện thoại, bùa...",
+                    },
+                    {
+                      id: "tabletop_topdown" as ScenePerspective,
+                      title: "Cảnh Mặt Bàn (Top-down)",
+                      desc: "Quay từ trên xuống mặt bàn gỗ, chiếu cói với thư, nến, dao, ảnh cũ...",
+                    },
+                  ] as const
+                ).map((mode) => {
+                  const currentPersp = scene.perspective || "side_stage";
+                  const isActive = currentPersp === mode.id;
+                  return (
+                    <button
+                      key={mode.id}
+                      type="button"
+                      onClick={() => {
+                        if (mode.id === "pov_handheld") {
+                          onChangeScene({
+                            ...scene,
+                            perspective: "pov_handheld",
+                            pov_config: scene.pov_config || {
+                              hand_mode: "right_hand",
+                              held_item: "item_flashlight",
+                              sleeve_style: "modern_casual",
+                              hand_motion: "breathing_sway",
+                              show_flashlight_beam: true,
+                            },
+                          });
+                        } else if (mode.id === "tabletop_topdown") {
+                          onChangeScene({
+                            ...scene,
+                            perspective: "tabletop_topdown",
+                            tabletop_config: scene.tabletop_config || {
+                              surface: "old_wood_table",
+                              ambient_lamp: true,
+                              edge_hands: "both_resting",
+                              props: [
+                                {
+                                  id: `tprop_${Date.now()}`,
+                                  asset_id: "prop_mysterious_note",
+                                  x: 960,
+                                  y: 540,
+                                  rotation: -4,
+                                  scale: 1.15,
+                                },
+                                {
+                                  id: `tprop_${Date.now() + 1}`,
+                                  asset_id: "prop_candle_melted",
+                                  x: 1320,
+                                  y: 360,
+                                  rotation: 0,
+                                  scale: 1,
+                                },
+                              ],
+                            },
+                          });
+                        } else {
+                          onChangeScene({ ...scene, perspective: "side_stage" });
+                        }
+                      }}
+                      className={`text-left p-2.5 rounded-lg border transition-all ${
+                        isActive
+                          ? "bg-amber-950/50 border-amber-500/80 text-amber-100 shadow-md"
+                          : "bg-neutral-950/70 border-neutral-800 text-neutral-300 hover:border-neutral-700"
+                      }`}
+                    >
+                      <div className="text-xs font-bold">{mode.title}</div>
+                      <div className="text-[10px] text-neutral-400 mt-0.5 leading-snug">{mode.desc}</div>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Sub-panel: POV Handheld Config */}
+              {(scene.perspective || "side_stage") === "pov_handheld" && (() => {
+                const pov: POVConfig = scene.pov_config || {
+                  hand_mode: "right_hand",
+                  held_item: "item_flashlight",
+                  sleeve_style: "modern_casual",
+                  hand_motion: "breathing_sway",
+                  show_flashlight_beam: true,
+                };
+                const updatePov = (patch: Partial<POVConfig>) =>
+                  onChangeScene({ ...scene, pov_config: { ...pov, ...patch } });
+                return (
+                  <div className="mt-1 pt-3 border-t border-neutral-800 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+                    <div>
+                      <label className="block text-[11px] text-neutral-400 mb-1">Dáng Tay POV</label>
+                      <select
+                        value={pov.hand_mode || "right_hand"}
+                        onChange={(e) => updatePov({ hand_mode: e.target.value as POVHandMode })}
+                        className="w-full bg-neutral-950 border border-neutral-700 rounded-lg px-2.5 py-1.5 text-neutral-100"
+                      >
+                        <option value="right_hand">Tay Phải (1 tay)</option>
+                        <option value="left_hand">Tay Trái (1 tay)</option>
+                        <option value="two_hands">Hai Tay (Đọc thư / Sách)</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-[11px] text-neutral-400 mb-1">Vật Đang Cầm</label>
+                      <select
+                        value={pov.held_item || "item_flashlight"}
+                        onChange={(e) => updatePov({ held_item: e.target.value as HeldItemId })}
+                        className="w-full bg-neutral-950 border border-neutral-700 rounded-lg px-2.5 py-1.5 text-neutral-100"
+                      >
+                        {HELD_ITEM_CATALOG.map((item) => (
+                          <option key={item.id} value={item.id}>
+                            {item.name}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-[11px] text-neutral-400 mb-1">Kiểu Tay Áo</label>
+                      <select
+                        value={pov.sleeve_style || "modern_casual"}
+                        onChange={(e) => updatePov({ sleeve_style: e.target.value as POVSleeveStyle })}
+                        className="w-full bg-neutral-950 border border-neutral-700 rounded-lg px-2.5 py-1.5 text-neutral-100"
+                      >
+                        {POV_SLEEVE_CATALOG.map((s) => (
+                          <option key={s.id} value={s.id}>
+                            {s.name}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-[11px] text-neutral-400 mb-1">Chuyển Động Tay</label>
+                      <select
+                        value={pov.hand_motion || "breathing_sway"}
+                        onChange={(e) => updatePov({ hand_motion: e.target.value as POVHandMotion })}
+                        className="w-full bg-neutral-950 border border-neutral-700 rounded-lg px-2.5 py-1.5 text-neutral-100"
+                      >
+                        {POV_HAND_MOTION_CATALOG.map((m) => (
+                          <option key={m.id} value={m.id}>
+                            {m.name}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <div className="sm:col-span-2">
+                      <label className="block text-[11px] text-neutral-400 mb-1">
+                        Chữ trên giấy / màn hình điện thoại (tuỳ chọn)
+                      </label>
+                      <input
+                        type="text"
+                        value={pov.note_text || ""}
+                        onChange={(e) => updatePov({ note_text: e.target.value })}
+                        placeholder="VD: ĐỪNG MỞ CỬA..."
+                        className="w-full bg-neutral-950 border border-neutral-700 rounded-lg px-2.5 py-1.5 text-neutral-100"
+                      />
+                    </div>
+                    <div className="flex items-end pb-1">
+                      <label className="flex items-center gap-2 cursor-pointer text-neutral-200">
+                        <input
+                          type="checkbox"
+                          checked={pov.show_flashlight_beam !== false}
+                          onChange={(e) => updatePov({ show_flashlight_beam: e.target.checked })}
+                          className="accent-amber-500"
+                        />
+                        <span>Hiện quầng/tia sáng đèn</span>
+                      </label>
+                    </div>
+                  </div>
+                );
+              })()}
+
+              {/* Sub-panel: Tabletop Top-down Config */}
+              {(scene.perspective || "side_stage") === "tabletop_topdown" && (() => {
+                const tbl: TabletopConfig = scene.tabletop_config || {
+                  surface: "old_wood_table",
+                  props: [],
+                  ambient_lamp: true,
+                  edge_hands: "none",
+                };
+                const updateTbl = (patch: Partial<TabletopConfig>) =>
+                  onChangeScene({ ...scene, tabletop_config: { ...tbl, ...patch } });
+                const addProp = (assetId: TabletopPropId) => {
+                  const newProp: TabletopPropConfig = {
+                    id: `tprop_${Date.now().toString().slice(-6)}`,
+                    asset_id: assetId,
+                    x: 960 + Math.round((Math.random() - 0.5) * 320),
+                    y: 520 + Math.round((Math.random() - 0.5) * 220),
+                    rotation: 0,
+                    scale: 1,
+                  };
+                  updateTbl({ props: [...tbl.props, newProp] });
+                };
+                const updateProp = (id: string, patch: Partial<TabletopPropConfig>) => {
+                  updateTbl({
+                    props: tbl.props.map((p) => (p.id === id ? { ...p, ...patch } : p)),
+                  });
+                };
+                const removeProp = (id: string) => {
+                  updateTbl({ props: tbl.props.filter((p) => p.id !== id) });
+                };
+
+                return (
+                  <div className="mt-1 pt-3 border-t border-neutral-800 flex flex-col gap-3 text-xs">
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                      <div>
+                        <label className="block text-[11px] text-neutral-400 mb-1">Bề Mặt Bàn</label>
+                        <select
+                          value={tbl.surface}
+                          onChange={(e) => updateTbl({ surface: e.target.value as TabletopSurfaceId })}
+                          className="w-full bg-neutral-950 border border-neutral-700 rounded-lg px-2.5 py-1.5 text-neutral-100"
+                        >
+                          {TABLETOP_SURFACE_CATALOG.map((s) => (
+                            <option key={s.id} value={s.id}>
+                              {s.name}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                      <div>
+                        <label className="block text-[11px] text-neutral-400 mb-1">Tay Đặt Mép Bàn (POV)</label>
+                        <select
+                          value={tbl.edge_hands || "none"}
+                          onChange={(e) =>
+                            updateTbl({
+                              edge_hands: e.target.value as TabletopConfig["edge_hands"],
+                            })
+                          }
+                          className="w-full bg-neutral-950 border border-neutral-700 rounded-lg px-2.5 py-1.5 text-neutral-100"
+                        >
+                          <option value="none">Không hiện tay</option>
+                          <option value="both_resting">Hai tay đặt mép bàn</option>
+                          <option value="left_resting">Tay trái đặt mép bàn</option>
+                          <option value="right_resting">Tay phải đặt mép bàn</option>
+                        </select>
+                      </div>
+                      <div className="flex items-end pb-1">
+                        <label className="flex items-center gap-2 cursor-pointer text-neutral-200">
+                          <input
+                            type="checkbox"
+                            checked={tbl.ambient_lamp !== false}
+                            onChange={(e) => updateTbl({ ambient_lamp: e.target.checked })}
+                            className="accent-amber-500"
+                          />
+                          <span>Quầng sáng đèn ấm giữa bàn</span>
+                        </label>
+                      </div>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="text-[11px] text-neutral-400">Thêm đồ lên bàn (kéo thả trực tiếp trên màn hình):</span>
+                      <select
+                        defaultValue=""
+                        onChange={(e) => {
+                          if (e.target.value) {
+                            addProp(e.target.value as TabletopPropId);
+                            e.target.value = "";
+                          }
+                        }}
+                        className="bg-neutral-950 border border-amber-700/60 rounded-lg px-2.5 py-1 text-amber-200"
+                      >
+                        <option value="" disabled>
+                          + Chọn đạo cụ mặt bàn...
+                        </option>
+                        {TABLETOP_PROP_CATALOG.map((p) => (
+                          <option key={p.id} value={p.id}>
+                            {p.name}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+
+                    {tbl.props.length > 0 && (
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                        {tbl.props.map((p) => {
+                          const meta = TABLETOP_PROP_CATALOG.find((m) => m.id === p.asset_id);
+                          return (
+                            <div
+                              key={p.id}
+                              className="flex flex-wrap items-center justify-between gap-2 bg-neutral-950/80 border border-neutral-800 rounded-lg p-2"
+                            >
+                              <span className="font-semibold text-amber-200 text-[11px]">
+                                {meta?.name || p.asset_id}
+                              </span>
+                              <div className="flex items-center gap-1.5">
+                                <label className="text-[10px] text-neutral-400">Xoay:</label>
+                                <input
+                                  type="number"
+                                  value={p.rotation || 0}
+                                  min={-180}
+                                  max={180}
+                                  onChange={(e) => updateProp(p.id, { rotation: Number(e.target.value) || 0 })}
+                                  className="w-14 bg-neutral-900 border border-neutral-700 rounded px-1.5 py-0.5 text-[11px]"
+                                />
+                                <label className="text-[10px] text-neutral-400">Cỡ:</label>
+                                <input
+                                  type="number"
+                                  step="0.1"
+                                  min="0.5"
+                                  max="2.5"
+                                  value={p.scale ?? 1}
+                                  onChange={(e) => updateProp(p.id, { scale: Number(e.target.value) || 1 })}
+                                  className="w-12 bg-neutral-900 border border-neutral-700 rounded px-1.5 py-0.5 text-[11px]"
+                                />
+                                <button
+                                  type="button"
+                                  onClick={() => removeProp(p.id)}
+                                  className="text-red-400 hover:text-red-300 px-1.5 py-0.5 text-[11px]"
+                                  title="Xóa đạo cụ"
+                                >
+                                  ✕
+                                </button>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                );
+              })()}
             </div>
 
             {/* Section 1: Shot Size Presets */}

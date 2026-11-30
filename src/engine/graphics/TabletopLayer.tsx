@@ -1,0 +1,399 @@
+import React from "react";
+import type {
+  TabletopConfig,
+  TabletopPropId,
+  TabletopSurfaceId,
+} from "../types";
+import { CANVAS_WIDTH, CANVAS_HEIGHT, COLOR_PALETTE } from "../constants";
+
+export interface TabletopSurfaceMeta {
+  id: TabletopSurfaceId;
+  name: string;
+  desc: string;
+}
+
+export const TABLETOP_SURFACE_CATALOG: TabletopSurfaceMeta[] = [
+  { id: "old_wood_table", name: "Mặt bàn gỗ cũ nứt nẻ", desc: "Bàn gỗ nhà lá/quán ăn tối màu, hằn vết xước" },
+  { id: "tattered_cloth_table", name: "Bàn phủ khăn vải rách", desc: "Khăn trải bàn ố màu vương vết bẩn nhà hàng" },
+  { id: "bamboo_mat", name: "Chiếu cói / Phản tre", desc: "Chiếu cói nông thôn Nam Bộ nhìn từ trên xuống" },
+  { id: "hospital_metal_tray", name: "Bàn inox bệnh viện", desc: "Mặt kim loại lạnh lẽo phản quang ánh đèn tuýp" },
+  { id: "stone_altar", name: "Bàn đá / Bệ thờ rêu phong", desc: "Phiến đá cổ khắc chữ mờ, bám rêu ẩm ướt" },
+];
+
+export interface TabletopPropMeta {
+  id: TabletopPropId;
+  name: string;
+  desc: string;
+}
+
+export const TABLETOP_PROP_CATALOG: TabletopPropMeta[] = [
+  { id: "prop_mysterious_note", name: "Lá thư / Mẩu giấy cũ", desc: "Tờ giấy ố vàng viết chữ đỏ bí ẩn" },
+  { id: "prop_open_book", name: "Cuốn sổ / Nhật ký mở", desc: "Cuốn sổ cũ mở trang giữa nằm trên bàn" },
+  { id: "prop_old_photo", name: "Tấm ảnh cũ nứt kính", desc: "Bức ảnh chân dung đen trắng bị xước mặt" },
+  { id: "prop_candle_melted", name: "Nến sáp chảy (Top-down)", desc: "Đĩa nến chảy sáp tỏa ánh sáng lập lòe" },
+  { id: "prop_incense_bowl", name: "Bát nhang trên bàn", desc: "Bát hương gốm với chân nhang đỏ và khói mỏng" },
+  { id: "prop_oil_lamp", name: "Đèn dầu đặt bàn", desc: "Đèn dầu hột vịt chiếu quầng sáng vàng ấm" },
+  { id: "prop_smartphone", name: "Điện thoại trên bàn", desc: "Màn hình smartphone sáng xanh báo tin nhắn lạ" },
+  { id: "prop_blood_knife", name: "Con dao vương máu", desc: "Lưỡi dao sắc lạnh đặt chéo trên bàn" },
+  { id: "prop_yellow_talisman", name: "Lá bùa vàng", desc: "Bùa chú chu sa đặt phẳng trên mặt bàn" },
+  { id: "prop_porcelain_bowl", name: "Chén cơm / Chén cháo", desc: "Chén sứ sứt mẻ nhìn từ trên xuống" },
+  { id: "prop_vintage_radio", name: "Đài radio cổ", desc: "Chiếc radio cũ bám bụi đặt góc bàn" },
+  { id: "prop_matchbox", name: "Bao diêm & que diêm", desc: "Bao diêm gỗ và vài que diêm cháy dở" },
+  { id: "prop_blood_stain", name: "Vết máu loang / Dấu tay", desc: "Vết máu thẫm loang lổ trên mặt bàn" },
+  { id: "prop_betel_tray", name: "Đĩa trầu cau", desc: "Đĩa sứ đựng lá trầu, quả cau và bình vôi" },
+  { id: "prop_hand_resting", name: "Bàn tay đặt trên bàn", desc: "Bàn tay gân guốc úp hoặc ngửa trên mặt bàn" },
+];
+
+export const TableSurfaceLayer: React.FC<{
+  surface: TabletopSurfaceId;
+  ambientLamp?: boolean;
+}> = ({ surface, ambientLamp = true }) => {
+  return (
+    <g id="layer-tabletop-surface">
+      {surface === "old_wood_table" && (
+        <>
+          <rect x="0" y="0" width={CANVAS_WIDTH} height={CANVAS_HEIGHT} fill="#1B130E" />
+          {/* Wood planks */}
+          {[0, 180, 360, 540, 720, 900].map((y, idx) => (
+            <g key={idx}>
+              <rect
+                x="0"
+                y={y}
+                width={CANVAS_WIDTH}
+                height="178"
+                fill={idx % 2 === 0 ? "#201610" : "#18100C"}
+                stroke="#0B0705"
+                strokeWidth="4"
+              />
+              <path
+                d={`M ${120 + idx * 90} ${y + 50} Q ${560 + idx * 40} ${y + 30}, ${1120} ${y + 65} T 1860 ${y + 48}`}
+                fill="none"
+                stroke="#120B08"
+                strokeWidth="3"
+                opacity="0.65"
+              />
+              <path
+                d={`M 60 ${y + 125} Q 680 ${y + 145}, 1350 ${y + 115}`}
+                fill="none"
+                stroke="#2D2018"
+                strokeWidth="2"
+                opacity="0.45"
+              />
+            </g>
+          ))}
+        </>
+      )}
+
+      {surface === "tattered_cloth_table" && (
+        <>
+          <rect x="0" y="0" width={CANVAS_WIDTH} height={CANVAS_HEIGHT} fill="#161414" />
+          <rect x="90" y="70" width="1740" height="940" rx="18" fill="#292321" stroke="#0C0A0A" strokeWidth="6" />
+          {/* Checkered / woven faint pattern */}
+          {Array.from({ length: 10 }).map((_, i) => (
+            <line
+              key={`v-${i}`}
+              x1={180 + i * 170}
+              y1="70"
+              x2={180 + i * 170}
+              y2="1010"
+              stroke="#1C1817"
+              strokeWidth="2"
+              opacity="0.45"
+            />
+          ))}
+          <ellipse cx="1280" cy="410" rx="190" ry="120" fill="#450A0A" opacity="0.22" />
+        </>
+      )}
+
+      {surface === "bamboo_mat" && (
+        <>
+          <rect x="0" y="0" width={CANVAS_WIDTH} height={CANVAS_HEIGHT} fill="#1B1912" />
+          <rect x="60" y="50" width="1800" height="980" fill="#2E291C" stroke="#14120B" strokeWidth="8" />
+          {Array.from({ length: 24 }).map((_, i) => (
+            <line
+              key={`mat-${i}`}
+              x1="60"
+              y1={65 + i * 40}
+              x2="1860"
+              y2={65 + i * 40}
+              stroke="#1E1B12"
+              strokeWidth="2"
+              opacity="0.55"
+            />
+          ))}
+          <rect x="60" y="50" width="1800" height="24" fill="#451A1A" opacity="0.55" />
+          <rect x="60" y="1006" width="1800" height="24" fill="#451A1A" opacity="0.55" />
+        </>
+      )}
+
+      {surface === "hospital_metal_tray" && (
+        <>
+          <rect x="0" y="0" width={CANVAS_WIDTH} height={CANVAS_HEIGHT} fill="#0E151B" />
+          <rect x="110" y="80" width="1700" height="920" rx="34" fill="#1E293B" stroke="#475569" strokeWidth="8" />
+          <rect x="135" y="105" width="1650" height="870" rx="22" fill="#16202C" stroke="#334155" strokeWidth="3" />
+          <path d="M 220 140 L 760 930" stroke="#94A3B8" strokeWidth="90" opacity="0.06" />
+        </>
+      )}
+
+      {surface === "stone_altar" && (
+        <>
+          <rect x="0" y="0" width={CANVAS_WIDTH} height={CANVAS_HEIGHT} fill="#111315" />
+          <rect x="50" y="40" width="1820" height="1000" fill="#1A1D21" stroke="#090A0C" strokeWidth="10" />
+          <path d="M 320 120 L 540 410 L 490 680" fill="none" stroke="#090A0C" strokeWidth="5" opacity="0.8" />
+          <path d="M 1420 920 L 1280 650 L 1560 440" fill="none" stroke="#090A0C" strokeWidth="4" opacity="0.7" />
+          <ellipse cx="260" cy="240" rx="140" ry="85" fill="#14532D" opacity="0.16" />
+          <ellipse cx="1640" cy="830" rx="170" ry="95" fill="#14532D" opacity="0.14" />
+        </>
+      )}
+
+      {ambientLamp && (
+        <ellipse
+          cx="960"
+          cy="520"
+          rx="740"
+          ry="460"
+          fill="url(#lantern-warm-glow)"
+          opacity="0.28"
+          pointerEvents="none"
+        />
+      )}
+    </g>
+  );
+};
+
+export const TabletopEdgeHandsLayer: React.FC<{
+  edgeHands: TabletopConfig["edge_hands"];
+}> = ({ edgeHands = "none" }) => {
+  if (!edgeHands || edgeHands === "none") return null;
+  const showLeft = edgeHands === "left_resting" || edgeHands === "both_resting";
+  const showRight = edgeHands === "right_resting" || edgeHands === "both_resting";
+
+  return (
+    <g id="layer-tabletop-edge-hands" pointerEvents="none">
+      {showLeft && (
+        <g transform="translate(460, 1020) rotate(12)">
+          <path d="M -60 110 L -38 -15 L 38 -15 L 65 110 Z" fill="#13131A" stroke="#27272F" strokeWidth="3" />
+          <path
+            d="M -38 -15 C -46 -65, -34 -95, -18 -95 C -6 -95, -4 -60, -4 -40 C -4 -75, 8 -102, 22 -100 C 36 -98, 34 -55, 34 -35 C 44 -60, 56 -72, 66 -58 C 72 -48, 52 -15, 38 -15 Z"
+            fill="#1D1A21"
+            stroke="#3F3A47"
+            strokeWidth="2.5"
+          />
+        </g>
+      )}
+      {showRight && (
+        <g transform="translate(1460, 1020) rotate(-12) scale(-1, 1)">
+          <path d="M -60 110 L -38 -15 L 38 -15 L 65 110 Z" fill="#13131A" stroke="#27272F" strokeWidth="3" />
+          <path
+            d="M -38 -15 C -46 -65, -34 -95, -18 -95 C -6 -95, -4 -60, -4 -40 C -4 -75, 8 -102, 22 -100 C 36 -98, 34 -55, 34 -35 C 44 -60, 56 -72, 66 -58 C 72 -48, 52 -15, 38 -15 Z"
+            fill="#1D1A21"
+            stroke="#3F3A47"
+            strokeWidth="2.5"
+          />
+        </g>
+      )}
+    </g>
+  );
+};
+
+export const TabletopPropRenderer: React.FC<{
+  assetId: TabletopPropId;
+  scale?: number;
+  label?: string;
+  currentTime?: number;
+}> = ({ assetId, scale = 1, label, currentTime = 0 }) => {
+  return (
+    <g transform={`scale(${scale})`} className="tabletop-prop-root">
+      {/* Subtle contact shadow on tabletop */}
+      <ellipse cx="8" cy="10" rx="58" ry="38" fill="#000000" opacity="0.42" />
+      {renderTabletopPropSvg(assetId, label, currentTime)}
+    </g>
+  );
+};
+
+function renderTabletopPropSvg(assetId: TabletopPropId, label?: string, currentTime = 0) {
+  switch (assetId) {
+    case "prop_mysterious_note":
+      return (
+        <g>
+          <path d="M -95 -125 L 92 -120 L 100 122 L -90 128 Z" fill="#D6C6A5" stroke="#4A3D31" strokeWidth="3" />
+          <ellipse cx="48" cy="68" rx="28" ry="18" fill="#7F1D1D" opacity="0.32" />
+          <text x="0" y="-42" textAnchor="middle" fill="#7F1D1D" fontSize="18" fontWeight="bold" fontFamily="serif">
+            {label ? label.slice(0, 16) : "CẨN THẬN"}
+          </text>
+          <line x1="-62" y1="-8" x2="62" y2="-6" stroke="#5C4D3C" strokeWidth="2.5" opacity="0.6" />
+          <line x1="-62" y1="22" x2="55" y2="24" stroke="#5C4D3C" strokeWidth="2.5" opacity="0.6" />
+          <line x1="-62" y1="52" x2="36" y2="54" stroke="#5C4D3C" strokeWidth="2.5" opacity="0.55" />
+        </g>
+      );
+
+    case "prop_open_book":
+      return (
+        <g>
+          <rect x="-155" y="-110" width="310" height="220" rx="6" fill="#291D18" stroke="#0F0A08" strokeWidth="4" />
+          <rect x="-142" y="-98" width="138" height="196" fill="#DFD5BE" stroke="#57473C" strokeWidth="2" />
+          <rect x="4" y="-98" width="138" height="196" fill="#D5C9AE" stroke="#57473C" strokeWidth="2" />
+          <line x1="0" y1="-102" x2="0" y2="102" stroke="#1C1411" strokeWidth="5" />
+          {[-60, -30, 0, 30, 60].map((y, i) => (
+            <React.Fragment key={i}>
+              <line x1="-122" y1={y} x2="-22" y2={y} stroke="#44403C" strokeWidth="2.2" opacity="0.55" />
+              <line x1="22" y1={y} x2="122" y2={y} stroke="#44403C" strokeWidth="2.2" opacity="0.55" />
+            </React.Fragment>
+          ))}
+        </g>
+      );
+
+    case "prop_old_photo":
+      return (
+        <g>
+          <rect x="-80" y="-100" width="160" height="200" fill="#CBD5E1" stroke="#334155" strokeWidth="3" />
+          <rect x="-66" y="-86" width="132" height="148" fill="#1E293B" />
+          {/* Ghostly silhouette in photo */}
+          <circle cx="0" cy="-35" r="22" fill="#090B0E" />
+          <path d="M -38 62 C -35 12, 35 12, 38 62 Z" fill="#090B0E" />
+          <circle cx="-8" cy="-36" r="2.5" fill="#EF4444" />
+          <circle cx="8" cy="-36" r="2.5" fill="#EF4444" />
+          {/* Crack across photo */}
+          <path d="M -64 -70 L 10 -8 L 62 45" fill="none" stroke="#E2E8F0" strokeWidth="2" opacity="0.7" />
+        </g>
+      );
+
+    case "prop_candle_melted": {
+      const flicker = 1 + Math.sin(currentTime * 12) * 0.1;
+      return (
+        <g>
+          <circle cx="0" cy="0" r="95" fill="url(#lantern-warm-glow)" opacity="0.45" />
+          <circle cx="0" cy="0" r="42" fill="#27272A" stroke="#52525B" strokeWidth="3" />
+          <path d="M -24 -12 C -28 18, 28 24, 24 -8 C 18 -24, -18 -26, -24 -12 Z" fill="#E7E5E4" />
+          <circle cx="0" cy="0" r={10 * flicker} fill="#FACC15" />
+          <circle cx="0" cy="0" r={4.5 * flicker} fill="#FFFBEB" />
+        </g>
+      );
+    }
+
+    case "prop_incense_bowl":
+      return (
+        <g>
+          <circle cx="0" cy="0" r="56" fill="#292524" stroke="#57534E" strokeWidth="4" />
+          <circle cx="0" cy="0" r="42" fill="#78716C" />
+          {/* Red incense sticks seen from above */}
+          <line x1="-10" y1="4" x2="-48" y2="-45" stroke="#991B1B" strokeWidth="3.5" />
+          <line x1="0" y1="0" x2="5" y2="-58" stroke="#991B1B" strokeWidth="3.5" />
+          <line x1="10" y1="4" x2="46" y2="-40" stroke="#991B1B" strokeWidth="3.5" />
+          <circle cx="-48" cy="-45" r="3.5" fill="#EF4444" />
+          <circle cx="5" cy="-58" r="3.5" fill="#EF4444" />
+          <circle cx="46" cy="-40" r="3.5" fill="#EF4444" />
+        </g>
+      );
+
+    case "prop_oil_lamp":
+      return (
+        <g>
+          <circle cx="0" cy="0" r="130" fill="url(#lantern-warm-glow)" opacity="0.52" />
+          <circle cx="0" cy="0" r="44" fill="#1E293B" stroke="#475569" strokeWidth="3.5" />
+          <circle cx="0" cy="0" r="24" fill="#FDE047" opacity="0.85" />
+          <circle cx="0" cy="0" r="10" fill="#FFFBEB" />
+        </g>
+      );
+
+    case "prop_smartphone":
+      return (
+        <g>
+          <rect x="-48" y="-88" width="96" height="176" rx="14" fill="#090D16" stroke="#475569" strokeWidth="3" />
+          <rect x="-40" y="-76" width="80" height="148" rx="6" fill="#0F172A" />
+          <text x="0" y="-20" textAnchor="middle" fill="#38BDF8" fontSize="14" fontWeight="bold" fontFamily="monospace">
+            03:17
+          </text>
+          <text x="0" y="14" textAnchor="middle" fill="#EF4444" fontSize="11" fontWeight="bold">
+            {label ? label.slice(0, 12) : "1 CUỘC GỌI LỠ"}
+          </text>
+        </g>
+      );
+
+    case "prop_blood_knife":
+      return (
+        <g transform="rotate(-32)">
+          <rect x="-12" y="25" width="24" height="72" rx="5" fill="#1C1917" stroke="#44403C" strokeWidth="2.5" />
+          <path d="M -10 25 L -10 -85 L 14 -112 L 12 25 Z" fill="#CBD5E1" stroke="#475569" strokeWidth="2.5" />
+          <path d="M -8 -35 C 0 -55, 8 -75, 11 -102 L 10 -20 Z" fill="#991B1B" opacity="0.85" />
+        </g>
+      );
+
+    case "prop_yellow_talisman":
+      return (
+        <g>
+          <rect x="-38" y="-95" width="76" height="190" rx="3" fill="#FACC15" stroke="#854D0E" strokeWidth="2.5" />
+          <path
+            d="M 0 -72 L 0 55 M -18 -48 L 18 -48 M -20 -15 L 20 -15 M -15 20 L 15 20"
+            fill="none"
+            stroke={COLOR_PALETTE.accent_bright_red}
+            strokeWidth="4"
+          />
+        </g>
+      );
+
+    case "prop_porcelain_bowl":
+      return (
+        <g>
+          <circle cx="0" cy="0" r="54" fill="#E2E8F0" stroke="#64748B" strokeWidth="3.5" />
+          <circle cx="0" cy="0" r="40" fill="#CBD5E1" stroke="#94A3B8" strokeWidth="2" />
+          <circle cx="-4" cy="2" r="32" fill="#F8FAFC" opacity="0.7" />
+        </g>
+      );
+
+    case "prop_vintage_radio":
+      return (
+        <g>
+          <rect x="-95" y="-56" width="190" height="112" rx="10" fill="#291D16" stroke="#0F0A08" strokeWidth="4" />
+          <rect x="-78" y="-38" width="98" height="76" rx="4" fill="#14110F" stroke="#57473C" strokeWidth="2" />
+          <circle cx="52" cy="-16" r="16" fill="#44403C" stroke="#A8A29E" strokeWidth="2" />
+          <circle cx="52" cy="22" r="12" fill="#44403C" stroke="#A8A29E" strokeWidth="2" />
+        </g>
+      );
+
+    case "prop_matchbox":
+      return (
+        <g>
+          <rect x="-44" y="-28" width="88" height="56" rx="3" fill="#7C2D12" stroke="#291D16" strokeWidth="2.5" />
+          <rect x="-32" y="-18" width="64" height="36" fill="#FDE68A" opacity="0.85" />
+          <line x1="60" y1="-22" x2="108" y2="10" stroke="#D6C6A5" strokeWidth="4" />
+          <circle cx="108" cy="10" r="5" fill="#7F1D1D" />
+        </g>
+      );
+
+    case "prop_blood_stain":
+      return (
+        <g>
+          <path
+            d="M -68 -18 C -85 -48, -32 -78, 12 -52 C 48 -68, 86 -28, 62 18 C 78 52, 24 78, -14 54 C -52 72, -88 22, -68 -18 Z"
+            fill="#7F1D1D"
+            opacity="0.82"
+          />
+          <circle cx="88" cy="42" r="14" fill="#991B1B" opacity="0.75" />
+          <circle cx="-82" cy="56" r="9" fill="#991B1B" opacity="0.7" />
+        </g>
+      );
+
+    case "prop_betel_tray":
+      return (
+        <g>
+          <circle cx="0" cy="0" r="68" fill="#1E293B" stroke="#475569" strokeWidth="3.5" />
+          <ellipse cx="-18" cy="-8" rx="22" ry="14" transform="rotate(-24 -18 -8)" fill="#15803D" />
+          <ellipse cx="14" cy="12" rx="20" ry="13" transform="rotate(18 14 12)" fill="#166534" />
+          <circle cx="22" cy="-20" r="12" fill="#E2E8F0" />
+        </g>
+      );
+
+    case "prop_hand_resting":
+      return (
+        <g>
+          <path
+            d="M -32 80 L -26 0 C -36 -38, -28 -68, -16 -68 C -6 -68, -4 -35, -4 -22 C -4 -52, 6 -75, 18 -73 C 28 -71, 26 -35, 26 -20 C 34 -42, 46 -52, 54 -40 C 60 -30, 42 0, 32 10 L 36 80 Z"
+            fill="#1D1A21"
+            stroke="#3F3A47"
+            strokeWidth="2.5"
+          />
+        </g>
+      );
+  }
+}
