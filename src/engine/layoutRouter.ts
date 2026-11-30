@@ -267,6 +267,8 @@ const VALID_HELD_ITEMS: HeldItemId[] = [
   "item_incense_sticks",
   "item_book",
   "item_betel_quid",
+  "item_water_spinach_bundle",
+  "item_water_lily_flowers",
 ];
 export const VALID_SHOULDER_ITEMS: ShoulderItemId[] = [
   "none",

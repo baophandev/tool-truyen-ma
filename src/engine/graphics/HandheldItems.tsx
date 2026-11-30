@@ -31,6 +31,8 @@ export const HELD_ITEM_CATALOG: HeldItemMeta[] = [
   { id: "item_incense_sticks", name: "Nén / Bó nhang đang cháy cầm tay khấn vái", desc: "Ba nén nhang mảnh cầm thẳng đứng, đầu nhang đốm lửa đỏ hồng lập lòe kèm làn khói trắng mỏng" },
   { id: "item_book", name: "Cuốn sách giấy bìa cũ", desc: "Cuốn sách mở đôi cầm tay đọc sách, trang giấy trắng ngà đổ bóng tối giản 2D silhouette" },
   { id: "item_betel_quid", name: "Miếng trầu têm cánh phượng", desc: "Miếng trầu xanh têm vôi trắng nhỏ gọn cầm trên tay cụ bà nông thôn Nam Bộ" },
+  { id: "item_water_spinach_bundle", name: "Bó rau muống tươi mới hái", desc: "Bó rau muống cọng dài lá xanh sẫm buộc dây chuối cầm tay" },
+  { id: "item_water_lily_flowers", name: "Bó bông súng và bông điên điển", desc: "Bó bông súng cuống dài và chùm bông điên điển vàng mùa nước nổi miền Tây" },
 ];
 
 interface HandheldItemRendererProps {
@@ -872,6 +874,81 @@ function renderHeldItemSvg(itemId: Exclude<HeldItemId, "none">) {
             strokeWidth="0.7"
           />
           <line x1="2" y1="-5" x2="6" y2="-11" stroke="#78350F" strokeWidth="1.4" strokeLinecap="round" />
+        </g>
+      );
+
+    case "item_water_spinach_bundle":
+      return (
+        <g className="held-water-spinach-bundle" transform="rotate(14)">
+          {/* Long hollow stems bundled at palm grip [0, 0] */}
+          <g stroke="#052E16" strokeWidth="2.2" strokeLinecap="round">
+            <path d="M -3 18 Q -4 6, -7 -22" fill="none" />
+            <path d="M -1 20 Q -1 5, -2 -27" fill="none" />
+            <path d="M 1 20 Q 1 5, 3 -28" fill="none" />
+            <path d="M 3 18 Q 5 6, 8 -23" fill="none" />
+          </g>
+          <g stroke="#166534" strokeWidth="1.2" strokeLinecap="round">
+            <path d="M -3 18 Q -4 6, -7 -22" fill="none" />
+            <path d="M -1 20 Q -1 5, -2 -27" fill="none" />
+            <path d="M 1 20 Q 1 5, 3 -28" fill="none" />
+            <path d="M 3 18 Q 5 6, 8 -23" fill="none" />
+          </g>
+          {/* Narrow pointed water spinach leaves fanning at top */}
+          <g fill="#14532D" stroke="#052E16" strokeWidth="0.9">
+            <path d="M -7 -16 C -15 -22, -16 -30, -10 -34 C -5 -29, -5 -22, -7 -16 Z" />
+            <path d="M -3 -20 C -9 -29, -8 -37, -2 -40 C 2 -34, 1 -26, -3 -20 Z" />
+            <path d="M 2 -21 C 0 -31, 4 -39, 9 -40 C 11 -33, 8 -25, 2 -21 Z" />
+            <path d="M 6 -17 C 11 -24, 17 -28, 16 -34 C 11 -32, 7 -25, 6 -17 Z" />
+            <path d="M -5 -10 C -13 -13, -15 -19, -11 -23 C -7 -19, -5 -14, -5 -10 Z" fill="#166534" />
+            <path d="M 5 -11 C 12 -14, 15 -19, 12 -24 C 8 -20, 5 -15, 5 -11 Z" fill="#166534" />
+          </g>
+          {/* Dried banana-leaf tie (dây chuối) wrapped around [0, 0] */}
+          <rect x="-5" y="-3" width="10" height="6" rx="1.5" fill="#78350F" stroke="#0A0A0C" strokeWidth="1" />
+          <path d="M -4 0 L 4 0" stroke="#A16207" strokeWidth="1" />
+          <path d="M 4 2 Q 9 6, 7 11" fill="none" stroke="#78350F" strokeWidth="1.3" strokeLinecap="round" />
+        </g>
+      );
+
+    case "item_water_lily_flowers":
+      return (
+        <g className="held-water-lily-flowers" transform="rotate(12)">
+          {/* Long curving water lily & sesbania stems anchored at [0, 0] */}
+          <g stroke="#052E16" strokeWidth="2.1" strokeLinecap="round" fill="none">
+            <path d="M -2 19 Q -3 4, -8 -24" />
+            <path d="M 0 21 Q 0 5, -1 -30" />
+            <path d="M 2 20 Q 4 5, 8 -26" />
+            <path d="M 3 18 Q 6 6, 11 -18" />
+          </g>
+          <g stroke="#166534" strokeWidth="1.1" strokeLinecap="round" fill="none">
+            <path d="M -2 19 Q -3 4, -8 -24" />
+            <path d="M 0 21 Q 0 5, -1 -30" />
+            <path d="M 2 20 Q 4 5, 8 -26" />
+          </g>
+          {/* Water lily blossoms (bông súng) */}
+          <g transform="translate(-8, -25) rotate(-14)">
+            <path d="M 0 2 C -6 -2, -7 -10, -3 -14 C -1 -8, 0 -3, 0 2 Z" fill="#E2E8F0" stroke="#1E293B" strokeWidth="0.8" />
+            <path d="M 0 2 C 6 -2, 7 -10, 3 -14 C 1 -8, 0 -3, 0 2 Z" fill="#CBD5E1" stroke="#1E293B" strokeWidth="0.8" />
+            <path d="M 0 2 C -3 -5, -2 -13, 0 -16 C 2 -13, 3 -5, 0 2 Z" fill="#FDA4AF" stroke="#881337" strokeWidth="0.8" />
+            <ellipse cx="0" cy="2" rx="3" ry="1.8" fill="#14532D" />
+          </g>
+          <g transform="translate(-1, -31) rotate(4)">
+            <path d="M 0 2 C -6 -2, -7 -11, -3 -15 C -1 -8, 0 -3, 0 2 Z" fill="#F8FAFC" stroke="#1E293B" strokeWidth="0.8" />
+            <path d="M 0 2 C 6 -2, 7 -11, 3 -15 C 1 -8, 0 -3, 0 2 Z" fill="#E2E8F0" stroke="#1E293B" strokeWidth="0.8" />
+            <path d="M 0 2 C -3 -6, -2 -14, 0 -17 C 2 -14, 3 -6, 0 2 Z" fill="#FB7185" stroke="#881337" strokeWidth="0.8" />
+            <ellipse cx="0" cy="2" rx="3.2" ry="1.8" fill="#14532D" />
+          </g>
+          {/* Yellow sesbania blossom clusters (bông điên điển vàng) */}
+          <g fill="#FACC15" stroke="#854D0E" strokeWidth="0.7">
+            <ellipse cx="7" cy="-27" rx="3" ry="2" transform="rotate(-20 7 -27)" />
+            <ellipse cx="11" cy="-24" rx="2.8" ry="1.8" transform="rotate(15 11 -24)" />
+            <ellipse cx="5" cy="-22" rx="2.6" ry="1.7" transform="rotate(-10 5 -22)" />
+            <ellipse cx="10" cy="-19" rx="2.8" ry="1.9" transform="rotate(20 10 -19)" />
+            <ellipse cx="13" cy="-15" rx="2.6" ry="1.8" transform="rotate(10 13 -15)" />
+            <ellipse cx="8" cy="-14" rx="2.4" ry="1.6" transform="rotate(-15 8 -14)" />
+          </g>
+          {/* Rustic tie at palm grip [0, 0] */}
+          <rect x="-4.5" y="-3" width="9" height="5.5" rx="1.5" fill="#78350F" stroke="#0A0A0C" strokeWidth="1" />
+          <path d="M -3.5 0 L 3.5 0" stroke="#CA8A04" strokeWidth="0.9" />
         </g>
       );
   }

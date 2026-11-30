@@ -323,7 +323,7 @@ Nhiệm vụ của bạn là nhận câu chuyện, kịch bản hoặc yêu cầ
     - Khi nhân vật ngồi xổm / chồm hổm góc tối rình rập hoặc sợ hãi: "pose": "pose_squatting", "offsetY": 0.
     - Đứng / đi lại trên mặt đất bình thường: "offsetY": 0.
 - Actor Handheld Items (Đồ vật cầm tay qua Hand Socket):
-  * "heldItem": "none" | "item_storm_lantern" | "item_paper_lantern" | "item_soul_candle" | "item_peach_wood_sword" | "item_yellow_talisman" | "item_rusty_sickle" | "item_ritual_bell" | "item_tattered_doll" | "item_tattered_umbrella" | "item_flashlight" | "item_scalpel" | "item_smartphone" | "item_severed_head" | "item_mysterious_note" (Mẩu giấy / lá thư bí ẩn vương máu) | "item_offering_toys" (Nải chuối & đồ chơi đất nung cúng cô hồn) | "item_areca_palm_fan" (Quạt mo cau) | "item_fresh_ginger" (Lát gừng tươi giữ khí) | "item_oil_lamp" (Đèn dầu hột vịt cầm tay soi sáng) | "item_incense_sticks" (Ba nén nhang đang cháy cầm tay khấn vái) | "item_book" (Cuốn sách giấy bìa cũ mở đôi) | "item_betel_quid" (Miếng trầu têm cánh phượng)
+  * "heldItem": "none" | "item_storm_lantern" | "item_paper_lantern" | "item_soul_candle" | "item_peach_wood_sword" | "item_yellow_talisman" | "item_rusty_sickle" | "item_ritual_bell" | "item_tattered_doll" | "item_tattered_umbrella" | "item_flashlight" | "item_scalpel" | "item_smartphone" | "item_severed_head" | "item_mysterious_note" (Mẩu giấy / lá thư bí ẩn vương máu) | "item_offering_toys" (Nải chuối & đồ chơi đất nung cúng cô hồn) | "item_areca_palm_fan" (Quạt mo cau) | "item_fresh_ginger" (Lát gừng tươi giữ khí) | "item_oil_lamp" (Đèn dầu hột vịt cầm tay soi sáng) | "item_incense_sticks" (Ba nén nhang đang cháy cầm tay khấn vái) | "item_book" (Cuốn sách giấy bìa cũ mở đôi) | "item_betel_quid" (Miếng trầu têm cánh phượng) | "item_water_spinach_bundle" (Bó rau muống tươi mới hái buộc dây chuối) | "item_water_lily_flowers" (Bó bông súng và bông điên điển vàng mùa nước nổi)
   * "heldHand": "right" (tay trước) | "left" (tay sau)
 - Actor Body Socket Items (Tương tác Vai, Đầu, Chân):
   * "shoulderItem" (Đồ vật vác / gánh trên vai): "none" | "shoulder_carrying_pole" (Đòn gánh tre hai thúng quang dầu đung đưa) | "shoulder_coffin_pole" (Đòn khiêng áo quan / đòn sóc quấn thừng) | "shoulder_hoe" (Cuốc cày rỉ sét vác vai) | "shoulder_sack" (Bao tải gai vác trĩu vai) | "shoulder_firewood_bundle" (Bó củi khô buộc lạt mây).
@@ -1066,7 +1066,7 @@ ${castSummary}
    - "slot": "far_left" | "mid_left" | "center" | "mid_right" | "far_right" (hoặc "air_left" | "air_center" | "air_right")
    - "offsetX": 0, "offsetY": 0 (Ngoại lệ bắt buộc: Đỉnh cầu thang "structure_wooden_stairs" thì offsetY = -180; Cầu khỉ tre "structure_monkey_bridge" thì offsetY = -115; Cầu gãy "broken_wooden_bridge" thì offsetY = -110; Nằm/ngồi trên giường "structure_wooden_bed" / "structure_bamboo_bed_net" thì offsetY = -80; Nằm trên võng "structure_hammock" thì offsetY = -60)
    - "interact_with": "structure_wooden_stairs" | "structure_monkey_bridge" | "broken_wooden_bridge" | "structure_wooden_bed" | "structure_bamboo_bed_net" | "structure_wooden_chair" | "structure_hammock" | "none" (khi tương tác công trình)
-   - "heldItem": "none" | "item_storm_lantern" | "item_paper_lantern" | "item_soul_candle" | "item_peach_wood_sword" | "item_yellow_talisman" | "item_rusty_sickle" | "item_ritual_bell" | "item_tattered_doll" | "item_tattered_umbrella" | "item_flashlight" | "item_scalpel" | "item_smartphone" | "item_severed_head" | "item_mysterious_note" | "item_offering_toys" | "item_areca_palm_fan" | "item_fresh_ginger" | "item_oil_lamp" | "item_incense_sticks" | "item_book" | "item_betel_quid"
+   - "heldItem": "none" | "item_storm_lantern" | "item_paper_lantern" | "item_soul_candle" | "item_peach_wood_sword" | "item_yellow_talisman" | "item_rusty_sickle" | "item_ritual_bell" | "item_tattered_doll" | "item_tattered_umbrella" | "item_flashlight" | "item_scalpel" | "item_smartphone" | "item_severed_head" | "item_mysterious_note" | "item_offering_toys" | "item_areca_palm_fan" | "item_fresh_ginger" | "item_oil_lamp" | "item_incense_sticks" | "item_book" | "item_betel_quid" | "item_water_spinach_bundle" | "item_water_lily_flowers"
    - "heldHand": "right" | "left"
    - "motion": NẾU NHÂN VẬT ĐỨNG YÊN THÌ BỎ HẲN TRƯỜNG NÀY (TUYỆT ĐỐI KHÔNG để null hay {}). Chỉ khi nhân vật di chuyển từ điểm A sang điểm B mới thêm khối: { "targetSlot": "mid_right", "targetOffsetX": 0, "targetOffsetY": 0 (hoặc -180 khi leo lên cầu thang gác), "startTimeSec": 0.2, "endTimeSec": 5, "easing": "ease_in_out", "autoFaceTarget": true, "movingPose": "pose_walking" | "pose_climbing_stairs" | "pose_balancing_bridge" }.
 5. Xuất ra một JSON ARRAY gồm đúng ${sceneSpecs.length} đối tượng DirectorSceneScript:
@@ -1444,12 +1444,14 @@ KHO TÀI NGUYÊN HOẠT HÌNH 2D SẴN CÓ TRONG HỆ THỐNG (CHỈ ĐƯỢC CH
 3. BIỂU CẢM KHUÔN MẶT (Faces - 14 mặt):
    - "face_calm", "face_scared", "face_creepy_smile", "face_bleeding_eyes", "face_old_wrinkled", "face_rage_furious", "face_pale_corpse", "face_weeping_ghost", "face_sewn_mouth", "face_haggard_gaunt", "face_faceless", "face_glowing_hollow", "face_talisman_covered", "face_headless"
 
-4. ĐỒ VẬT CẦM TAY (Held Items - 21 món):
+4. ĐỒ VẬT CẦM TAY (Held Items - 23 món):
    - "none"
    - "item_oil_lamp" (đèn dầu hột vịt cầm tay soi bóng đêm)
    - "item_incense_sticks" (ba nén nhang đang cháy cầm tay khấn vái)
    - "item_book" (cuốn sách giấy bìa cũ mở đôi)
    - "item_betel_quid" (miếng trầu têm cánh phượng)
+   - "item_water_spinach_bundle" (bó rau muống tươi mới hái buộc dây chuối)
+   - "item_water_lily_flowers" (bó bông súng và bông điên điển vàng mùa nước nổi)
    - "item_areca_palm_fan" (quạt mo cau phe phẩy khi oi nóng)
    - "item_fresh_ginger" (lát gừng tươi giữ khí trừ tà)
    - "item_offering_toys" (nải chuối & đồ chơi đất nung cúng cô hồn)
@@ -1695,12 +1697,14 @@ DANH MỤC TOÀN BỘ ASSETS HIỆN CÓ TRONG GEMINI_DIRECTOR_ASSETS.md:
 3. BIỂU CẢM KHUÔN MẶT & ĐẶC ĐIỂM ĐẦU (Faces - 14 mặt):
    - "face_calm", "face_scared", "face_creepy_smile", "face_bleeding_eyes", "face_old_wrinkled", "face_rage_furious", "face_pale_corpse", "face_weeping_ghost", "face_sewn_mouth", "face_haggard_gaunt", "face_faceless", "face_glowing_hollow", "face_talisman_covered", "face_headless" (Cổ đứt lìa / Không đầu)
 
-4. ĐỒ VẬT CẦM TAY (Held Items - 21 món):
+4. ĐỒ VẬT CẦM TAY (Held Items - 23 món):
    - "none" (tay không)
    - "item_oil_lamp" (đèn dầu hột vịt cầm tay)
    - "item_incense_sticks" (ba nén nhang đang cháy cầm tay khấn vái)
    - "item_book" (cuốn sách giấy bìa cũ mở đôi)
    - "item_betel_quid" (miếng trầu têm cánh phượng)
+   - "item_water_spinach_bundle" (bó rau muống tươi mới hái buộc dây chuối)
+   - "item_water_lily_flowers" (bó bông súng và bông điên điển vàng mùa nước nổi)
    - "item_storm_lantern" (đèn bão sắt)
    - "item_paper_lantern" (lồng đèn giấy)
    - "item_soul_candle" (nến triệu hồn)

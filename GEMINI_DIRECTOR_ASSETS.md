@@ -320,6 +320,8 @@ Nhân vật có thể cầm đồ vật trên tay thông qua Hand Socket. Vật 
 20. `"item_incense_sticks"`: Nén / Bó nhang đang cháy cầm tay khấn vái. Ba nén nhang mảnh cầm thẳng đứng tại Hand Socket [0, 0], đầu nhang có đốm lửa đỏ hồng lập lòe kèm làn khói trắng mỏng uốn lượn bay lên, dùng cho cảnh bà ngoại khấn vái cầu siêu.
 21. `"item_book"`: Cuốn sách giấy bìa cũ. Cuốn sách mở đôi cầm trên tay nhân vật khi nằm võng đọc sách ban chiều, trang giấy trắng ngà đổ bóng tối giản phong cách 2D silhouette.
 22. `"item_betel_quid"`: Miếng trầu têm cánh phượng. Miếng trầu xanh têm vôi trắng nhỏ gọn cầm trên tay cụ bà nông thôn Nam Bộ khi ngồi trò chuyện bên bậu cửa.
+23. `"item_water_spinach_bundle"`: Bó rau muống tươi mới hái. Bó rau muống cọng dài lá xanh sẫm buộc dây chuối tại Hand Socket `[0, 0]` để nhân vật cầm tay khi hái rau ngoài vườn hoặc bày bán ở chợ quê, phong cách 2D silhouette tối giản.
+24. `"item_water_lily_flowers"`: Bó bông súng và bông điên điển. Bó bông súng cuống dài và chùm bông điên điển vàng đặc trưng mùa nước nổi miền Tây, buộc gọn tại Hand Socket `[0, 0]`, dùng cho nhân vật cô Hai Lụa cầm tay trong bối cảnh sông nước quê nhà.
 
 ### 6.3. Hệ Thống Trang Bị Body Sockets (Vai, Đầu, Chân)
 
@@ -427,7 +429,7 @@ export interface DirectorSceneScript {
     scale?: number;
     opacity?: number;
     zIndex?: number;             // Thứ tự lớp hiển thị (số càng lớn càng nằm trên, mặc định 20)
-    heldItem?: "none" | "item_storm_lantern" | "item_paper_lantern" | "item_soul_candle" | "item_peach_wood_sword" | "item_yellow_talisman" | "item_rusty_sickle" | "item_ritual_bell" | "item_tattered_doll" | "item_tattered_umbrella" | "item_flashlight" | "item_scalpel" | "item_smartphone" | "item_severed_head" | "item_mysterious_note" | "item_offering_toys" | "item_areca_palm_fan" | "item_fresh_ginger" | "item_oil_lamp" | "item_incense_sticks" | "item_book" | "item_betel_quid";
+    heldItem?: "none" | "item_storm_lantern" | "item_paper_lantern" | "item_soul_candle" | "item_peach_wood_sword" | "item_yellow_talisman" | "item_rusty_sickle" | "item_ritual_bell" | "item_tattered_doll" | "item_tattered_umbrella" | "item_flashlight" | "item_scalpel" | "item_smartphone" | "item_severed_head" | "item_mysterious_note" | "item_offering_toys" | "item_areca_palm_fan" | "item_fresh_ginger" | "item_oil_lamp" | "item_incense_sticks" | "item_book" | "item_betel_quid" | "item_water_spinach_bundle" | "item_water_lily_flowers";
     heldHand?: "right" | "left";
     shoulderItem?: "none" | "shoulder_carrying_pole" | "shoulder_coffin_pole" | "shoulder_hoe" | "shoulder_sack" | "shoulder_firewood_bundle";
     headItem?: "none" | "head_conical_hat" | "head_funeral_band" | "head_straw_hat" | "head_talisman_mask" | "head_basket";

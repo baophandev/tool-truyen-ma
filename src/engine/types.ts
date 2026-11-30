@@ -207,7 +207,9 @@ export type HeldItemId =
   | "item_oil_lamp"           // Đèn dầu hột vịt cầm tay soi bóng đêm
   | "item_incense_sticks"     // Ba nén nhang đang cháy cầm tay khấn vái
   | "item_book"               // Cuốn sách giấy bìa cũ mở đôi
-  | "item_betel_quid";        // Miếng trầu têm cánh phượng
+  | "item_betel_quid"         // Miếng trầu têm cánh phượng
+  | "item_water_spinach_bundle" // Bó rau muống tươi mới hái buộc dây chuối
+  | "item_water_lily_flowers";  // Bó bông súng và bông điên điển mùa nước nổi
 
 export type ShoulderItemId =
   | "none"

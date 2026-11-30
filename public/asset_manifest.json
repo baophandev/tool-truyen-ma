@@ -1275,6 +1275,14 @@
       {
         "id": "item_betel_quid",
         "name": "Miếng trầu têm cánh phượng"
+      },
+      {
+        "id": "item_water_spinach_bundle",
+        "name": "Bó rau muống tươi mới hái"
+      },
+      {
+        "id": "item_water_lily_flowers",
+        "name": "Bó bông súng và bông điên điển"
       }
     ],
     "shoulder_items": [
