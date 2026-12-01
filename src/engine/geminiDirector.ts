@@ -379,6 +379,13 @@ Ngoài cảnh toàn/trung/cận nhìn ngang mặc định ("perspective": "side_
   * Dùng khi: nhân vật nhìn xuống mặt bàn bày thư, nhật ký, ảnh cũ, nến, bát hương, dao, điện thoại, vết máu, hoặc đồ cúng.
   * Kèm trường "tabletop_config": { "surface": "old_wood_table"|"tattered_cloth_table"|"bamboo_mat"|"hospital_metal_tray"|"stone_altar", "ambient_lamp": true, "edge_hands": "none"|"left_resting"|"right_resting"|"both_resting", "props": [{ "id": "p1", "asset_id": "prop_mysterious_note"|"prop_open_book"|"prop_old_photo"|"prop_candle_melted"|"prop_incense_bowl"|"prop_oil_lamp"|"prop_smartphone"|"prop_blood_knife"|"prop_yellow_talisman"|"prop_porcelain_bowl"|"prop_vintage_radio"|"prop_matchbox"|"prop_blood_stain"|"prop_betel_tray"|"prop_hand_resting", "x": 100..1820, "y": 100..980, "rotation": -180..180, "scale": 1.0, "label": "chữ ngắn nếu là giấy/điện thoại" }] }.
 
+3.6. ÂM THANH NỀN & SOUND EFFECT TỰ ĐỘNG ("audio"):
+Mỗi phân cảnh nên kèm khối "audio" để dựng video có tiếng động khớp nhịp:
+- "ambience": "none"|"amb_eerie_drone"|"amb_night_wind"|"amb_rain_heavy"|"amb_fluorescent_hum"|"amb_swamp_night"
+- "ambience_volume": 0.3..0.8
+- "sfx": [{ "id": "sfx_thunder_crack"|"sfx_heartbeat_fast"|"sfx_jumpscare_sting"|"sfx_door_creak"|"sfx_footstep_wood"|"sfx_ritual_bell"|"sfx_knife_slash"|"sfx_glass_shatter"|"sfx_water_splash"|"sfx_ghost_whisper"|"sfx_wooden_knock"|"sfx_phone_buzz", "atTimeSec": number, "volume": 0.5..1.2 }]
+Đặt "atTimeSec" khớp đúng giây hành động xảy ra (vd: gõ cửa, mở cửa, giật mình cắt cận mặt).
+
 4. QUY ĐỊNH ĐỊNH DẠNG ĐẦU RA:
 - BẮT BUỘC xuất ra CHÍNH XÁC MỘT JSON ARRAY gồm danh sách các cảnh (hoặc 1 JSON object nếu chỉ yêu cầu 1 cảnh duy nhất).
 - KHÔNG thêm bất kỳ lời giải thích ngoài lề nào, chỉ trả về chuỗi JSON thuần.`;

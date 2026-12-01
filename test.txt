@@ -74,6 +74,10 @@ Người dùng yêu cầu dựng thành **một bộ phim hoạt hình điện �
           * Đặt `"actors": []`, `"environment_items": []`, `"details": []` (vì toàn bộ mặt bàn chiếm trọn khung hình `1920x1080`).
           * BẮT BUỘC khai báo khối `"tabletop_config"` với `surface`, `ambient_lamp`, `edge_hands`, và mảng `props` (`x: 100..1820, y: 100..980, rotation, scale, label`). **Tra cứu toàn bộ `TabletopSurfaceId` và `TabletopPropId` mới nhất tại mục 10 trong `GEMINI_DIRECTOR_ASSETS.md`.**
 
+4.6. **CHÈN ÂM THANH NỀN & SOUND EFFECT TỰ ĐỘNG (`audio`):**
+      - Để bộ phim xuất ra có đầy đủ âm thanh điện ảnh, mỗi phân cảnh nên khai báo khối `"audio"` với `"ambience"` (âm nền), `"ambience_volume"` (`0.3..0.7`) và mảng `"sfx"` (`[{ "id": SoundEffectId, "atTimeSec": number, "volume": 0.5..1.2 }]`).
+      - **Quy tắc đặt mốc SFX chuẩn xác:** Căn `atTimeSec` khớp với giây của hành động/cú cắt máy trong `camera.keyframes` hoặc `motion` (ví dụ: tiếng gõ cửa/mở cửa ở `1.0s`, tiếng bước chân ở `2.0s`, tiếng tim đập/giật mình ngay lúc cắt `close_up` ở `3.5s`). **Tra cứu toàn bộ `AmbientSoundId` và `SoundEffectId` hợp lệ tại mục 11 trong `GEMINI_DIRECTOR_ASSETS.md`.**
+
 5.  **CẤM TIẾT KIỆM HOẠT HỌA — DỰNG MỌI HÀNH ĐỘNG & CHI TIẾT THÀNH PHIM SỐNG ĐỘNG:**
     
       - **Tuyệt đối không để hành động trong truyện "trôi qua" bằng chữ trong khi nhân vật đứng đơ như tượng:** Mọi hành động dù nhỏ nhất trong kịch bản đều phải được biên đạo thành chuyển động và diễn xuất cụ thể trên sân khấu:

@@ -1770,6 +1770,48 @@ Ngoài góc nhìn ngang mặc định (`"perspective": "side_stage"`), hệ th�
 - **15 Đạo cụ mặt bàn (`tabletop_config.props[].asset_id`):**
   - `prop_mysterious_note`, `prop_open_book`, `prop_old_photo`, `prop_candle_melted`, `prop_incense_bowl`, `prop_oil_lamp`, `prop_smartphone`, `prop_blood_knife`, `prop_yellow_talisman`, `prop_porcelain_bowl`, `prop_vintage_radio`, `prop_matchbox`, `prop_blood_stain`, `prop_betel_tray`, `prop_hand_resting`.
 
+---
+
+## 11. KHO ÂM THANH NỀN & HIỆU ỨNG SFX TỰ ĐỘNG (`audio`)
+
+Hệ thống tổng hợp âm thanh thuần code bằng Web Audio API (hoạt động cả khi xem thử lẫn khi xuất video MP4 có tiếng). Mỗi phân cảnh có thể khai báo trường `"audio"` để tạo không khí và điểm nhấn giật mình đúng nhịp:
+
+### 11.1. Âm Thanh Nền (`audio.ambience`)
+- `"none"`: Yên tĩnh hoàn toàn.
+- `"amb_eerie_drone"`: Tiếng ù trầm ma quái (sub-bass drone, hợp mọi cảnh u ám).
+- `"amb_night_wind"`: Gió đêm rít qua rặng tre / khe cửa.
+- `"amb_rain_heavy"`: Mưa rào nặng hạt (hợp với `weather: "heavy_rain"` / `"storm_thunder"`).
+- `"amb_fluorescent_hum"`: Tiếng rè đèn tuýp cũ (hợp bệnh viện, hành lang, thang máy `modern_indoor`).
+- `"amb_swamp_night"`: Đầm lầy u minh tĩnh mịch về đêm.
+
+### 11.2. Hiệu Ứng Âm Thanh Tại Mốc Thời Gian (`audio.sfx[]`)
+Mỗi phần tử gồm `{ "id": SoundEffectId, "atTimeSec": number, "volume": 0.1..1.5 }`:
+- `"sfx_thunder_crack"`: Tiếng sấm sét nổ rền.
+- `"sfx_heartbeat_fast"`: Nhịp tim đập dồn dập hoảng loạn.
+- `"sfx_jumpscare_sting"`: Âm thanh giật mình kinh hoàng (khi ma xuất hiện bất ngờ / zoom cận mặt kinh hãi).
+- `"sfx_door_creak"`: Cánh cửa gỗ kẽo kẹt mở ra.
+- `"sfx_footstep_wood"`: Bước chân nặng nề / rón rén trên sàn gỗ.
+- `"sfx_ritual_bell"`: Tiếng chuông đồng triệu hồn ngân vang.
+- `"sfx_knife_slash"`: Tiếng dao sắc vút / chém lạnh lẽo.
+- `"sfx_glass_shatter"`: Tiếng gương / kính vỡ tan.
+- `"sfx_water_splash"`: Tiếng nước bắn tung tóe / rơi xuống sông.
+- `"sfx_ghost_whisper"`: Tiếng gió rít thì thào ma mị.
+- `"sfx_wooden_knock"`: Tiếng gõ cửa / đập ván 3 nhịp rùng rợn.
+- `"sfx_phone_buzz"`: Tiếng điện thoại rung báo tin nhắn lạ ban đêm.
+
+**Ví dụ khối `"audio"` trong `DirectorSceneScript`:**
+```json
+"audio": {
+  "ambience": "amb_night_wind",
+  "ambience_volume": 0.55,
+  "sfx": [
+    { "id": "sfx_wooden_knock", "atTimeSec": 1.2, "volume": 0.9 },
+    { "id": "sfx_door_creak", "atTimeSec": 3.0, "volume": 0.85 },
+    { "id": "sfx_jumpscare_sting", "atTimeSec": 4.8, "volume": 1.0 }
+  ]
+}
+```
+
 
 
 

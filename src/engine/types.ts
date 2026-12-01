@@ -472,6 +472,40 @@ export interface TabletopConfig {
   edge_hands?: "none" | "left_resting" | "right_resting" | "both_resting";
 }
 
+export type AmbientSoundId =
+  | "none"
+  | "amb_eerie_drone"
+  | "amb_night_wind"
+  | "amb_rain_heavy"
+  | "amb_fluorescent_hum"
+  | "amb_swamp_night";
+
+export type SoundEffectId =
+  | "sfx_thunder_crack"
+  | "sfx_heartbeat_fast"
+  | "sfx_jumpscare_sting"
+  | "sfx_door_creak"
+  | "sfx_footstep_wood"
+  | "sfx_ritual_bell"
+  | "sfx_knife_slash"
+  | "sfx_glass_shatter"
+  | "sfx_water_splash"
+  | "sfx_ghost_whisper"
+  | "sfx_wooden_knock"
+  | "sfx_phone_buzz";
+
+export interface AudioSfxCue {
+  id: SoundEffectId;
+  atTimeSec: number;
+  volume?: number;
+}
+
+export interface SceneAudioConfig {
+  ambience?: AmbientSoundId;
+  ambience_volume?: number;
+  sfx?: AudioSfxCue[];
+}
+
 export interface DirectorSceneScript {
   scene_id: string;
   title?: string;
@@ -487,6 +521,7 @@ export interface DirectorSceneScript {
   space_divider?: SpaceDividerConfig | boolean | GroundSlotId; // Cột / Vách ngăn kiến trúc chia 2 không gian độc lập
   pov_config?: POVConfig;
   tabletop_config?: TabletopConfig;
+  audio?: SceneAudioConfig;
   dialogue?: string;
   subtitle_style?: SubtitleStyleId;
   subtitle_anim?: SubtitleAnimId;

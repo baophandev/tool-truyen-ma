@@ -11,9 +11,10 @@ import {
   generateTimedSubtitleCues,
   getActiveSubtitleCue,
 } from "./subtitleUtils";
+import { renderFilmAudioBuffer } from "./AudioSynthesizer";
 
 export interface VideoExportSegment {
-  scene: Pick<DirectorSceneScript, "dialogue">;
+  scene: Partial<Pick<DirectorSceneScript, "dialogue" | "audio" | "weather" | "lighting" | "theme">>;
   durationSec: number;
 }
 
@@ -344,6 +345,35 @@ export async function recordScenesToVideo(
   // Preferred Path: Deterministic frame-by-frame MP4 via WebCodecs + mp4-muxer
   const h264Config = await findSupportedH264Config(width, height, fps);
   if (h264Config) {
+    // Prepare optional AAC Audio Track via OfflineAudioContext + WebCodecs AudioEncoder
+    let renderedAudio: AudioBuffer | null = null;
+    let aacConfig: AudioEncoderConfig | null = null;
+    if (typeof AudioEncoder !== "undefined" && typeof AudioData !== "undefined") {
+      try {
+        const candidateAac: AudioEncoderConfig = {
+          codec: "mp4a.40.2",
+          sampleRate: 44100,
+          numberOfChannels: 2,
+          bitrate: 128_000,
+        };
+        const sup = await AudioEncoder.isConfigSupported(candidateAac);
+        if (sup.supported) {
+          renderedAudio = await renderFilmAudioBuffer(
+            normalizedSegments.map((s) => ({
+              scene: s.scene as DirectorSceneScript,
+              durationSec: s.durationSec,
+            })),
+            44100
+          );
+          if (renderedAudio) {
+            aacConfig = candidateAac;
+          }
+        }
+      } catch (err) {
+        console.warn("Audio pre-render skipped, exporting video-only MP4:", err);
+      }
+    }
+
     const target = new ArrayBufferTarget();
     const muxer = new Muxer({
       target,
@@ -352,8 +382,30 @@ export async function recordScenesToVideo(
         width,
         height,
       },
+      ...(aacConfig
+        ? {
+            audio: {
+              codec: "aac",
+              numberOfChannels: 2,
+              sampleRate: 44100,
+            },
+          }
+        : {}),
       fastStart: "in-memory",
     });
+
+    let audioEncoder: AudioEncoder | null = null;
+    if (aacConfig && renderedAudio) {
+      audioEncoder = new AudioEncoder({
+        output: (chunk, meta) => {
+          muxer.addAudioChunk(chunk, meta);
+        },
+        error: (err) => {
+          console.warn("AudioEncoder warning:", err);
+        },
+      });
+      audioEncoder.configure(aacConfig);
+    }
 
     let encoderError: unknown = null;
     const encoder = new VideoEncoder({
@@ -430,6 +482,32 @@ export async function recordScenesToVideo(
 
       await encoder.flush();
       encoder.close();
+
+      if (audioEncoder && renderedAudio) {
+        const ch0 = renderedAudio.getChannelData(0);
+        const ch1 = renderedAudio.numberOfChannels > 1 ? renderedAudio.getChannelData(1) : ch0;
+        const totalSamples = renderedAudio.length;
+        const chunkSamples = 4096;
+        for (let offset = 0; offset < totalSamples; offset += chunkSamples) {
+          const count = Math.min(chunkSamples, totalSamples - offset);
+          const planar = new Float32Array(count * 2);
+          planar.set(ch0.subarray(offset, offset + count), 0);
+          planar.set(ch1.subarray(offset, offset + count), count);
+          const audioData = new AudioData({
+            format: "f32-planar",
+            sampleRate: 44100,
+            numberOfFrames: count,
+            numberOfChannels: 2,
+            timestamp: Math.round((offset / 44100) * 1_000_000),
+            data: planar,
+          });
+          audioEncoder.encode(audioData);
+          audioData.close();
+        }
+        await audioEncoder.flush();
+        audioEncoder.close();
+      }
+
       muxer.finalize();
     } finally {
       resumeSvgAnimations(getSvgElement());

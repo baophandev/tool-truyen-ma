@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import type { DirectorSceneScript } from "../engine/types";
 import { SceneRenderer } from "../engine/SceneRenderer";
-import { soundEngine } from "../engine/AudioSynthesizer";
+import { soundEngine, resolveSceneAmbience } from "../engine/AudioSynthesizer";
 import {
   Play,
   Pause,
@@ -46,13 +46,55 @@ export const PlayerView: React.FC<PlayerViewProps> = ({
   const [isLetterbox, setIsLetterbox] = useState<boolean>(false);
 
   const containerRef = useRef<HTMLDivElement>(null);
+  const triggeredSfxRef = useRef<Set<number>>(new Set());
+  const prevTimeRef = useRef<number>(0);
   const activeScene = scenes[currentSceneIndex] || scenes[0];
   const sceneDuration = activeScene?.duration_sec || 6;
 
-  // Reset timeline when switching scenes
+  // Reset timeline & SFX triggers when switching scenes
   useEffect(() => {
     setCurrentTime(0);
+    triggeredSfxRef.current.clear();
+    prevTimeRef.current = 0;
   }, [currentSceneIndex]);
+
+  // Sync Scene Ambience & Scheduled One-Shot SFX during playback
+  useEffect(() => {
+    if (!activeScene || isMuted || !isPlaying) {
+      soundEngine.stopSceneAmbience();
+      return;
+    }
+    const { ambience, volume } = resolveSceneAmbience(activeScene);
+    soundEngine.setSceneAmbience(ambience, volume, sceneDuration + 2);
+  }, [activeScene, isMuted, isPlaying, sceneDuration]);
+
+  useEffect(() => {
+    if (currentTime < prevTimeRef.current - 0.15) {
+      triggeredSfxRef.current.clear();
+    }
+    prevTimeRef.current = currentTime;
+
+    if (!activeScene || isMuted || !isPlaying) return;
+    const cues = activeScene.audio?.sfx;
+    if (!cues || cues.length === 0) return;
+
+    cues.forEach((cue, idx) => {
+      if (
+        !triggeredSfxRef.current.has(idx) &&
+        currentTime >= cue.atTimeSec &&
+        currentTime - cue.atTimeSec < 0.45
+      ) {
+        triggeredSfxRef.current.add(idx);
+        soundEngine.playSfx(cue.id, cue.volume ?? 1.0);
+      }
+    });
+  }, [currentTime, activeScene, isMuted, isPlaying]);
+
+  useEffect(() => {
+    return () => {
+      soundEngine.stopSceneAmbience();
+    };
+  }, []);
 
   // Smooth ~60fps requestAnimationFrame playback loop for A -> B motion
   useEffect(() => {

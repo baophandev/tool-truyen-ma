@@ -1889,5 +1889,29 @@
       "prop_betel_tray",
       "prop_hand_resting"
     ]
+  },
+  "audio_assets": {
+    "ambience": [
+      "none",
+      "amb_eerie_drone",
+      "amb_night_wind",
+      "amb_rain_heavy",
+      "amb_fluorescent_hum",
+      "amb_swamp_night"
+    ],
+    "sound_effects": [
+      "sfx_thunder_crack",
+      "sfx_heartbeat_fast",
+      "sfx_jumpscare_sting",
+      "sfx_door_creak",
+      "sfx_footstep_wood",
+      "sfx_ritual_bell",
+      "sfx_knife_slash",
+      "sfx_glass_shatter",
+      "sfx_water_splash",
+      "sfx_ghost_whisper",
+      "sfx_wooden_knock",
+      "sfx_phone_buzz"
+    ]
   }
 }

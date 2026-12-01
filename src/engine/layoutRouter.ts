@@ -41,6 +41,10 @@ import type {
   TabletopSurfaceId,
   TabletopPropId,
   TabletopPropConfig,
+  AmbientSoundId,
+  SoundEffectId,
+  SceneAudioConfig,
+  AudioSfxCue,
 } from "./types";
 import {
   DETAIL_RULES,
@@ -417,6 +421,30 @@ export const VALID_TABLETOP_PROPS: TabletopPropId[] = [
   "prop_blood_stain",
   "prop_betel_tray",
   "prop_hand_resting",
+];
+
+export const VALID_AMBIENT_SOUNDS: AmbientSoundId[] = [
+  "none",
+  "amb_eerie_drone",
+  "amb_night_wind",
+  "amb_rain_heavy",
+  "amb_fluorescent_hum",
+  "amb_swamp_night",
+];
+
+export const VALID_SOUND_EFFECTS: SoundEffectId[] = [
+  "sfx_thunder_crack",
+  "sfx_heartbeat_fast",
+  "sfx_jumpscare_sting",
+  "sfx_door_creak",
+  "sfx_footstep_wood",
+  "sfx_ritual_bell",
+  "sfx_knife_slash",
+  "sfx_glass_shatter",
+  "sfx_water_splash",
+  "sfx_ghost_whisper",
+  "sfx_wooden_knock",
+  "sfx_phone_buzz",
 ];
 
 /**
@@ -1109,6 +1137,42 @@ export function validateDirectorScript(script: any): { valid: boolean; errors: s
     };
   }
 
+  // Audio & SFX Normalization
+  let audio: SceneAudioConfig | undefined = undefined;
+  if (script.audio && typeof script.audio === "object") {
+    const rawAudio = script.audio as any;
+    const ambience: AmbientSoundId = VALID_AMBIENT_SOUNDS.includes(rawAudio.ambience)
+      ? rawAudio.ambience
+      : "none";
+    const ambience_volume =
+      typeof rawAudio.ambience_volume === "number" && !isNaN(rawAudio.ambience_volume)
+        ? Math.max(0.05, Math.min(1.0, rawAudio.ambience_volume))
+        : 0.6;
+    const rawSfx = Array.isArray(rawAudio.sfx) ? rawAudio.sfx : [];
+    const sfx: AudioSfxCue[] = rawSfx
+      .filter((c: any) => c && typeof c === "object" && VALID_SOUND_EFFECTS.includes(c.id))
+      .map((c: any) => ({
+        id: c.id as SoundEffectId,
+        atTimeSec:
+          typeof c.atTimeSec === "number" && !isNaN(c.atTimeSec)
+            ? Math.max(0, Math.min(duration_sec - 0.1, Math.round(c.atTimeSec * 100) / 100))
+            : 0,
+        volume:
+          typeof c.volume === "number" && !isNaN(c.volume)
+            ? Math.max(0.1, Math.min(1.5, c.volume))
+            : 1.0,
+      }))
+      .sort((a: AudioSfxCue, b: AudioSfxCue) => a.atTimeSec - b.atTimeSec);
+
+    if (ambience !== "none" || sfx.length > 0) {
+      audio = {
+        ambience,
+        ambience_volume,
+        ...(sfx.length > 0 ? { sfx } : {}),
+      };
+    }
+  }
+
   const normalized: DirectorSceneScript = {
     scene_id,
     title,
@@ -1130,6 +1194,7 @@ export function validateDirectorScript(script: any): { valid: boolean; errors: s
     ...(space_divider ? { space_divider } : {}),
     ...(pov_config ? { pov_config } : {}),
     ...(tabletop_config ? { tabletop_config } : {}),
+    ...(audio ? { audio } : {}),
     dialogue,
     subtitle_style,
     subtitle_anim,
