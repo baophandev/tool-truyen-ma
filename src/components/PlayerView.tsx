@@ -65,8 +65,8 @@ export const PlayerView: React.FC<PlayerViewProps> = ({
       return;
     }
     const { ambience, volume } = resolveSceneAmbience(activeScene);
-    soundEngine.setSceneAmbience(ambience, volume, sceneDuration + 2);
-  }, [activeScene, isMuted, isPlaying, sceneDuration]);
+    void soundEngine.setSceneAmbience(ambience, volume);
+  }, [activeScene, isMuted, isPlaying]);
 
   useEffect(() => {
     if (currentTime < prevTimeRef.current - 0.15) {

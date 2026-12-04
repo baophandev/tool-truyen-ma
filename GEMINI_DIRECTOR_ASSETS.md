@@ -1796,6 +1796,7 @@ Mỗi phần tử gồm `{ "id": SoundEffectId, "atTimeSec": number, "volume": 0
 - `"sfx_glass_shatter"`: Tiếng gương / kính vỡ tan.
 - `"sfx_water_splash"`: Tiếng nước bắn tung tóe / rơi xuống sông.
 - `"sfx_ghost_whisper"`: Tiếng gió rít thì thào ma mị.
+- `"sfx_scream_terror"`: Tiếng la hét kinh hoàng.
 - `"sfx_wooden_knock"`: Tiếng gõ cửa / đập ván 3 nhịp rùng rợn.
 - `"sfx_phone_buzz"`: Tiếng điện thoại rung báo tin nhắn lạ ban đêm.
 

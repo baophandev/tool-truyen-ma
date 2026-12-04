@@ -76,7 +76,7 @@ Người dùng yêu cầu dựng thành **một bộ phim hoạt hình điện �
 
 4.6. **CHÈN ÂM THANH NỀN & SOUND EFFECT TỰ ĐỘNG (`audio`):**
       - Để bộ phim xuất ra có đầy đủ âm thanh điện ảnh, mỗi phân cảnh nên khai báo khối `"audio"` với `"ambience"` (âm nền), `"ambience_volume"` (`0.3..0.7`) và mảng `"sfx"` (`[{ "id": SoundEffectId, "atTimeSec": number, "volume": 0.5..1.2 }]`).
-      - **Quy tắc đặt mốc SFX chuẩn xác:** Căn `atTimeSec` khớp với giây của hành động/cú cắt máy trong `camera.keyframes` hoặc `motion` (ví dụ: tiếng gõ cửa/mở cửa ở `1.0s`, tiếng bước chân ở `2.0s`, tiếng tim đập/giật mình ngay lúc cắt `close_up` ở `3.5s`). **Tra cứu toàn bộ `AmbientSoundId` và `SoundEffectId` hợp lệ tại mục 11 trong `GEMINI_DIRECTOR_ASSETS.md`.**
+      - **Quy tắc đặt mốc SFX chuẩn xác:** Căn `atTimeSec` khớp với giây của hành động/cú cắt máy trong `camera.keyframes` hoặc `motion`, nhưng **tránh đặt sát mép cuối cảnh** (nên đặt trong khoảng `0.2` đến `duration_sec - 1.0`, ví dụ cảnh 6s không đặt `atTimeSec: 6.0` vì sẽ bị cắt lúc chuyển cảnh). **Tra cứu toàn bộ `AmbientSoundId` và `SoundEffectId` hợp lệ tại mục 11 trong `GEMINI_DIRECTOR_ASSETS.md`.**
 
 5.  **CẤM TIẾT KIỆM HOẠT HỌA — DỰNG MỌI HÀNH ĐỘNG & CHI TIẾT THÀNH PHIM SỐNG ĐỘNG:**
     

@@ -383,7 +383,7 @@ Ngoài cảnh toàn/trung/cận nhìn ngang mặc định ("perspective": "side_
 Mỗi phân cảnh nên kèm khối "audio" để dựng video có tiếng động khớp nhịp:
 - "ambience": "none"|"amb_eerie_drone"|"amb_night_wind"|"amb_rain_heavy"|"amb_fluorescent_hum"|"amb_swamp_night"
 - "ambience_volume": 0.3..0.8
-- "sfx": [{ "id": "sfx_thunder_crack"|"sfx_heartbeat_fast"|"sfx_jumpscare_sting"|"sfx_door_creak"|"sfx_footstep_wood"|"sfx_ritual_bell"|"sfx_knife_slash"|"sfx_glass_shatter"|"sfx_water_splash"|"sfx_ghost_whisper"|"sfx_wooden_knock"|"sfx_phone_buzz", "atTimeSec": number, "volume": 0.5..1.2 }]
+- "sfx": [{ "id": "sfx_thunder_crack"|"sfx_heartbeat_fast"|"sfx_jumpscare_sting"|"sfx_door_creak"|"sfx_footstep_wood"|"sfx_ritual_bell"|"sfx_knife_slash"|"sfx_glass_shatter"|"sfx_water_splash"|"sfx_ghost_whisper"|"sfx_scream_terror"|"sfx_wooden_knock"|"sfx_phone_buzz", "atTimeSec": number, "volume": 0.5..1.2 }]
 Đặt "atTimeSec" khớp đúng giây hành động xảy ra (vd: gõ cửa, mở cửa, giật mình cắt cận mặt).
 
 4. QUY ĐỊNH ĐỊNH DẠNG ĐẦU RA:

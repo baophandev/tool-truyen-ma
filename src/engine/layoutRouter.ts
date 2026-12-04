@@ -443,6 +443,7 @@ export const VALID_SOUND_EFFECTS: SoundEffectId[] = [
   "sfx_glass_shatter",
   "sfx_water_splash",
   "sfx_ghost_whisper",
+  "sfx_scream_terror",
   "sfx_wooden_knock",
   "sfx_phone_buzz",
 ];
