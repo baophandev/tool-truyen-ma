@@ -18,7 +18,6 @@ Nếu một file chưa có trong thư mục này, engine sẽ tự động bỏ 
 - sfx_door_creak.mp3        : Tiếng cửa gỗ kẽo kẹt mở ra
 - sfx_wooden_knock.mp3      : Tiếng gõ cửa / đập ván 3 nhịp
 - sfx_heartbeat_fast.mp3    : Nhịp tim đập dồn dập hoảng loạn
-- sfx_jumpscare_sting.mp3   : Tiếng giật mình hù dọa (Horror Sting)
 - sfx_ritual_bell.mp3       : Tiếng chuông đồng triệu hồn
 - sfx_knife_slash.mp3       : Tiếng dao sắc vút / chém
 - sfx_glass_shatter.mp3     : Tiếng gương / kính vỡ

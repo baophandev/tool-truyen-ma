@@ -435,7 +435,6 @@ export const VALID_AMBIENT_SOUNDS: AmbientSoundId[] = [
 export const VALID_SOUND_EFFECTS: SoundEffectId[] = [
   "sfx_thunder_crack",
   "sfx_heartbeat_fast",
-  "sfx_jumpscare_sting",
   "sfx_door_creak",
   "sfx_footstep_wood",
   "sfx_ritual_bell",

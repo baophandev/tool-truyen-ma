@@ -483,7 +483,6 @@ export type AmbientSoundId =
 export type SoundEffectId =
   | "sfx_thunder_crack"
   | "sfx_heartbeat_fast"
-  | "sfx_jumpscare_sting"
   | "sfx_door_creak"
   | "sfx_footstep_wood"
   | "sfx_ritual_bell"

@@ -1788,7 +1788,6 @@ Hệ thống tổng hợp âm thanh thuần code bằng Web Audio API (hoạt đ
 Mỗi phần tử gồm `{ "id": SoundEffectId, "atTimeSec": number, "volume": 0.1..1.5 }`:
 - `"sfx_thunder_crack"`: Tiếng sấm sét nổ rền.
 - `"sfx_heartbeat_fast"`: Nhịp tim đập dồn dập hoảng loạn.
-- `"sfx_jumpscare_sting"`: Âm thanh giật mình kinh hoàng (khi ma xuất hiện bất ngờ / zoom cận mặt kinh hãi).
 - `"sfx_door_creak"`: Cánh cửa gỗ kẽo kẹt mở ra.
 - `"sfx_footstep_wood"`: Bước chân nặng nề / rón rén trên sàn gỗ.
 - `"sfx_ritual_bell"`: Tiếng chuông đồng triệu hồn ngân vang.
@@ -1808,7 +1807,7 @@ Mỗi phần tử gồm `{ "id": SoundEffectId, "atTimeSec": number, "volume": 0
   "sfx": [
     { "id": "sfx_wooden_knock", "atTimeSec": 1.2, "volume": 0.9 },
     { "id": "sfx_door_creak", "atTimeSec": 3.0, "volume": 0.85 },
-    { "id": "sfx_jumpscare_sting", "atTimeSec": 4.8, "volume": 1.0 }
+    { "id": "sfx_scream_terror", "atTimeSec": 4.8, "volume": 1.0 }
   ]
 }
 ```
