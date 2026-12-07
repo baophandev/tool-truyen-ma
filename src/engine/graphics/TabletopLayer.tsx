@@ -42,6 +42,9 @@ export const TABLETOP_PROP_CATALOG: TabletopPropMeta[] = [
   { id: "prop_blood_stain", name: "Vết máu loang / Dấu tay", desc: "Vết máu thẫm loang lổ trên mặt bàn" },
   { id: "prop_betel_tray", name: "Đĩa trầu cau", desc: "Đĩa sứ đựng lá trầu, quả cau và bình vôi" },
   { id: "prop_hand_resting", name: "Bàn tay đặt trên bàn", desc: "Bàn tay gân guốc úp hoặc ngửa trên mặt bàn" },
+  { id: "prop_brown_envelope", name: "Phong bì nâu mực tím & tiền gấp tư", desc: "Phong bì giấy nâu hơi ẩm viết chữ mực tím 'Chân số 7, Tám Thơm...', lấp ló tờ tiền cũ gấp tư" },
+  { id: "prop_wooden_abacus", name: "Bàn tính gỗ (Top-Down)", desc: "Bàn tính gỗ nhìn từ trên xuống với các hạt gỗ gạt theo con số kỳ hụi" },
+  { id: "prop_crooked_pinky_hands", name: "Đôi bàn tay gầy ngón út trái cong vẹo", desc: "Đôi bàn tay người già nổi gân, ngón út trái cong vẹo đang vuốt phẳng phong bì trên quầy" },
 ];
 
 export const TableSurfaceLayer: React.FC<{
@@ -393,6 +396,105 @@ function renderTabletopPropSvg(assetId: TabletopPropId, label?: string, currentT
             stroke="#3F3A47"
             strokeWidth="2.5"
           />
+        </g>
+      );
+
+    case "prop_brown_envelope":
+      return (
+        <g>
+          {/* Damp brown paper envelope */}
+          <rect x="-126" y="-74" width="252" height="148" rx="4" fill="#5C4028" stroke="#2D1E12" strokeWidth="3.5" />
+          {/* Damp water stains on corners */}
+          <ellipse cx="-92" cy="48" rx="34" ry="22" fill="#3B2717" opacity="0.5" />
+          <ellipse cx="96" cy="-42" rx="28" ry="18" fill="#3B2717" opacity="0.4" />
+          {/* Quarter-folded old banknote peeking out from right flap */}
+          <g transform="translate(88, -18) rotate(8)">
+            <rect x="0" y="-32" width="54" height="64" rx="2" fill="#647462" stroke="#2E382D" strokeWidth="2.5" />
+            <rect x="8" y="-22" width="36" height="44" fill="none" stroke="#3F4D3E" strokeWidth="1.5" strokeDasharray="4,3" />
+            <circle cx="26" cy="0" r="9" fill="#4B594A" opacity="0.6" />
+          </g>
+          {/* Envelope flap crease */}
+          <path d="M 126 -74 L 78 0 L 126 74" fill="#4A331F" stroke="#2D1E12" strokeWidth="2.5" />
+          {/* Purple ink handwriting */}
+          <text
+            x="-98"
+            y="-12"
+            fill="#6B21A8"
+            fontSize="20"
+            fontFamily="Georgia, serif"
+            fontStyle="italic"
+            fontWeight="bold"
+            transform="rotate(-4 -98 -12)"
+            opacity="0.9"
+          >
+            {label ? label.slice(0, 26) : "Chân số 7, Tám Thơm..."}
+          </text>
+          <line x1="-96" y1="8" x2="45" y2="-2" stroke="#6B21A8" strokeWidth="1.5" strokeDasharray="8,4" opacity="0.55" />
+        </g>
+      );
+
+    case "prop_wooden_abacus":
+      return (
+        <g>
+          {/* Outer wooden frame */}
+          <rect x="-160" y="-82" width="320" height="164" rx="6" fill="#241911" stroke="#0B0705" strokeWidth="5" />
+          <rect x="-144" y="-66" width="288" height="132" fill="#0E0A07" stroke="#3B2A1E" strokeWidth="2.5" />
+          {/* Divider beam */}
+          <rect x="-144" y="-24" width="288" height="12" fill="#2D1F15" stroke="#0F0A07" strokeWidth="2" />
+          {/* 9 vertical bamboo rods & wooden beads */}
+          {[-120, -90, -60, -30, 0, 30, 60, 90, 120].map((rx, idx) => {
+            const topY = idx % 2 === 0 ? -36 : -52;
+            const b1 = idx % 3 === 0 ? 4 : 18;
+            const b2 = idx % 2 === 0 ? 28 : 42;
+            return (
+              <g key={`top-rod-${idx}`}>
+                <line x1={rx} y1="-66" x2={rx} y2="66" stroke="#6B533B" strokeWidth="4" />
+                {/* Upper bead */}
+                <ellipse cx={rx} cy={topY} rx="12" ry="8" fill="#4A3525" stroke="#1A110B" strokeWidth="2" />
+                {/* Lower beads */}
+                <ellipse cx={rx} cy={b1} rx="12" ry="8" fill="#4A3525" stroke="#1A110B" strokeWidth="2" />
+                <ellipse cx={rx} cy={b2} rx="12" ry="8" fill="#3B291C" stroke="#1A110B" strokeWidth="2" />
+                <ellipse cx={rx} cy="56" rx="12" ry="8" fill="#3B291C" stroke="#1A110B" strokeWidth="2" />
+              </g>
+            );
+          })}
+        </g>
+      );
+
+    case "prop_crooked_pinky_hands":
+      return (
+        <g opacity="0.92">
+          {/* Left elderly hand with visibly crooked pinky finger */}
+          <g transform="translate(-75, 10) rotate(12)">
+            {/* Forearm & wrist */}
+            <path
+              d="M -34 115 L -26 20 C -44 -2, -58 -36, -54 -44 C -48 -50, -34 -28, -24 -12 C -26 -46, -24 -86, -12 -86 C -2 -86, 0 -46, -2 -20 C 4 -54, 14 -92, 24 -90 C 34 -88, 28 -44, 22 -18 C 32 -44, 44 -68, 52 -62 C 60 -56, 42 -18, 30 14 L 34 115 Z"
+              fill="#19161D"
+              stroke="#3B3444"
+              strokeWidth="2.5"
+            />
+            {/* Crooked left pinky finger explicitly bent inward at middle knuckle */}
+            <path
+              d="M -42 -12 C -54 -28, -68 -42, -74 -58 C -76 -64, -64 -76, -50 -74 C -42 -72, -52 -58, -56 -54 C -48 -40, -38 -26, -30 -16 Z"
+              fill="#19161D"
+              stroke="#473F52"
+              strokeWidth="2.5"
+            />
+            {/* Prominent veins on back of hand */}
+            <path d="M -10 55 Q -16 20, -24 -2 M 6 60 Q 10 24, 16 -4 M -2 40 L 18 12" fill="none" stroke="#3D3547" strokeWidth="2.2" opacity="0.85" />
+          </g>
+
+          {/* Right elderly hand smoothing flat */}
+          <g transform="translate(85, 8) rotate(-14)">
+            <path
+              d="M -32 115 L -26 16 C -38 -18, -54 -52, -46 -58 C -38 -64, -24 -36, -16 -14 C -16 -48, -10 -88, 0 -88 C 10 -88, 12 -46, 10 -18 C 18 -50, 28 -82, 38 -78 C 48 -74, 38 -36, 30 -12 C 40 -32, 54 -48, 60 -40 C 66 -32, 46 2, 34 22 L 36 115 Z"
+              fill="#19161D"
+              stroke="#3B3444"
+              strokeWidth="2.5"
+            />
+            {/* Prominent veins */}
+            <path d="M 8 56 Q 4 20, -4 -4 M 18 58 Q 22 26, 26 2 M 0 38 L 18 14" fill="none" stroke="#3D3547" strokeWidth="2.2" opacity="0.85" />
+          </g>
         </g>
       );
   }

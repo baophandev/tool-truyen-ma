@@ -202,6 +202,21 @@ export const STRUCTURE_RULES: Record<StructureId, StructureRule> = {
     allowedSlots: ALL_GROUND_SLOT_IDS,
     reason: "Ngôi nhà cấp bốn nông thôn Nam Bộ kết hợp vách lá dừa nước và mái lợp ngói máng âm dương cũ kỹ rêu phong, có hàng hiên thấp và bậu cửa gỗ, đặt tại mọi vị trí tiếp đất Y=800px.",
   },
+  structure_grocery_counter: {
+    name: "Quầy gỗ tiệm tạp hóa truyền thống",
+    allowedSlots: ALL_GROUND_SLOT_IDS,
+    reason: "Quầy bán hàng gỗ cũ kỹ đặc trưng tiệm tạp hóa Sài Gòn xưa, mặt quầy phẳng ở độ cao Y=-75px để đặt bàn tính, sổ hụi và phong bì, phía dưới có ngăn tủ kéo và các hũ kẹo thủy tinh, neo mặt đất Y=800px.",
+  },
+  structure_rolling_shutter_door: {
+    name: "Cửa cuốn sắt tiệm tạp hóa (kèm ổ khóa)",
+    allowedSlots: ALL_GROUND_SLOT_IDS,
+    reason: "Cánh cửa cuốn sắt xếp nan ngang của mặt tiền tiệm tạp hóa đô thị, có thanh chốt dưới chân và hai ổ khóa móc sắt treo lủng lẳng, neo mặt đất Y=800px.",
+  },
+  structure_columbarium_wall: {
+    name: "Tường hộc gửi tro cốt trong chùa (Columbarium)",
+    allowedSlots: ALL_GROUND_SLOT_IDS,
+    reason: "Bức tường chia nhiều ô vuông nhỏ lưu giữ hũ tro cốt trong chùa, các ô đánh số thứ tự (nổi bật ô số 42) và gắn bia đá khắc tên kèm ảnh ép nhựa, neo mặt đất Y=800px.",
+  },
 };
 
 export interface DetailRule {
@@ -355,6 +370,26 @@ export const DETAIL_RULES: Record<DetailId, DetailRule> = {
     name: "Luống rau muống ven mương vườn quê",
     allowedSlots: ALL_GROUND_SLOT_IDS,
     reason: "Cụm dây và lá rau muống xanh sẫm mọc lan sát mép đất ẩm ven vườn chuối dừa miền Tây (Y=800px), phong cách bóng đen tối giản 2D silhouette.",
+  },
+  detail_wooden_abacus: {
+    name: "Bàn tính gỗ cổ (Abacus)",
+    allowedSlots: ALL_GROUND_SLOT_IDS,
+    reason: "Chiếc bàn tính khung gỗ chữ nhật với các thanh dọc xâu hạt gỗ tròn có thể gạt lên xuống, đặt trên mặt quầy tạp hóa (hỗ trợ offsetY: -75) hoặc mặt đất Y=800px.",
+  },
+  detail_cctv_monitor: {
+    name: "Màn hình đầu ghi camera 4 mắt",
+    allowedSlots: ALL_GROUND_SLOT_IDS,
+    reason: "Màn hình nhỏ đặt trên quầy chia 4 khung hình giám sát phát ánh sáng xanh xám lạnh lẽo trong đêm tối, hiển thị bóng mờ đôi bàn tay ở góc quầy (hỗ trợ offsetY: -75).",
+  },
+  detail_cookie_tin_box: {
+    name: "Hộp thiếc bánh quy cũ đựng tiền & sổ nhỏ",
+    allowedSlots: ALL_GROUND_SLOT_IDS,
+    reason: "Hộp thiếc bánh quy cũ kỹ đặt dưới gầm giường hoặc mặt đất (Y=800px), nắp mở hé lộ các cọc tiền buộc dây thun vàng và cuốn sổ nhỏ bìa nhựa.",
+  },
+  detail_vintage_framed_photo: {
+    name: "Tấm ảnh đen trắng năm 1983 ngả vàng trên bàn thờ",
+    allowedSlots: ALL_GROUND_SLOT_IDS,
+    reason: "Khung ảnh nhỏ đặt trên bàn thờ (dùng offsetY) hoặc nền đất (Y=800px) lồng tấm hình đen trắng năm 1983 ngả vàng chụp cô gái trẻ tóc bện đuôi sam đứng cạnh người phụ nữ ôm tạp dề.",
   },
 };
 

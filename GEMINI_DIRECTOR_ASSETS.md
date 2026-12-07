@@ -130,6 +130,9 @@ Mỗi công trình có kích thước và vai trò thị giác riêng, **chỉ �
 | `structure_wooden_stairs` | Cầu thang gỗ cũ kỹ rùng rợn | Cầu thang ván gỗ cũ kỹ dẫn lên gác lửng / tầng trên căn nhà, các bậc thang ván gỗ nâng cao từ Y=0 đến chiếu nghỉ gác lửng Y=-180px, lan can tay vịn gỗ và chấn song cổ quái, gầm cầu thang tối om có màng nhện; **tương tác hoàn hảo với bước leo thang `pose_climbing_stairs` (motion lên gác lửng `targetOffsetY: -180`) hoặc đứng trên gác lửng (`offsetY: -180`)** | `["far_left", "mid_left", "center", "mid_right", "far_right"]` |
 | `structure_overgrown_ruins` | Nền nhà hoang um tùm cỏ dại | Phế tích nền đất cũ của căn nhà lá đã sụp đổ hoàn toàn bên mé kênh, chỉ còn vài cột gỗ mục gãy đổ, xà tre sập, gạch vụn rêu phong và những bụi cỏ dại, lau sậy mọc um tùm cao ngang gối đung đưa trong gió đêm | `["far_left", "mid_left", "center", "mid_right", "far_right"]` |
 | `structure_thatched_tile_house` | Căn nhà lá lợp ngói máng cũ miền Tây | Ngôi nhà cấp bốn nông thôn Nam Bộ kết hợp vách lá dừa nước và phần mái lợp ngói máng âm dương cũ kỹ rêu phong, có hàng hiên thấp và bậu cửa gỗ, neo mặt đất `Y=800px` | `["far_left", "mid_left", "center", "mid_right", "far_right"]` |
+| `structure_grocery_counter` | Quầy gỗ tiệm tạp hóa truyền thống | Quầy bán hàng bằng gỗ cũ kỹ đặc trưng tiệm tạp hóa Sài Gòn xưa, mặt quầy phẳng ở độ cao `Y=-75px` để đặt bàn tính (`detail_wooden_abacus`), màn hình CCTV (`detail_cctv_monitor`), sổ hụi và phong bì, phía dưới có ngăn tủ kéo và các hũ kẹo thủy tinh, neo mặt đất `Y=800px` | `["far_left", "mid_left", "center", "mid_right", "far_right"]` |
+| `structure_rolling_shutter_door` | Cửa cuốn sắt tiệm tạp hóa (kèm ổ khóa) | Cánh cửa cuốn sắt xếp nan ngang của mặt tiền tiệm tạp hóa đô thị, có thanh chốt dưới chân và hai ổ khóa móc sắt treo lủng lẳng (hỗ trợ `isShaking` khi bị đập cửa từ bên trong), neo mặt đất `Y=800px` | `["far_left", "mid_left", "center", "mid_right", "far_right"]` |
+| `structure_columbarium_wall` | Tường hộc gửi tro cốt trong chùa (Columbarium) | Bức tường chia nhiều ô vuông nhỏ đều tăm tắp lưu giữ hũ tro cốt trong chùa, các ô đánh số thứ tự (nổi bật ô số 42 ánh vàng/ma mị) và có gắn tấm bia đá nhỏ khắc tên kèm ảnh ép nhựa ở mặt trước, neo mặt đất `Y=800px` | `["far_left", "mid_left", "center", "mid_right", "far_right"]` |
 
 ---
 
@@ -168,6 +171,10 @@ Mỗi công trình có kích thước và vai trò thị giác riêng, **chỉ �
 | `detail_rooster_crowing` | Bóng gà trống gáy sáng phía xa | Bóng đen con gà trống vươn cổ cất tiếng gáy sáng đầu tiên trên bờ rào/mái rơm với sóng âm thanh mờ nhạt lan tỏa trong sương sớm | Cả 5 Ground Slots và 3 Air Slots |
 | `detail_wet_footprints` | Dấu chân trần ướt sũng quanh nhà | Chuỗi dấu bàn chân trần ướt sũng nước bùn loang lổ trên nền đất ngoài hiên và dưới bệ cửa sổ (`Y=800px`), mô phỏng dấu vết thực thể ma đi chân đất lép nhép vòng quanh nhà tìm lối vào | Cả 5 Ground Slots (Ground only Y=800px) |
 | `detail_water_spinach_garden` | Luống rau muống ven mương vườn quê | Cụm dây và lá rau muống xanh sẫm mọc lan sát mép đất ẩm ven vườn chuối dừa miền Tây (`Y=800px`), phong cách bóng đen tối giản 2D silhouette | Cả 5 Ground Slots (Ground only Y=800px) |
+| `detail_wooden_abacus` | Bàn tính gỗ cổ (Abacus) | Chiếc bàn tính khung gỗ chữ nhật với các thanh dọc xâu hạt gỗ tròn có thể gạt lên xuống, đặt trên mặt quầy tạp hóa (hỗ trợ `offsetY: -75`) | Cả 5 Ground Slots |
+| `detail_cctv_monitor` | Màn hình đầu ghi camera 4 mắt | Màn hình nhỏ đặt trên quầy chia 4 khung hình giám sát phát ánh sáng xanh xám lạnh lẽo trong đêm tối, hiển thị bóng mờ đôi bàn tay ở góc quầy (hỗ trợ `offsetY: -75`) | Cả 5 Ground Slots |
+| `detail_cookie_tin_box` | Hộp thiếc bánh quy cũ đựng tiền & sổ nhỏ | Hộp thiếc bánh quy cũ kỹ đặt dưới gầm giường hoặc mặt đất (`Y=800px`), nắp mở hé lộ các cọc tiền buộc dây thun vàng và cuốn sổ nhỏ bìa nhựa | Cả 5 Ground Slots (Ground only Y=800px) |
+| `detail_vintage_framed_photo` | Tấm ảnh đen trắng năm 1983 ngả vàng trên bàn thờ | Khung ảnh nhỏ đặt trên bàn thờ (dùng `offsetY` âm) hoặc nền đất lồng tấm hình đen trắng năm 1983 ngả vàng chụp cô gái trẻ tóc bện đuôi sam đứng cạnh người phụ nữ ôm tạp dề | Cả 5 Ground Slots |
 
 #### Cấu trúc JSON mẫu cho cụm bối cảnh miền Tây đêm & rạng sáng:
 ```json
@@ -1767,8 +1774,8 @@ Ngoài góc nhìn ngang mặc định (`"perspective": "side_stage"`), hệ th�
 - **Vai trò:** Quay từ trên xuống mặt bàn (hoặc chiếu cói/bàn đá) phủ toàn khung `1920 x 1080`, cho phép bày biện đạo cụ tự do theo tọa độ `(x, y)` và đặt tay ở mép bàn.
 - **Bề mặt bàn (`tabletop_config.surface`):** `old_wood_table`, `tattered_cloth_table`, `bamboo_mat`, `hospital_metal_tray`, `stone_altar`.
 - **Đôi tay mép bàn (`tabletop_config.edge_hands`):** `"none"` | `"left_resting"` | `"right_resting"` | `"both_resting"`.
-- **15 Đạo cụ mặt bàn (`tabletop_config.props[].asset_id`):**
-  - `prop_mysterious_note`, `prop_open_book`, `prop_old_photo`, `prop_candle_melted`, `prop_incense_bowl`, `prop_oil_lamp`, `prop_smartphone`, `prop_blood_knife`, `prop_yellow_talisman`, `prop_porcelain_bowl`, `prop_vintage_radio`, `prop_matchbox`, `prop_blood_stain`, `prop_betel_tray`, `prop_hand_resting`.
+- **18 Đạo cụ mặt bàn (`tabletop_config.props[].asset_id`):**
+  - `prop_mysterious_note`, `prop_open_book`, `prop_old_photo`, `prop_candle_melted`, `prop_incense_bowl`, `prop_oil_lamp`, `prop_smartphone`, `prop_blood_knife`, `prop_yellow_talisman`, `prop_porcelain_bowl`, `prop_vintage_radio`, `prop_matchbox`, `prop_blood_stain`, `prop_betel_tray`, `prop_hand_resting`, `prop_brown_envelope` (phong bì nâu viết mực tím 'Chân số 7, Tám Thơm...' lấp ló tiền gấp tư), `prop_wooden_abacus` (bàn tính gỗ góc nhìn top-down), `prop_crooked_pinky_hands` (đôi bàn tay gầy nổi gân ngón út trái cong vẹo vuốt phẳng phong bì).
 
 ---
 

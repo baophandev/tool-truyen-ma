@@ -169,6 +169,9 @@ const VALID_STRUCTURES: StructureId[] = [
   "structure_wooden_stairs",
   "structure_overgrown_ruins",
   "structure_thatched_tile_house",
+  "structure_grocery_counter",
+  "structure_rolling_shutter_door",
+  "structure_columbarium_wall",
 ];
 const VALID_BASES: CharacterBaseId[] = [
   "male_adult",
@@ -328,6 +331,10 @@ const VALID_DETAILS: DetailId[] = [
   "detail_rooster_crowing",
   "detail_wet_footprints",
   "detail_water_spinach_garden",
+  "detail_wooden_abacus",
+  "detail_cctv_monitor",
+  "detail_cookie_tin_box",
+  "detail_vintage_framed_photo",
 ];
 const VALID_FACINGS: FacingDirection[] = ["left", "right"];
 const VALID_SLOTS: SlotId[] = [
@@ -421,6 +428,9 @@ export const VALID_TABLETOP_PROPS: TabletopPropId[] = [
   "prop_blood_stain",
   "prop_betel_tray",
   "prop_hand_resting",
+  "prop_brown_envelope",
+  "prop_wooden_abacus",
+  "prop_crooked_pinky_hands",
 ];
 
 export const VALID_AMBIENT_SOUNDS: AmbientSoundId[] = [
