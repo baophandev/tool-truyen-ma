@@ -2457,6 +2457,8 @@ export const EditorView: React.FC<EditorViewProps> = ({
                         <option value="structure_grocery_counter">Quầy gỗ tiệm tạp hóa truyền thống (structure_grocery_counter)</option>
                         <option value="structure_rolling_shutter_door">Cửa cuốn sắt tiệm tạp hóa kèm ổ khóa (structure_rolling_shutter_door)</option>
                         <option value="structure_columbarium_wall">Tường hộc gửi tro cốt trong chùa (structure_columbarium_wall)</option>
+                        <option value="structure_wooden_altar">Bàn thờ gỗ nhỏ (structure_wooden_altar)</option>
+                        <option value="structure_wooden_wardrobe">Tủ gỗ hai cánh cũ (structure_wooden_wardrobe)</option>
                       </select>
                     </div>
 

@@ -48,6 +48,7 @@ export const DetailRenderer: React.FC<DetailRendererProps> = ({
       {id === "detail_cctv_monitor" && <CctvMonitor />}
       {id === "detail_cookie_tin_box" && <CookieTinBox />}
       {id === "detail_vintage_framed_photo" && <VintageFramedPhoto />}
+      {id === "detail_ceiling_fan" && <CeilingFan />}
 
       {showAnchor && (
         <g className="detail-debug-anchor" pointerEvents="none">
@@ -2045,6 +2046,34 @@ const VintageFramedPhoto: React.FC = () => {
       <text x="12" y="-10" textAnchor="end" fill="#1C1917" fontSize="4.5" fontFamily="monospace" opacity="0.75">
         1983
       </text>
+    </g>
+  );
+};
+
+/**
+ * 34. CEILING FAN (Quạt trần cũ 3 cánh quay chậm chạp)
+ */
+const CeilingFan: React.FC = () => {
+  return (
+    <g className="detail-ceiling-fan">
+      {/* Ceiling canopy & long downrod */}
+      <rect x="-12" y="-76" width="24" height="6" rx="2" fill="#0B0D12" stroke="#27272A" strokeWidth="1" />
+      <rect x="-2.5" y="-70" width="5" height="62" fill="#14171F" stroke="#2E3646" strokeWidth="0.9" />
+      {/* Fan motor housing */}
+      <ellipse cx="0" cy="-4" rx="16" ry="7" fill="#0F1218" stroke="#334155" strokeWidth="1.2" />
+      {/* 3 rotating metal blades (slow eerie spin) */}
+      <g>
+        <animateTransform
+          attributeName="transform"
+          type="scale"
+          values="1,1; 0.35,1; -1,1; 0.35,1; 1,1"
+          dur="2.8s"
+          repeatCount="indefinite"
+        />
+        <path d="M -14 -4 L -78 -7 L -82 -1 L -14 0 Z" fill="#1E2430" stroke="#475569" strokeWidth="1" />
+        <path d="M 14 -4 L 78 -7 L 82 -1 L 14 0 Z" fill="#1E2430" stroke="#475569" strokeWidth="1" />
+        <path d="M -4 -1 L -2 5 L 14 7 L 12 1 Z" fill="#151922" stroke="#334155" strokeWidth="0.9" />
+      </g>
     </g>
   );
 };

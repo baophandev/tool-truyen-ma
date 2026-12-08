@@ -18,6 +18,7 @@ export const TABLETOP_SURFACE_CATALOG: TabletopSurfaceMeta[] = [
   { id: "bamboo_mat", name: "Chiếu cói / Phản tre", desc: "Chiếu cói nông thôn Nam Bộ nhìn từ trên xuống" },
   { id: "hospital_metal_tray", name: "Bàn inox bệnh viện", desc: "Mặt kim loại lạnh lẽo phản quang ánh đèn tuýp" },
   { id: "stone_altar", name: "Bàn đá / Bệ thờ rêu phong", desc: "Phiến đá cổ khắc chữ mờ, bám rêu ẩm ướt" },
+  { id: "surface_grocery_counter", name: "Mặt quầy gỗ tiệm tạp hóa (Top-down)", desc: "Bề mặt ván gỗ nâu sẫm bóng mờ vết thời gian của quầy tạp hóa nhìn từ trên xuống" },
 ];
 
 export interface TabletopPropMeta {
@@ -45,6 +46,9 @@ export const TABLETOP_PROP_CATALOG: TabletopPropMeta[] = [
   { id: "prop_brown_envelope", name: "Phong bì nâu mực tím & tiền gấp tư", desc: "Phong bì giấy nâu hơi ẩm viết chữ mực tím 'Chân số 7, Tám Thơm...', lấp ló tờ tiền cũ gấp tư" },
   { id: "prop_wooden_abacus", name: "Bàn tính gỗ (Top-Down)", desc: "Bàn tính gỗ nhìn từ trên xuống với các hạt gỗ gạt theo con số kỳ hụi" },
   { id: "prop_crooked_pinky_hands", name: "Đôi bàn tay gầy ngón út trái cong vẹo", desc: "Đôi bàn tay người già nổi gân, ngón út trái cong vẹo đang vuốt phẳng phong bì trên quầy" },
+  { id: "prop_black_ledger", name: "Cuốn sổ hụi bìa đen mở trang", desc: "Sổ kẻ ngang mở đôi lộ cột chân số 7 với các dòng chữ mực tím nhỏ xíu" },
+  { id: "prop_purple_pen", name: "Cây bút mực tím trên quầy", desc: "Thân bút máy nắp mở nằm chéo bên cạnh cuốn sổ hụi" },
+  { id: "prop_green_oil_bottle", name: "Chai dầu gió xanh trên quầy", desc: "Lọ dầu gió thủy tinh nhỏ ánh sắc xanh lục đặt góc mặt bàn" },
 ];
 
 export const TableSurfaceLayer: React.FC<{
@@ -146,6 +150,34 @@ export const TableSurfaceLayer: React.FC<{
           <path d="M 1420 920 L 1280 650 L 1560 440" fill="none" stroke="#090A0C" strokeWidth="4" opacity="0.7" />
           <ellipse cx="260" cy="240" rx="140" ry="85" fill="#14532D" opacity="0.16" />
           <ellipse cx="1640" cy="830" rx="170" ry="95" fill="#14532D" opacity="0.14" />
+        </>
+      )}
+
+      {surface === "surface_grocery_counter" && (
+        <>
+          <rect x="0" y="0" width={CANVAS_WIDTH} height={CANVAS_HEIGHT} fill="#241710" />
+          {[0, 270, 540, 810].map((y, idx) => (
+            <g key={`counter-plank-${idx}`}>
+              <rect
+                x="0"
+                y={y}
+                width={CANVAS_WIDTH}
+                height="268"
+                fill={idx % 2 === 0 ? "#291A12" : "#22150E"}
+                stroke="#120B07"
+                strokeWidth="4"
+              />
+              <path
+                d={`M 40 ${y + 90} Q 540 ${y + 70}, 1220 ${y + 105} T 1880 ${y + 85}`}
+                fill="none"
+                stroke="#3A271C"
+                strokeWidth="2.5"
+                opacity="0.55"
+              />
+            </g>
+          ))}
+          {/* Worn polished sheen across center of grocery counter */}
+          <ellipse cx="960" cy="540" rx="680" ry="340" fill="#4A3224" opacity="0.16" />
         </>
       )}
 
@@ -495,6 +527,61 @@ function renderTabletopPropSvg(assetId: TabletopPropId, label?: string, currentT
             {/* Prominent veins */}
             <path d="M 8 56 Q 4 20, -4 -4 M 18 58 Q 22 26, 26 2 M 0 38 L 18 14" fill="none" stroke="#3D3547" strokeWidth="2.2" opacity="0.85" />
           </g>
+        </g>
+      );
+
+    case "prop_black_ledger":
+      return (
+        <g>
+          {/* Open black hardbound ledger */}
+          <rect x="-175" y="-120" width="350" height="240" rx="5" fill="#111318" stroke="#050608" strokeWidth="4" />
+          {/* Left & Right ruled pages */}
+          <rect x="-162" y="-108" width="154" height="216" fill="#E5DEC9" stroke="#A89F89" strokeWidth="2" />
+          <rect x="8" y="-108" width="154" height="216" fill="#DFD7C1" stroke="#A89F89" strokeWidth="2" />
+          {/* Center spine shadow */}
+          <rect x="-8" y="-108" width="16" height="216" fill="#1C1917" opacity="0.35" />
+          {/* Horizontal notebook lines */}
+          {[-72, -48, -24, 0, 24, 48, 72].map((ly) => (
+            <g key={ly}>
+              <line x1="-154" y1={ly} x2="-16" y2={ly} stroke="#94A3B8" strokeWidth="1" opacity="0.55" />
+              <line x1="16" y1={ly} x2="154" y2={ly} stroke="#94A3B8" strokeWidth="1" opacity="0.55" />
+            </g>
+          ))}
+          {/* Purple ink entries & column "Chân số 7" */}
+          <text x="-144" y="-80" fill="#6B21A8" fontSize="14" fontWeight="bold" fontFamily="Georgia, serif">
+            Chân số 7
+          </text>
+          <path d="M -144 -54 L -36 -54 M -144 -30 L -50 -30 M 26 -54 L 138 -54 M 26 -30 L 116 -30 M 26 -6 L 140 -6" stroke="#7E22CE" strokeWidth="2.2" strokeDasharray="16,6" opacity="0.82" />
+        </g>
+      );
+
+    case "prop_purple_pen":
+      return (
+        <g transform="rotate(-28)">
+          {/* Fountain pen body */}
+          <rect x="-8" y="-70" width="16" height="125" rx="6" fill="#18181B" stroke="#3F3F46" strokeWidth="2.5" />
+          {/* Gold band */}
+          <rect x="-9" y="-22" width="18" height="7" fill="#CA8A04" />
+          {/* Metallic nib with purple ink tip */}
+          <polygon points="-7,-70 7,-70 0,-102" fill="#CBD5E1" stroke="#475569" strokeWidth="2" />
+          <circle cx="0" cy="-102" r="3.5" fill="#7E22CE" />
+          {/* Detached pen cap lying beside */}
+          <rect x="26" y="-42" width="16" height="62" rx="4" fill="#18181B" stroke="#3F3F46" strokeWidth="2.2" />
+          <rect x="40" y="-34" width="4" height="38" rx="1.5" fill="#CA8A04" />
+        </g>
+      );
+
+    case "prop_green_oil_bottle":
+      return (
+        <g>
+          {/* Subtle green glass reflection */}
+          <circle cx="0" cy="0" r="56" fill="#22C55E" opacity="0.1" />
+          {/* Green medicated oil bottle */}
+          <rect x="-28" y="-36" width="56" height="72" rx="10" fill="#14532D" stroke="#052E16" strokeWidth="3.5" />
+          <rect x="-20" y="-26" width="40" height="52" rx="6" fill="#16A34A" opacity="0.6" />
+          {/* White screw cap */}
+          <circle cx="0" cy="0" r="16" fill="#E2E8F0" stroke="#64748B" strokeWidth="2.5" />
+          <circle cx="0" cy="0" r="10" fill="#CBD5E1" />
         </g>
       );
   }

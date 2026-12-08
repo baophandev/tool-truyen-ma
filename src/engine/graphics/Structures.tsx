@@ -61,6 +61,8 @@ export const StructureRenderer: React.FC<StructureProps> = ({
       {id === "structure_grocery_counter" && <GroceryCounter />}
       {id === "structure_rolling_shutter_door" && <RollingShutterDoor isShaking={isShaking} />}
       {id === "structure_columbarium_wall" && <ColumbariumWall />}
+      {id === "structure_wooden_altar" && <WoodenAltar />}
+      {id === "structure_wooden_wardrobe" && <WoodenWardrobe />}
 
       {/* Debug anchor visualization */}
       {showAnchor && (
@@ -4801,6 +4803,71 @@ const ColumbariumWall: React.FC = () => {
           );
         })
       )}
+    </g>
+  );
+};
+
+/**
+ * 39. WOODEN ALTAR (Bàn thờ gỗ nhỏ đơn sơ áp tường)
+ */
+const WoodenAltar: React.FC = () => {
+  return (
+    <g className="structure-wooden-altar">
+      <ellipse cx="0" cy="2" rx="76" ry="5" fill="#040406" opacity="0.75" />
+      {/* Altar table legs */}
+      <rect x="-56" y="-92" width="7" height="92" fill="#09080A" stroke="#1E1916" strokeWidth="1" />
+      <rect x="49" y="-92" width="7" height="92" fill="#09080A" stroke="#1E1916" strokeWidth="1" />
+      {/* Lower shelf */}
+      <rect x="-54" y="-36" width="108" height="5" fill="#120E0C" stroke="#241D18" strokeWidth="1" />
+      {/* Main altar top */}
+      <rect x="-66" y="-98" width="132" height="8" rx="1.5" fill="#17120F" stroke="#332821" strokeWidth="1.2" />
+      {/* Vintage portrait photo frame */}
+      <rect x="-18" y="-140" width="36" height="42" rx="1.5" fill="#110E0C" stroke="#3B2F26" strokeWidth="1.5" />
+      <rect x="-13" y="-135" width="26" height="32" fill="#2A261F" />
+      <circle cx="0" cy="-123" r="5" fill="#0C0A09" opacity="0.7" />
+      <path d="M -8 -105 C -8 -114, 8 -114, 8 -105 Z" fill="#0C0A09" opacity="0.7" />
+      {/* Incense bowl & 3 glowing incense sticks */}
+      <path d="M -12 -106 L 12 -106 L 9 -98 L -9 -98 Z" fill="#27272A" stroke="#52525B" strokeWidth="1" />
+      <line x1="-3" y1="-106" x2="-4" y2="-118" stroke="#78350F" strokeWidth="1" />
+      <line x1="0" y1="-106" x2="0" y2="-120" stroke="#78350F" strokeWidth="1" />
+      <line x1="3" y1="-106" x2="4" y2="-117" stroke="#78350F" strokeWidth="1" />
+      <circle cx="-4" cy="-118" r="1.2" fill="#EF4444" />
+      <circle cx="0" cy="-120" r="1.2" fill="#EF4444" />
+      <circle cx="4" cy="-117" r="1.2" fill="#EF4444" />
+      {/* Two flickering altar candles */}
+      {[-42, 42].map((cx) => (
+        <g key={cx} transform={`translate(${cx}, -98)`}>
+          <rect x="-3" y="-14" width="6" height="14" fill="#3F2E21" />
+          <ellipse cx="0" cy="-18" rx="2.5" ry="4" fill="#FACC15" opacity="0.85" />
+        </g>
+      ))}
+    </g>
+  );
+};
+
+/**
+ * 40. WOODEN WARDROBE (Tủ gỗ hai cánh cũ)
+ */
+const WoodenWardrobe: React.FC = () => {
+  return (
+    <g className="structure-wooden-wardrobe">
+      <ellipse cx="0" cy="2" rx="84" ry="5" fill="#040406" opacity="0.8" />
+      {/* Base feet */}
+      <rect x="-68" y="-12" width="12" height="12" fill="#080709" />
+      <rect x="56" y="-12" width="12" height="12" fill="#080709" />
+      {/* Wardrobe main cabinet */}
+      <rect x="-72" y="-212" width="144" height="202" rx="2" fill="#0D0B0C" stroke="#241E1A" strokeWidth="1.5" />
+      {/* Top crown molding */}
+      <rect x="-78" y="-220" width="156" height="9" rx="1.5" fill="#141110" stroke="#2E2621" strokeWidth="1.2" />
+      {/* Two closed door panels */}
+      <rect x="-66" y="-204" width="63" height="186" fill="#120F10" stroke="#26201C" strokeWidth="1.2" />
+      <rect x="3" y="-204" width="63" height="186" fill="#120F10" stroke="#26201C" strokeWidth="1.2" />
+      {/* Recessed door moldings */}
+      <rect x="-56" y="-190" width="43" height="156" fill="none" stroke="#1E1916" strokeWidth="1" />
+      <rect x="13" y="-190" width="43" height="156" fill="none" stroke="#1E1916" strokeWidth="1" />
+      {/* Vertical center seam & brass handles */}
+      <circle cx="-10" cy="-112" r="3" fill="#574838" />
+      <circle cx="10" cy="-112" r="3" fill="#574838" />
     </g>
   );
 };

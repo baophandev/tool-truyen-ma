@@ -217,6 +217,16 @@ export const STRUCTURE_RULES: Record<StructureId, StructureRule> = {
     allowedSlots: ALL_GROUND_SLOT_IDS,
     reason: "Bức tường chia nhiều ô vuông nhỏ lưu giữ hũ tro cốt trong chùa, các ô đánh số thứ tự (nổi bật ô số 42) và gắn bia đá khắc tên kèm ảnh ép nhựa, neo mặt đất Y=800px.",
   },
+  structure_wooden_altar: {
+    name: "Bàn thờ gỗ nhỏ",
+    allowedSlots: ALL_GROUND_SLOT_IDS,
+    reason: "Bàn thờ gỗ đơn sơ áp tường đặt bát hương, chân đèn và tấm di ảnh cũ, neo mặt đất Y=800px.",
+  },
+  structure_wooden_wardrobe: {
+    name: "Tủ gỗ hai cánh cũ",
+    allowedSlots: ALL_GROUND_SLOT_IDS,
+    reason: "Tủ quần áo bằng gỗ tối màu hai cánh khép kín đặt sát góc tường nhà cũ, neo mặt đất Y=800px.",
+  },
 };
 
 export interface DetailRule {
@@ -390,6 +400,11 @@ export const DETAIL_RULES: Record<DetailId, DetailRule> = {
     name: "Tấm ảnh đen trắng năm 1983 ngả vàng trên bàn thờ",
     allowedSlots: ALL_GROUND_SLOT_IDS,
     reason: "Khung ảnh nhỏ đặt trên bàn thờ (dùng offsetY) hoặc nền đất (Y=800px) lồng tấm hình đen trắng năm 1983 ngả vàng chụp cô gái trẻ tóc bện đuôi sam đứng cạnh người phụ nữ ôm tạp dề.",
+  },
+  detail_ceiling_fan: {
+    name: "Quạt trần cũ",
+    allowedSlots: ALL_AIR_SLOT_IDS,
+    reason: "Quạt trần ba cánh kim loại treo trục dài trên trần nhà quay chậm chạp, chỉ đặt ở các vị trí trên không (air_left, air_center, air_right).",
   },
 };
 

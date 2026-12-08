@@ -797,6 +797,38 @@
         "width": 292,
         "height": 252,
         "anchor": "bottom-center"
+      },
+      {
+        "id": "structure_wooden_altar",
+        "name": "Bàn thờ gỗ nhỏ",
+        "semantic_role": "Bàn thờ gỗ đơn sơ áp tường đặt bát hương, chân đèn và tấm di ảnh cũ",
+        "allowed_slots": [
+          "far_left",
+          "mid_left",
+          "center",
+          "mid_right",
+          "far_right"
+        ],
+        "layer": "midground",
+        "width": 132,
+        "height": 140,
+        "anchor": "bottom-center"
+      },
+      {
+        "id": "structure_wooden_wardrobe",
+        "name": "Tủ gỗ hai cánh cũ",
+        "semantic_role": "Tủ quần áo bằng gỗ tối màu hai cánh khép kín đặt sát góc tường nhà cũ",
+        "allowed_slots": [
+          "far_left",
+          "mid_left",
+          "center",
+          "mid_right",
+          "far_right"
+        ],
+        "layer": "midground",
+        "width": 156,
+        "height": 220,
+        "anchor": "bottom-center"
       }
     ]
   },
@@ -1331,6 +1363,42 @@
       {
         "id": "item_water_lily_flowers",
         "name": "Bó bông súng và bông điên điển"
+      },
+      {
+        "id": "item_brown_envelope",
+        "name": "Phong bì nâu đựng tiền hụi"
+      },
+      {
+        "id": "item_ledger_book",
+        "name": "Cuốn sổ hụi bìa đen"
+      },
+      {
+        "id": "item_wooden_abacus",
+        "name": "Bàn tính gỗ cổ"
+      },
+      {
+        "id": "item_fountain_pen_purple",
+        "name": "Cây bút mực tím"
+      },
+      {
+        "id": "item_green_medicated_oil",
+        "name": "Chai dầu gió xanh"
+      },
+      {
+        "id": "item_black_bean_sweet_soup",
+        "name": "Chén chè đậu đen"
+      },
+      {
+        "id": "item_lottery_tickets",
+        "name": "Xấp vé số kiến thiết"
+      },
+      {
+        "id": "item_tin_cookie_box",
+        "name": "Hộp thiếc bánh quy cũ"
+      },
+      {
+        "id": "item_framed_old_photo",
+        "name": "Tấm ảnh đen trắng ép nhựa năm 1983"
       }
     ],
     "shoulder_items": [
@@ -1363,6 +1431,11 @@
         "id": "shoulder_firewood_bundle",
         "name": "Bó củi khô buộc lạt mây",
         "desc": "Chùm cành cây khô khẳng khiu buộc chặt bằng hai vòng lạt tre vàng"
+      },
+      {
+        "id": "shoulder_towel",
+        "name": "Khăn vải cũ vắt vai",
+        "desc": "Chiếc khăn mặt vải bông sờn màu vắt nhẹ trên vai hoặc cầm lau nước mắt"
       }
     ],
     "head_items": [
@@ -1422,6 +1495,11 @@
         "id": "leg_muddy_splatter",
         "name": "Vệt bùn sình lầy đầm lầy bám chân",
         "desc": "Bùn đen nâu ngập từ bàn chân lên ống chân sau khi lội kênh rạch"
+      },
+      {
+        "id": "leg_wheelchair",
+        "name": "Xe lăn y tế",
+        "desc": "Chiếc xe lăn khung kim loại bánh lớn dành cho người bệnh phục hồi sau tai biến"
       }
     ]
   },
@@ -1823,6 +1901,13 @@
       "semantic_role": "Khung ảnh nhỏ đặt trên bàn thờ lồng tấm hình đen trắng đã ngả vàng chụp cô gái trẻ tóc bện đuôi sam đứng cạnh người phụ nữ ôm tạp dề.",
       "allowed_slots": ["far_left", "mid_left", "center", "mid_right", "far_right"],
       "anchor": "bottom-center"
+    },
+    {
+      "id": "detail_ceiling_fan",
+      "name": "Quạt trần cũ",
+      "semantic_role": "Quạt trần ba cánh kim loại treo trục dài trên trần nhà quay chậm chạp.",
+      "allowed_slots": ["air_left", "air_center", "air_right"],
+      "anchor": "center"
     }
   ],
   "actor_motion_schema": {
@@ -1940,7 +2025,8 @@
       "tattered_cloth_table",
       "bamboo_mat",
       "hospital_metal_tray",
-      "stone_altar"
+      "stone_altar",
+      "surface_grocery_counter"
     ],
     "edge_hands": [
       "none",
@@ -1966,7 +2052,10 @@
       "prop_hand_resting",
       "prop_brown_envelope",
       "prop_wooden_abacus",
-      "prop_crooked_pinky_hands"
+      "prop_crooked_pinky_hands",
+      "prop_black_ledger",
+      "prop_purple_pen",
+      "prop_green_oil_bottle"
     ]
   },
   "audio_assets": {

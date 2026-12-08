@@ -39,6 +39,11 @@ export const SHOULDER_ITEM_CATALOG: ShoulderItemMeta[] = [
     name: "Bó củi khô buộc lạt mây",
     desc: "Chùm cành cây khô khẳng khiu buộc chặt bằng hai vòng lạt tre vàng",
   },
+  {
+    id: "shoulder_towel",
+    name: "Khăn vải cũ vắt vai",
+    desc: "Chiếc khăn mặt vải bông sờn màu vắt nhẹ trên vai hoặc cầm lau nước mắt",
+  },
 ];
 
 interface ShoulderItemRendererProps {
@@ -208,6 +213,22 @@ function renderShoulderItemSvg(itemId: Exclude<ShoulderItemId, "none">, isWalkin
           {/* Two Yellow Rattan Ties */}
           <rect x="-45" y="-198" width="5" height="18" fill="#EAB308" stroke="#713F12" strokeWidth="0.8" />
           <rect x="35" y="-182" width="5" height="18" fill="#EAB308" stroke="#713F12" strokeWidth="0.8" />
+        </g>
+      );
+
+    case "shoulder_towel":
+      return (
+        <g className="prop-shoulder-towel">
+          {/* Worn cotton towel draped over shoulder [0, -188] */}
+          <path
+            d="M -12 -192 C -4 -198, 10 -196, 16 -184 L 22 -142 C 16 -140, 10 -142, 8 -144 L 3 -178 C -4 -180, -10 -174, -14 -148 C -20 -149, -24 -152, -22 -156 Z"
+            fill="#94A3B8"
+            stroke="#334155"
+            strokeWidth="1.2"
+            opacity="0.85"
+          />
+          <line x1="-18" y1="-156" x2="-15" y2="-155" stroke="#475569" strokeWidth="1" />
+          <line x1="11" y1="-149" x2="20" y2="-147" stroke="#475569" strokeWidth="1" />
         </g>
       );
   }
@@ -442,6 +463,11 @@ export const LEG_ITEM_CATALOG: LegItemMeta[] = [
     name: "Vệt bùn sình lầy đầm lầy bám chân",
     desc: "Bùn đen nâu ngập từ bàn chân lên ống chân sau khi lội kênh rạch",
   },
+  {
+    id: "leg_wheelchair",
+    name: "Xe lăn y tế",
+    desc: "Chiếc xe lăn khung kim loại bánh lớn dành cho người bệnh phục hồi sau tai biến",
+  },
 ];
 
 interface LegItemRendererProps {
@@ -541,6 +567,37 @@ function renderLegItemSvg(itemId: Exclude<LegItemId, "none">) {
           <circle cx="-9" cy="-21" r="1.2" fill="#292524" />
           <circle cx="13" cy="-24" r="1.5" fill="#292524" />
           <circle cx="9" cy="-21" r="1.2" fill="#292524" />
+        </g>
+      );
+
+    case "leg_wheelchair":
+      return (
+        <g className="prop-wheelchair">
+          {/* Wheelchair metal frame & seat */}
+          <path
+            d="M -26 -112 L -20 -112 L -16 -54 L 18 -54 L 28 -18 L 36 -18"
+            fill="none"
+            stroke="#475569"
+            strokeWidth="3.2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          {/* Armrest */}
+          <path d="M -18 -74 L 12 -74 L 14 -54" fill="none" stroke="#334155" strokeWidth="2.8" />
+          {/* Seat & backrest pad */}
+          <rect x="-18" y="-58" width="36" height="6" rx="2" fill="#0F172A" />
+          <rect x="-22" y="-102" width="6" height="46" rx="2" fill="#0F172A" />
+          {/* Small front caster wheel */}
+          <circle cx="28" cy="-10" r="9" fill="none" stroke="#64748B" strokeWidth="2.8" />
+          <circle cx="28" cy="-10" r="2.5" fill="#94A3B8" />
+          {/* Large rear wheel with spokes */}
+          <circle cx="-10" cy="-34" r="32" fill="none" stroke="#1E293B" strokeWidth="4.5" />
+          <circle cx="-10" cy="-34" r="28" fill="none" stroke="#64748B" strokeWidth="1.6" />
+          <line x1="-10" y1="-64" x2="-10" y2="-4" stroke="#475569" strokeWidth="1.2" />
+          <line x1="-40" y1="-34" x2="20" y2="-34" stroke="#475569" strokeWidth="1.2" />
+          <line x1="-31" y1="-55" x2="11" y2="-13" stroke="#475569" strokeWidth="1.2" />
+          <line x1="-31" y1="-13" x2="11" y2="-55" stroke="#475569" strokeWidth="1.2" />
+          <circle cx="-10" cy="-34" r="4" fill="#94A3B8" />
         </g>
       );
   }

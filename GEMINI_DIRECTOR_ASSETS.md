@@ -133,6 +133,8 @@ Mỗi công trình có kích thước và vai trò thị giác riêng, **chỉ �
 | `structure_grocery_counter` | Quầy gỗ tiệm tạp hóa truyền thống | Quầy bán hàng bằng gỗ cũ kỹ đặc trưng tiệm tạp hóa Sài Gòn xưa, mặt quầy phẳng ở độ cao `Y=-75px` để đặt bàn tính (`detail_wooden_abacus`), màn hình CCTV (`detail_cctv_monitor`), sổ hụi và phong bì, phía dưới có ngăn tủ kéo và các hũ kẹo thủy tinh, neo mặt đất `Y=800px` | `["far_left", "mid_left", "center", "mid_right", "far_right"]` |
 | `structure_rolling_shutter_door` | Cửa cuốn sắt tiệm tạp hóa (kèm ổ khóa) | Cánh cửa cuốn sắt xếp nan ngang của mặt tiền tiệm tạp hóa đô thị, có thanh chốt dưới chân và hai ổ khóa móc sắt treo lủng lẳng (hỗ trợ `isShaking` khi bị đập cửa từ bên trong), neo mặt đất `Y=800px` | `["far_left", "mid_left", "center", "mid_right", "far_right"]` |
 | `structure_columbarium_wall` | Tường hộc gửi tro cốt trong chùa (Columbarium) | Bức tường chia nhiều ô vuông nhỏ đều tăm tắp lưu giữ hũ tro cốt trong chùa, các ô đánh số thứ tự (nổi bật ô số 42 ánh vàng/ma mị) và có gắn tấm bia đá nhỏ khắc tên kèm ảnh ép nhựa ở mặt trước, neo mặt đất `Y=800px` | `["far_left", "mid_left", "center", "mid_right", "far_right"]` |
+| `structure_wooden_altar` | Bàn thờ gỗ nhỏ | Bàn thờ gỗ đơn sơ áp tường đặt bát hương, chân đèn và tấm di ảnh cũ, neo mặt đất `Y=800px` | `["far_left", "mid_left", "center", "mid_right", "far_right"]` |
+| `structure_wooden_wardrobe` | Tủ gỗ hai cánh cũ | Tủ quần áo bằng gỗ tối màu hai cánh khép kín đặt sát góc tường nhà cũ, neo mặt đất `Y=800px` | `["far_left", "mid_left", "center", "mid_right", "far_right"]` |
 
 ---
 
@@ -175,6 +177,7 @@ Mỗi công trình có kích thước và vai trò thị giác riêng, **chỉ �
 | `detail_cctv_monitor` | Màn hình đầu ghi camera 4 mắt | Màn hình nhỏ đặt trên quầy chia 4 khung hình giám sát phát ánh sáng xanh xám lạnh lẽo trong đêm tối, hiển thị bóng mờ đôi bàn tay ở góc quầy (hỗ trợ `offsetY: -75`) | Cả 5 Ground Slots |
 | `detail_cookie_tin_box` | Hộp thiếc bánh quy cũ đựng tiền & sổ nhỏ | Hộp thiếc bánh quy cũ kỹ đặt dưới gầm giường hoặc mặt đất (`Y=800px`), nắp mở hé lộ các cọc tiền buộc dây thun vàng và cuốn sổ nhỏ bìa nhựa | Cả 5 Ground Slots (Ground only Y=800px) |
 | `detail_vintage_framed_photo` | Tấm ảnh đen trắng năm 1983 ngả vàng trên bàn thờ | Khung ảnh nhỏ đặt trên bàn thờ (dùng `offsetY` âm) hoặc nền đất lồng tấm hình đen trắng năm 1983 ngả vàng chụp cô gái trẻ tóc bện đuôi sam đứng cạnh người phụ nữ ôm tạp dề | Cả 5 Ground Slots |
+| `detail_ceiling_fan` | Quạt trần cũ | Quạt trần ba cánh kim loại treo trục dài trên trần nhà quay chậm chạp | `["air_left", "air_center", "air_right"]` (Air only) |
 
 #### Cấu trúc JSON mẫu cho cụm bối cảnh miền Tây đêm & rạng sáng:
 ```json
@@ -329,6 +332,15 @@ Nhân vật có thể cầm đồ vật trên tay thông qua Hand Socket. Vật 
 22. `"item_betel_quid"`: Miếng trầu têm cánh phượng. Miếng trầu xanh têm vôi trắng nhỏ gọn cầm trên tay cụ bà nông thôn Nam Bộ khi ngồi trò chuyện bên bậu cửa.
 23. `"item_water_spinach_bundle"`: Bó rau muống tươi mới hái. Bó rau muống cọng dài lá xanh sẫm buộc dây chuối tại Hand Socket `[0, 0]` để nhân vật cầm tay khi hái rau ngoài vườn hoặc bày bán ở chợ quê, phong cách 2D silhouette tối giản.
 24. `"item_water_lily_flowers"`: Bó bông súng và bông điên điển. Bó bông súng cuống dài và chùm bông điên điển vàng đặc trưng mùa nước nổi miền Tây, buộc gọn tại Hand Socket `[0, 0]`, dùng cho nhân vật cô Hai Lụa cầm tay trong bối cảnh sông nước quê nhà.
+25. `"item_brown_envelope"`: Phong bì nâu đựng tiền hụi. Phong bì giấy xi măng màu nâu hơi ẩm, vuốt phẳng phiu, mặt ngoài có dòng chữ mực tím viết tay nghiêng nghiêng.
+26. `"item_ledger_book"`: Cuốn sổ hụi bìa đen. Cuốn sổ tay bìa cứng màu đen sờn gáy dùng ghi chép các chân hụi và dòng ghi chú mực tím.
+27. `"item_wooden_abacus"`: Bàn tính gỗ cổ cầm tay. Khung bàn tính gỗ truyền thống với các thanh trúc xuyên qua hàng hạt gỗ tròn tối màu.
+28. `"item_fountain_pen_purple"`: Cây bút mực tím. Cây bút máy cổ điển ngòi kim loại rỉ nhẹ vệt mực tím ở đầu ngòi.
+29. `"item_green_medicated_oil"`: Chai dầu gió xanh. Chai thủy tinh nhỏ đựng dầu gió nước xanh nắp trắng đặc trưng của người lớn tuổi Nam Bộ.
+30. `"item_black_bean_sweet_soup"`: Chén chè đậu đen. Chén sứ nhỏ đựng chè đậu đen sánh đặc bốc làn khói ấm mỏng.
+31. `"item_lottery_tickets"`: Xấp vé số kiến thiết. Xấp vé số giấy in nhiều màu kẹp trên tay người bán vé số dạo.
+32. `"item_tin_cookie_box"`: Hộp thiếc bánh quy cũ cầm tay. Hộp thiếc rỉ sét đựng các cọc tiền giấy buộc dây thun vàng và cuốn sổ nhựa nhỏ.
+33. `"item_framed_old_photo"`: Tấm ảnh đen trắng ép nhựa năm 1983 cầm tay. Tấm ảnh cũ ngả vàng ép nhựa bóng chụp hai người phụ nữ đứng cạnh nhau.
 
 ### 6.3. Hệ Thống Trang Bị Body Sockets (Vai, Đầu, Chân)
 
@@ -342,6 +354,7 @@ Neo tại trục vai `[0, -188px]`, đung đưa tự nhiên khi bước đi:
 4. `"shoulder_hoe"`: **Cuốc cày rỉ sét vác vai**. Cán tre vác chéo qua vai, lưỡi cuốc sắt đen gỉ xám vương bùn đất chạng vạng của nông dân đi làm đồng về lúc nhá nhem.
 5. `"shoulder_sack"`: **Bao tải gai cũ kỹ vác trĩu vai**. Bao tải vải thô phồng tròn vác trĩu đè lên một bên vai sau lưng (kẻ cướp mộ, người trốn chạy hoặc người khuân vác).
 6. `"shoulder_firewood_bundle"`: **Bó củi khô buộc lạt mây**. Chùm cành cây khô khẳng khiu buộc chặt bằng hai vòng lạt tre vàng vác trên vai người tiều phu.
+7. `"shoulder_towel"`: **Khăn vải cũ vắt vai**. Chiếc khăn mặt vải bông sờn màu vắt nhẹ trên vai hoặc cầm lau nước mắt.
 
 #### B. Head Socket (Đồ vật đội / quấn trên đầu - `headItem`):
 Neo tại đỉnh đầu theo chuyển động đầu nhân vật:
@@ -359,6 +372,7 @@ Neo tại cổ chân và mắt cá chân `[0, -20px đến 0px]`:
 3. `"leg_wooden_shackles"`: **Gông cùm gỗ kẹp mắt cá chân**. Gông cùm gỗ kẹp chặt hai mắt cá chân có then chốt sắt tử tù thời xưa.
 4. `"leg_bloody_bandage"`: **Băng vải trắng vấy máu quấn chân**. Dải băng vải xô quấn quanh cẳng chân rỉ vệt máu đỏ tươi do chấn thương hoặc dẫm phải bẫy chông.
 5. `"leg_muddy_splatter"`: **Vệt bùn sình lầy đầm lầy bám chân**. Bùn đen nâu ngập từ bàn chân lên cẳng chân sau khi lội kênh rạch hay sình lầy mùa nước nổi.
+6. `"leg_wheelchair"`: **Xe lăn y tế**. Chiếc xe lăn khung kim loại bánh lớn dành cho người bệnh phục hồi sau tai biến.
 
 ---
 
@@ -436,11 +450,11 @@ export interface DirectorSceneScript {
     scale?: number;
     opacity?: number;
     zIndex?: number;             // Thứ tự lớp hiển thị (số càng lớn càng nằm trên, mặc định 20)
-    heldItem?: "none" | "item_storm_lantern" | "item_paper_lantern" | "item_soul_candle" | "item_peach_wood_sword" | "item_yellow_talisman" | "item_rusty_sickle" | "item_ritual_bell" | "item_tattered_doll" | "item_tattered_umbrella" | "item_flashlight" | "item_scalpel" | "item_smartphone" | "item_severed_head" | "item_mysterious_note" | "item_offering_toys" | "item_areca_palm_fan" | "item_fresh_ginger" | "item_oil_lamp" | "item_incense_sticks" | "item_book" | "item_betel_quid" | "item_water_spinach_bundle" | "item_water_lily_flowers";
+    heldItem?: "none" | "item_storm_lantern" | "item_paper_lantern" | "item_soul_candle" | "item_peach_wood_sword" | "item_yellow_talisman" | "item_rusty_sickle" | "item_ritual_bell" | "item_tattered_doll" | "item_tattered_umbrella" | "item_flashlight" | "item_scalpel" | "item_smartphone" | "item_severed_head" | "item_mysterious_note" | "item_offering_toys" | "item_areca_palm_fan" | "item_fresh_ginger" | "item_oil_lamp" | "item_incense_sticks" | "item_book" | "item_betel_quid" | "item_water_spinach_bundle" | "item_water_lily_flowers" | "item_brown_envelope" | "item_ledger_book" | "item_wooden_abacus" | "item_fountain_pen_purple" | "item_green_medicated_oil" | "item_black_bean_sweet_soup" | "item_lottery_tickets" | "item_tin_cookie_box" | "item_framed_old_photo";
     heldHand?: "right" | "left";
-    shoulderItem?: "none" | "shoulder_carrying_pole" | "shoulder_coffin_pole" | "shoulder_hoe" | "shoulder_sack" | "shoulder_firewood_bundle";
+    shoulderItem?: "none" | "shoulder_carrying_pole" | "shoulder_coffin_pole" | "shoulder_hoe" | "shoulder_sack" | "shoulder_firewood_bundle" | "shoulder_towel";
     headItem?: "none" | "head_conical_hat" | "head_funeral_band" | "head_straw_hat" | "head_talisman_mask" | "head_basket";
-    legItem?: "none" | "leg_iron_chains" | "leg_wooden_shackles" | "leg_bloody_bandage" | "leg_muddy_splatter";
+    legItem?: "none" | "leg_iron_chains" | "leg_wooden_shackles" | "leg_bloody_bandage" | "leg_muddy_splatter" | "leg_wheelchair";
     motion?: {
       targetSlot: "far_left" | "mid_left" | "center" | "mid_right" | "far_right" | "air_left" | "air_center" | "air_right";
       targetOffsetX?: number;
@@ -1772,10 +1786,10 @@ Ngoài góc nhìn ngang mặc định (`"perspective": "side_stage"`), hệ th�
 
 ### 10.2. Cảnh Mặt Bàn Top-Down (`"perspective": "tabletop_topdown"`)
 - **Vai trò:** Quay từ trên xuống mặt bàn (hoặc chiếu cói/bàn đá) phủ toàn khung `1920 x 1080`, cho phép bày biện đạo cụ tự do theo tọa độ `(x, y)` và đặt tay ở mép bàn.
-- **Bề mặt bàn (`tabletop_config.surface`):** `old_wood_table`, `tattered_cloth_table`, `bamboo_mat`, `hospital_metal_tray`, `stone_altar`.
+- **Bề mặt bàn (`tabletop_config.surface`):** `old_wood_table`, `tattered_cloth_table`, `bamboo_mat`, `hospital_metal_tray`, `stone_altar`, `surface_grocery_counter`.
 - **Đôi tay mép bàn (`tabletop_config.edge_hands`):** `"none"` | `"left_resting"` | `"right_resting"` | `"both_resting"`.
-- **18 Đạo cụ mặt bàn (`tabletop_config.props[].asset_id`):**
-  - `prop_mysterious_note`, `prop_open_book`, `prop_old_photo`, `prop_candle_melted`, `prop_incense_bowl`, `prop_oil_lamp`, `prop_smartphone`, `prop_blood_knife`, `prop_yellow_talisman`, `prop_porcelain_bowl`, `prop_vintage_radio`, `prop_matchbox`, `prop_blood_stain`, `prop_betel_tray`, `prop_hand_resting`, `prop_brown_envelope` (phong bì nâu viết mực tím 'Chân số 7, Tám Thơm...' lấp ló tiền gấp tư), `prop_wooden_abacus` (bàn tính gỗ góc nhìn top-down), `prop_crooked_pinky_hands` (đôi bàn tay gầy nổi gân ngón út trái cong vẹo vuốt phẳng phong bì).
+- **21 Đạo cụ mặt bàn (`tabletop_config.props[].asset_id`):**
+  - `prop_mysterious_note`, `prop_open_book`, `prop_old_photo`, `prop_candle_melted`, `prop_incense_bowl`, `prop_oil_lamp`, `prop_smartphone`, `prop_blood_knife`, `prop_yellow_talisman`, `prop_porcelain_bowl`, `prop_vintage_radio`, `prop_matchbox`, `prop_blood_stain`, `prop_betel_tray`, `prop_hand_resting`, `prop_brown_envelope` (phong bì nâu viết mực tím 'Chân số 7, Tám Thơm...' lấp ló tiền gấp tư), `prop_wooden_abacus` (bàn tính gỗ góc nhìn top-down), `prop_crooked_pinky_hands` (đôi bàn tay gầy nổi gân ngón út trái cong vẹo vuốt phẳng phong bì), `prop_black_ledger` (cuốn sổ hụi bìa đen mở trang lộ cột chân số 7 mực tím), `prop_purple_pen` (cây bút mực tím nắp mở nằm chéo), `prop_green_oil_bottle` (chai dầu gió xanh đặt góc bàn).
 
 ---
 
