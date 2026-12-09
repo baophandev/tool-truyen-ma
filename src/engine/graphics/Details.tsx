@@ -44,6 +44,11 @@ export const DetailRenderer: React.FC<DetailRendererProps> = ({
       {id === "detail_rooster_crowing" && <RoosterCrowing />}
       {id === "detail_wet_footprints" && <WetFootprints />}
       {id === "detail_water_spinach_garden" && <WaterSpinachGarden />}
+      {id === "detail_wooden_abacus" && <WoodenAbacus />}
+      {id === "detail_cctv_monitor" && <CctvMonitor />}
+      {id === "detail_cookie_tin_box" && <CookieTinBox />}
+      {id === "detail_vintage_framed_photo" && <VintageFramedPhoto />}
+      {id === "detail_ceiling_fan" && <CeilingFan />}
 
       {showAnchor && (
         <g className="detail-debug-anchor" pointerEvents="none">
@@ -1903,6 +1908,172 @@ const WaterSpinachGarden: React.FC = () => {
           />
         </g>
       ))}
+    </g>
+  );
+};
+
+/**
+ * 30. WOODEN ABACUS (Bàn tính gỗ cổ - hỗ trợ đặt trên quầy với offsetY: -75)
+ */
+const WoodenAbacus: React.FC = () => {
+  const rods = [-24, -16, -8, 0, 8, 16, 24];
+  const lowerBeadOffsets = [
+    [-22, -16],
+    [-26, -10],
+    [-20, -14],
+    [-24, -12],
+    [-28, -18],
+    [-22, -10],
+    [-25, -15],
+  ];
+
+  return (
+    <g className="detail-wooden-abacus">
+      {/* Ground/Counter contact shadow */}
+      <ellipse cx="0" cy="1" rx="36" ry="3" fill="#040406" opacity="0.7" />
+      {/* Outer wooden frame */}
+      <rect x="-34" y="-44" width="68" height="44" rx="2" fill="#18120E" stroke="#3E2E23" strokeWidth="2.5" />
+      {/* Inner dark recess */}
+      <rect x="-30" y="-40" width="60" height="36" fill="#0B0908" />
+      {/* Horizontal divider bar */}
+      <rect x="-30" y="-29" width="60" height="3.5" fill="#3E2E23" />
+      {/* Vertical bamboo rods & wooden beads */}
+      {rods.map((rx, idx) => (
+        <g key={`rod-${idx}`}>
+          <line x1={rx} y1="-40" x2={rx} y2="-4" stroke="#574332" strokeWidth="1.2" />
+          {/* Upper bead */}
+          <ellipse cx={rx} cy={idx % 2 === 0 ? -35 : -33} rx="3.4" ry="2.2" fill="#4A3525" stroke="#785A40" strokeWidth="0.6" />
+          {/* Lower beads */}
+          <ellipse cx={rx} cy={lowerBeadOffsets[idx][0]} rx="3.4" ry="2.2" fill="#4A3525" stroke="#785A40" strokeWidth="0.6" />
+          <ellipse cx={rx} cy={lowerBeadOffsets[idx][1]} rx="3.4" ry="2.2" fill="#4A3525" stroke="#785A40" strokeWidth="0.6" />
+          <ellipse cx={rx} cy="-7" rx="3.4" ry="2.2" fill="#38281C" stroke="#5C4432" strokeWidth="0.6" />
+        </g>
+      ))}
+    </g>
+  );
+};
+
+/**
+ * 31. CCTV MONITOR (Màn hình đầu ghi camera 4 mắt)
+ */
+const CctvMonitor: React.FC = () => {
+  return (
+    <g className="detail-cctv-monitor">
+      {/* Cold bluish-gray screen glow */}
+      <ellipse cx="0" cy="-34" rx="68" ry="44" fill="#38BDF8" opacity="0.1" />
+      {/* Monitor stand */}
+      <rect x="-16" y="-4" width="32" height="4" rx="1" fill="#0D1017" stroke="#283140" strokeWidth="1" />
+      <rect x="-5" y="-12" width="10" height="9" fill="#090B10" />
+      {/* Monitor bezel */}
+      <rect x="-38" y="-58" width="76" height="48" rx="3" fill="#0C0F16" stroke="#2E3748" strokeWidth="1.8" />
+      {/* 4-channel CCTV screen */}
+      <rect x="-33" y="-53" width="66" height="38" fill="#0F1D28" />
+      {/* 2x2 grid lines */}
+      <line x1="0" y1="-53" x2="0" y2="-15" stroke="#38BDF8" strokeWidth="0.7" opacity="0.45" />
+      <line x1="-33" y1="-34" x2="33" y2="-34" stroke="#38BDF8" strokeWidth="0.7" opacity="0.45" />
+      {/* Channel 1-3 faint shapes */}
+      <rect x="-28" y="-48" width="16" height="10" fill="#1E3A4C" opacity="0.6" />
+      <line x1="6" y1="-42" x2="26" y2="-48" stroke="#38BDF8" strokeWidth="0.8" opacity="0.35" />
+      <rect x="-26" y="-29" width="20" height="10" fill="#162B3A" opacity="0.55" />
+      {/* Channel 4 (bottom-right): eerie shadowy hands at corner of counter */}
+      <path
+        d="M 10 -16 L 12 -25 L 14 -21 L 16 -27 L 18 -21 L 20 -26 L 22 -16 Z"
+        fill="#94A3B8"
+        opacity="0.55"
+      />
+      <path
+        d="M 24 -16 L 25 -24 L 27 -20 L 29 -25 L 31 -16 Z"
+        fill="#94A3B8"
+        opacity="0.45"
+      />
+      {/* Blinking REC dot */}
+      <circle cx="-28" cy="-49" r="1.5" fill="#EF4444">
+        <animate attributeName="opacity" values="1;0.2;1" dur="1.2s" repeatCount="indefinite" />
+      </circle>
+    </g>
+  );
+};
+
+/**
+ * 32. COOKIE TIN BOX (Hộp thiếc bánh quy cũ đựng tiền & sổ nhỏ)
+ */
+const CookieTinBox: React.FC = () => {
+  return (
+    <g className="detail-cookie-tin-box">
+      <ellipse cx="0" cy="1" rx="34" ry="4" fill="#040406" opacity="0.75" />
+      {/* Inner dark box base */}
+      <rect x="-28" y="-18" width="56" height="18" rx="2" fill="#14171F" stroke="#334155" strokeWidth="1.2" />
+      {/* Cash stacks tied with yellow rubber bands inside */}
+      <rect x="-22" y="-23" width="20" height="9" rx="1" fill="#1F2E24" stroke="#4ADE80" strokeWidth="0.5" strokeOpacity="0.4" />
+      <line x1="-12" y1="-23" x2="-12" y2="-14" stroke="#FACC15" strokeWidth="1.5" />
+      <rect x="-18" y="-26" width="18" height="7" rx="1" fill="#233329" stroke="#4ADE80" strokeWidth="0.4" strokeOpacity="0.35" />
+      <line x1="-9" y1="-26" x2="-9" y2="-19" stroke="#EAB308" strokeWidth="1.4" />
+      {/* Small plastic-covered ledger notebook sticking out */}
+      <rect x="2" y="-25" width="22" height="13" rx="1" transform="rotate(-8 12 -18)" fill="#450A0A" stroke="#7F1D1D" strokeWidth="0.8" />
+      {/* Front tin wall covering bottom half */}
+      <rect x="-28" y="-14" width="56" height="14" rx="1.5" fill="#1A1E28" stroke="#475569" strokeWidth="1" />
+      {/* Slightly ajar tin lid tilted back */}
+      <g transform="translate(-28, -18) rotate(-24)">
+        <rect x="0" y="-5" width="58" height="5" rx="1.5" fill="#272D3B" stroke="#64748B" strokeWidth="1" />
+      </g>
+    </g>
+  );
+};
+
+/**
+ * 33. VINTAGE FRAMED PHOTO (Tấm ảnh đen trắng năm 1983 ngả vàng trên bàn thờ)
+ */
+const VintageFramedPhoto: React.FC = () => {
+  return (
+    <g className="detail-vintage-framed-photo">
+      {/* Rear stand leg */}
+      <line x1="12" y1="-18" x2="22" y2="0" stroke="#181412" strokeWidth="2.5" />
+      {/* Ground/altar shadow */}
+      <ellipse cx="0" cy="1" rx="22" ry="3" fill="#040406" opacity="0.7" />
+      {/* Wooden photo frame */}
+      <rect x="-20" y="-50" width="40" height="48" rx="1.5" fill="#16110E" stroke="#3E3026" strokeWidth="2" />
+      {/* Yellowed 1983 B&W photo paper */}
+      <rect x="-15" y="-45" width="30" height="38" fill="#6E6650" opacity="0.85" />
+      {/* Young girl with braided pigtails on left */}
+      <circle cx="-6" cy="-31" r="4" fill="#1C1917" />
+      <path d="M -9 -28 L -11 -18 M -3 -28 L -2 -20" stroke="#1C1917" strokeWidth="1.6" strokeLinecap="round" />
+      <path d="M -11 -12 L -10 -25 L -2 -25 L -1 -12 Z" fill="#292524" />
+      {/* Woman wearing apron standing beside on right */}
+      <circle cx="6" cy="-34" r="4.5" fill="#1C1917" />
+      <path d="M 1 -10 L 2 -28 L 11 -28 L 12 -10 Z" fill="#1C1917" />
+      <rect x="3" y="-24" width="6.5" height="12" fill="#A8A29E" opacity="0.65" />
+      {/* Faint "1983" stamp */}
+      <text x="12" y="-10" textAnchor="end" fill="#1C1917" fontSize="4.5" fontFamily="monospace" opacity="0.75">
+        1983
+      </text>
+    </g>
+  );
+};
+
+/**
+ * 34. CEILING FAN (Quạt trần cũ 3 cánh quay chậm chạp)
+ */
+const CeilingFan: React.FC = () => {
+  return (
+    <g className="detail-ceiling-fan">
+      {/* Ceiling canopy & long downrod */}
+      <rect x="-12" y="-76" width="24" height="6" rx="2" fill="#0B0D12" stroke="#27272A" strokeWidth="1" />
+      <rect x="-2.5" y="-70" width="5" height="62" fill="#14171F" stroke="#2E3646" strokeWidth="0.9" />
+      {/* Fan motor housing */}
+      <ellipse cx="0" cy="-4" rx="16" ry="7" fill="#0F1218" stroke="#334155" strokeWidth="1.2" />
+      {/* 3 rotating metal blades (slow eerie spin) */}
+      <g>
+        <animateTransform
+          attributeName="transform"
+          type="scale"
+          values="1,1; 0.35,1; -1,1; 0.35,1; 1,1"
+          dur="2.8s"
+          repeatCount="indefinite"
+        />
+        <path d="M -14 -4 L -78 -7 L -82 -1 L -14 0 Z" fill="#1E2430" stroke="#475569" strokeWidth="1" />
+        <path d="M 14 -4 L 78 -7 L 82 -1 L 14 0 Z" fill="#1E2430" stroke="#475569" strokeWidth="1" />
+        <path d="M -4 -1 L -2 5 L 14 7 L 12 1 Z" fill="#151922" stroke="#334155" strokeWidth="0.9" />
+      </g>
     </g>
   );
 };

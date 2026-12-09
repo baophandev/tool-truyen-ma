@@ -749,6 +749,86 @@
         "width": 448,
         "height": 260,
         "anchor": "bottom-center"
+      },
+      {
+        "id": "structure_grocery_counter",
+        "name": "Quầy gỗ tiệm tạp hóa truyền thống",
+        "semantic_role": "Quầy bán hàng bằng gỗ cũ kỹ đặc trưng tiệm tạp hóa Sài Gòn xưa, mặt quầy phẳng ở độ cao Y=-75px để đặt bàn tính, sổ hụi và phong bì, phía dưới có ngăn tủ kéo và các hũ kẹo thủy tinh",
+        "allowed_slots": [
+          "far_left",
+          "mid_left",
+          "center",
+          "mid_right",
+          "far_right"
+        ],
+        "layer": "midground",
+        "width": 260,
+        "height": 75,
+        "anchor": "bottom-center"
+      },
+      {
+        "id": "structure_rolling_shutter_door",
+        "name": "Cửa cuốn sắt tiệm tạp hóa (kèm ổ khóa)",
+        "semantic_role": "Cánh cửa cuốn sắt xếp nan ngang của mặt tiền tiệm tạp hóa đô thị, có thanh chốt dưới chân và hai ổ khóa móc sắt treo lủng lẳng",
+        "allowed_slots": [
+          "far_left",
+          "mid_left",
+          "center",
+          "mid_right",
+          "far_right"
+        ],
+        "layer": "midground",
+        "width": 232,
+        "height": 248,
+        "anchor": "bottom-center"
+      },
+      {
+        "id": "structure_columbarium_wall",
+        "name": "Tường hộc gửi tro cốt trong chùa (Columbarium)",
+        "semantic_role": "Bức tường chia nhiều ô vuông nhỏ đều tăm tắp lưu giữ hũ tro cốt trong chùa, các ô đánh số thứ tự (nổi bật ô số 42) và có gắn tấm bia đá nhỏ khắc tên kèm ảnh ép nhựa",
+        "allowed_slots": [
+          "far_left",
+          "mid_left",
+          "center",
+          "mid_right",
+          "far_right"
+        ],
+        "layer": "midground",
+        "width": 292,
+        "height": 252,
+        "anchor": "bottom-center"
+      },
+      {
+        "id": "structure_wooden_altar",
+        "name": "Bàn thờ gỗ nhỏ",
+        "semantic_role": "Bàn thờ gỗ đơn sơ áp tường đặt bát hương, chân đèn và tấm di ảnh cũ",
+        "allowed_slots": [
+          "far_left",
+          "mid_left",
+          "center",
+          "mid_right",
+          "far_right"
+        ],
+        "layer": "midground",
+        "width": 132,
+        "height": 140,
+        "anchor": "bottom-center"
+      },
+      {
+        "id": "structure_wooden_wardrobe",
+        "name": "Tủ gỗ hai cánh cũ",
+        "semantic_role": "Tủ quần áo bằng gỗ tối màu hai cánh khép kín đặt sát góc tường nhà cũ",
+        "allowed_slots": [
+          "far_left",
+          "mid_left",
+          "center",
+          "mid_right",
+          "far_right"
+        ],
+        "layer": "midground",
+        "width": 156,
+        "height": 220,
+        "anchor": "bottom-center"
       }
     ]
   },
@@ -1283,6 +1363,42 @@
       {
         "id": "item_water_lily_flowers",
         "name": "Bó bông súng và bông điên điển"
+      },
+      {
+        "id": "item_brown_envelope",
+        "name": "Phong bì nâu đựng tiền hụi"
+      },
+      {
+        "id": "item_ledger_book",
+        "name": "Cuốn sổ hụi bìa đen"
+      },
+      {
+        "id": "item_wooden_abacus",
+        "name": "Bàn tính gỗ cổ"
+      },
+      {
+        "id": "item_fountain_pen_purple",
+        "name": "Cây bút mực tím"
+      },
+      {
+        "id": "item_green_medicated_oil",
+        "name": "Chai dầu gió xanh"
+      },
+      {
+        "id": "item_black_bean_sweet_soup",
+        "name": "Chén chè đậu đen"
+      },
+      {
+        "id": "item_lottery_tickets",
+        "name": "Xấp vé số kiến thiết"
+      },
+      {
+        "id": "item_tin_cookie_box",
+        "name": "Hộp thiếc bánh quy cũ"
+      },
+      {
+        "id": "item_framed_old_photo",
+        "name": "Tấm ảnh đen trắng ép nhựa năm 1983"
       }
     ],
     "shoulder_items": [
@@ -1315,6 +1431,11 @@
         "id": "shoulder_firewood_bundle",
         "name": "Bó củi khô buộc lạt mây",
         "desc": "Chùm cành cây khô khẳng khiu buộc chặt bằng hai vòng lạt tre vàng"
+      },
+      {
+        "id": "shoulder_towel",
+        "name": "Khăn vải cũ vắt vai",
+        "desc": "Chiếc khăn mặt vải bông sờn màu vắt nhẹ trên vai hoặc cầm lau nước mắt"
       }
     ],
     "head_items": [
@@ -1374,6 +1495,11 @@
         "id": "leg_muddy_splatter",
         "name": "Vệt bùn sình lầy đầm lầy bám chân",
         "desc": "Bùn đen nâu ngập từ bàn chân lên ống chân sau khi lội kênh rạch"
+      },
+      {
+        "id": "leg_wheelchair",
+        "name": "Xe lăn y tế",
+        "desc": "Chiếc xe lăn khung kim loại bánh lớn dành cho người bệnh phục hồi sau tai biến"
       }
     ]
   },
@@ -1747,6 +1873,41 @@
       "semantic_role": "Cụm dây và lá rau muống xanh sẫm mọc lan sát mép đất ẩm ven vườn chuối dừa miền Tây (Y=800px), phong cách bóng đen tối giản 2D silhouette.",
       "allowed_slots": ["far_left", "mid_left", "center", "mid_right", "far_right"],
       "anchor": "bottom-center"
+    },
+    {
+      "id": "detail_wooden_abacus",
+      "name": "Bàn tính gỗ cổ (Abacus)",
+      "semantic_role": "Chiếc bàn tính khung gỗ chữ nhật với các thanh dọc xâu hạt gỗ tròn có thể gạt lên xuống, đặt trên mặt quầy (hỗ trợ offsetY: -75).",
+      "allowed_slots": ["far_left", "mid_left", "center", "mid_right", "far_right"],
+      "anchor": "bottom-center"
+    },
+    {
+      "id": "detail_cctv_monitor",
+      "name": "Màn hình đầu ghi camera 4 mắt",
+      "semantic_role": "Màn hình nhỏ đặt trên quầy chia 4 khung hình giám sát phát ánh sáng xanh xám lạnh lẽo trong đêm tối, hiển thị bóng mờ đôi bàn tay ở góc quầy (hỗ trợ offsetY: -75).",
+      "allowed_slots": ["far_left", "mid_left", "center", "mid_right", "far_right"],
+      "anchor": "bottom-center"
+    },
+    {
+      "id": "detail_cookie_tin_box",
+      "name": "Hộp thiếc bánh quy cũ đựng tiền & sổ nhỏ",
+      "semantic_role": "Hộp thiếc bánh quy cũ kỹ đặt dưới gầm giường hoặc mặt đất, nắp mở hé lộ các cọc tiền buộc dây thun vàng và cuốn sổ nhỏ bìa nhựa.",
+      "allowed_slots": ["far_left", "mid_left", "center", "mid_right", "far_right"],
+      "anchor": "bottom-center"
+    },
+    {
+      "id": "detail_vintage_framed_photo",
+      "name": "Tấm ảnh đen trắng năm 1983 ngả vàng trên bàn thờ",
+      "semantic_role": "Khung ảnh nhỏ đặt trên bàn thờ lồng tấm hình đen trắng đã ngả vàng chụp cô gái trẻ tóc bện đuôi sam đứng cạnh người phụ nữ ôm tạp dề.",
+      "allowed_slots": ["far_left", "mid_left", "center", "mid_right", "far_right"],
+      "anchor": "bottom-center"
+    },
+    {
+      "id": "detail_ceiling_fan",
+      "name": "Quạt trần cũ",
+      "semantic_role": "Quạt trần ba cánh kim loại treo trục dài trên trần nhà quay chậm chạp.",
+      "allowed_slots": ["air_left", "air_center", "air_right"],
+      "anchor": "center"
     }
   ],
   "actor_motion_schema": {
@@ -1864,7 +2025,8 @@
       "tattered_cloth_table",
       "bamboo_mat",
       "hospital_metal_tray",
-      "stone_altar"
+      "stone_altar",
+      "surface_grocery_counter"
     ],
     "edge_hands": [
       "none",
@@ -1887,7 +2049,13 @@
       "prop_matchbox",
       "prop_blood_stain",
       "prop_betel_tray",
-      "prop_hand_resting"
+      "prop_hand_resting",
+      "prop_brown_envelope",
+      "prop_wooden_abacus",
+      "prop_crooked_pinky_hands",
+      "prop_black_ledger",
+      "prop_purple_pen",
+      "prop_green_oil_bottle"
     ]
   },
   "audio_assets": {
@@ -1902,7 +2070,6 @@
     "sound_effects": [
       "sfx_thunder_crack",
       "sfx_heartbeat_fast",
-      "sfx_jumpscare_sting",
       "sfx_door_creak",
       "sfx_footstep_wood",
       "sfx_ritual_bell",

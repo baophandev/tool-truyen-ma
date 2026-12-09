@@ -18,6 +18,7 @@ export const TABLETOP_SURFACE_CATALOG: TabletopSurfaceMeta[] = [
   { id: "bamboo_mat", name: "Chiếu cói / Phản tre", desc: "Chiếu cói nông thôn Nam Bộ nhìn từ trên xuống" },
   { id: "hospital_metal_tray", name: "Bàn inox bệnh viện", desc: "Mặt kim loại lạnh lẽo phản quang ánh đèn tuýp" },
   { id: "stone_altar", name: "Bàn đá / Bệ thờ rêu phong", desc: "Phiến đá cổ khắc chữ mờ, bám rêu ẩm ướt" },
+  { id: "surface_grocery_counter", name: "Mặt quầy gỗ tiệm tạp hóa (Top-down)", desc: "Bề mặt ván gỗ nâu sẫm bóng mờ vết thời gian của quầy tạp hóa nhìn từ trên xuống" },
 ];
 
 export interface TabletopPropMeta {
@@ -42,6 +43,12 @@ export const TABLETOP_PROP_CATALOG: TabletopPropMeta[] = [
   { id: "prop_blood_stain", name: "Vết máu loang / Dấu tay", desc: "Vết máu thẫm loang lổ trên mặt bàn" },
   { id: "prop_betel_tray", name: "Đĩa trầu cau", desc: "Đĩa sứ đựng lá trầu, quả cau và bình vôi" },
   { id: "prop_hand_resting", name: "Bàn tay đặt trên bàn", desc: "Bàn tay gân guốc úp hoặc ngửa trên mặt bàn" },
+  { id: "prop_brown_envelope", name: "Phong bì nâu mực tím & tiền gấp tư", desc: "Phong bì giấy nâu hơi ẩm viết chữ mực tím 'Chân số 7, Tám Thơm...', lấp ló tờ tiền cũ gấp tư" },
+  { id: "prop_wooden_abacus", name: "Bàn tính gỗ (Top-Down)", desc: "Bàn tính gỗ nhìn từ trên xuống với các hạt gỗ gạt theo con số kỳ hụi" },
+  { id: "prop_crooked_pinky_hands", name: "Đôi bàn tay gầy ngón út trái cong vẹo", desc: "Đôi bàn tay người già nổi gân, ngón út trái cong vẹo đang vuốt phẳng phong bì trên quầy" },
+  { id: "prop_black_ledger", name: "Cuốn sổ hụi bìa đen mở trang", desc: "Sổ kẻ ngang mở đôi lộ cột chân số 7 với các dòng chữ mực tím nhỏ xíu" },
+  { id: "prop_purple_pen", name: "Cây bút mực tím trên quầy", desc: "Thân bút máy nắp mở nằm chéo bên cạnh cuốn sổ hụi" },
+  { id: "prop_green_oil_bottle", name: "Chai dầu gió xanh trên quầy", desc: "Lọ dầu gió thủy tinh nhỏ ánh sắc xanh lục đặt góc mặt bàn" },
 ];
 
 export const TableSurfaceLayer: React.FC<{
@@ -143,6 +150,34 @@ export const TableSurfaceLayer: React.FC<{
           <path d="M 1420 920 L 1280 650 L 1560 440" fill="none" stroke="#090A0C" strokeWidth="4" opacity="0.7" />
           <ellipse cx="260" cy="240" rx="140" ry="85" fill="#14532D" opacity="0.16" />
           <ellipse cx="1640" cy="830" rx="170" ry="95" fill="#14532D" opacity="0.14" />
+        </>
+      )}
+
+      {surface === "surface_grocery_counter" && (
+        <>
+          <rect x="0" y="0" width={CANVAS_WIDTH} height={CANVAS_HEIGHT} fill="#241710" />
+          {[0, 270, 540, 810].map((y, idx) => (
+            <g key={`counter-plank-${idx}`}>
+              <rect
+                x="0"
+                y={y}
+                width={CANVAS_WIDTH}
+                height="268"
+                fill={idx % 2 === 0 ? "#291A12" : "#22150E"}
+                stroke="#120B07"
+                strokeWidth="4"
+              />
+              <path
+                d={`M 40 ${y + 90} Q 540 ${y + 70}, 1220 ${y + 105} T 1880 ${y + 85}`}
+                fill="none"
+                stroke="#3A271C"
+                strokeWidth="2.5"
+                opacity="0.55"
+              />
+            </g>
+          ))}
+          {/* Worn polished sheen across center of grocery counter */}
+          <ellipse cx="960" cy="540" rx="680" ry="340" fill="#4A3224" opacity="0.16" />
         </>
       )}
 
@@ -393,6 +428,160 @@ function renderTabletopPropSvg(assetId: TabletopPropId, label?: string, currentT
             stroke="#3F3A47"
             strokeWidth="2.5"
           />
+        </g>
+      );
+
+    case "prop_brown_envelope":
+      return (
+        <g>
+          {/* Damp brown paper envelope */}
+          <rect x="-126" y="-74" width="252" height="148" rx="4" fill="#5C4028" stroke="#2D1E12" strokeWidth="3.5" />
+          {/* Damp water stains on corners */}
+          <ellipse cx="-92" cy="48" rx="34" ry="22" fill="#3B2717" opacity="0.5" />
+          <ellipse cx="96" cy="-42" rx="28" ry="18" fill="#3B2717" opacity="0.4" />
+          {/* Quarter-folded old banknote peeking out from right flap */}
+          <g transform="translate(88, -18) rotate(8)">
+            <rect x="0" y="-32" width="54" height="64" rx="2" fill="#647462" stroke="#2E382D" strokeWidth="2.5" />
+            <rect x="8" y="-22" width="36" height="44" fill="none" stroke="#3F4D3E" strokeWidth="1.5" strokeDasharray="4,3" />
+            <circle cx="26" cy="0" r="9" fill="#4B594A" opacity="0.6" />
+          </g>
+          {/* Envelope flap crease */}
+          <path d="M 126 -74 L 78 0 L 126 74" fill="#4A331F" stroke="#2D1E12" strokeWidth="2.5" />
+          {/* Purple ink handwriting */}
+          <text
+            x="-98"
+            y="-12"
+            fill="#6B21A8"
+            fontSize="20"
+            fontFamily="Georgia, serif"
+            fontStyle="italic"
+            fontWeight="bold"
+            transform="rotate(-4 -98 -12)"
+            opacity="0.9"
+          >
+            {label ? label.slice(0, 26) : "Chân số 7, Tám Thơm..."}
+          </text>
+          <line x1="-96" y1="8" x2="45" y2="-2" stroke="#6B21A8" strokeWidth="1.5" strokeDasharray="8,4" opacity="0.55" />
+        </g>
+      );
+
+    case "prop_wooden_abacus":
+      return (
+        <g>
+          {/* Outer wooden frame */}
+          <rect x="-160" y="-82" width="320" height="164" rx="6" fill="#241911" stroke="#0B0705" strokeWidth="5" />
+          <rect x="-144" y="-66" width="288" height="132" fill="#0E0A07" stroke="#3B2A1E" strokeWidth="2.5" />
+          {/* Divider beam */}
+          <rect x="-144" y="-24" width="288" height="12" fill="#2D1F15" stroke="#0F0A07" strokeWidth="2" />
+          {/* 9 vertical bamboo rods & wooden beads */}
+          {[-120, -90, -60, -30, 0, 30, 60, 90, 120].map((rx, idx) => {
+            const topY = idx % 2 === 0 ? -36 : -52;
+            const b1 = idx % 3 === 0 ? 4 : 18;
+            const b2 = idx % 2 === 0 ? 28 : 42;
+            return (
+              <g key={`top-rod-${idx}`}>
+                <line x1={rx} y1="-66" x2={rx} y2="66" stroke="#6B533B" strokeWidth="4" />
+                {/* Upper bead */}
+                <ellipse cx={rx} cy={topY} rx="12" ry="8" fill="#4A3525" stroke="#1A110B" strokeWidth="2" />
+                {/* Lower beads */}
+                <ellipse cx={rx} cy={b1} rx="12" ry="8" fill="#4A3525" stroke="#1A110B" strokeWidth="2" />
+                <ellipse cx={rx} cy={b2} rx="12" ry="8" fill="#3B291C" stroke="#1A110B" strokeWidth="2" />
+                <ellipse cx={rx} cy="56" rx="12" ry="8" fill="#3B291C" stroke="#1A110B" strokeWidth="2" />
+              </g>
+            );
+          })}
+        </g>
+      );
+
+    case "prop_crooked_pinky_hands":
+      return (
+        <g opacity="0.92">
+          {/* Left elderly hand with visibly crooked pinky finger */}
+          <g transform="translate(-75, 10) rotate(12)">
+            {/* Forearm & wrist */}
+            <path
+              d="M -34 115 L -26 20 C -44 -2, -58 -36, -54 -44 C -48 -50, -34 -28, -24 -12 C -26 -46, -24 -86, -12 -86 C -2 -86, 0 -46, -2 -20 C 4 -54, 14 -92, 24 -90 C 34 -88, 28 -44, 22 -18 C 32 -44, 44 -68, 52 -62 C 60 -56, 42 -18, 30 14 L 34 115 Z"
+              fill="#19161D"
+              stroke="#3B3444"
+              strokeWidth="2.5"
+            />
+            {/* Crooked left pinky finger explicitly bent inward at middle knuckle */}
+            <path
+              d="M -42 -12 C -54 -28, -68 -42, -74 -58 C -76 -64, -64 -76, -50 -74 C -42 -72, -52 -58, -56 -54 C -48 -40, -38 -26, -30 -16 Z"
+              fill="#19161D"
+              stroke="#473F52"
+              strokeWidth="2.5"
+            />
+            {/* Prominent veins on back of hand */}
+            <path d="M -10 55 Q -16 20, -24 -2 M 6 60 Q 10 24, 16 -4 M -2 40 L 18 12" fill="none" stroke="#3D3547" strokeWidth="2.2" opacity="0.85" />
+          </g>
+
+          {/* Right elderly hand smoothing flat */}
+          <g transform="translate(85, 8) rotate(-14)">
+            <path
+              d="M -32 115 L -26 16 C -38 -18, -54 -52, -46 -58 C -38 -64, -24 -36, -16 -14 C -16 -48, -10 -88, 0 -88 C 10 -88, 12 -46, 10 -18 C 18 -50, 28 -82, 38 -78 C 48 -74, 38 -36, 30 -12 C 40 -32, 54 -48, 60 -40 C 66 -32, 46 2, 34 22 L 36 115 Z"
+              fill="#19161D"
+              stroke="#3B3444"
+              strokeWidth="2.5"
+            />
+            {/* Prominent veins */}
+            <path d="M 8 56 Q 4 20, -4 -4 M 18 58 Q 22 26, 26 2 M 0 38 L 18 14" fill="none" stroke="#3D3547" strokeWidth="2.2" opacity="0.85" />
+          </g>
+        </g>
+      );
+
+    case "prop_black_ledger":
+      return (
+        <g>
+          {/* Open black hardbound ledger */}
+          <rect x="-175" y="-120" width="350" height="240" rx="5" fill="#111318" stroke="#050608" strokeWidth="4" />
+          {/* Left & Right ruled pages */}
+          <rect x="-162" y="-108" width="154" height="216" fill="#E5DEC9" stroke="#A89F89" strokeWidth="2" />
+          <rect x="8" y="-108" width="154" height="216" fill="#DFD7C1" stroke="#A89F89" strokeWidth="2" />
+          {/* Center spine shadow */}
+          <rect x="-8" y="-108" width="16" height="216" fill="#1C1917" opacity="0.35" />
+          {/* Horizontal notebook lines */}
+          {[-72, -48, -24, 0, 24, 48, 72].map((ly) => (
+            <g key={ly}>
+              <line x1="-154" y1={ly} x2="-16" y2={ly} stroke="#94A3B8" strokeWidth="1" opacity="0.55" />
+              <line x1="16" y1={ly} x2="154" y2={ly} stroke="#94A3B8" strokeWidth="1" opacity="0.55" />
+            </g>
+          ))}
+          {/* Purple ink entries & column "Chân số 7" */}
+          <text x="-144" y="-80" fill="#6B21A8" fontSize="14" fontWeight="bold" fontFamily="Georgia, serif">
+            Chân số 7
+          </text>
+          <path d="M -144 -54 L -36 -54 M -144 -30 L -50 -30 M 26 -54 L 138 -54 M 26 -30 L 116 -30 M 26 -6 L 140 -6" stroke="#7E22CE" strokeWidth="2.2" strokeDasharray="16,6" opacity="0.82" />
+        </g>
+      );
+
+    case "prop_purple_pen":
+      return (
+        <g transform="rotate(-28)">
+          {/* Fountain pen body */}
+          <rect x="-8" y="-70" width="16" height="125" rx="6" fill="#18181B" stroke="#3F3F46" strokeWidth="2.5" />
+          {/* Gold band */}
+          <rect x="-9" y="-22" width="18" height="7" fill="#CA8A04" />
+          {/* Metallic nib with purple ink tip */}
+          <polygon points="-7,-70 7,-70 0,-102" fill="#CBD5E1" stroke="#475569" strokeWidth="2" />
+          <circle cx="0" cy="-102" r="3.5" fill="#7E22CE" />
+          {/* Detached pen cap lying beside */}
+          <rect x="26" y="-42" width="16" height="62" rx="4" fill="#18181B" stroke="#3F3F46" strokeWidth="2.2" />
+          <rect x="40" y="-34" width="4" height="38" rx="1.5" fill="#CA8A04" />
+        </g>
+      );
+
+    case "prop_green_oil_bottle":
+      return (
+        <g>
+          {/* Subtle green glass reflection */}
+          <circle cx="0" cy="0" r="56" fill="#22C55E" opacity="0.1" />
+          {/* Green medicated oil bottle */}
+          <rect x="-28" y="-36" width="56" height="72" rx="10" fill="#14532D" stroke="#052E16" strokeWidth="3.5" />
+          <rect x="-20" y="-26" width="40" height="52" rx="6" fill="#16A34A" opacity="0.6" />
+          {/* White screw cap */}
+          <circle cx="0" cy="0" r="16" fill="#E2E8F0" stroke="#64748B" strokeWidth="2.5" />
+          <circle cx="0" cy="0" r="10" fill="#CBD5E1" />
         </g>
       );
   }

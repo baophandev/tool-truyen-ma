@@ -58,6 +58,11 @@ export const StructureRenderer: React.FC<StructureProps> = ({
       {id === "structure_wooden_stairs" && <WoodenStairs />}
       {id === "structure_overgrown_ruins" && <OvergrownRuins />}
       {id === "structure_thatched_tile_house" && <ThatchedTileHouse />}
+      {id === "structure_grocery_counter" && <GroceryCounter />}
+      {id === "structure_rolling_shutter_door" && <RollingShutterDoor isShaking={isShaking} />}
+      {id === "structure_columbarium_wall" && <ColumbariumWall />}
+      {id === "structure_wooden_altar" && <WoodenAltar />}
+      {id === "structure_wooden_wardrobe" && <WoodenWardrobe />}
 
       {/* Debug anchor visualization */}
       {showAnchor && (
@@ -4587,6 +4592,282 @@ const ThatchedTileHouse: React.FC = () => {
         <path d="M 38 -186 Q 76 -194, 112 -180" fill="none" stroke="#26382E" strokeWidth="3.2" opacity="0.48" strokeLinecap="round" />
         <path d="M -42 -162 Q -10 -167, 18 -158" fill="none" stroke="#2D4236" strokeWidth="2.6" opacity="0.45" strokeLinecap="round" />
       </g>
+    </g>
+  );
+};
+
+/**
+ * 36. GROCERY COUNTER (Quầy gỗ tiệm tạp hóa truyền thống)
+ * - Mặt quầy phẳng ở Y = -75px (tính từ gốc [0, 0] trên Ground Y = 800px)
+ * - Ngăn tủ kéo bên trái & hũ kẹo thủy tinh bên phải phía dưới
+ */
+const GroceryCounter: React.FC = () => {
+  return (
+    <g className="structure-grocery-counter">
+      {/* Ground contact shadow */}
+      <ellipse cx="0" cy="2" rx="138" ry="6" fill="#040406" opacity="0.8" />
+
+      {/* Main counter body */}
+      <rect x="-122" y="-68" width="244" height="63" fill="#0B0A0C" stroke="#1F1B18" strokeWidth="1.5" />
+
+      {/* Vertical wooden legs reaching ground Y=0 */}
+      <rect x="-120" y="-68" width="10" height="68" fill="#080709" />
+      <rect x="110" y="-68" width="10" height="68" fill="#080709" />
+      <rect x="-5" y="-68" width="8" height="68" fill="#09080A" />
+
+      {/* Left side: 2 wooden drawers with tarnished brass pulls */}
+      <rect x="-106" y="-60" width="96" height="24" rx="1.5" fill="#131012" stroke="#2A221D" strokeWidth="1.2" />
+      <circle cx="-58" cy="-48" r="3" fill="#574838" stroke="#1F1B18" strokeWidth="1" />
+      <rect x="-106" y="-32" width="96" height="24" rx="1.5" fill="#120F11" stroke="#2A221D" strokeWidth="1.2" />
+      <circle cx="-58" cy="-20" r="3" fill="#574838" stroke="#1F1B18" strokeWidth="1" />
+
+      {/* Right side: Glass candy jars shelf recess */}
+      <rect x="10" y="-60" width="96" height="52" fill="#070709" stroke="#26201B" strokeWidth="1.2" />
+      {/* Shelf plank */}
+      <rect x="10" y="-34" width="96" height="3" fill="#1A1512" />
+
+      {/* 3 old glass candy jars */}
+      {[26, 56, 86].map((jx, idx) => (
+        <g key={`jar-${idx}`} transform={`translate(${jx}, -34)`}>
+          {/* Jar glass body */}
+          <rect x="-10" y="-22" width="20" height="22" rx="3" fill="#151C24" fillOpacity="0.55" stroke="#475569" strokeWidth="1" />
+          {/* Candy silhouettes inside */}
+          <circle cx="-4" cy="-6" r="2.8" fill="#2A221E" />
+          <circle cx="3" cy="-5" r="2.8" fill="#3B1D1D" />
+          <circle cx="0" cy="-10" r="2.5" fill="#2E2A1E" />
+          {/* Jar lid */}
+          <rect x="-8" y="-26" width="16" height="4" rx="1" fill={idx === 1 ? "#7F1D1D" : "#27272A"} />
+        </g>
+      ))}
+
+      {/* Lower shelf items (bottles / tins) */}
+      <rect x="20" y="-26" width="12" height="18" rx="2" fill="#161C19" stroke="#334155" strokeWidth="0.8" />
+      <rect x="38" y="-23" width="16" height="15" rx="1" fill="#1C1917" stroke="#292524" strokeWidth="0.8" />
+      <rect x="64" y="-28" width="11" height="20" rx="2" fill="#141820" stroke="#334155" strokeWidth="0.8" />
+
+      {/* Flat counter top exactly at Y = -75px */}
+      <rect x="-130" y="-75" width="260" height="7" rx="1.5" fill="#161210" stroke="#332922" strokeWidth="1.2" />
+      {/* Subtle worn edge highlight on counter top */}
+      <line x1="-128" y1="-74.5" x2="128" y2="-74.5" stroke="#473B31" strokeWidth="1" opacity="0.6" />
+    </g>
+  );
+};
+
+/**
+ * 37. ROLLING SHUTTER DOOR (Cửa cuốn sắt tiệm tạp hóa kèm ổ khóa)
+ * - Cánh cửa cuốn xếp nan ngang, thanh chốt chân và 2 ổ khóa móc sắt treo lủng lẳng
+ * - Hỗ trợ hiệu ứng rung khi isShaking = true
+ */
+const RollingShutterDoor: React.FC<{ isShaking?: boolean }> = ({ isShaking = false }) => {
+  const slats = Array.from({ length: 16 }, (_, i) => -210 + i * 12.5);
+
+  return (
+    <g className="structure-rolling-shutter-door">
+      <g>
+        {isShaking && (
+          <animateTransform
+            attributeName="transform"
+            type="translate"
+            values="0,0; -1.5,0; 1.5,0; -1,0; 0,0"
+            dur="0.28s"
+            repeatCount="indefinite"
+          />
+        )}
+
+        {/* Ground shadow */}
+        <ellipse cx="0" cy="2" rx="124" ry="5" fill="#040406" opacity="0.85" />
+
+        {/* Outer steel side guide tracks */}
+        <rect x="-112" y="-242" width="10" height="242" fill="#090A0D" stroke="#1E242E" strokeWidth="1" />
+        <rect x="102" y="-242" width="10" height="242" fill="#090A0D" stroke="#1E242E" strokeWidth="1" />
+
+        {/* Top roller housing box */}
+        <rect x="-116" y="-248" width="232" height="32" rx="3" fill="#0B0C10" stroke="#222834" strokeWidth="1.5" />
+        <line x1="-112" y1="-224" x2="112" y2="-224" stroke="#1B202B" strokeWidth="1.2" />
+
+        {/* Rolling shutter main curtain */}
+        <rect x="-102" y="-216" width="204" height="210" fill="#0D0F14" />
+
+        {/* Horizontal corrugated slats */}
+        {slats.map((sy, idx) => (
+          <g key={`slat-${idx}`}>
+            <rect
+              x="-102"
+              y={sy}
+              width="204"
+              height="10.5"
+              fill={idx % 2 === 0 ? "#11131A" : "#0B0D12"}
+              stroke="#1E2430"
+              strokeWidth="0.7"
+            />
+            <line x1="-100" y1={sy + 5} x2="100" y2={sy + 5} stroke="#191E28" strokeWidth="0.8" opacity="0.7" />
+          </g>
+        ))}
+
+        {/* Bottom heavy T-bar & floor lock latches */}
+        <rect x="-104" y="-10" width="208" height="10" fill="#141821" stroke="#2E3646" strokeWidth="1.2" />
+
+        {/* Left & Right hasp plates + hanging iron padlocks */}
+        {[-68, 68].map((lx, idx) => (
+          <g key={`lock-${idx}`} transform={`translate(${lx}, -8)`}>
+            {/* Steel hasp bracket */}
+            <rect x="-7" y="-12" width="14" height="15" rx="1.5" fill="#1E2430" stroke="#475569" strokeWidth="0.8" />
+            <circle cx="0" cy="-2" r="2.5" fill="#07080A" />
+            {/* Padlock shackle */}
+            <path
+              d="M -4 -1 C -4 -9, 4 -9, 4 -1 L 4 4 L -4 4 Z"
+              fill="none"
+              stroke="#64748B"
+              strokeWidth="2.2"
+            />
+            {/* Padlock body */}
+            <rect x="-7" y="2" width="14" height="15" rx="2" fill="#27272A" stroke="#52525B" strokeWidth="1" />
+            <circle cx="0" cy="9" r="1.5" fill="#09090B" />
+          </g>
+        ))}
+      </g>
+    </g>
+  );
+};
+
+/**
+ * 38. COLUMBARIUM WALL (Tường hộc gửi tro cốt trong chùa)
+ * - Bức tường chia nhiều ô vuông đều tăm tắp, đánh số thứ tự (nổi bật ô số 42)
+ * - Gắn bia đá nhỏ khắc tên kèm ảnh ép nhựa ở mặt trước
+ */
+const ColumbariumWall: React.FC = () => {
+  const cols = [-96, -48, 0, 48, 96];
+  const rows = [-204, -158, -112, -66];
+
+  return (
+    <g className="structure-columbarium-wall">
+      {/* Ground shadow */}
+      <ellipse cx="0" cy="2" rx="148" ry="6" fill="#040406" opacity="0.85" />
+
+      {/* Main temple wall body */}
+      <rect x="-136" y="-238" width="272" height="238" fill="#0B0C10" stroke="#1E222B" strokeWidth="1.5" />
+
+      {/* Traditional pagoda-like top cornice & base plinth */}
+      <polygon points="-146,-238 146,-238 138,-252 -138,-252" fill="#12141B" stroke="#282D38" strokeWidth="1.2" />
+      <rect x="-142" y="-14" width="284" height="14" fill="#0E1016" stroke="#242933" strokeWidth="1.2" />
+
+      {/* Grid of columbarium niches (5x4 = 20 niches) */}
+      {rows.map((ry, rIdx) =>
+        cols.map((cx, cIdx) => {
+          const nicheNumber = 31 + rIdx * 5 + cIdx;
+          const isTarget42 = nicheNumber === 42;
+          return (
+            <g key={`niche-${nicheNumber}`} transform={`translate(${cx}, ${ry})`}>
+              {/* Niche frame */}
+              <rect
+                x="-20"
+                y="-20"
+                width="40"
+                height="40"
+                rx="1.5"
+                fill={isTarget42 ? "#191512" : "#111319"}
+                stroke={isTarget42 ? "#FACC15" : "#262B36"}
+                strokeWidth={isTarget42 ? "1.6" : "1"}
+                strokeOpacity={isTarget42 ? "0.85" : "1"}
+              />
+              {/* Subtle eerie highlight on Niche 42 */}
+              {isTarget42 && (
+                <rect x="-18" y="-18" width="36" height="36" fill="#FACC15" opacity="0.08" />
+              )}
+
+              {/* Small stone plaque & laminated portrait photo */}
+              <rect x="-14" y="-13" width="28" height="28" fill="#181B22" stroke="#2D3340" strokeWidth="0.7" />
+              {/* Laminated photo box */}
+              <rect x="-7" y="-10" width="14" height="16" fill="#090B0E" stroke={isTarget42 ? "#94A3B8" : "#334155"} strokeWidth="0.6" />
+              {/* Ghostly portrait silhouette */}
+              <circle cx="0" cy="-4" r="3" fill={isTarget42 ? "#CBD5E1" : "#475569"} opacity={isTarget42 ? "0.7" : "0.45"} />
+              <path
+                d="M -5 5 C -5 1, 5 1, 5 5 Z"
+                fill={isTarget42 ? "#CBD5E1" : "#475569"}
+                opacity={isTarget42 ? "0.65" : "0.4"}
+              />
+
+              {/* Niche number label */}
+              <text
+                x="0"
+                y="13"
+                textAnchor="middle"
+                fill={isTarget42 ? "#FACC15" : "#64748B"}
+                fontSize={isTarget42 ? "7.5" : "6"}
+                fontWeight={isTarget42 ? "bold" : "normal"}
+                fontFamily="monospace"
+              >
+                {nicheNumber}
+              </text>
+            </g>
+          );
+        })
+      )}
+    </g>
+  );
+};
+
+/**
+ * 39. WOODEN ALTAR (Bàn thờ gỗ nhỏ đơn sơ áp tường)
+ */
+const WoodenAltar: React.FC = () => {
+  return (
+    <g className="structure-wooden-altar">
+      <ellipse cx="0" cy="2" rx="76" ry="5" fill="#040406" opacity="0.75" />
+      {/* Altar table legs */}
+      <rect x="-56" y="-92" width="7" height="92" fill="#09080A" stroke="#1E1916" strokeWidth="1" />
+      <rect x="49" y="-92" width="7" height="92" fill="#09080A" stroke="#1E1916" strokeWidth="1" />
+      {/* Lower shelf */}
+      <rect x="-54" y="-36" width="108" height="5" fill="#120E0C" stroke="#241D18" strokeWidth="1" />
+      {/* Main altar top */}
+      <rect x="-66" y="-98" width="132" height="8" rx="1.5" fill="#17120F" stroke="#332821" strokeWidth="1.2" />
+      {/* Vintage portrait photo frame */}
+      <rect x="-18" y="-140" width="36" height="42" rx="1.5" fill="#110E0C" stroke="#3B2F26" strokeWidth="1.5" />
+      <rect x="-13" y="-135" width="26" height="32" fill="#2A261F" />
+      <circle cx="0" cy="-123" r="5" fill="#0C0A09" opacity="0.7" />
+      <path d="M -8 -105 C -8 -114, 8 -114, 8 -105 Z" fill="#0C0A09" opacity="0.7" />
+      {/* Incense bowl & 3 glowing incense sticks */}
+      <path d="M -12 -106 L 12 -106 L 9 -98 L -9 -98 Z" fill="#27272A" stroke="#52525B" strokeWidth="1" />
+      <line x1="-3" y1="-106" x2="-4" y2="-118" stroke="#78350F" strokeWidth="1" />
+      <line x1="0" y1="-106" x2="0" y2="-120" stroke="#78350F" strokeWidth="1" />
+      <line x1="3" y1="-106" x2="4" y2="-117" stroke="#78350F" strokeWidth="1" />
+      <circle cx="-4" cy="-118" r="1.2" fill="#EF4444" />
+      <circle cx="0" cy="-120" r="1.2" fill="#EF4444" />
+      <circle cx="4" cy="-117" r="1.2" fill="#EF4444" />
+      {/* Two flickering altar candles */}
+      {[-42, 42].map((cx) => (
+        <g key={cx} transform={`translate(${cx}, -98)`}>
+          <rect x="-3" y="-14" width="6" height="14" fill="#3F2E21" />
+          <ellipse cx="0" cy="-18" rx="2.5" ry="4" fill="#FACC15" opacity="0.85" />
+        </g>
+      ))}
+    </g>
+  );
+};
+
+/**
+ * 40. WOODEN WARDROBE (Tủ gỗ hai cánh cũ)
+ */
+const WoodenWardrobe: React.FC = () => {
+  return (
+    <g className="structure-wooden-wardrobe">
+      <ellipse cx="0" cy="2" rx="84" ry="5" fill="#040406" opacity="0.8" />
+      {/* Base feet */}
+      <rect x="-68" y="-12" width="12" height="12" fill="#080709" />
+      <rect x="56" y="-12" width="12" height="12" fill="#080709" />
+      {/* Wardrobe main cabinet */}
+      <rect x="-72" y="-212" width="144" height="202" rx="2" fill="#0D0B0C" stroke="#241E1A" strokeWidth="1.5" />
+      {/* Top crown molding */}
+      <rect x="-78" y="-220" width="156" height="9" rx="1.5" fill="#141110" stroke="#2E2621" strokeWidth="1.2" />
+      {/* Two closed door panels */}
+      <rect x="-66" y="-204" width="63" height="186" fill="#120F10" stroke="#26201C" strokeWidth="1.2" />
+      <rect x="3" y="-204" width="63" height="186" fill="#120F10" stroke="#26201C" strokeWidth="1.2" />
+      {/* Recessed door moldings */}
+      <rect x="-56" y="-190" width="43" height="156" fill="none" stroke="#1E1916" strokeWidth="1" />
+      <rect x="13" y="-190" width="43" height="156" fill="none" stroke="#1E1916" strokeWidth="1" />
+      {/* Vertical center seam & brass handles */}
+      <circle cx="-10" cy="-112" r="3" fill="#574838" />
+      <circle cx="10" cy="-112" r="3" fill="#574838" />
     </g>
   );
 };

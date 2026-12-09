@@ -169,6 +169,11 @@ const VALID_STRUCTURES: StructureId[] = [
   "structure_wooden_stairs",
   "structure_overgrown_ruins",
   "structure_thatched_tile_house",
+  "structure_grocery_counter",
+  "structure_rolling_shutter_door",
+  "structure_columbarium_wall",
+  "structure_wooden_altar",
+  "structure_wooden_wardrobe",
 ];
 const VALID_BASES: CharacterBaseId[] = [
   "male_adult",
@@ -273,6 +278,15 @@ const VALID_HELD_ITEMS: HeldItemId[] = [
   "item_betel_quid",
   "item_water_spinach_bundle",
   "item_water_lily_flowers",
+  "item_brown_envelope",
+  "item_ledger_book",
+  "item_wooden_abacus",
+  "item_fountain_pen_purple",
+  "item_green_medicated_oil",
+  "item_black_bean_sweet_soup",
+  "item_lottery_tickets",
+  "item_tin_cookie_box",
+  "item_framed_old_photo",
 ];
 export const VALID_SHOULDER_ITEMS: ShoulderItemId[] = [
   "none",
@@ -281,6 +295,7 @@ export const VALID_SHOULDER_ITEMS: ShoulderItemId[] = [
   "shoulder_hoe",
   "shoulder_sack",
   "shoulder_firewood_bundle",
+  "shoulder_towel",
 ];
 export const VALID_HEAD_ITEMS: HeadItemId[] = [
   "none",
@@ -296,6 +311,7 @@ export const VALID_LEG_ITEMS: LegItemId[] = [
   "leg_wooden_shackles",
   "leg_bloody_bandage",
   "leg_muddy_splatter",
+  "leg_wheelchair",
 ];
 const VALID_HELD_HANDS: HeldHand[] = ["right", "left"];
 const VALID_DETAILS: DetailId[] = [
@@ -328,6 +344,11 @@ const VALID_DETAILS: DetailId[] = [
   "detail_rooster_crowing",
   "detail_wet_footprints",
   "detail_water_spinach_garden",
+  "detail_wooden_abacus",
+  "detail_cctv_monitor",
+  "detail_cookie_tin_box",
+  "detail_vintage_framed_photo",
+  "detail_ceiling_fan",
 ];
 const VALID_FACINGS: FacingDirection[] = ["left", "right"];
 const VALID_SLOTS: SlotId[] = [
@@ -403,6 +424,7 @@ export const VALID_TABLETOP_SURFACES: TabletopSurfaceId[] = [
   "bamboo_mat",
   "hospital_metal_tray",
   "stone_altar",
+  "surface_grocery_counter",
 ];
 
 export const VALID_TABLETOP_PROPS: TabletopPropId[] = [
@@ -421,6 +443,12 @@ export const VALID_TABLETOP_PROPS: TabletopPropId[] = [
   "prop_blood_stain",
   "prop_betel_tray",
   "prop_hand_resting",
+  "prop_brown_envelope",
+  "prop_wooden_abacus",
+  "prop_crooked_pinky_hands",
+  "prop_black_ledger",
+  "prop_purple_pen",
+  "prop_green_oil_bottle",
 ];
 
 export const VALID_AMBIENT_SOUNDS: AmbientSoundId[] = [
@@ -435,7 +463,6 @@ export const VALID_AMBIENT_SOUNDS: AmbientSoundId[] = [
 export const VALID_SOUND_EFFECTS: SoundEffectId[] = [
   "sfx_thunder_crack",
   "sfx_heartbeat_fast",
-  "sfx_jumpscare_sting",
   "sfx_door_creak",
   "sfx_footstep_wood",
   "sfx_ritual_bell",

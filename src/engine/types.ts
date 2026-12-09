@@ -74,7 +74,12 @@ export type StructureId =
   | "structure_hammock"
   | "structure_wooden_stairs"
   | "structure_overgrown_ruins"
-  | "structure_thatched_tile_house";
+  | "structure_thatched_tile_house"
+  | "structure_grocery_counter"
+  | "structure_rolling_shutter_door"
+  | "structure_columbarium_wall"
+  | "structure_wooden_altar"
+  | "structure_wooden_wardrobe";
 
 export type DetailId =
   | "detail_black_crow"
@@ -105,7 +110,12 @@ export type DetailId =
   | "detail_falling_coconut"
   | "detail_rooster_crowing"
   | "detail_wet_footprints"
-  | "detail_water_spinach_garden";
+  | "detail_water_spinach_garden"
+  | "detail_wooden_abacus"
+  | "detail_cctv_monitor"
+  | "detail_cookie_tin_box"
+  | "detail_vintage_framed_photo"
+  | "detail_ceiling_fan";
 
 export type CharacterBaseId =
   | "male_adult"
@@ -209,7 +219,16 @@ export type HeldItemId =
   | "item_book"               // Cuốn sách giấy bìa cũ mở đôi
   | "item_betel_quid"         // Miếng trầu têm cánh phượng
   | "item_water_spinach_bundle" // Bó rau muống tươi mới hái buộc dây chuối
-  | "item_water_lily_flowers";  // Bó bông súng và bông điên điển mùa nước nổi
+  | "item_water_lily_flowers"   // Bó bông súng và bông điên điển mùa nước nổi
+  | "item_brown_envelope"       // Phong bì nâu đựng tiền hụi viết mực tím
+  | "item_ledger_book"          // Cuốn sổ hụi bìa đen
+  | "item_wooden_abacus"        // Bàn tính gỗ cổ
+  | "item_fountain_pen_purple"  // Cây bút mực tím
+  | "item_green_medicated_oil"  // Chai dầu gió xanh
+  | "item_black_bean_sweet_soup"// Chén chè đậu đen
+  | "item_lottery_tickets"      // Xấp vé số kiến thiết
+  | "item_tin_cookie_box"       // Hộp thiếc bánh quy cũ
+  | "item_framed_old_photo";    // Tấm ảnh đen trắng ép nhựa năm 1983
 
 export type ShoulderItemId =
   | "none"
@@ -217,7 +236,8 @@ export type ShoulderItemId =
   | "shoulder_coffin_pole"         // Đòn khiêng áo quan / đòn khiêng tử thi vuông vức
   | "shoulder_hoe"                 // Chiếc cuốc cày rỉ sét vác ngang vai nông phu
   | "shoulder_sack"                // Bao tải gai cũ kỹ vác trĩu một bên vai
-  | "shoulder_firewood_bundle";    // Bó củi khô khẳng khiu buộc lạt mây vác vai
+  | "shoulder_firewood_bundle"     // Bó củi khô khẳng khiu buộc lạt mây vác vai
+  | "shoulder_towel";              // Khăn vải cũ vắt vai
 
 export type HeadItemId =
   | "none"
@@ -232,7 +252,8 @@ export type LegItemId =
   | "leg_iron_chains"              // Cùm xích sắt hoen rỉ ôm cổ chân, xích lê loẹt quẹt sát đất
   | "leg_wooden_shackles"          // Gông cùm gỗ kẹp mắt cá chân tử tù
   | "leg_bloody_bandage"           // Băng vải trắng vấy máu quấn quanh cổ chân
-  | "leg_muddy_splatter";          // Vệt bùn sình lầy đen ngòm bám quanh cổ chân lội kênh rạch
+  | "leg_muddy_splatter"           // Vệt bùn sình lầy đen ngòm bám quanh cổ chân lội kênh rạch
+  | "leg_wheelchair";              // Xe lăn y tế bánh lớn cho người bệnh sau tai biến
 
 export type HeldHand = "right" | "left";
 
@@ -435,7 +456,8 @@ export type TabletopSurfaceId =
   | "tattered_cloth_table"
   | "bamboo_mat"
   | "hospital_metal_tray"
-  | "stone_altar";
+  | "stone_altar"
+  | "surface_grocery_counter";
 
 export type TabletopPropId =
   | "prop_mysterious_note"
@@ -452,7 +474,13 @@ export type TabletopPropId =
   | "prop_matchbox"
   | "prop_blood_stain"
   | "prop_betel_tray"
-  | "prop_hand_resting";
+  | "prop_hand_resting"
+  | "prop_brown_envelope"
+  | "prop_wooden_abacus"
+  | "prop_crooked_pinky_hands"
+  | "prop_black_ledger"
+  | "prop_purple_pen"
+  | "prop_green_oil_bottle";
 
 export interface TabletopPropConfig {
   id: string;
@@ -483,7 +511,6 @@ export type AmbientSoundId =
 export type SoundEffectId =
   | "sfx_thunder_crack"
   | "sfx_heartbeat_fast"
-  | "sfx_jumpscare_sting"
   | "sfx_door_creak"
   | "sfx_footstep_wood"
   | "sfx_ritual_bell"

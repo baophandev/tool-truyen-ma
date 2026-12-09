@@ -33,6 +33,15 @@ export const HELD_ITEM_CATALOG: HeldItemMeta[] = [
   { id: "item_betel_quid", name: "Miếng trầu têm cánh phượng", desc: "Miếng trầu xanh têm vôi trắng nhỏ gọn cầm trên tay cụ bà nông thôn Nam Bộ" },
   { id: "item_water_spinach_bundle", name: "Bó rau muống tươi mới hái", desc: "Bó rau muống cọng dài lá xanh sẫm buộc dây chuối cầm tay" },
   { id: "item_water_lily_flowers", name: "Bó bông súng và bông điên điển", desc: "Bó bông súng cuống dài và chùm bông điên điển vàng mùa nước nổi miền Tây" },
+  { id: "item_brown_envelope", name: "Phong bì nâu đựng tiền hụi", desc: "Phong bì giấy xi măng màu nâu hơi ẩm, vuốt phẳng phiu có chữ mực tím" },
+  { id: "item_ledger_book", name: "Cuốn sổ hụi bìa đen", desc: "Cuốn sổ tay bìa cứng màu đen sờn gáy ghi chép các chân hụi mực tím" },
+  { id: "item_wooden_abacus", name: "Bàn tính gỗ cổ", desc: "Khung bàn tính gỗ truyền thống với các thanh trúc xuyên hàng hạt gỗ tròn" },
+  { id: "item_fountain_pen_purple", name: "Cây bút mực tím", desc: "Cây bút máy cổ điển ngòi kim loại rỉ nhẹ vệt mực tím ở đầu ngòi" },
+  { id: "item_green_medicated_oil", name: "Chai dầu gió xanh", desc: "Chai thủy tinh nhỏ đựng dầu gió nước xanh nắp trắng đặc trưng Nam Bộ" },
+  { id: "item_black_bean_sweet_soup", name: "Chén chè đậu đen", desc: "Chén sứ nhỏ đựng chè đậu đen sánh đặc bốc làn khói ấm mỏng" },
+  { id: "item_lottery_tickets", name: "Xấp vé số kiến thiết", desc: "Xấp vé số giấy in nhiều màu kẹp trên tay người bán vé số dạo" },
+  { id: "item_tin_cookie_box", name: "Hộp thiếc bánh quy cũ", desc: "Hộp thiếc tròn rỉ sét đựng cọc tiền buộc dây thun vàng và sổ nhỏ" },
+  { id: "item_framed_old_photo", name: "Tấm ảnh đen trắng ép nhựa năm 1983", desc: "Tấm ảnh cũ ngả vàng ép nhựa bóng chụp hai người phụ nữ đứng cạnh nhau" },
 ];
 
 interface HandheldItemRendererProps {
@@ -949,6 +958,107 @@ function renderHeldItemSvg(itemId: Exclude<HeldItemId, "none">) {
           {/* Rustic tie at palm grip [0, 0] */}
           <rect x="-4.5" y="-3" width="9" height="5.5" rx="1.5" fill="#78350F" stroke="#0A0A0C" strokeWidth="1" />
           <path d="M -3.5 0 L 3.5 0" stroke="#CA8A04" strokeWidth="0.9" />
+        </g>
+      );
+
+    case "item_brown_envelope":
+      return (
+        <g className="held-brown-envelope" transform="rotate(-14)">
+          <rect x="-12" y="-8" width="26" height="16" rx="1.2" fill="#5C4028" stroke="#26180D" strokeWidth="1.2" />
+          <path d="M -12 -8 L 1 1 L 14 -8" fill="#4A331F" stroke="#26180D" strokeWidth="1" />
+          <line x1="-7" y1="3" x2="8" y2="1" stroke="#7E22CE" strokeWidth="1.2" opacity="0.85" />
+          <line x1="-5" y1="5.5" x2="5" y2="4" stroke="#7E22CE" strokeWidth="0.9" opacity="0.7" />
+        </g>
+      );
+
+    case "item_ledger_book":
+      return (
+        <g className="held-ledger-book" transform="rotate(10)">
+          <rect x="-10" y="-15" width="22" height="28" rx="1.5" fill="#0F1115" stroke="#334155" strokeWidth="1.2" />
+          <rect x="-10" y="-15" width="4" height="28" fill="#1E293B" />
+          <rect x="10" y="-13" width="3" height="24" fill="#CBD5E1" opacity="0.8" />
+          <line x1="-2" y1="-6" x2="7" y2="-6" stroke="#7E22CE" strokeWidth="1.2" opacity="0.8" />
+          <line x1="-2" y1="-1" x2="7" y2="-1" stroke="#7E22CE" strokeWidth="1" opacity="0.65" />
+        </g>
+      );
+
+    case "item_wooden_abacus":
+      return (
+        <g className="held-wooden-abacus" transform="rotate(-10)">
+          <rect x="-15" y="-11" width="30" height="22" rx="1.5" fill="#241911" stroke="#5C4332" strokeWidth="1.4" />
+          <rect x="-13" y="-9" width="26" height="18" fill="#0E0A07" />
+          <rect x="-13" y="-3" width="26" height="2" fill="#3E2E23" />
+          {[-8, -3, 2, 7].map((x) => (
+            <g key={x}>
+              <line x1={x} y1="-9" x2={x} y2="9" stroke="#6B533B" strokeWidth="0.9" />
+              <circle cx={x} cy="-6" r="1.6" fill="#5C4332" />
+              <circle cx={x} cy="2" r="1.6" fill="#5C4332" />
+              <circle cx={x} cy="6" r="1.6" fill="#4A3525" />
+            </g>
+          ))}
+        </g>
+      );
+
+    case "item_fountain_pen_purple":
+      return (
+        <g className="held-fountain-pen" transform="rotate(-35)">
+          <rect x="-2" y="-14" width="4" height="24" rx="1.5" fill="#18181B" stroke="#52525B" strokeWidth="0.9" />
+          <rect x="-2.5" y="-4" width="5" height="2.5" fill="#CA8A04" />
+          <polygon points="-1.8,-14 1.8,-14 0,-21" fill="#CBD5E1" stroke="#475569" strokeWidth="0.6" />
+          <circle cx="0" cy="-21" r="1.4" fill="#7E22CE" />
+        </g>
+      );
+
+    case "item_green_medicated_oil":
+      return (
+        <g className="held-green-medicated-oil">
+          <rect x="-6" y="-8" width="12" height="16" rx="2" fill="#15803D" stroke="#052E16" strokeWidth="1.1" />
+          <rect x="-4" y="-6" width="8" height="12" rx="1" fill="#22C55E" opacity="0.45" />
+          <rect x="-3.5" y="-13" width="7" height="5" rx="1" fill="#E2E8F0" stroke="#64748B" strokeWidth="0.8" />
+        </g>
+      );
+
+    case "item_black_bean_sweet_soup":
+      return (
+        <g className="held-black-bean-soup">
+          {/* Small porcelain bowl */}
+          <path d="M -11 -4 Q -10 8, 0 8 Q 10 8, 11 -4 Z" fill="#E2E8F0" stroke="#475569" strokeWidth="1.2" />
+          <ellipse cx="0" cy="-4" rx="11" ry="3.2" fill="#1E1418" stroke="#64748B" strokeWidth="1" />
+          {/* Warm thin steam */}
+          <path d="M -3 -9 Q -6 -15, -2 -20" fill="none" stroke="#E2E8F0" strokeWidth="1" opacity="0.5" />
+          <path d="M 3 -8 Q 6 -14, 2 -19" fill="none" stroke="#E2E8F0" strokeWidth="1" opacity="0.45" />
+        </g>
+      );
+
+    case "item_lottery_tickets":
+      return (
+        <g className="held-lottery-tickets" transform="rotate(-12)">
+          <rect x="-8" y="-16" width="16" height="24" rx="1" transform="rotate(-8)" fill="#FDE047" stroke="#713F12" strokeWidth="0.9" />
+          <rect x="-7" y="-16" width="16" height="24" rx="1" transform="rotate(4)" fill="#F87171" stroke="#7F1D1D" strokeWidth="0.9" />
+          <rect x="-6" y="-15" width="16" height="24" rx="1" fill="#E2E8F0" stroke="#334155" strokeWidth="1" />
+          <line x1="-2" y1="-9" x2="7" y2="-9" stroke="#1E293B" strokeWidth="1.1" />
+          <line x1="-2" y1="-5" x2="7" y2="-5" stroke="#DC2626" strokeWidth="1" />
+        </g>
+      );
+
+    case "item_tin_cookie_box":
+      return (
+        <g className="held-tin-cookie-box">
+          <rect x="-13" y="-9" width="26" height="16" rx="2" fill="#1E293B" stroke="#64748B" strokeWidth="1.2" />
+          <rect x="-14" y="-12" width="28" height="4" rx="1" fill="#334155" stroke="#94A3B8" strokeWidth="0.9" />
+          <line x1="-7" y1="-4" x2="7" y2="-4" stroke="#FACC15" strokeWidth="1.2" opacity="0.7" />
+        </g>
+      );
+
+    case "item_framed_old_photo":
+      return (
+        <g className="held-framed-old-photo" transform="rotate(8)">
+          <rect x="-11" y="-15" width="22" height="28" rx="1.5" fill="#1E1B18" stroke="#78716C" strokeWidth="1.2" />
+          <rect x="-8.5" y="-12.5" width="17" height="23" fill="#A89F81" opacity="0.88" />
+          <circle cx="-3" cy="-5" r="2.2" fill="#1C1917" />
+          <path d="M -6 5 L -5 -2 L -1 -2 L 0 5 Z" fill="#1C1917" />
+          <circle cx="3.5" cy="-6" r="2.4" fill="#1C1917" />
+          <path d="M 1 6 L 2 -3 L 6 -3 L 7 6 Z" fill="#1C1917" />
         </g>
       );
   }
