@@ -1,0 +1,1076 @@
+[
+  {
+    "scene_id": "scene_01",
+    "title": "Phong Bì Nâu Trên Quầy Sáng 15 Tháng Tư",
+    "duration_sec": 6.5,
+    "dialogue": "Người đóng hụi đúng hạn nhất của tôi đã chết được ba tuần, vậy mà sáng ngày mười lăm tháng Tư, tiền hụi của bà vẫn nằm trên quầy tiệm tạp hóa nhà tôi, trong một cái phong bì nâu, đặt ngay ngắn bên cạnh cái bàn tính, y như mọi tháng.",
+    "perspective": "tabletop_topdown",
+    "theme": "modern_indoor",
+    "lighting": {
+      "sky_preset": "morning_dawn",
+      "fog_density": 0.15,
+      "weather": "none"
+    },
+    "environment_items": [],
+    "actors": [],
+    "details": [],
+    "tabletop_config": {
+      "surface": "surface_grocery_counter",
+      "ambient_lamp": false,
+      "edge_hands": "none",
+      "props": [
+        { "asset_id": "prop_wooden_abacus", "x": 760, "y": 520, "rotation": -4, "scale": 1.05 },
+        { "asset_id": "prop_brown_envelope", "x": 1140, "y": 540, "rotation": 5, "scale": 1.0 }
+      ]
+    },
+    "camera": {
+      "shot": "medium",
+      "shake": "none",
+      "keyframes": [
+        { "startTimeSec": 0.0, "transition": "cut", "shot": "medium", "shake": "none" },
+        { "startTimeSec": 3.0, "transition": "smooth", "transitionDurationSec": 1.5, "shot": "close_up", "shake": "none", "motion": { "type": "push_in", "endZoom": 2.6, "startTimeSec": 3.0, "endTimeSec": 6.2, "easing": "ease_in_out" } }
+      ]
+    },
+    "audio": {
+      "ambience": "none",
+      "sfx": []
+    },
+    "narrative_note": "[Cảnh Mặt Bàn Top-Down] Góc máy từ trên cao nhìn xuống mặt quầy tạp hóa (surface_grocery_counter) vào buổi sáng sớm, đặc tả chiếc phong bì nâu (prop_brown_envelope) đặt ngay ngắn cạnh bàn tính gỗ (prop_wooden_abacus)."
+  },
+  {
+    "scene_id": "scene_02",
+    "title": "Phúc Bước Tới Đứng Nhìn Phong Bì",
+    "duration_sec": 5.0,
+    "dialogue": "Tôi đứng nhìn nó rất lâu.",
+    "perspective": "side_stage",
+    "theme": "modern_indoor",
+    "lighting": {
+      "sky_preset": "morning_dawn",
+      "fog_density": 0.15,
+      "weather": "none"
+    },
+    "environment_items": [
+      { "asset_id": "structure_rolling_shutter_door", "slot": "far_left", "scale": 1.0 },
+      { "asset_id": "structure_grocery_counter", "slot": "center", "scale": 1.0 },
+      { "asset_id": "structure_hammock", "slot": "mid_right", "offsetX": 40, "scale": 0.95 },
+      { "asset_id": "structure_grocery_shelves", "slot": "far_right", "scale": 1.0 }
+    ],
+    "actors": [
+      {
+        "id": "char_phuc",
+        "base": "male_adult",
+        "costume": "outfit_modern_casual",
+        "face": "face_scared",
+        "facialAction": "blink_nervous",
+        "pose": "pose_reaching",
+        "facing": "right",
+        "slot": "mid_left",
+        "offsetX": -80,
+        "offsetY": 0,
+        "scale": 1.0,
+        "heldItem": "none",
+        "heldHand": "right",
+        "motion": {
+          "targetSlot": "center",
+          "targetOffsetX": -115,
+          "targetOffsetY": 0,
+          "startTimeSec": 0.2,
+          "endTimeSec": 3.2,
+          "easing": "ease_in_out",
+          "autoFaceTarget": true,
+          "movingPose": "pose_walking"
+        }
+      }
+    ],
+    "details": [
+      { "id": "det_abacus_counter", "asset_id": "detail_wooden_abacus", "slot": "center", "offsetX": -45, "offsetY": -75, "scale": 1.0 },
+      { "id": "det_cctv_counter", "asset_id": "detail_cctv_monitor", "slot": "center", "offsetX": 65, "offsetY": -75, "scale": 0.95 },
+      { "id": "det_fan_ceiling", "asset_id": "detail_ceiling_fan", "slot": "air_right", "offsetX": -40, "scale": 1.0 }
+    ],
+    "camera": {
+      "shot": "medium_wide",
+      "shake": "none",
+      "keyframes": [
+        { "startTimeSec": 0.0, "transition": "cut", "shot": "medium_wide", "target_actor_id": "char_phuc", "shake": "none", "motion": { "type": "follow_actor", "startTimeSec": 0.2, "endTimeSec": 3.2, "easing": "ease_in_out" } },
+        { "startTimeSec": 3.3, "transition": "smooth", "transitionDurationSec": 1.0, "shot": "close_up", "target_actor_id": "char_phuc", "shake": "none" }
+      ]
+    },
+    "audio": {
+      "ambience": "none",
+      "sfx": [
+        { "id": "sfx_footstep_wood", "atTimeSec": 0.2, "durationSec": 3.0, "volume": 0.45 }
+      ]
+    },
+    "narrative_note": "[Hành Động 2 Thì] Phúc bước từ cửa cuốn (mid_left) tới sát quầy hàng (center, offsetX -115) trong 3.0s rồi khựng lại, giơ tay lưỡng lự (pose_reaching) nhìn phong bì với vẻ bàng hoàng."
+  },
+  {
+    "scene_id": "scene_03",
+    "title": "Kiểm Tra Hai Ổ Khóa Cửa Cuốn",
+    "duration_sec": 6.0,
+    "dialogue": "Cửa cuốn tối qua tôi tự tay kéo xuống và khóa hai ổ. Sáng nay tôi tự tay kéo lên, ổ khóa còn nguyên.",
+    "perspective": "side_stage",
+    "theme": "modern_indoor",
+    "lighting": {
+      "sky_preset": "morning_dawn",
+      "fog_density": 0.15,
+      "weather": "none"
+    },
+    "environment_items": [
+      { "asset_id": "structure_rolling_shutter_door", "slot": "far_left", "scale": 1.0 },
+      { "asset_id": "structure_grocery_counter", "slot": "center", "scale": 1.0 },
+      { "asset_id": "structure_grocery_shelves", "slot": "far_right", "scale": 1.0 }
+    ],
+    "actors": [
+      {
+        "id": "char_phuc",
+        "base": "male_adult",
+        "costume": "outfit_modern_casual",
+        "face": "face_scared",
+        "facialAction": "darting_eyes",
+        "pose": "pose_kneeling",
+        "facing": "left",
+        "slot": "center",
+        "offsetX": -115,
+        "offsetY": 0,
+        "scale": 1.0,
+        "heldItem": "none",
+        "heldHand": "right",
+        "motion": {
+          "targetSlot": "far_left",
+          "targetOffsetX": 105,
+          "targetOffsetY": 0,
+          "startTimeSec": 0.3,
+          "endTimeSec": 3.8,
+          "easing": "ease_in_out",
+          "autoFaceTarget": true,
+          "movingPose": "pose_walking"
+        }
+      }
+    ],
+    "details": [
+      { "id": "det_abacus_counter", "asset_id": "detail_wooden_abacus", "slot": "center", "offsetX": -45, "offsetY": -75, "scale": 1.0 },
+      { "id": "det_alley_bg_1", "asset_id": "detail_npc_silhouette_walking", "slot": "far_left", "offsetX": -30, "offsetY": 0, "scale": 0.78, "zIndex": 0 }
+    ],
+    "camera": {
+      "shot": "medium_wide",
+      "shake": "none",
+      "keyframes": [
+        { "startTimeSec": 0.0, "transition": "cut", "shot": "medium_wide", "target_actor_id": "char_phuc", "shake": "none" },
+        { "startTimeSec": 3.9, "transition": "smooth", "transitionDurationSec": 1.0, "shot": "medium", "target_slot": "far_left", "shake": "none" }
+      ]
+    },
+    "audio": {
+      "ambience": "none",
+      "sfx": [
+        { "id": "sfx_footstep_wood", "atTimeSec": 0.3, "durationSec": 3.5, "volume": 0.45 }
+      ]
+    },
+    "narrative_note": "[Hành Động Nghiệp Vụ] Phúc quay bước từ quầy ra cửa cuốn (far_left, offsetX 105), quỳ gối xuống (pose_kneeling) kiểm tra kỹ chốt và hai ổ khóa sắt vẫn còn nguyên vẹn."
+  },
+  {
+    "scene_id": "scene_04",
+    "title": "Dòng Chữ Mực Tím Chân Phương Trên Phong Bì",
+    "duration_sec": 6.5,
+    "dialogue": "Nhưng phong bì thì ở đó, và trên mặt phong bì là một hàng chữ mực tím, nét chữ nghiêng nghiêng, chân phương như chữ của người từng học trường làng: 'Chân số 7, Tám Thơm, kỳ 4.'",
+    "perspective": "pov_handheld",
+    "theme": "modern_indoor",
+    "lighting": {
+      "sky_preset": "morning_dawn",
+      "fog_density": 0.15,
+      "weather": "none"
+    },
+    "environment_items": [
+      { "asset_id": "structure_grocery_counter", "slot": "center", "scale": 1.0 }
+    ],
+    "actors": [],
+    "details": [],
+    "pov_config": {
+      "hand_mode": "two_hands",
+      "held_item": "item_brown_envelope",
+      "sleeve_style": "modern_casual",
+      "hand_motion": "nervous_tremor",
+      "note_text": "Chân số 7, Tám Thơm, kỳ 4.",
+      "show_flashlight_beam": false
+    },
+    "camera": {
+      "shot": "close_up",
+      "shake": "none",
+      "keyframes": [
+        { "startTimeSec": 0.0, "transition": "cut", "shot": "close_up", "shake": "none" },
+        { "startTimeSec": 3.0, "transition": "smooth", "transitionDurationSec": 1.5, "shot": "extreme_close_up", "shake": "none", "motion": { "type": "push_in", "endZoom": 3.6, "startTimeSec": 3.0, "endTimeSec": 6.2, "easing": "ease_in_out" } }
+      ]
+    },
+    "audio": {
+      "ambience": "amb_eerie_drone",
+      "ambience_volume": 0.2,
+      "sfx": []
+    },
+    "narrative_note": "[Góc Nhìn Thứ Nhất POV] Hai tay Phúc cầm chiếc phong bì nâu run nhẹ (nervous_tremor), phóng cận dòng chữ mực tím nghiêng nghiêng: 'Chân số 7, Tám Thơm, kỳ 4.'"
+  },
+  {
+    "scene_id": "scene_05",
+    "title": "Tiệm Tạp Hóa Ba Chục Năm & Dây Hụi Mười Hai Chân",
+    "duration_sec": 7.0,
+    "dialogue": "Tôi tên Phúc, năm đó hai mươi bảy tuổi. Má tôi mở tiệm tạp hóa trong một con hẻm ở quận Tám suốt ba chục năm, và cùng với cái tiệm, bà giữ luôn một dây hụi mười hai chân, mỗi chân năm triệu, mỗi tháng họp một kỳ vào ngày mười lăm.",
+    "perspective": "side_stage",
+    "theme": "modern_indoor",
+    "lighting": {
+      "sky_preset": "clear_day",
+      "fog_density": 0.1,
+      "weather": "none"
+    },
+    "environment_items": [
+      { "asset_id": "structure_rolling_shutter_door", "slot": "far_left", "scale": 1.0 },
+      { "asset_id": "structure_grocery_counter", "slot": "center", "scale": 1.0 },
+      { "asset_id": "structure_grocery_shelves", "slot": "far_right", "scale": 1.0 }
+    ],
+    "actors": [
+      {
+        "id": "char_phuc",
+        "base": "male_adult",
+        "costume": "outfit_modern_casual",
+        "face": "face_calm",
+        "facialAction": "blink_natural",
+        "pose": "pose_reaching",
+        "facing": "right",
+        "slot": "center",
+        "offsetX": 110,
+        "offsetY": 0,
+        "scale": 1.0,
+        "heldItem": "none",
+        "heldHand": "left",
+        "motion": {
+          "targetSlot": "far_right",
+          "targetOffsetX": -105,
+          "targetOffsetY": 0,
+          "startTimeSec": 0.4,
+          "endTimeSec": 4.8,
+          "easing": "ease_in_out",
+          "autoFaceTarget": true,
+          "movingPose": "pose_walking"
+        }
+      }
+    ],
+    "details": [
+      { "id": "det_abacus_counter", "asset_id": "detail_wooden_abacus", "slot": "center", "offsetX": -45, "offsetY": -75, "scale": 1.0 },
+      { "id": "det_fan_ceiling", "asset_id": "detail_ceiling_fan", "slot": "air_right", "offsetX": -40, "scale": 1.0 },
+      { "id": "det_crowd_alley_bg", "asset_id": "detail_npc_crowd_walking", "slot": "far_left", "offsetX": -35, "offsetY": 0, "scale": 0.78, "zIndex": 0 }
+    ],
+    "camera": {
+      "shot": "wide",
+      "shake": "none",
+      "keyframes": [
+        { "startTimeSec": 0.0, "transition": "cut", "shot": "wide", "shake": "none" },
+        { "startTimeSec": 3.5, "transition": "smooth", "transitionDurationSec": 1.5, "shot": "medium_wide", "target_actor_id": "char_phuc", "shake": "none" }
+      ]
+    },
+    "audio": {
+      "ambience": "none",
+      "sfx": [
+        { "id": "sfx_footstep_wood", "atTimeSec": 0.4, "durationSec": 4.4, "volume": 0.4 }
+      ]
+    },
+    "narrative_note": "[Hành Động Nghiệp Vụ] Thay vì đứng yên giới thiệu, Phúc đi dọc tiệm từ quầy hàng tới kệ tạp hóa (far_right, offsetX -105) sắp xếp hàng hóa (pose_reaching), phía ngoài cửa thoáng bóng người qua lại trong hẻm."
+  },
+  {
+    "scene_id": "scene_06",
+    "title": "Má Phúc Bị Đột Quỵ Nằm Viện",
+    "duration_sec": 6.0,
+    "dialogue": "Đầu năm đó má tôi bị đột quỵ, nằm viện, nửa người bên phải không cử động được, nói không thành tiếng.",
+    "perspective": "side_stage",
+    "theme": "modern_indoor",
+    "lighting": {
+      "sky_preset": "flickering_fluorescent",
+      "fog_density": 0.2,
+      "weather": "none"
+    },
+    "environment_items": [
+      { "asset_id": "structure_hospital_ward_bed", "slot": "center", "scale": 1.0 },
+      { "asset_id": "structure_wooden_chair", "slot": "mid_right", "facing": "left", "scale": 1.0 },
+      { "asset_id": "creepy_elevator_doors", "slot": "far_right", "scale": 0.95 }
+    ],
+    "actors": [
+      {
+        "id": "char_ma_phuc",
+        "base": "elder_hunched",
+        "costume": "outfit_patient_gown",
+        "face": "face_old_wrinkled",
+        "facialAction": "blink_natural",
+        "pose": "pose_lying_down",
+        "facing": "right",
+        "slot": "center",
+        "offsetX": 0,
+        "offsetY": -80,
+        "scale": 0.92,
+        "heldItem": "none",
+        "heldHand": "left",
+        "legItem": "none"
+      },
+      {
+        "id": "char_phuc",
+        "base": "male_adult",
+        "costume": "outfit_modern_casual",
+        "face": "face_calm",
+        "facialAction": "crying_tears",
+        "pose": "pose_sitting",
+        "facing": "left",
+        "slot": "far_right",
+        "offsetX": -50,
+        "offsetY": 0,
+        "scale": 1.0,
+        "heldItem": "item_hand_towel",
+        "heldHand": "right",
+        "motion": {
+          "targetSlot": "mid_right",
+          "targetOffsetX": 0,
+          "targetOffsetY": 0,
+          "startTimeSec": 0.2,
+          "endTimeSec": 3.4,
+          "easing": "ease_in_out",
+          "autoFaceTarget": true,
+          "movingPose": "pose_walking"
+        }
+      }
+    ],
+    "details": [
+      { "id": "det_iv_stand_ward", "asset_id": "detail_iv_drip_stand", "slot": "mid_left", "offsetX": 40, "scale": 1.0 },
+      { "id": "det_ward_lamp", "asset_id": "detail_flickering_ceiling_lamp", "slot": "air_center", "scale": 1.0 }
+    ],
+    "camera": {
+      "shot": "medium_wide",
+      "shake": "none",
+      "keyframes": [
+        { "startTimeSec": 0.0, "transition": "cut", "shot": "medium_wide", "target_slot": "center", "shake": "none" },
+        { "startTimeSec": 3.5, "transition": "smooth", "transitionDurationSec": 1.2, "shot": "medium", "target_actor_id": "char_ma_phuc", "shake": "none" }
+      ]
+    },
+    "audio": {
+      "ambience": "amb_fluorescent_hum",
+      "ambience_volume": 0.2,
+      "sfx": [
+        { "id": "sfx_footstep_wood", "atTimeSec": 0.2, "durationSec": 3.2, "volume": 0.4 }
+      ]
+    },
+    "narrative_note": "[Chuyển Cảnh Bệnh Viện] Má Phúc nằm bất động trên giường bệnh (structure_hospital_ward_bed, offsetY -80), Phúc bước từ cửa phòng tới ngồi xuống ghế gỗ (pose_sitting) chăm sóc má."
+  },
+  {
+    "scene_id": "scene_07",
+    "title": "Sổ Hụi Bìa Đen, Bàn Tính Gỗ & Bút Mực Tím",
+    "duration_sec": 5.5,
+    "dialogue": "Cuốn sổ hụi bìa đen, cái bàn tính gỗ và cây bút mực tím của má, tất cả rơi vào tay tôi.",
+    "perspective": "tabletop_topdown",
+    "theme": "modern_indoor",
+    "lighting": {
+      "sky_preset": "dim_indoor_night",
+      "fog_density": 0.2,
+      "weather": "none"
+    },
+    "environment_items": [],
+    "actors": [],
+    "details": [],
+    "tabletop_config": {
+      "surface": "surface_grocery_counter",
+      "ambient_lamp": true,
+      "edge_hands": "both_resting",
+      "props": [
+        { "asset_id": "prop_black_ledger", "x": 760, "y": 540, "rotation": -3, "scale": 1.05 },
+        { "asset_id": "prop_wooden_abacus", "x": 1160, "y": 490, "rotation": 4, "scale": 0.95 },
+        { "asset_id": "prop_purple_pen", "x": 960, "y": 650, "rotation": 28, "scale": 1.0 }
+      ]
+    },
+    "camera": {
+      "shot": "medium",
+      "shake": "none",
+      "keyframes": [
+        { "startTimeSec": 0.0, "transition": "cut", "shot": "medium", "shake": "none" },
+        { "startTimeSec": 2.2, "transition": "smooth", "transitionDurationSec": 1.5, "shot": "close_up", "shake": "none", "motion": { "type": "push_in", "endZoom": 2.4, "startTimeSec": 2.2, "endTimeSec": 5.2, "easing": "ease_in_out" } }
+      ]
+    },
+    "audio": {
+      "ambience": "amb_eerie_drone",
+      "ambience_volume": 0.2,
+      "sfx": []
+    },
+    "narrative_note": "[Cảnh Mặt Bàn Top-Down] Đôi tay Phúc đặt bên mép quầy (both_resting) trước cuốn sổ hụi bìa đen mở trang (prop_black_ledger), bàn tính gỗ (prop_wooden_abacus) và cây bút mực tím (prop_purple_pen)."
+  },
+  {
+    "scene_id": "scene_08",
+    "title": "Học Cách Ghi Sổ Hụi Sống & Hụi Chết",
+    "duration_sec": 7.5,
+    "dialogue": "Tôi vốn học đồ họa, chẳng biết gì về hụi, phải ngồi hỏi từng người mới hiểu: ai chưa hốt thì gọi là hụi sống, đóng ít hơn một chút vì được trừ phần lãi; ai hốt rồi thì gọi là hụi chết, phải đóng đủ mỗi tháng cho đến hết dây.",
+    "perspective": "side_stage",
+    "theme": "modern_indoor",
+    "lighting": {
+      "sky_preset": "clear_day",
+      "fog_density": 0.1,
+      "weather": "none"
+    },
+    "environment_items": [
+      { "asset_id": "structure_rolling_shutter_door", "slot": "far_left", "scale": 1.0 },
+      { "asset_id": "structure_grocery_counter", "slot": "center", "scale": 1.0 },
+      { "asset_id": "structure_grocery_shelves", "slot": "far_right", "scale": 1.0 }
+    ],
+    "actors": [
+      {
+        "id": "char_phuc",
+        "base": "male_adult",
+        "costume": "outfit_modern_casual",
+        "face": "face_calm",
+        "facialAction": "blink_natural",
+        "pose": "pose_holding",
+        "facing": "left",
+        "slot": "mid_right",
+        "offsetX": 20,
+        "offsetY": 0,
+        "scale": 1.0,
+        "heldItem": "item_ledger_book",
+        "heldHand": "right",
+        "motion": {
+          "targetSlot": "center",
+          "targetOffsetX": 115,
+          "targetOffsetY": 0,
+          "startTimeSec": 0.2,
+          "endTimeSec": 3.0,
+          "easing": "ease_in_out",
+          "autoFaceTarget": true,
+          "movingPose": "pose_walking"
+        }
+      },
+      {
+        "id": "char_hang_xom",
+        "base": "female_adult",
+        "costume": "outfit_neighbor_floral_blouse",
+        "face": "face_gossip_neighbor",
+        "facialAction": "talking_jaw",
+        "pose": "pose_standing",
+        "facing": "right",
+        "slot": "center",
+        "offsetX": -115,
+        "offsetY": 0,
+        "scale": 0.94,
+        "heldItem": "item_hand_towel",
+        "heldHand": "left"
+      }
+    ],
+    "details": [
+      { "id": "det_abacus_counter", "asset_id": "detail_wooden_abacus", "slot": "center", "offsetX": -20, "offsetY": -75, "scale": 1.0 }
+    ],
+    "camera": {
+      "shot": "medium_wide",
+      "shake": "none",
+      "keyframes": [
+        { "startTimeSec": 0.0, "transition": "cut", "shot": "medium_wide", "target_slot": "center", "shake": "none" },
+        { "startTimeSec": 3.5, "transition": "cut", "shot": "medium", "target_actor_id": "char_phuc", "shake": "none" }
+      ]
+    },
+    "audio": {
+      "ambience": "none",
+      "sfx": [
+        { "id": "sfx_footstep_wood", "atTimeSec": 0.2, "durationSec": 2.8, "volume": 0.4 }
+      ]
+    },
+    "narrative_note": "[Tương Tác Đối Thoại] Phúc cầm cuốn sổ hụi bước tới quầy (center, offsetX 115, pose_holding) chăm chú ghi chép khi người hàng xóm (char_hang_xom, offsetX -115) nhiệt tình giải thích luật hụi sống và hụi chết."
+  },
+  {
+    "scene_id": "scene_09",
+    "title": "Bà Tám Thơm Bán Chè Đậu Đen Đầu Hẻm",
+    "duration_sec": 6.5,
+    "dialogue": "Bà Tám Thơm là chân số 7, bán chè đậu đen ở đầu hẻm, sáu mươi tám tuổi, sống một mình trong căn nhà cụt cuối hẻm.",
+    "perspective": "side_stage",
+    "theme": "urban_night_market",
+    "lighting": {
+      "sky_preset": "clear_day",
+      "fog_density": 0.15,
+      "weather": "none"
+    },
+    "environment_items": [
+      { "asset_id": "market_stall_tent", "slot": "far_left", "scale": 0.95 },
+      { "asset_id": "structure_alley_shophouse_facade", "slot": "center", "scale": 1.0 }
+    ],
+    "actors": [
+      {
+        "id": "char_ba_tam_thom",
+        "base": "elder_hunched",
+        "costume": "outfit_traditional_ba_ba",
+        "face": "face_old_wrinkled",
+        "facialAction": "blink_natural",
+        "pose": "pose_holding",
+        "facing": "right",
+        "slot": "mid_left",
+        "offsetX": 40,
+        "offsetY": 0,
+        "scale": 0.88,
+        "heldItem": "item_black_bean_sweet_soup",
+        "heldHand": "right",
+        "motion": {
+          "targetSlot": "far_left",
+          "targetOffsetX": 125,
+          "targetOffsetY": 0,
+          "startTimeSec": 0.3,
+          "endTimeSec": 3.8,
+          "easing": "ease_in_out",
+          "autoFaceTarget": true,
+          "movingPose": "pose_walking"
+        }
+      }
+    ],
+    "details": [
+      { "id": "det_sweet_soup_stall", "asset_id": "detail_sweet_soup_pot", "slot": "far_left", "offsetX": 45, "offsetY": 0, "scale": 1.0, "zIndex": 14 },
+      { "id": "det_alley_crowd_main", "asset_id": "detail_npc_crowd_walking", "slot": "mid_right", "offsetX": 20, "offsetY": 0, "scale": 0.85, "zIndex": 1 },
+      { "id": "det_alley_passer_fg", "asset_id": "detail_npc_silhouette_walking", "slot": "far_right", "offsetX": -50, "offsetY": 0, "scale": 1.08, "zIndex": 4 },
+      { "id": "det_alley_passer_bg", "asset_id": "detail_npc_silhouette_standing", "slot": "center", "offsetX": -40, "offsetY": 0, "scale": 0.78, "zIndex": 0 }
+    ],
+    "camera": {
+      "shot": "wide",
+      "shake": "none",
+      "keyframes": [
+        { "startTimeSec": 0.0, "transition": "cut", "shot": "wide", "shake": "none" },
+        { "startTimeSec": 3.8, "transition": "smooth", "transitionDurationSec": 1.2, "shot": "medium", "target_actor_id": "char_ba_tam_thom", "shake": "none" }
+      ]
+    },
+    "audio": {
+      "ambience": "none",
+      "sfx": [
+        { "id": "sfx_footstep_wood", "atTimeSec": 0.3, "durationSec": 3.5, "volume": 0.35 }
+      ]
+    },
+    "narrative_note": "[Bối Cảnh Đầu Hẻm & Đám Đông Đa Lớp] Bà Tám Thơm lưng còng bước bên sạp chè đậu đen (far_left, offsetX 125) cầm chén chè (pose_holding), xung quanh là người dân con hẻm qua lại nhiều lớp xa gần."
+  },
+  {
+    "scene_id": "scene_10",
+    "title": "Bà Tám Xin Hốt Chót Kỳ Cuối",
+    "duration_sec": 6.0,
+    "dialogue": "Bà là hụi sống, vì ngay từ đầu bà đã nói với má tôi rằng bà muốn hốt chót, hốt kỳ cuối, để lấy trọn một cục.",
+    "perspective": "side_stage",
+    "theme": "modern_indoor",
+    "lighting": {
+      "sky_preset": "clear_day",
+      "fog_density": 0.1,
+      "weather": "none"
+    },
+    "environment_items": [
+      { "asset_id": "structure_grocery_counter", "slot": "center", "scale": 1.0 },
+      { "asset_id": "structure_grocery_shelves", "slot": "far_right", "scale": 1.0 }
+    ],
+    "actors": [
+      {
+        "id": "char_ba_tam_thom",
+        "base": "elder_hunched",
+        "costume": "outfit_traditional_ba_ba",
+        "face": "face_old_wrinkled",
+        "facialAction": "talking_jaw",
+        "pose": "pose_holding",
+        "facing": "right",
+        "slot": "mid_left",
+        "offsetX": -20,
+        "offsetY": 0,
+        "scale": 0.88,
+        "heldItem": "item_brown_envelope",
+        "heldHand": "right",
+        "motion": {
+          "targetSlot": "center",
+          "targetOffsetX": -115,
+          "targetOffsetY": 0,
+          "startTimeSec": 0.2,
+          "endTimeSec": 3.2,
+          "easing": "ease_in_out",
+          "autoFaceTarget": true,
+          "movingPose": "pose_walking"
+        }
+      },
+      {
+        "id": "char_ma_phuc",
+        "base": "elder_hunched",
+        "costume": "outfit_apron_casual",
+        "face": "face_old_wrinkled",
+        "facialAction": "blink_natural",
+        "pose": "pose_standing",
+        "facing": "left",
+        "slot": "center",
+        "offsetX": 115,
+        "offsetY": 0,
+        "scale": 0.92,
+        "heldItem": "item_fountain_pen_purple",
+        "heldHand": "left",
+        "legItem": "none"
+      }
+    ],
+    "details": [
+      { "id": "det_abacus_counter", "asset_id": "detail_wooden_abacus", "slot": "center", "offsetX": -25, "offsetY": -75, "scale": 1.0 }
+    ],
+    "camera": {
+      "shot": "medium",
+      "shake": "none",
+      "keyframes": [
+        { "startTimeSec": 0.0, "transition": "cut", "shot": "medium_wide", "target_slot": "center", "shake": "none" },
+        { "startTimeSec": 3.3, "transition": "cut", "shot": "medium", "target_actor_id": "char_ba_tam_thom", "shake": "none" }
+      ]
+    },
+    "audio": {
+      "ambience": "none",
+      "sfx": [
+        { "id": "sfx_footstep_wood", "atTimeSec": 0.2, "durationSec": 3.0, "volume": 0.35 }
+      ]
+    },
+    "narrative_note": "[Hồi Tưởng Trước Khi Má Bệnh] Bà Tám Thơm tiến lại quầy gặp má Phúc (lúc chưa đột quỵ, đứng bên quầy với tạp dề và bút mực tím), vui vẻ dặn xin hốt chót kỳ cuối."
+  },
+  {
+    "scene_id": "scene_11",
+    "title": "Ngày 15 Tháng Ba: Đôi Tay Run & Ngón Út Cong Vẹo",
+    "duration_sec": 6.0,
+    "dialogue": "Mười lăm tháng Ba, bà ghé tiệm đóng tiền, tay run run vì chứng khớp, ngón út bên trái cong vẹo từ lâu rồi.",
+    "perspective": "side_stage",
+    "theme": "modern_indoor",
+    "lighting": {
+      "sky_preset": "clear_day",
+      "fog_density": 0.15,
+      "weather": "none"
+    },
+    "environment_items": [
+      { "asset_id": "structure_grocery_counter", "slot": "center", "scale": 1.0 },
+      { "asset_id": "structure_grocery_shelves", "slot": "far_right", "scale": 1.0 }
+    ],
+    "actors": [
+      {
+        "id": "char_ba_tam_thom",
+        "base": "elder_hunched",
+        "costume": "outfit_traditional_ba_ba",
+        "face": "face_old_wrinkled",
+        "facialAction": "blink_natural",
+        "pose": "pose_shivering",
+        "facing": "right",
+        "slot": "mid_left",
+        "offsetX": 20,
+        "offsetY": 0,
+        "scale": 0.88,
+        "heldItem": "item_brown_envelope",
+        "heldHand": "left",
+        "motion": {
+          "targetSlot": "center",
+          "targetOffsetX": -110,
+          "targetOffsetY": 0,
+          "startTimeSec": 0.2,
+          "endTimeSec": 3.0,
+          "easing": "ease_in_out",
+          "autoFaceTarget": true,
+          "movingPose": "pose_walking"
+        }
+      },
+      {
+        "id": "char_phuc",
+        "base": "male_adult",
+        "costume": "outfit_modern_casual",
+        "face": "face_calm",
+        "facialAction": "blink_natural",
+        "pose": "pose_reaching",
+        "facing": "left",
+        "slot": "center",
+        "offsetX": 115,
+        "offsetY": 0,
+        "scale": 1.0,
+        "heldItem": "item_ledger_book",
+        "heldHand": "right"
+      }
+    ],
+    "details": [
+      { "id": "det_abacus_counter", "asset_id": "detail_wooden_abacus", "slot": "center", "offsetX": -25, "offsetY": -75, "scale": 1.0 }
+    ],
+    "camera": {
+      "shot": "medium",
+      "shake": "none",
+      "keyframes": [
+        { "startTimeSec": 0.0, "transition": "cut", "shot": "medium_wide", "target_slot": "center", "shake": "none" },
+        { "startTimeSec": 3.1, "transition": "smooth", "transitionDurationSec": 1.0, "shot": "close_up", "target_actor_id": "char_ba_tam_thom", "shake": "none" }
+      ]
+    },
+    "audio": {
+      "ambience": "none",
+      "sfx": [
+        { "id": "sfx_footstep_wood", "atTimeSec": 0.2, "durationSec": 2.8, "volume": 0.35 }
+      ]
+    },
+    "narrative_note": "[Cảnh Đóng Hụi Lần Cuối] Bà Tám Thơm khòm lưng tiến tới quầy (center, offsetX -110), bàn tay trái run run (pose_shivering) đưa phong bì tiền hụi cho Phúc (pose_reaching)."
+  },
+  {
+    "scene_id": "scene_12",
+    "title": "Ngày 28 Tháng Ba: Bà Tám Qua Đời Trong Căn Nhà Cụt",
+    "duration_sec": 6.5,
+    "dialogue": "Hai mươi tám tháng Ba, hàng xóm thấy quán chè không mở cửa, đạp vào thì bà đã mất trên chiếc giường cũ, nằm nghiêng, tay còn nắm cái khăn.",
+    "perspective": "side_stage",
+    "theme": "thatched_house_interior",
+    "lighting": {
+      "sky_preset": "dim_indoor_night",
+      "fog_density": 0.35,
+      "weather": "none"
+    },
+    "environment_items": [
+      { "asset_id": "structure_wooden_latch_door", "slot": "far_left", "scale": 1.0, "isShaking": true },
+      { "asset_id": "structure_wooden_altar", "slot": "center", "scale": 1.0 },
+      { "asset_id": "structure_wooden_bed", "slot": "far_right", "scale": 1.0 }
+    ],
+    "actors": [
+      {
+        "id": "char_ba_tam_thom",
+        "base": "elder_hunched",
+        "costume": "outfit_traditional_ba_ba",
+        "face": "face_pale_corpse",
+        "facialAction": "none",
+        "pose": "pose_lying_down",
+        "facing": "left",
+        "slot": "far_right",
+        "offsetX": 0,
+        "offsetY": -80,
+        "scale": 0.88,
+        "heldItem": "item_hand_towel",
+        "heldHand": "right"
+      },
+      {
+        "id": "char_hang_xom",
+        "base": "female_adult",
+        "costume": "outfit_neighbor_floral_blouse",
+        "face": "face_scared",
+        "facialAction": "terrified_scream",
+        "pose": "pose_shivering",
+        "facing": "right",
+        "slot": "far_left",
+        "offsetX": 95,
+        "offsetY": 0,
+        "scale": 0.94,
+        "heldItem": "none",
+        "heldHand": "right",
+        "motion": {
+          "targetSlot": "mid_right",
+          "targetOffsetX": -30,
+          "targetOffsetY": 0,
+          "startTimeSec": 0.4,
+          "endTimeSec": 3.8,
+          "easing": "ease_out",
+          "autoFaceTarget": true,
+          "movingPose": "pose_walking"
+        }
+      }
+    ],
+    "details": [
+      { "id": "det_photo_1983_altar", "asset_id": "detail_vintage_framed_photo", "slot": "center", "offsetX": 0, "offsetY": -95, "scale": 1.0 }
+    ],
+    "camera": {
+      "shot": "medium_wide",
+      "shake": "none",
+      "keyframes": [
+        { "startTimeSec": 0.0, "transition": "cut", "shot": "medium_wide", "target_slot": "center", "shake": "none" },
+        { "startTimeSec": 3.9, "transition": "smooth", "transitionDurationSec": 1.2, "shot": "medium", "target_actor_id": "char_ba_tam_thom", "shake": "none" }
+      ]
+    },
+    "audio": {
+      "ambience": "amb_eerie_drone",
+      "ambience_volume": 0.25,
+      "sfx": [
+        { "id": "sfx_wooden_knock", "atTimeSec": 0.0, "durationSec": 0.6, "volume": 0.65 },
+        { "id": "sfx_footstep_wood", "atTimeSec": 0.4, "durationSec": 3.4, "volume": 0.45 }
+      ]
+    },
+    "narrative_note": "[Cảnh Đau Thương] Người hàng xóm đẩy tung cửa chạy vào căn nhà cụt (mid_right, offsetX -30) và sững sờ run rẩy (pose_shivering) khi thấy bà Tám nằm bất động trên giường gỗ (pose_lying_down, offsetY -80), tay nắm chặt chiếc khăn."
+  },
+  {
+    "scene_id": "scene_13",
+    "title": "Gửi Tro Cốt Vào Hộc Số 42 Chùa Nhỏ",
+    "duration_sec": 7.0,
+    "dialogue": "Bà không chồng con, không họ hàng. Cả xóm gom tiền lo đám, hỏa táng, rồi gửi tro vào một ngôi chùa nhỏ, nhưng chùa nói vì không có người thân đứng tên nên chỉ ghi số thứ tự chứ không dựng bài vị.",
+    "perspective": "side_stage",
+    "theme": "modern_indoor",
+    "lighting": {
+      "sky_preset": "morning_dawn",
+      "fog_density": 0.35,
+      "weather": "none"
+    },
+    "environment_items": [
+      { "asset_id": "abandoned_shrine", "slot": "far_left", "scale": 0.95 },
+      { "asset_id": "structure_columbarium_wall", "slot": "center", "offsetX": 40, "scale": 1.0 }
+    ],
+    "actors": [
+      {
+        "id": "char_thay_tru_tri",
+        "base": "male_adult",
+        "costume": "outfit_monk_cassock",
+        "face": "face_serene_monk",
+        "facialAction": "talking_jaw",
+        "pose": "pose_holding",
+        "facing": "right",
+        "slot": "mid_left",
+        "offsetX": -20,
+        "offsetY": 0,
+        "scale": 1.0,
+        "heldItem": "item_incense_sticks",
+        "heldHand": "right",
+        "motion": {
+          "targetSlot": "center",
+          "targetOffsetX": -95,
+          "targetOffsetY": 0,
+          "startTimeSec": 0.3,
+          "endTimeSec": 3.6,
+          "easing": "ease_in_out",
+          "autoFaceTarget": true,
+          "movingPose": "pose_walking"
+        }
+      }
+    ],
+    "details": [
+      { "id": "det_incense_temple", "asset_id": "detail_incense_bowl", "slot": "center", "offsetX": 40, "offsetY": 0, "scale": 1.0, "zIndex": 15 },
+      { "id": "det_neighbors_group", "asset_id": "detail_npc_crowd_group", "slot": "mid_right", "offsetX": 40, "offsetY": 0, "scale": 0.9, "zIndex": 1 },
+      { "id": "det_neighbor_fg", "asset_id": "detail_npc_silhouette_standing", "slot": "far_right", "offsetX": -40, "offsetY": 0, "scale": 1.08, "zIndex": 4 },
+      { "id": "det_neighbor_bg", "asset_id": "detail_npc_silhouette_standing", "slot": "mid_left", "offsetX": -80, "offsetY": 0, "scale": 0.78, "zIndex": 0 }
+    ],
+    "camera": {
+      "shot": "wide",
+      "shake": "none",
+      "keyframes": [
+        { "startTimeSec": 0.0, "transition": "cut", "shot": "wide", "shake": "none" },
+        { "startTimeSec": 3.7, "transition": "smooth", "transitionDurationSec": 1.2, "shot": "medium", "target_slot": "center", "shake": "none" }
+      ]
+    },
+    "audio": {
+      "ambience": "none",
+      "sfx": [
+        { "id": "sfx_ritual_bell", "atTimeSec": 0.5, "durationSec": 2.5, "volume": 0.45 },
+        { "id": "sfx_footstep_wood", "atTimeSec": 0.3, "durationSec": 3.3, "volume": 0.35 }
+      ]
+    },
+    "narrative_note": "[Dàn Dựng Đám Đông Đa Lớp] Thầy trụ trì cầm nhang bước tới khu hộc gửi tro cốt (center, offsetX -95, pose_holding) trước sự chứng kiến của bà con hàng xóm xếp nhiều lớp tiền cảnh – trung cảnh – hậu cảnh."
+  },
+  {
+    "scene_id": "scene_14",
+    "title": "Phúc Cúi Lạy Tiễn Biệt Rồi Quên Bẵng Đi",
+    "duration_sec": 6.0,
+    "dialogue": "Tôi đi đám, cúi lạy, rồi quên bà trong bộn bề lo thuốc men cho má. Cho đến sáng mười lăm tháng Tư.",
+    "perspective": "side_stage",
+    "theme": "modern_indoor",
+    "lighting": {
+      "sky_preset": "morning_dawn",
+      "fog_density": 0.3,
+      "weather": "none"
+    },
+    "environment_items": [
+      { "asset_id": "abandoned_shrine", "slot": "far_left", "scale": 0.95 },
+      { "asset_id": "structure_columbarium_wall", "slot": "center", "offsetX": 40, "scale": 1.0 }
+    ],
+    "actors": [
+      {
+        "id": "char_phuc",
+        "base": "male_adult",
+        "costume": "outfit_modern_casual",
+        "face": "face_calm",
+        "facialAction": "blink_natural",
+        "pose": "pose_kneeling",
+        "facing": "right",
+        "slot": "mid_left",
+        "offsetX": 20,
+        "offsetY": 0,
+        "scale": 1.0,
+        "heldItem": "item_incense_sticks",
+        "heldHand": "right",
+        "motion": {
+          "targetSlot": "center",
+          "targetOffsetX": -75,
+          "targetOffsetY": 0,
+          "startTimeSec": 0.2,
+          "endTimeSec": 3.0,
+          "easing": "ease_in_out",
+          "autoFaceTarget": true,
+          "movingPose": "pose_walking"
+        }
+      },
+      {
+        "id": "char_hang_xom",
+        "base": "female_adult",
+        "costume": "outfit_neighbor_floral_blouse",
+        "face": "face_gossip_neighbor",
+        "facialAction": "blink_natural",
+        "pose": "pose_standing",
+        "facing": "right",
+        "slot": "mid_left",
+        "offsetX": -55,
+        "offsetY": 0,
+        "scale": 0.94,
+        "heldItem": "item_hand_towel",
+        "heldHand": "left"
+      }
+    ],
+    "details": [
+      { "id": "det_incense_temple", "asset_id": "detail_incense_bowl", "slot": "center", "offsetX": 40, "offsetY": 0, "scale": 1.0 }
+    ],
+    "camera": {
+      "shot": "medium",
+      "shake": "none",
+      "keyframes": [
+        { "startTimeSec": 0.0, "transition": "cut", "shot": "medium_wide", "target_slot": "center", "shake": "none" },
+        { "startTimeSec": 3.2, "transition": "smooth", "transitionDurationSec": 1.2, "shot": "medium", "target_actor_id": "char_phuc", "shake": "none" }
+      ]
+    },
+    "audio": {
+      "ambience": "none",
+      "sfx": [
+        { "id": "sfx_footstep_wood", "atTimeSec": 0.2, "durationSec": 2.8, "volume": 0.4 }
+      ]
+    },
+    "narrative_note": "[Hành Động 2 Thì] Phúc bước tới trước hộc tro cốt (center, offsetX -75), quỳ gối cúi lạy thành kính (pose_kneeling) với nén nhang trên tay."
+  },
+  {
+    "scene_id": "scene_15",
+    "title": "Mùi Dầu Gió Xanh & Chè Đậu Đen Cháy Đáy",
+    "duration_sec": 6.5,
+    "dialogue": "Tôi cầm phong bì lên. Giấy hơi ẩm, và nó có mùi, mùi dầu gió xanh quyện với mùi chè đậu đen nấu cháy đáy, cái mùi đã ám lên người bà Tám suốt bao nhiêu năm.",
+    "perspective": "tabletop_topdown",
+    "theme": "modern_indoor",
+    "lighting": {
+      "sky_preset": "morning_dawn",
+      "fog_density": 0.2,
+      "weather": "none"
+    },
+    "environment_items": [],
+    "actors": [],
+    "details": [],
+    "tabletop_config": {
+      "surface": "surface_grocery_counter",
+      "ambient_lamp": false,
+      "edge_hands": "both_resting",
+      "props": [
+        { "asset_id": "prop_brown_envelope", "x": 960, "y": 530, "rotation": -2, "scale": 1.1 },
+        { "asset_id": "prop_wooden_abacus", "x": 660, "y": 480, "rotation": -5, "scale": 0.95 },
+        { "asset_id": "prop_green_oil_bottle", "x": 1280, "y": 500, "rotation": 12, "scale": 0.9 }
+      ]
+    },
+    "camera": {
+      "shot": "medium",
+      "shake": "none",
+      "keyframes": [
+        { "startTimeSec": 0.0, "transition": "cut", "shot": "medium", "shake": "none" },
+        { "startTimeSec": 2.8, "transition": "smooth", "transitionDurationSec": 1.5, "shot": "close_up", "shake": "none", "motion": { "type": "push_in", "endZoom": 2.5, "startTimeSec": 2.8, "endTimeSec": 6.2, "easing": "ease_in_out" } }
+      ]
+    },
+    "audio": {
+      "ambience": "amb_eerie_drone",
+      "ambience_volume": 0.22,
+      "sfx": []
+    },
+    "narrative_note": "[Cảnh Mặt Bàn Top-Down] Trở lại hiện tại sáng 15/4 trên mặt quầy gỗ: phong bì nâu hơi ẩm (prop_brown_envelope) gợi ký ức mùi dầu gió xanh (prop_green_oil_bottle) đặc trưng của bà Tám."
+  },
+  {
+    "scene_id": "scene_16",
+    "title": "Bốn Triệu Hai Tiền Cũ Gấp Tư",
+    "duration_sec": 6.0,
+    "dialogue": "Bên trong là bốn triệu hai, đúng số tiền một hụi sống phải đóng, những tờ tiền cũ nhàu nhĩ, gấp tư, y chang cách bà vẫn gấp.",
+    "perspective": "pov_handheld",
+    "theme": "modern_indoor",
+    "lighting": {
+      "sky_preset": "morning_dawn",
+      "fog_density": 0.2,
+      "weather": "none"
+    },
+    "environment_items": [
+      { "asset_id": "structure_grocery_counter", "slot": "center", "scale": 1.0 }
+    ],
+    "actors": [],
+    "details": [],
+    "pov_config": {
+      "hand_mode": "two_hands",
+      "held_item": "item_folded_cash_bundle",
+      "sleeve_style": "modern_casual",
+      "hand_motion": "nervous_tremor",
+      "show_flashlight_beam": false
+    },
+    "camera": {
+      "shot": "close_up",
+      "shake": "none",
+      "keyframes": [
+        { "startTimeSec": 0.0, "transition": "cut", "shot": "close_up", "shake": "none" },
+        { "startTimeSec": 2.5, "transition": "smooth", "transitionDurationSec": 1.5, "shot": "extreme_close_up", "shake": "none", "motion": { "type": "push_in", "endZoom": 3.5, "startTimeSec": 2.5, "endTimeSec": 5.8, "easing": "ease_in_out" } }
+      ]
+    },
+    "audio": {
+      "ambience": "amb_eerie_drone",
+      "ambience_volume": 0.22,
+      "sfx": []
+    },
+    "narrative_note": "[Góc Nhìn Thứ Nhất POV] Hai tay Phúc mở phong bì rút ra cọc tiền giấy cũ nhàu nhĩ gấp tư (item_folded_cash_bundle), đúng 4 triệu 2 tiền hụi sống."
+  },
+  {
+    "scene_id": "scene_17",
+    "title": "Hỏi Thăm Cả Xóm & Lời Cô Bán Vé Số",
+    "duration_sec": 7.0,
+    "dialogue": "Tôi tự nhủ chắc có ai trong xóm đóng giùm, thương bà. Tôi hỏi từng nhà. Không ai biết gì. Cô bán vé số còn nhìn tôi rất lạ và bảo: 'Bà Tám chết rồi mà con.'",
+    "perspective": "side_stage",
+    "theme": "urban_night_market",
+    "lighting": {
+      "sky_preset": "clear_day",
+      "fog_density": 0.15,
+      "weather": "none"
+    },
+    "environment_items": [
+      { "asset_id": "market_stall_tent", "slot": "far_left", "scale": 0.95 },
+      { "asset_id": "structure_alley_shophouse_facade", "slot": "center", "scale": 1.0 }
+    ],
+    "actors": [
+      {
+        "id": "char_phuc",
+        "base": "male_adult",
+        "costume": "outfit_modern_casual",
+        "face": "face_scared",
+        "facialAction": "darting_eyes",
+        "pose": "pose_holding",
+        "facing": "left",
+        "slot": "center",
+        "offsetX": 40,
+        "offsetY": 0,
+        "scale": 1.0,
+        "heldItem": "item_brown_envelope",
+        "heldHand": "right",
+        "motion": {
+          "targetSlot": "mid_left",
+          "targetOffsetX": 55,
+          "targetOffsetY": 0,
+          "startTimeSec": 0.2,
+          "endTimeSec": 3.2,
+          "easing": "ease_in_out",
+          "autoFaceTarget": true,
+          "movingPose": "pose_walking"
+        }
+      },
+      {
+        "id": "char_co_ban_ve_so",
+        "base": "female_adult",
+        "costume": "outfit_street_vendor_ao_ba_ba",
+        "face": "face_weathered_vendor",
+        "facialAction": "talking_jaw",
+        "pose": "pose_standing",
+        "facing": "right",
+        "slot": "mid_left",
+        "offsetX": -75,
+        "offsetY": 0,
+        "scale": 0.96,
+        "heldItem": "item_lottery_tickets",
+        "heldHand": "right",
+        "headItem": "head_conical_hat"
+      }
+    ],
+    "details": [
+      { "id": "det_sweet_soup_stall", "asset_id": "detail_sweet_soup_pot", "slot": "far_left", "offsetX": 45, "offsetY": 0, "scale": 1.0 },
+      { "id": "det_alley_crowd_walk", "asset_id": "detail_npc_crowd_walking", "slot": "mid_right", "offsetX": 30, "offsetY": 0, "scale": 0.85, "zIndex": 1 },
+      { "id": "det_alley_npc_fg", "asset_id": "detail_npc_silhouette_walking", "slot": "far_right", "offsetX": -40, "offsetY": 0, "scale": 1.08, "zIndex": 4 }
+    ],
+    "camera": {
+      "shot": "medium_wide",
+      "shake": "none",
+      "keyframes": [
+        { "startTimeSec": 0.0, "transition": "cut", "shot": "medium_wide", "target_slot": "mid_left", "shake": "none" },
+        { "startTimeSec": 3.5, "transition": "cut", "shot": "medium", "target_actor_id": "char_co_ban_ve_so", "shake": "none" }
+      ]
+    },
+    "audio": {
+      "ambience": "none",
+      "sfx": [
+        { "id": "sfx_footstep_wood", "atTimeSec": 0.2, "durationSec": 3.0, "volume": 0.4 }
+      ]
+    },
+    "narrative_note": "[Cuối Hồi 1] Phúc cầm phong bì bước ra đầu hẻm (mid_left, offsetX 55, pose_holding) hỏi cô bán vé số (char_co_ban_ve_so, offsetX -75), nhận lại ánh nhìn lạ lùng cùng câu nói khiến cậu sững người."
+  }
+]

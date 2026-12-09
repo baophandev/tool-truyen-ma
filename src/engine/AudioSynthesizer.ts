@@ -38,16 +38,112 @@ async function fetchSfxBytes(id: string): Promise<ArrayBuffer | null> {
   return loader;
 }
 
+/**
+ * Procedural Web Audio fallback for SFX IDs that don't yet have a file in public/sfx/.
+ * Works on both realtime AudioContext and OfflineAudioContext (MP4 export).
+ */
+function synthesizeFallbackSfxBuffer(
+  ctx: BaseAudioContext,
+  id: string
+): AudioBuffer | null {
+  const sr = ctx.sampleRate || 44100;
+
+  if (id === "sfx_ritual_bell") {
+    const dur = 2.8;
+    const len = Math.floor(sr * dur);
+    const buf = ctx.createBuffer(2, len, sr);
+    const partials = [
+      { freq: 392, amp: 0.45, decay: 1.6 },
+      { freq: 784, amp: 0.25, decay: 2.1 },
+      { freq: 1188, amp: 0.14, decay: 2.8 },
+      { freq: 1568, amp: 0.08, decay: 3.5 },
+      { freq: 196, amp: 0.35, decay: 1.2 },
+    ];
+    for (let ch = 0; ch < 2; ch++) {
+      const data = buf.getChannelData(ch);
+      for (let i = 0; i < len; i++) {
+        const t = i / sr;
+        const attack = Math.min(1, t / 0.008);
+        let sample = 0;
+        for (const p of partials) {
+          sample += Math.sin(2 * Math.PI * p.freq * t + ch * 0.15) * p.amp * Math.exp(-t * p.decay);
+        }
+        data[i] = sample * attack * 0.7;
+      }
+    }
+    return buf;
+  }
+
+  if (id === "sfx_knife_slash") {
+    const dur = 0.45;
+    const len = Math.floor(sr * dur);
+    const buf = ctx.createBuffer(2, len, sr);
+    for (let ch = 0; ch < 2; ch++) {
+      const data = buf.getChannelData(ch);
+      let prev = 0;
+      for (let i = 0; i < len; i++) {
+        const t = i / sr;
+        const env = Math.sin(Math.min(1, t / 0.06) * (Math.PI / 2)) * Math.exp(-t * 10);
+        const white = Math.random() * 2 - 1;
+        const high = white - prev * 0.85;
+        prev = white;
+        const metallic = Math.sin(2 * Math.PI * (2400 - t * 2800) * t) * 0.3;
+        data[i] = (high * 0.45 + metallic) * env;
+      }
+    }
+    return buf;
+  }
+
+  if (id === "sfx_ghost_whisper") {
+    const dur = 2.0;
+    const len = Math.floor(sr * dur);
+    const buf = ctx.createBuffer(2, len, sr);
+    for (let ch = 0; ch < 2; ch++) {
+      const data = buf.getChannelData(ch);
+      let lp = 0;
+      for (let i = 0; i < len; i++) {
+        const t = i / sr;
+        const env = Math.sin((t / dur) * Math.PI) * (0.65 + 0.35 * Math.sin(2 * Math.PI * 3.5 * t));
+        const noise = Math.random() * 2 - 1;
+        lp = lp * 0.88 + noise * 0.12;
+        data[i] = lp * env * 1.4;
+      }
+    }
+    return buf;
+  }
+
+  if (id === "sfx_phone_buzz") {
+    const dur = 1.6;
+    const len = Math.floor(sr * dur);
+    const buf = ctx.createBuffer(2, len, sr);
+    for (let ch = 0; ch < 2; ch++) {
+      const data = buf.getChannelData(ch);
+      for (let i = 0; i < len; i++) {
+        const t = i / sr;
+        const active = (t >= 0.05 && t <= 0.55) || (t >= 0.85 && t <= 1.35);
+        if (!active) continue;
+        const buzz = Math.sin(2 * Math.PI * 145 * t) * 0.5 + Math.sin(2 * Math.PI * 290 * t) * 0.25;
+        data[i] = buzz * 0.6;
+      }
+    }
+    return buf;
+  }
+
+  return null;
+}
+
 async function decodeOnContext(
   ctx: BaseAudioContext,
   id: string
 ): Promise<AudioBuffer | null> {
   const bytes = await fetchSfxBytes(id);
-  if (!bytes) return null;
+  if (!bytes) {
+    return synthesizeFallbackSfxBuffer(ctx, id);
+  }
   try {
     return await ctx.decodeAudioData(bytes.slice(0));
   } catch {
-    return null;
+    return synthesizeFallbackSfxBuffer(ctx, id);
   }
 }
 
@@ -234,11 +330,14 @@ class HorrorAudioEngine {
     if (!this.masterGain || !this.ctx) return;
 
     if (this.isMuted) {
-      this.masterGain.gain.setTargetAtTime(0, this.ctx.currentTime, 0.12);
+      this.masterGain.gain.setTargetAtTime(0, this.ctx.currentTime, 0.08);
       this.stopSceneAmbience();
       this.stopAllSfx();
     } else {
-      this.masterGain.gain.setTargetAtTime(0.85, this.ctx.currentTime, 0.2);
+      const now = this.ctx.currentTime;
+      this.masterGain.gain.cancelScheduledValues(now);
+      this.masterGain.gain.setValueAtTime(this.masterGain.gain.value, now);
+      this.masterGain.gain.linearRampToValueAtTime(0.95, now + 0.04);
     }
   }
 

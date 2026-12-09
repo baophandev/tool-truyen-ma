@@ -48,6 +48,7 @@ export const PlayerView: React.FC<PlayerViewProps> = ({
   const containerRef = useRef<HTMLDivElement>(null);
   const triggeredSfxRef = useRef<Set<number>>(new Set());
   const prevTimeRef = useRef<number>(0);
+  const userMutedRef = useRef<boolean>(false);
   const activeScene = scenes[currentSceneIndex] || scenes[0];
   const sceneDuration = activeScene?.duration_sec || 6;
 
@@ -152,6 +153,7 @@ export const PlayerView: React.FC<PlayerViewProps> = ({
   // Audio mute sync
   const toggleAudio = () => {
     const nextMuted = !isMuted;
+    userMutedRef.current = nextMuted;
     setIsMuted(nextMuted);
     soundEngine.setMuted(nextMuted);
   };
@@ -316,7 +318,14 @@ export const PlayerView: React.FC<PlayerViewProps> = ({
             </button>
 
             <button
-              onClick={() => setIsPlaying(!isPlaying)}
+              onClick={() => {
+                const nextPlaying = !isPlaying;
+                if (nextPlaying && isMuted && !userMutedRef.current) {
+                  setIsMuted(false);
+                  soundEngine.setMuted(false);
+                }
+                setIsPlaying(nextPlaying);
+              }}
               className="px-5 py-2.5 rounded-xl bg-red-700 hover:bg-red-600 text-white font-medium flex items-center gap-2 shadow-lg shadow-red-900/30 transition-all"
             >
               {isPlaying ? <Pause className="w-5 h-5" /> : <Play className="w-5 h-5 fill-current" />}
