@@ -1301,6 +1301,7 @@ export const EditorView: React.FC<EditorViewProps> = ({
                         <option value="outfit_modern_casual">Áo hoodie / Đồ hiện đại thường nhật (outfit_modern_casual)</option>
                         <option value="outfit_traditional_ba_ba">Áo bà ba trắng truyền thống & quần lụa đen (outfit_traditional_ba_ba)</option>
                         <option value="outfit_funeral_white">Áo tang trắng xô gai & dải khăn tang (outfit_funeral_white)</option>
+                        <option value="outfit_apron_casual">Áo thường ngày đeo tạp dề bán hàng (outfit_apron_casual)</option>
                       </select>
                     </div>
 
@@ -2459,6 +2460,7 @@ export const EditorView: React.FC<EditorViewProps> = ({
                         <option value="structure_columbarium_wall">Tường hộc gửi tro cốt trong chùa (structure_columbarium_wall)</option>
                         <option value="structure_wooden_altar">Bàn thờ gỗ nhỏ (structure_wooden_altar)</option>
                         <option value="structure_wooden_wardrobe">Tủ gỗ hai cánh cũ (structure_wooden_wardrobe)</option>
+                        <option value="structure_hospital_ward_bed">Giường bệnh viện thông thường (structure_hospital_ward_bed)</option>
                       </select>
                     </div>
 

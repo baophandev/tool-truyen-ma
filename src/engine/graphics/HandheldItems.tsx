@@ -42,6 +42,8 @@ export const HELD_ITEM_CATALOG: HeldItemMeta[] = [
   { id: "item_lottery_tickets", name: "Xấp vé số kiến thiết", desc: "Xấp vé số giấy in nhiều màu kẹp trên tay người bán vé số dạo" },
   { id: "item_tin_cookie_box", name: "Hộp thiếc bánh quy cũ", desc: "Hộp thiếc tròn rỉ sét đựng cọc tiền buộc dây thun vàng và sổ nhỏ" },
   { id: "item_framed_old_photo", name: "Tấm ảnh đen trắng ép nhựa năm 1983", desc: "Tấm ảnh cũ ngả vàng ép nhựa bóng chụp hai người phụ nữ đứng cạnh nhau" },
+  { id: "item_hand_towel", name: "Khăn vải cầm tay", desc: "Chiếc khăn mặt vải bông nhỏ gấp gọn cầm trong lòng bàn tay" },
+  { id: "item_folded_cash_bundle", name: "Xấp tiền giấy cũ gấp tư / cọc tiền buộc dây thun", desc: "Xấp tiền giấy cũ nhàu nhĩ gấp làm tư hoặc cọc tiền buộc dây thun vàng" },
 ];
 
 interface HandheldItemRendererProps {
@@ -1059,6 +1061,36 @@ function renderHeldItemSvg(itemId: Exclude<HeldItemId, "none">) {
           <path d="M -6 5 L -5 -2 L -1 -2 L 0 5 Z" fill="#1C1917" />
           <circle cx="3.5" cy="-6" r="2.4" fill="#1C1917" />
           <path d="M 1 6 L 2 -3 L 6 -3 L 7 6 Z" fill="#1C1917" />
+        </g>
+      );
+
+    case "item_hand_towel":
+      return (
+        <g className="held-hand-towel" transform="rotate(10)">
+          {/* Soft folded cotton hand towel clutched at [0,0] */}
+          <path
+            d="M -11 -7 C -12 -11, 10 -11, 12 -6 L 11 9 C 10 12, -9 12, -11 8 Z"
+            fill="#E2E8F0"
+            stroke="#64748B"
+            strokeWidth="1.2"
+          />
+          {/* Folded fabric layers & creases */}
+          <path d="M -9 -2 Q 0 1 9 -2" fill="none" stroke="#94A3B8" strokeWidth="1.1" />
+          <path d="M -8 4 Q 0 6 8 3" fill="none" stroke="#94A3B8" strokeWidth="1" />
+          <line x1="-10" y1="6" x2="10" y2="6" stroke="#CBD5E1" strokeWidth="1.3" strokeDasharray="2,1.5" />
+        </g>
+      );
+
+    case "item_folded_cash_bundle":
+      return (
+        <g className="held-folded-cash-bundle" transform="rotate(-14)">
+          {/* Stacked worn old banknotes */}
+          <rect x="-13" y="-8" width="26" height="15" rx="1.5" fill="#1E2F23" stroke="#0F1F14" strokeWidth="1.1" />
+          <rect x="-12" y="-10" width="25" height="14" rx="1.5" fill="#294030" stroke="#4ADE80" strokeWidth="0.6" strokeOpacity="0.45" />
+          <rect x="-11" y="-12" width="24" height="13" rx="1.2" fill="#324D3A" stroke="#86EFAC" strokeWidth="0.6" strokeOpacity="0.5" />
+          {/* Yellow rubber band wrapped around the middle */}
+          <line x1="-1" y1="-12" x2="-1" y2="3" stroke="#FACC15" strokeWidth="2.2" />
+          <line x1="2" y1="-12" x2="2" y2="3" stroke="#EAB308" strokeWidth="1.4" />
         </g>
       );
   }

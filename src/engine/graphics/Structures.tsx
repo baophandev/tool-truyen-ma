@@ -63,6 +63,7 @@ export const StructureRenderer: React.FC<StructureProps> = ({
       {id === "structure_columbarium_wall" && <ColumbariumWall />}
       {id === "structure_wooden_altar" && <WoodenAltar />}
       {id === "structure_wooden_wardrobe" && <WoodenWardrobe />}
+      {id === "structure_hospital_ward_bed" && <HospitalWardBed />}
 
       {/* Debug anchor visualization */}
       {showAnchor && (
@@ -1204,25 +1205,13 @@ const MarketStallTent: React.FC = () => {
         <circle cx="0" cy="0" r="2" fill="#FACC15" />
       </g>
 
-      {/* 5. Hanging Wooden Placard Sign: "ĐỒ CỔ / 古玩" */}
+      {/* 5. Hanging Wooden Placard Sign (Blank) */}
       <g transform="translate(0, -145)">
         {/* Hanging ropes from canopy frame */}
         <line x1="-28" y1="-30" x2="-28" y2="0" stroke="#78350F" strokeWidth="1.5" />
         <line x1="28" y1="-30" x2="28" y2="0" stroke="#78350F" strokeWidth="1.5" />
         {/* Wooden board */}
         <rect x="-35" y="0" width="70" height="25" rx="3" fill="#0B0908" stroke="#44403C" strokeWidth="1.5" />
-        <text
-          x="0"
-          y="16"
-          textAnchor="middle"
-          fill="#D4AF37"
-          fontSize="10"
-          fontWeight="bold"
-          fontFamily="monospace"
-          letterSpacing="1.5"
-        >
-          TIỆM ĐỒ CỔ
-        </text>
       </g>
 
       {/* 6. Ground Storage Crates & Burlap Sacks at foot */}
@@ -4868,6 +4857,68 @@ const WoodenWardrobe: React.FC = () => {
       {/* Vertical center seam & brass handles */}
       <circle cx="-10" cy="-112" r="3" fill="#574838" />
       <circle cx="10" cy="-112" r="3" fill="#574838" />
+    </g>
+  );
+};
+
+/**
+ * 41. HOSPITAL WARD BED (Giường bệnh viện thông thường sạch sẽ trong phòng nội trú)
+ */
+const HospitalWardBed: React.FC = () => {
+  return (
+    <g className="structure-hospital-ward-bed">
+      <ellipse cx="0" cy="2" rx="135" ry="5" fill="#040406" opacity="0.65" />
+      {/* 4 Castor Wheels on Ground Y=0 */}
+      {[-112, -88, 88, 112].map((wx) => (
+        <g key={wx}>
+          <circle cx={wx} cy="-6" r="5.5" fill="#334155" stroke="#0F172A" strokeWidth="1.8" />
+          <circle cx={wx} cy="-6" r="2" fill="#94A3B8" />
+        </g>
+      ))}
+      {/* Metal legs & under-frame crossbar */}
+      <rect x="-118" y="-58" width="6" height="48" fill="#94A3B8" stroke="#475569" strokeWidth="1.2" />
+      <rect x="112" y="-58" width="6" height="48" fill="#94A3B8" stroke="#475569" strokeWidth="1.2" />
+      <rect x="-116" y="-26" width="232" height="5" rx="1.5" fill="#64748B" />
+
+      {/* Main horizontal metal bed frame */}
+      <rect x="-126" y="-66" width="252" height="10" rx="2" fill="#CBD5E1" stroke="#475569" strokeWidth="1.5" />
+
+      {/* Headboard (Left) & Footboard (Right) tubular metal rails */}
+      <path
+        d="M -122 -66 L -122 -122 Q -122 -130 -114 -130 L -102 -130 Q -96 -130 -96 -122 L -96 -66"
+        fill="none"
+        stroke="#CBD5E1"
+        strokeWidth="5"
+      />
+      <rect x="-119" y="-116" width="20" height="44" rx="2" fill="#E2E8F0" stroke="#64748B" strokeWidth="1.2" />
+
+      <path
+        d="M 102 -66 L 102 -106 Q 102 -114 110 -114 L 116 -114 Q 122 -114 122 -106 L 122 -66"
+        fill="none"
+        stroke="#CBD5E1"
+        strokeWidth="5"
+      />
+
+      {/* Clean White Mattress & Folded Sheet */}
+      <rect x="-112" y="-82" width="224" height="16" rx="4" fill="#F1F5F9" stroke="#64748B" strokeWidth="1.4" />
+      <rect x="-64" y="-83" width="174" height="14" rx="3" fill="#E2E8F0" opacity="0.9" />
+      {/* Soft White Pillow */}
+      <ellipse cx="-92" cy="-86" rx="20" ry="7" fill="#F8FAFC" stroke="#94A3B8" strokeWidth="1.2" />
+
+      {/* Protective Side Guardrail */}
+      <rect x="-58" y="-102" width="126" height="4" rx="2" fill="#CBD5E1" stroke="#475569" strokeWidth="1.2" />
+      {[-48, -20, 8, 36, 58].map((rx) => (
+        <line key={rx} x1={rx} y1="-98" x2={rx} y2="-66" stroke="#94A3B8" strokeWidth="3" />
+      ))}
+
+      {/* Patient Medical Chart Clipboard hanging on Footboard */}
+      <g transform="translate(124, -104)">
+        <rect x="-2" y="0" width="14" height="22" rx="1.5" fill="#475569" stroke="#1E293B" strokeWidth="1" />
+        <rect x="0" y="3" width="10" height="16" fill="#F8FAFC" />
+        <line x1="2" y1="7" x2="8" y2="7" stroke="#64748B" strokeWidth="1" />
+        <line x1="2" y1="11" x2="8" y2="11" stroke="#64748B" strokeWidth="1" />
+        <line x1="2" y1="15" x2="6" y2="15" stroke="#94A3B8" strokeWidth="1" />
+      </g>
     </g>
   );
 };

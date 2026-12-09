@@ -1211,6 +1211,42 @@ const TorsoOutfit: React.FC<{
         </g>
       );
 
+    case "outfit_apron_casual":
+      return (
+        <g className="costume-apron-casual-torso">
+          {/* Simple everyday shirt / Áo bà ba */}
+          <path
+            d="M -21 -188 C -20 -155, -17 -125, -18 -90 L 18 -90 C 17 -125, 20 -155, 21 -188 Z"
+            fill={palette.primary}
+            stroke={appearance.outline}
+            strokeWidth="1.2"
+          />
+          {/* Simple collar / neckline */}
+          <path d="M -8 -188 Q 0 -178 8 -188 Z" fill={appearance.skinShadow} stroke={palette.trim} strokeWidth="1" />
+          {/* Apron bib & neck strap */}
+          <path
+            d="M -10 -184 L -12 -162 L 12 -162 L 10 -184"
+            fill="none"
+            stroke={palette.accent}
+            strokeWidth="1.8"
+          />
+          {/* Apron main body & waist skirt */}
+          <path
+            d="M -12 -162 L 12 -162 L 15 -125 L 19 -74 L -19 -74 L -15 -125 Z"
+            fill={palette.accent}
+            stroke="#57534E"
+            strokeWidth="1.2"
+          />
+          {/* Waist ties */}
+          <line x1="-18" y1="-124" x2="18" y2="-124" stroke="#78716C" strokeWidth="2.4" />
+          {/* Front loose-change pocket (Túi đựng tiền lẻ tạp hóa) */}
+          <rect x="-12" y="-114" width="24" height="18" rx="2" fill="#A8A29E" stroke="#57534E" strokeWidth="1.1" />
+          <line x1="0" y1="-114" x2="0" y2="-96" stroke="#78716C" strokeWidth="0.9" />
+          {/* Subtle coin/bill corner peeking out */}
+          <rect x="3" y="-117" width="6" height="4" rx="0.5" fill="#86EFAC" opacity="0.7" />
+        </g>
+      );
+
     case "outfit_tattered_tunic":
     default:
       return (

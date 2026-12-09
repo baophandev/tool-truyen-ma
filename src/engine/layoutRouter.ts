@@ -174,6 +174,7 @@ const VALID_STRUCTURES: StructureId[] = [
   "structure_columbarium_wall",
   "structure_wooden_altar",
   "structure_wooden_wardrobe",
+  "structure_hospital_ward_bed",
 ];
 const VALID_BASES: CharacterBaseId[] = [
   "male_adult",
@@ -200,6 +201,7 @@ const VALID_COSTUMES: CostumeId[] = [
   "outfit_modern_casual",
   "outfit_traditional_ba_ba",
   "outfit_funeral_white",
+  "outfit_apron_casual",
 ];
 const VALID_FACES: CharacterFaceId[] = [
   "face_calm",
@@ -287,6 +289,8 @@ const VALID_HELD_ITEMS: HeldItemId[] = [
   "item_lottery_tickets",
   "item_tin_cookie_box",
   "item_framed_old_photo",
+  "item_hand_towel",
+  "item_folded_cash_bundle",
 ];
 export const VALID_SHOULDER_ITEMS: ShoulderItemId[] = [
   "none",
@@ -349,6 +353,8 @@ const VALID_DETAILS: DetailId[] = [
   "detail_cookie_tin_box",
   "detail_vintage_framed_photo",
   "detail_ceiling_fan",
+  "detail_sweet_soup_pot",
+  "detail_motorbike_parked",
 ];
 const VALID_FACINGS: FacingDirection[] = ["left", "right"];
 const VALID_SLOTS: SlotId[] = [
@@ -449,6 +455,7 @@ export const VALID_TABLETOP_PROPS: TabletopPropId[] = [
   "prop_black_ledger",
   "prop_purple_pen",
   "prop_green_oil_bottle",
+  "prop_memorial_stone_plaque",
 ];
 
 export const VALID_AMBIENT_SOUNDS: AmbientSoundId[] = [
@@ -634,7 +641,8 @@ export function validateDirectorScript(script: any): { valid: boolean; errors: s
       if (
         (interact_with === "structure_wooden_bed" ||
           interact_with === "structure_bamboo_bed_net" ||
-          interact_with === "hospital_operating_bed") &&
+          interact_with === "hospital_operating_bed" ||
+          interact_with === "structure_hospital_ward_bed") &&
         (pose === "pose_lying_down" || pose === "pose_sitting_bed")
       ) {
         offsetY = -80;

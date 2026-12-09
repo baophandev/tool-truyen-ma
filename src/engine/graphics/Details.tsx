@@ -49,6 +49,8 @@ export const DetailRenderer: React.FC<DetailRendererProps> = ({
       {id === "detail_cookie_tin_box" && <CookieTinBox />}
       {id === "detail_vintage_framed_photo" && <VintageFramedPhoto />}
       {id === "detail_ceiling_fan" && <CeilingFan />}
+      {id === "detail_sweet_soup_pot" && <SweetSoupPot />}
+      {id === "detail_motorbike_parked" && <MotorbikeParked />}
 
       {showAnchor && (
         <g className="detail-debug-anchor" pointerEvents="none">
@@ -2074,6 +2076,97 @@ const CeilingFan: React.FC = () => {
         <path d="M 14 -4 L 78 -7 L 82 -1 L 14 0 Z" fill="#1E2430" stroke="#475569" strokeWidth="1" />
         <path d="M -4 -1 L -2 5 L 14 7 L 12 1 Z" fill="#151922" stroke="#334155" strokeWidth="0.9" />
       </g>
+    </g>
+  );
+};
+
+/**
+ * 35. SWEET SOUP POT (Nồi chè đậu đen & gáo múc trên sạp đầu hẻm)
+ */
+const SweetSoupPot: React.FC = () => {
+  return (
+    <g className="detail-sweet-soup-pot">
+      <ellipse cx="0" cy="2" rx="52" ry="5" fill="#040406" opacity="0.75" />
+      {/* Small charcoal stove base (Bếp than nhỏ) */}
+      <path d="M -26 0 L -22 -24 L 22 -24 L 26 0 Z" fill="#18181B" stroke="#3F3F46" strokeWidth="1.2" />
+      {/* Faint glowing charcoal embers inside */}
+      <ellipse cx="0" cy="-10" rx="8" ry="3.5" fill="#EA580C" opacity="0.75" />
+      <ellipse cx="0" cy="-10" rx="5" ry="2" fill="#FACC15" opacity="0.8" />
+
+      {/* Large aluminum pot (Nồi nhôm lớn) */}
+      <rect x="-30" y="-64" width="60" height="40" rx="3" fill="#475569" stroke="#94A3B8" strokeWidth="1.4" />
+      {/* Pot side handles */}
+      <path d="M -30 -54 L -37 -54 L -37 -44 L -30 -44" fill="none" stroke="#94A3B8" strokeWidth="2" />
+      <path d="M 30 -54 L 37 -54 L 37 -44 L 30 -44" fill="none" stroke="#94A3B8" strokeWidth="2" />
+      {/* Thick black bean sweet soup surface inside pot */}
+      <ellipse cx="0" cy="-64" rx="29" ry="6" fill="#171114" stroke="#CBD5E1" strokeWidth="1.4" />
+
+      {/* Ladle handle sticking out (Gáo / Vá múc) */}
+      <line x1="6" y1="-64" x2="26" y2="-88" stroke="#CBD5E1" strokeWidth="2.5" strokeLinecap="round" />
+      <circle cx="26" cy="-88" r="2.2" fill="#94A3B8" />
+
+      {/* Warm thin rising steam */}
+      <path d="M -12 -72 Q -18 -88 -10 -102" fill="none" stroke="#E2E8F0" strokeWidth="1.3" opacity="0.45" />
+      <path d="M 2 -74 Q 8 -90 0 -106" fill="none" stroke="#E2E8F0" strokeWidth="1.4" opacity="0.5" />
+      <path d="M 14 -70 Q 10 -84 18 -96" fill="none" stroke="#E2E8F0" strokeWidth="1.1" opacity="0.35" />
+
+      {/* Stack of porcelain bowls beside the stove (Chồng chén sứ) */}
+      <g transform="translate(46, 0)">
+        <path d="M -11 -10 Q -10 0, 0 0 Q 10 0, 11 -10 Z" fill="#CBD5E1" stroke="#475569" strokeWidth="1" />
+        <path d="M -11 -17 Q -10 -7, 0 -7 Q 10 -7, 11 -17 Z" fill="#E2E8F0" stroke="#475569" strokeWidth="1" />
+        <path d="M -11 -24 Q -10 -14, 0 -14 Q 10 -14, 11 -24 Z" fill="#F1F5F9" stroke="#475569" strokeWidth="1" />
+      </g>
+    </g>
+  );
+};
+
+/**
+ * 36. MOTORBIKE PARKED (Chiếc xe máy cũ đậu đầu hẻm)
+ */
+const MotorbikeParked: React.FC = () => {
+  return (
+    <g className="detail-motorbike-parked">
+      <ellipse cx="0" cy="2" rx="88" ry="6" fill="#040406" opacity="0.8" />
+      {/* Rear Wheel (Left) & Front Wheel (Right) touching Y=0 */}
+      {[-54, 56].map((wx) => (
+        <g key={wx}>
+          <circle cx={wx} cy="-24" r="24" fill="#07080C" stroke="#1E293B" strokeWidth="3.5" />
+          <circle cx={wx} cy="-24" r="14" fill="none" stroke="#334155" strokeWidth="1.5" />
+          <circle cx={wx} cy="-24" r="4" fill="#475569" />
+          {/* Spokes */}
+          <line x1={wx - 14} y1="-24" x2={wx + 14} y2="-24" stroke="#334155" strokeWidth="1" />
+          <line x1={wx} y1="-38" x2={wx} y2="-10" stroke="#334155" strokeWidth="1" />
+        </g>
+      ))}
+      {/* Kickstand (Chân chống nghiêng) */}
+      <line x1="-10" y1="-22" x2="-22" y2="0" stroke="#334155" strokeWidth="3" strokeLinecap="round" />
+
+      {/* Exhaust pipe & engine block */}
+      <path d="M -62 -22 L -14 -20 L 2 -28 L -14 -32 Z" fill="#1E293B" stroke="#475569" strokeWidth="1" />
+      <rect x="-18" y="-40" width="28" height="18" rx="3" fill="#0F1218" stroke="#334155" strokeWidth="1.2" />
+
+      {/* Underbone scooter frame & rear fender */}
+      <path
+        d="M -68 -42 Q -52 -54 -28 -54 L 16 -52 L 32 -78 L 46 -76 L 34 -40 L -18 -36 Z"
+        fill={COLOR_PALETTE.silhouette_primary}
+        stroke="#27272A"
+        strokeWidth="1.5"
+      />
+      {/* Front leg shield (Yếm xe số phổ thông) */}
+      <path d="M 16 -52 L 34 -88 L 48 -84 L 38 -36 L 20 -36 Z" fill="#14171F" stroke="#334155" strokeWidth="1.2" />
+      {/* Front fork */}
+      <line x1="42" y1="-82" x2="56" y2="-24" stroke="#334155" strokeWidth="4" strokeLinecap="round" />
+
+      {/* Seat (Yên xe) */}
+      <path d="M -52 -56 Q -25 -62 6 -56 L 2 -49 L -50 -50 Z" fill="#18181B" stroke="#3F3F46" strokeWidth="1.2" />
+
+      {/* Handlebars & Headlight */}
+      <path d="M 32 -88 L 48 -98 L 54 -94" fill="none" stroke="#1E293B" strokeWidth="4" strokeLinecap="round" />
+      <circle cx="52" cy="-86" r="5.5" fill="#1E293B" stroke="#475569" strokeWidth="1.2" />
+      <ellipse cx="55" cy="-86" rx="2.5" ry="4" fill="#CBD5E1" opacity="0.45" />
+      {/* Rearview mirror */}
+      <line x1="42" y1="-95" x2="36" y2="-112" stroke="#334155" strokeWidth="1.8" />
+      <ellipse cx="34" cy="-114" rx="5" ry="3" fill="#1E293B" stroke="#64748B" strokeWidth="1" />
     </g>
   );
 };

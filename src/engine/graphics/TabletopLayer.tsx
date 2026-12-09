@@ -49,6 +49,7 @@ export const TABLETOP_PROP_CATALOG: TabletopPropMeta[] = [
   { id: "prop_black_ledger", name: "Cuốn sổ hụi bìa đen mở trang", desc: "Sổ kẻ ngang mở đôi lộ cột chân số 7 với các dòng chữ mực tím nhỏ xíu" },
   { id: "prop_purple_pen", name: "Cây bút mực tím trên quầy", desc: "Thân bút máy nắp mở nằm chéo bên cạnh cuốn sổ hụi" },
   { id: "prop_green_oil_bottle", name: "Chai dầu gió xanh trên quầy", desc: "Lọ dầu gió thủy tinh nhỏ ánh sắc xanh lục đặt góc mặt bàn" },
+  { id: "prop_memorial_stone_plaque", name: "Tấm bia đá nhỏ khắc tên & ảnh ép nhựa", desc: "Tấm bia đá hoa cương xám đen khắc tên Nguyễn Thị Thơm, tức Tám Thơm, sinh năm 1964 kèm ảnh đen trắng ép nhựa" },
 ];
 
 export const TableSurfaceLayer: React.FC<{
@@ -582,6 +583,36 @@ function renderTabletopPropSvg(assetId: TabletopPropId, label?: string, currentT
           {/* White screw cap */}
           <circle cx="0" cy="0" r="16" fill="#E2E8F0" stroke="#64748B" strokeWidth="2.5" />
           <circle cx="0" cy="0" r="10" fill="#CBD5E1" />
+        </g>
+      );
+
+    case "prop_memorial_stone_plaque":
+      return (
+        <g className="prop-memorial-stone-plaque">
+          {/* Dark granite stone plaque base */}
+          <rect x="-150" y="-96" width="300" height="192" rx="8" fill="#18181B" stroke="#52525B" strokeWidth="4" />
+          <rect x="-140" y="-86" width="280" height="172" rx="4" fill="#0F1115" stroke="#3F3F46" strokeWidth="1.5" />
+          {/* Laminated B&W portrait photo glued at top-left corner */}
+          <g transform="translate(-86, -10)">
+            <rect x="-42" y="-56" width="84" height="112" rx="2" fill="#E2E8F0" opacity="0.22" />
+            <rect x="-38" y="-52" width="76" height="104" fill="#9CA3AF" stroke="#CBD5E1" strokeWidth="1.5" />
+            {/* B&W portrait silhouette of elderly woman */}
+            <circle cx="0" cy="-16" r="16" fill="#1F2937" />
+            <path d="M -26 46 C -24 12, 24 12, 26 46 Z" fill="#111827" />
+            {/* Glossy laminated plastic sheen */}
+            <polygon points="-38,-52 10,-52 -38,4" fill="#FFFFFF" opacity="0.18" />
+          </g>
+          {/* Engraved white memorial inscription */}
+          <text x="38" y="-36" textAnchor="middle" fill="#F8FAFC" fontSize="14" fontWeight="bold" fontFamily="serif">
+            {label ? label.slice(0, 22) : "Nguyễn Thị Thơm"}
+          </text>
+          <text x="38" y="-8" textAnchor="middle" fill="#CBD5E1" fontSize="11.5" fontFamily="serif">
+            tức Tám Thơm
+          </text>
+          <text x="38" y="18" textAnchor="middle" fill="#94A3B8" fontSize="11" fontFamily="serif">
+            Sinh năm 1964
+          </text>
+          <line x1="-18" y1="36" x2="94" y2="36" stroke="#52525B" strokeWidth="1.2" />
         </g>
       );
   }

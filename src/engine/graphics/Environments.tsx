@@ -726,55 +726,71 @@ export const BackgroundLayer: React.FC<{ theme: ThemeId; skyPreset: SkyPresetId 
 };
 
 /**
- * INDOOR CORRIDOR PERSPECTIVE BACKGROUND
+ * INDOOR FLAT 2D BACKGROUND (Tường nội thất 2D phẳng side-view, không phối cảnh hút sâu)
  */
 const IndoorCorridorBackground: React.FC<{ skyPreset: SkyPresetId }> = ({ skyPreset }) => {
   const isFluorescent = skyPreset === "flickering_fluorescent";
-  const wallTone = isFluorescent ? "#091214" : "#140F0A";
-  const trimTone = isFluorescent ? "#0E1E20" : "#221A12";
+  const wallTone = isFluorescent ? "#0B1417" : "#12100E";
+  const lowerWallTone = isFluorescent ? "#070E10" : "#0B0908";
+  const trimTone = isFluorescent ? "#162A2E" : "#241D17";
+  const glassTone = isFluorescent ? "#0B2924" : "#1D160D";
 
   return (
-    <g className="indoor-corridor-perspective">
-      {/* End Hallway Wall Silhouette (Receding center corridor) */}
-      <rect x="760" y="440" width="400" height="360" fill={wallTone} />
-      <rect x="760" y="440" width="400" height="360" fill="#05070A" opacity="0.4" />
-      {/* Distant double fire door at the end of hallway */}
-      <rect x="880" y="560" width="160" height="240" fill="#030406" stroke={trimTone} strokeWidth="2" />
-      <line x1="960" y1="560" x2="960" y2="800" stroke={trimTone} strokeWidth="2" />
-      {/* Wire glass window slits on distant doors */}
-      <rect x="905" y="600" width="22" height="60" rx="2" fill={isFluorescent ? "#082B24" : "#2D1D09"} stroke={trimTone} strokeWidth="1" />
-      <rect x="985" y="600" width="22" height="60" rx="2" fill={isFluorescent ? "#082B24" : "#2D1D09"} stroke={trimTone} strokeWidth="1" />
-      <line x1="880" y1="710" x2="955" y2="710" stroke="#475569" strokeWidth="2.5" />
-      <line x1="965" y1="710" x2="1040" y2="710" stroke="#475569" strokeWidth="2.5" />
+    <g className="indoor-flat-background">
+      {/* Flat Full-Width Wall with overscan */}
+      <rect
+        x="-400"
+        y="0"
+        width={CANVAS_WIDTH + 800}
+        height={GROUND_Y}
+        fill={wallTone}
+      />
 
-      {/* Receding Left Hallway Wall & Door Frames */}
-      <polygon points="0,0 760,440 760,800 0,800" fill={wallTone} />
-      <line x1="0" y1="785" x2="760" y2="795" stroke={trimTone} strokeWidth="6" />
-      <line x1="0" y1="670" x2="760" y2="720" stroke={trimTone} strokeWidth="3" />
-      {/* Left Doorway 1 */}
-      <polygon points="120,70 290,170 290,800 120,800" fill="#020305" stroke={trimTone} strokeWidth="3" />
-      <polygon points="135,100 275,185 275,795 135,795" fill="#000000" />
-      {/* Left Doorway 2 */}
-      <polygon points="440,255 560,325 560,800 440,800" fill="#020305" stroke={trimTone} strokeWidth="2" />
-      <polygon points="450,275 550,335 550,795 450,795" fill="#000000" />
+      {/* Flat Lower Wainscoting / Wall Paneling (Ốp chân tường phẳng) */}
+      <rect
+        x="-400"
+        y="610"
+        width={CANVAS_WIDTH + 800}
+        height={GROUND_Y - 610}
+        fill={lowerWallTone}
+      />
+      <line x1="-400" y1="610" x2={CANVAS_WIDTH + 400} y2="610" stroke={trimTone} strokeWidth="4" />
+      <line x1="-400" y1="790" x2={CANVAS_WIDTH + 400} y2="790" stroke={trimTone} strokeWidth="6" />
 
-      {/* Receding Right Hallway Wall & Door Frames */}
-      <polygon points="1920,0 1160,440 1160,800 1920,800" fill={wallTone} />
-      <line x1="1920" y1="785" x2="1160" y2="795" stroke={trimTone} strokeWidth="6" />
-      <line x1="1920" y1="670" x2="1160" y2="720" stroke={trimTone} strokeWidth="3" />
-      {/* Right Doorway 1 */}
-      <polygon points="1800,70 1630,170 1630,800 1800,800" fill="#020305" stroke={trimTone} strokeWidth="3" />
-      <polygon points="1785,100 1645,185 1645,795 1785,795" fill="#000000" />
-      {/* Right Doorway 2 */}
-      <polygon points="1480,255 1360,325 1360,800 1480,800" fill="#020305" stroke={trimTone} strokeWidth="2" />
-      <polygon points="1470,275 1370,335 1370,795 1470,795" fill="#000000" />
+      {/* Flat Ceiling Beam & Cornice */}
+      <rect x="-400" y="0" width={CANVAS_WIDTH + 800} height="68" fill="#07090C" />
+      <line x1="-400" y1="68" x2={CANVAS_WIDTH + 400} y2="68" stroke={trimTone} strokeWidth="3" />
 
-      {/* Receding Floor Perspective Grid Lines */}
-      <g stroke={trimTone} strokeWidth="1" opacity="0.45">
-        <line x1="180" y1="800" x2="800" y2="800" />
-        <line x1="380" y1="800" x2="860" y2="800" />
-        <line x1="1540" y1="800" x2="1120" y2="800" />
-        <line x1="1740" y1="800" x2="1060" y2="800" />
+      {/* Vertical Structural Wall Pillars (Cột tường thẳng đứng chia nhịp phẳng) */}
+      {[40, 620, 1280, 1840].map((px) => (
+        <g key={`pillar-${px}`}>
+          <rect x={px} y="68" width="28" height={GROUND_Y - 68} fill="#080A0D" stroke={trimTone} strokeWidth="1.5" />
+        </g>
+      ))}
+
+      {/* Flat Left Doorway (Cửa đi thẳng đứng phẳng) */}
+      <g transform="translate(210, 380)">
+        <rect x="0" y="0" width="160" height={GROUND_Y - 380} fill="#040507" stroke={trimTone} strokeWidth="4" />
+        <rect x="10" y="10" width="140" height={GROUND_Y - 390} fill="#020304" />
+        <rect x="34" y="34" width="92" height="110" rx="2" fill={glassTone} stroke={trimTone} strokeWidth="1.5" opacity="0.7" />
+        <rect x="128" y="210" width="12" height="5" rx="1" fill="#475569" />
+      </g>
+
+      {/* Flat Center Frosted Window / Wall Frame */}
+      <g transform="translate(830, 270)">
+        <rect x="0" y="0" width="260" height="170" fill="#040608" stroke={trimTone} strokeWidth="4" />
+        <rect x="10" y="10" width="115" height="150" fill={glassTone} opacity="0.65" />
+        <rect x="135" y="10" width="115" height="150" fill={glassTone} opacity="0.65" />
+        <line x1="130" y1="0" x2="130" y2="170" stroke={trimTone} strokeWidth="4" />
+        <line x1="0" y1="85" x2="260" y2="85" stroke={trimTone} strokeWidth="2.5" />
+      </g>
+
+      {/* Flat Right Doorway (Cửa đi thẳng đứng phẳng) */}
+      <g transform="translate(1530, 380)">
+        <rect x="0" y="0" width="160" height={GROUND_Y - 380} fill="#040507" stroke={trimTone} strokeWidth="4" />
+        <rect x="10" y="10" width="140" height={GROUND_Y - 390} fill="#020304" />
+        <rect x="34" y="34" width="92" height="110" rx="2" fill={glassTone} stroke={trimTone} strokeWidth="1.5" opacity="0.7" />
+        <rect x="20" y="210" width="12" height="5" rx="1" fill="#475569" />
       </g>
     </g>
   );
@@ -1581,18 +1597,14 @@ export const MainGroundLayer: React.FC<{ theme?: ThemeId }> = ({ theme }) => {
         {/* Floor Sheen Line & Base Trim */}
         <line x1="-400" y1={GROUND_Y} x2={CANVAS_WIDTH + 400} y2={GROUND_Y} stroke="#1E293B" strokeWidth="2" />
         <line x1="-400" y1={GROUND_Y + 12} x2={CANVAS_WIDTH + 400} y2={GROUND_Y + 12} stroke="#0B0F17" strokeWidth="2" />
-        {/* Polished Floor Tile Seams */}
-        <g stroke="#141A24" strokeWidth="1.5" opacity="0.6">
-          <line x1="160" y1={GROUND_Y} x2="80" y2={CANVAS_HEIGHT} />
-          <line x1="420" y1={GROUND_Y} x2="340" y2={CANVAS_HEIGHT} />
-          <line x1="720" y1={GROUND_Y} x2="680" y2={CANVAS_HEIGHT} />
-          <line x1="960" y1={GROUND_Y} x2="960" y2={CANVAS_HEIGHT} />
-          <line x1="1200" y1={GROUND_Y} x2="1240" y2={CANVAS_HEIGHT} />
-          <line x1="1500" y1={GROUND_Y} x2="1580" y2={CANVAS_HEIGHT} />
-          <line x1="1760" y1={GROUND_Y} x2="1840" y2={CANVAS_HEIGHT} />
-          <line x1="-400" y1={GROUND_Y + 60} x2={CANVAS_WIDTH + 400} y2={GROUND_Y + 60} />
-          <line x1="-400" y1={GROUND_Y + 140} x2={CANVAS_WIDTH + 400} y2={GROUND_Y + 140} />
-          <line x1="-400" y1={GROUND_Y + 220} x2={CANVAS_WIDTH + 400} y2={GROUND_Y + 220} />
+        {/* Flat 2D Floor Tile Seams (Orthogonal, no perspective vanishing lines) */}
+        <g stroke="#141A24" strokeWidth="1.5" opacity="0.55">
+          {[160, 400, 640, 880, 1120, 1360, 1600, 1840].map((tx) => (
+            <line key={`tile-v-${tx}`} x1={tx} y1={GROUND_Y} x2={tx} y2={CANVAS_HEIGHT} />
+          ))}
+          <line x1="-400" y1={GROUND_Y + 70} x2={CANVAS_WIDTH + 400} y2={GROUND_Y + 70} />
+          <line x1="-400" y1={GROUND_Y + 150} x2={CANVAS_WIDTH + 400} y2={GROUND_Y + 150} />
+          <line x1="-400" y1={GROUND_Y + 230} x2={CANVAS_WIDTH + 400} y2={GROUND_Y + 230} />
         </g>
       </g>
     );

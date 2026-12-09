@@ -372,4 +372,14 @@ export const COSTUME_PALETTES: Record<CostumeId, CostumePalette> = {
     sleeve: "#E2E8F0",
     sleeveShadow: "#94A3B8",
   },
+  outfit_apron_casual: {
+    primary: "#475569",
+    secondary: "#334155",
+    accent: "#D6D3D1",
+    trim: "#94A3B8",
+    pantsPrimary: "#18181B",
+    pantsSecondary: "#09090B",
+    sleeve: "#475569",
+    sleeveShadow: "#334155",
+  },
 };

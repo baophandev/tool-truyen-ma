@@ -829,6 +829,22 @@
         "width": 156,
         "height": 220,
         "anchor": "bottom-center"
+      },
+      {
+        "id": "structure_hospital_ward_bed",
+        "name": "Giường bệnh viện thông thường",
+        "semantic_role": "Giường y tế khung kim loại trắng/xám sạch sẽ trong phòng bệnh nội trú, có nệm trắng, gối đầu, lan can chắn hai bên và bảng bệnh án treo cuối giường",
+        "allowed_slots": [
+          "far_left",
+          "mid_left",
+          "center",
+          "mid_right",
+          "far_right"
+        ],
+        "layer": "midground",
+        "width": 252,
+        "height": 130,
+        "anchor": "bottom-center"
       }
     ]
   },
@@ -1034,6 +1050,11 @@
         "id": "outfit_funeral_white",
         "name": "Trang phục tang lễ trắng xô gai & dải khăn tang",
         "desc": "Áo tang trắng xô gai truyền thống thắt dây lưng gai, quần lụa đen và dải khăn tang trắng quấn ngang trán có hai vạt rủ sau gáy"
+      },
+      {
+        "id": "outfit_apron_casual",
+        "name": "Trang phục thường ngày đeo tạp dề bán hàng",
+        "desc": "Áo bà ba hoặc áo sơ mi đơn giản phối quần dài tối màu, phía trước thắt chiếc tạp dề vải có túi đựng tiền lẻ đặc trưng của chủ tiệm tạp hóa Sài Gòn xưa"
       }
     ],
     "faces": [
@@ -1399,6 +1420,14 @@
       {
         "id": "item_framed_old_photo",
         "name": "Tấm ảnh đen trắng ép nhựa năm 1983"
+      },
+      {
+        "id": "item_hand_towel",
+        "name": "Khăn vải cầm tay"
+      },
+      {
+        "id": "item_folded_cash_bundle",
+        "name": "Xấp tiền giấy cũ gấp tư / cọc tiền buộc dây thun"
       }
     ],
     "shoulder_items": [
@@ -1908,6 +1937,20 @@
       "semantic_role": "Quạt trần ba cánh kim loại treo trục dài trên trần nhà quay chậm chạp.",
       "allowed_slots": ["air_left", "air_center", "air_right"],
       "anchor": "center"
+    },
+    {
+      "id": "detail_sweet_soup_pot",
+      "name": "Nồi chè đậu đen & gáo múc trên sạp đầu hẻm",
+      "semantic_role": "Nồi nhôm lớn đựng chè đậu đen đặt trên bếp than nhỏ kèm vá múc và chồng chén sứ bên sạp bán hàng đầu hẻm, tỏa làn khói ấm mỏng.",
+      "allowed_slots": ["far_left", "mid_left", "center", "mid_right", "far_right"],
+      "anchor": "bottom-center"
+    },
+    {
+      "id": "detail_motorbike_parked",
+      "name": "Chiếc xe máy cũ đậu đầu hẻm",
+      "semantic_role": "Bóng đen 2D silhouette chiếc xe máy số phổ thông dựng chân chống bên lề con hẻm đô thị, đại diện cho phương tiện chạy xe ôm.",
+      "allowed_slots": ["far_left", "mid_left", "center", "mid_right", "far_right"],
+      "anchor": "bottom-center"
     }
   ],
   "actor_motion_schema": {
@@ -2055,7 +2098,8 @@
       "prop_crooked_pinky_hands",
       "prop_black_ledger",
       "prop_purple_pen",
-      "prop_green_oil_bottle"
+      "prop_green_oil_bottle",
+      "prop_memorial_stone_plaque"
     ]
   },
   "audio_assets": {

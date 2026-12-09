@@ -79,7 +79,8 @@ export type StructureId =
   | "structure_rolling_shutter_door"
   | "structure_columbarium_wall"
   | "structure_wooden_altar"
-  | "structure_wooden_wardrobe";
+  | "structure_wooden_wardrobe"
+  | "structure_hospital_ward_bed";
 
 export type DetailId =
   | "detail_black_crow"
@@ -115,7 +116,9 @@ export type DetailId =
   | "detail_cctv_monitor"
   | "detail_cookie_tin_box"
   | "detail_vintage_framed_photo"
-  | "detail_ceiling_fan";
+  | "detail_ceiling_fan"
+  | "detail_sweet_soup_pot"
+  | "detail_motorbike_parked";
 
 export type CharacterBaseId =
   | "male_adult"
@@ -141,7 +144,8 @@ export type CostumeId =
   | "outfit_patient_gown"       // Áo bệnh nhân sọc xanh lấm lem
   | "outfit_modern_casual"      // Trang phục thường ngày hiện đại (Hoodie / Áo khoác)
   | "outfit_traditional_ba_ba"  // Áo bà ba trắng truyền thống Nam Bộ & quần lụa đen
-  | "outfit_funeral_white";     // Trang phục tang lễ trắng xô gai & dải khăn tang trắng quấn đầu
+  | "outfit_funeral_white"     // Trang phục tang lễ trắng xô gai & dải khăn tang trắng quấn đầu
+  | "outfit_apron_casual";     // Áo bà ba / sơ mi đơn giản phối quần tối màu & tạp dề bán hàng có túi tiền lẻ
 
 export type CharacterFaceId =
   | "face_calm"
@@ -228,7 +232,9 @@ export type HeldItemId =
   | "item_black_bean_sweet_soup"// Chén chè đậu đen
   | "item_lottery_tickets"      // Xấp vé số kiến thiết
   | "item_tin_cookie_box"       // Hộp thiếc bánh quy cũ
-  | "item_framed_old_photo";    // Tấm ảnh đen trắng ép nhựa năm 1983
+  | "item_framed_old_photo"     // Tấm ảnh đen trắng ép nhựa năm 1983
+  | "item_hand_towel"           // Khăn vải bông nhỏ gấp gọn cầm tay
+  | "item_folded_cash_bundle";  // Xấp tiền giấy cũ gấp tư / cọc tiền buộc dây thun vàng
 
 export type ShoulderItemId =
   | "none"
@@ -480,7 +486,8 @@ export type TabletopPropId =
   | "prop_crooked_pinky_hands"
   | "prop_black_ledger"
   | "prop_purple_pen"
-  | "prop_green_oil_bottle";
+  | "prop_green_oil_bottle"
+  | "prop_memorial_stone_plaque";
 
 export interface TabletopPropConfig {
   id: string;

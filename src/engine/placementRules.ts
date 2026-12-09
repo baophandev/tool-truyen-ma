@@ -227,6 +227,11 @@ export const STRUCTURE_RULES: Record<StructureId, StructureRule> = {
     allowedSlots: ALL_GROUND_SLOT_IDS,
     reason: "Tủ quần áo bằng gỗ tối màu hai cánh khép kín đặt sát góc tường nhà cũ, neo mặt đất Y=800px.",
   },
+  structure_hospital_ward_bed: {
+    name: "Giường bệnh viện thông thường",
+    allowedSlots: ALL_GROUND_SLOT_IDS,
+    reason: "Giường y tế khung kim loại trắng/xám sạch sẽ trong phòng bệnh nội trú, có nệm trắng, gối đầu, lan can chắn hai bên và bảng bệnh án treo cuối giường, neo mặt đất Y=800px.",
+  },
 };
 
 export interface DetailRule {
@@ -406,6 +411,16 @@ export const DETAIL_RULES: Record<DetailId, DetailRule> = {
     allowedSlots: ALL_AIR_SLOT_IDS,
     reason: "Quạt trần ba cánh kim loại treo trục dài trên trần nhà quay chậm chạp, chỉ đặt ở các vị trí trên không (air_left, air_center, air_right).",
   },
+  detail_sweet_soup_pot: {
+    name: "Nồi chè đậu đen & gáo múc trên sạp đầu hẻm",
+    allowedSlots: ALL_GROUND_SLOT_IDS,
+    reason: "Nồi nhôm lớn đựng chè đậu đen đặt trên bếp than nhỏ kèm vá múc và chồng chén sứ bên sạp bán hàng đầu hẻm, tỏa làn khói ấm mỏng, neo mặt đất Y=800px.",
+  },
+  detail_motorbike_parked: {
+    name: "Chiếc xe máy cũ đậu đầu hẻm",
+    allowedSlots: ALL_GROUND_SLOT_IDS,
+    reason: "Bóng đen 2D silhouette chiếc xe máy số phổ thông dựng chân chống bên lề con hẻm đô thị, đại diện cho phương tiện chạy xe ôm, neo mặt đất Y=800px.",
+  },
 };
 
 const AIR_POSES: CharacterPoseId[] = ["pose_floating", "pose_hanging"];
@@ -430,6 +445,7 @@ export function supportsVerticalOffset(
           "structure_bamboo_bed_net",
           "structure_hammock",
           "hospital_operating_bed",
+          "structure_hospital_ward_bed",
           "structure_wooden_chair",
         ].includes(interact_with)
     );
@@ -458,6 +474,7 @@ export function supportsVerticalOffset(
         "structure_bamboo_bed_net",
         "structure_hammock",
         "hospital_operating_bed",
+        "structure_hospital_ward_bed",
         "structure_wooden_chair",
       ].includes(interact_with))
   );
