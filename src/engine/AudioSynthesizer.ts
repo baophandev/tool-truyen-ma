@@ -303,6 +303,18 @@ class HorrorAudioEngine {
     this.currentAmbienceKey = "";
   }
 
+  public async preloadScene(scene: DirectorSceneScript | undefined) {
+    if (!scene) return;
+    this.initContext();
+    const { ambience } = resolveSceneAmbience(scene);
+    const ids = new Set<string>();
+    if (ambience !== "none") ids.add(ambience);
+    for (const cue of scene.audio?.sfx || []) {
+      ids.add(cue.id);
+    }
+    await Promise.all(Array.from(ids).map((id) => this.getRealtimeBuffer(id)));
+  }
+
   public stopAllSfx() {
     for (const src of this.activeSfxSources) {
       try {
@@ -315,10 +327,22 @@ class HorrorAudioEngine {
     this.activeSfxSources.clear();
   }
 
-  public async playSfx(id: SoundEffectId, volume = 1.0, durationSec?: number) {
+  public async playSfx(
+    id: SoundEffectId,
+    volume = 1.0,
+    durationSec?: number,
+    offsetSec = 0
+  ) {
     if (this.isMuted) return;
     this.initContext();
     if (!this.ctx || !this.masterGain) return;
+    if (this.ctx.state === "suspended") {
+      try {
+        await this.ctx.resume();
+      } catch {
+        // Ignore autoplay restriction
+      }
+    }
 
     const buf = await this.getRealtimeBuffer(id);
     if (!buf || this.isMuted || !this.ctx || !this.masterGain) return;
@@ -345,18 +369,21 @@ class HorrorAudioEngine {
       }
     };
 
+    const safeOffset =
+      buf.duration > 0 ? Math.max(0, offsetSec) % buf.duration : 0;
+
     if (typeof durationSec === "number" && durationSec > 0) {
-      if (durationSec > buf.duration) {
+      if (safeOffset + durationSec > buf.duration) {
         src.loop = true;
       }
       const endTime = now + durationSec;
       const fadeOut = Math.min(0.08, durationSec * 0.2);
       g.gain.setValueAtTime(cueGain, Math.max(now, endTime - fadeOut));
       g.gain.linearRampToValueAtTime(0.0001, endTime);
-      src.start(now);
+      src.start(now, safeOffset);
       src.stop(endTime + 0.01);
     } else {
-      src.start(now);
+      src.start(now, safeOffset);
     }
   }
 

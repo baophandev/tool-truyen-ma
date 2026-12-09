@@ -51,18 +51,25 @@ export const PlayerView: React.FC<PlayerViewProps> = ({
   const activeScene = scenes[currentSceneIndex] || scenes[0];
   const sceneDuration = activeScene?.duration_sec || 6;
 
-  // Reset timeline & SFX triggers when switching scenes
+  // Reset timeline & SFX triggers when switching scenes + preload scene audio buffers
   useEffect(() => {
     setCurrentTime(0);
     triggeredSfxRef.current.clear();
     prevTimeRef.current = 0;
   }, [currentSceneIndex]);
 
+  useEffect(() => {
+    if (activeScene) {
+      void soundEngine.preloadScene(activeScene);
+    }
+  }, [activeScene]);
+
   // Sync Scene Ambience & Scheduled One-Shot SFX during playback
   useEffect(() => {
     if (!activeScene || isMuted || !isPlaying) {
       soundEngine.stopSceneAmbience();
       soundEngine.stopAllSfx();
+      triggeredSfxRef.current.clear();
       return;
     }
     const { ambience, volume } = resolveSceneAmbience(activeScene);
@@ -81,13 +88,16 @@ export const PlayerView: React.FC<PlayerViewProps> = ({
     if (!cues || cues.length === 0) return;
 
     cues.forEach((cue, idx) => {
-      if (
-        !triggeredSfxRef.current.has(idx) &&
-        currentTime >= cue.atTimeSec &&
-        currentTime - cue.atTimeSec < 0.45
-      ) {
+      if (triggeredSfxRef.current.has(idx)) return;
+
+      const hasDuration = typeof cue.durationSec === "number" && cue.durationSec > 0;
+      const windowEnd = hasDuration ? cue.atTimeSec + cue.durationSec! - 0.05 : cue.atTimeSec + 0.45;
+
+      if (currentTime >= cue.atTimeSec && currentTime < windowEnd) {
         triggeredSfxRef.current.add(idx);
-        soundEngine.playSfx(cue.id, cue.volume ?? 1.0, cue.durationSec);
+        const elapsed = Math.max(0, currentTime - cue.atTimeSec);
+        const remainingDur = hasDuration ? Math.max(0.05, cue.durationSec! - elapsed) : undefined;
+        void soundEngine.playSfx(cue.id, cue.volume ?? 1.0, remainingDur, elapsed);
       }
     });
   }, [currentTime, activeScene, isMuted, isPlaying]);
