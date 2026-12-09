@@ -175,6 +175,8 @@ const VALID_STRUCTURES: StructureId[] = [
   "structure_wooden_altar",
   "structure_wooden_wardrobe",
   "structure_hospital_ward_bed",
+  "structure_grocery_shelves",
+  "structure_alley_shophouse_facade",
 ];
 const VALID_BASES: CharacterBaseId[] = [
   "male_adult",
@@ -202,6 +204,11 @@ const VALID_COSTUMES: CostumeId[] = [
   "outfit_traditional_ba_ba",
   "outfit_funeral_white",
   "outfit_apron_casual",
+  "outfit_street_vendor_ao_ba_ba",
+  "outfit_motorbike_jacket",
+  "outfit_loan_shark_polo",
+  "outfit_neighborhood_leader_shirt",
+  "outfit_neighbor_floral_blouse",
 ];
 const VALID_FACES: CharacterFaceId[] = [
   "face_calm",
@@ -219,6 +226,14 @@ const VALID_FACES: CharacterFaceId[] = [
   "face_sewn_mouth",
   "face_haggard_gaunt",
   "face_headless",
+  "face_weathered_vendor",
+  "face_sly_middle_aged",
+  "face_stern_scarred",
+  "face_kind_elder_man",
+  "face_serene_monk",
+  "face_gossip_neighbor",
+  "face_young_woman_braids",
+  "face_kind_young_mother",
 ];
 export const VALID_FACIAL_ACTIONS: FacialActionId[] = [
   "none",
@@ -355,6 +370,7 @@ const VALID_DETAILS: DetailId[] = [
   "detail_ceiling_fan",
   "detail_sweet_soup_pot",
   "detail_motorbike_parked",
+  "detail_small_stone_plaque",
 ];
 const VALID_FACINGS: FacingDirection[] = ["left", "right"];
 const VALID_SLOTS: SlotId[] = [
@@ -1182,22 +1198,31 @@ export function validateDirectorScript(script: any): { valid: boolean; errors: s
       : "none";
     const ambience_volume =
       typeof rawAudio.ambience_volume === "number" && !isNaN(rawAudio.ambience_volume)
-        ? Math.max(0.05, Math.min(1.0, rawAudio.ambience_volume))
+        ? Math.max(0.0, Math.min(1.0, Math.round(rawAudio.ambience_volume * 100) / 100))
         : 0.6;
     const rawSfx = Array.isArray(rawAudio.sfx) ? rawAudio.sfx : [];
     const sfx: AudioSfxCue[] = rawSfx
       .filter((c: any) => c && typeof c === "object" && VALID_SOUND_EFFECTS.includes(c.id))
-      .map((c: any) => ({
-        id: c.id as SoundEffectId,
-        atTimeSec:
+      .map((c: any) => {
+        const atTimeSec =
           typeof c.atTimeSec === "number" && !isNaN(c.atTimeSec)
             ? Math.max(0, Math.min(duration_sec - 0.1, Math.round(c.atTimeSec * 100) / 100))
-            : 0,
-        volume:
-          typeof c.volume === "number" && !isNaN(c.volume)
-            ? Math.max(0.1, Math.min(1.5, c.volume))
-            : 1.0,
-      }))
+            : 0;
+        const maxRemaining = Math.max(0.05, duration_sec - atTimeSec);
+        const durationSec =
+          typeof c.durationSec === "number" && !isNaN(c.durationSec) && c.durationSec > 0
+            ? Math.max(0.05, Math.min(maxRemaining, Math.round(c.durationSec * 100) / 100))
+            : undefined;
+        return {
+          id: c.id as SoundEffectId,
+          atTimeSec,
+          ...(durationSec !== undefined ? { durationSec } : {}),
+          volume:
+            typeof c.volume === "number" && !isNaN(c.volume)
+              ? Math.max(0.05, Math.min(1.5, Math.round(c.volume * 100) / 100))
+              : 1.0,
+        };
+      })
       .sort((a: AudioSfxCue, b: AudioSfxCue) => a.atTimeSec - b.atTimeSec);
 
     if (ambience !== "none" || sfx.length > 0) {

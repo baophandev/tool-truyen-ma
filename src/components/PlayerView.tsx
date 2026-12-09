@@ -62,6 +62,7 @@ export const PlayerView: React.FC<PlayerViewProps> = ({
   useEffect(() => {
     if (!activeScene || isMuted || !isPlaying) {
       soundEngine.stopSceneAmbience();
+      soundEngine.stopAllSfx();
       return;
     }
     const { ambience, volume } = resolveSceneAmbience(activeScene);
@@ -71,6 +72,7 @@ export const PlayerView: React.FC<PlayerViewProps> = ({
   useEffect(() => {
     if (currentTime < prevTimeRef.current - 0.15) {
       triggeredSfxRef.current.clear();
+      soundEngine.stopAllSfx();
     }
     prevTimeRef.current = currentTime;
 
@@ -85,7 +87,7 @@ export const PlayerView: React.FC<PlayerViewProps> = ({
         currentTime - cue.atTimeSec < 0.45
       ) {
         triggeredSfxRef.current.add(idx);
-        soundEngine.playSfx(cue.id, cue.volume ?? 1.0);
+        soundEngine.playSfx(cue.id, cue.volume ?? 1.0, cue.durationSec);
       }
     });
   }, [currentTime, activeScene, isMuted, isPlaying]);
@@ -93,6 +95,7 @@ export const PlayerView: React.FC<PlayerViewProps> = ({
   useEffect(() => {
     return () => {
       soundEngine.stopSceneAmbience();
+      soundEngine.stopAllSfx();
     };
   }, []);
 

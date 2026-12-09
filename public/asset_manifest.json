@@ -845,6 +845,38 @@
         "width": 252,
         "height": 130,
         "anchor": "bottom-center"
+      },
+      {
+        "id": "structure_grocery_shelves",
+        "name": "Kệ hàng tiệm tạp hóa truyền thống",
+        "semantic_role": "Hệ kệ gỗ và khung sắt nhiều tầng đặt sát tường phía trong tiệm tạp hóa, xếp các chai lọ, hũ bánh kẹo và gói hàng hóa dạng bóng đen 2D silhouette",
+        "allowed_slots": [
+          "far_left",
+          "mid_left",
+          "center",
+          "mid_right",
+          "far_right"
+        ],
+        "layer": "midground",
+        "width": 232,
+        "height": 224,
+        "anchor": "bottom-center"
+      },
+      {
+        "id": "structure_alley_shophouse_facade",
+        "name": "Mặt tiền nhà hẻm đô thị Sài Gòn cũ",
+        "semantic_role": "Mặt tiền căn nhà phố trong con hẻm nhỏ Sài Gòn với tường vôi cũ, ban công sắt, dây điện giăng ngang phía trên và khung cửa sổ gỗ",
+        "allowed_slots": [
+          "far_left",
+          "mid_left",
+          "center",
+          "mid_right",
+          "far_right"
+        ],
+        "layer": "midground",
+        "width": 304,
+        "height": 330,
+        "anchor": "bottom-center"
       }
     ]
   },
@@ -1055,6 +1087,31 @@
         "id": "outfit_apron_casual",
         "name": "Trang phục thường ngày đeo tạp dề bán hàng",
         "desc": "Áo bà ba hoặc áo sơ mi đơn giản phối quần dài tối màu, phía trước thắt chiếc tạp dề vải có túi đựng tiền lẻ đặc trưng của chủ tiệm tạp hóa Sài Gòn xưa"
+      },
+      {
+        "id": "outfit_street_vendor_ao_ba_ba",
+        "name": "Trang phục cô bán vé số dạo",
+        "desc": "Áo bà ba sẫm màu sờn vai phối quần lụa đen và túi vải đeo ngang hông đặc trưng người bán vé số dạo Sài Gòn"
+      },
+      {
+        "id": "outfit_motorbike_jacket",
+        "name": "Áo khoác tài xế xe ôm cũ",
+        "desc": "Áo khoác gió cổ bẻ sờn màu mặc ngoài áo sơ mi cũ, phối quần tây tối màu của người chạy xe ôm kiêm cò đất"
+      },
+      {
+        "id": "outfit_loan_shark_polo",
+        "name": "Trang phục tay cho vay nóng",
+        "desc": "Áo thun có cổ phanh cúc ngực lộ sợi dây chuyền bản to, phối quần tây tối màu"
+      },
+      {
+        "id": "outfit_neighborhood_leader_shirt",
+        "name": "Áo sơ mi cán bộ tổ dân phố",
+        "desc": "Áo sơ mi ngắn tay cài cúc ngay ngắn có túi ngực cài bút, phối quần tây sẫm màu"
+      },
+      {
+        "id": "outfit_neighbor_floral_blouse",
+        "name": "Áo kiểu hoa nhí phụ nữ xóm lao động",
+        "desc": "Áo kiểu cổ tròn tay lỡ họa tiết hoa nhí tối màu mặc nhà cùng quần lụa đen"
       }
     ],
     "faces": [
@@ -1132,6 +1189,46 @@
         "id": "face_headless",
         "name": "Không đầu / Cổ đứt lìa (Headless Severed Neck)",
         "semantic": "Vắng mặt hoàn toàn phần đầu, cuống cổ chém đứt nham nhở lộ đốt sống cổ trắng xám, máu tươi và máu đông rỉ giọt xuống vạt áo kèm làn khói oán khí bốc lên nghi ngút"
+      },
+      {
+        "id": "face_weathered_vendor",
+        "name": "Khuôn mặt cô bán vé số rám nắng",
+        "semantic": "Khuôn mặt phụ nữ lao động trung niên gầy gò, ánh mắt mở nhẹ ngạc nhiên và dè chừng"
+      },
+      {
+        "id": "face_sly_middle_aged",
+        "name": "Khuôn mặt đàn ông trung niên ranh mãnh",
+        "semantic": "Khuôn mặt đàn ông trung niên góc cạnh, có ria mép mỏng, lông mày nhướng ranh mãnh và ánh mắt láo liên"
+      },
+      {
+        "id": "face_stern_scarred",
+        "name": "Khuôn mặt bặm trợn có sẹo",
+        "semantic": "Khuôn mặt đàn ông vạm vỡ lạnh lùng, vết sẹo nhỏ bên gò má, chân mày rậm và ánh nhìn gây áp lực"
+      },
+      {
+        "id": "face_kind_elder_man",
+        "name": "Khuôn mặt cụ ông tổ trưởng hiền hậu",
+        "semantic": "Khuôn mặt người đàn ông lớn tuổi tóc bạc chải gọn, nếp nhăn hiền từ ở trán và đuôi mắt"
+      },
+      {
+        "id": "face_serene_monk",
+        "name": "Khuôn mặt thầy trụ trì từ bi",
+        "semantic": "Khuôn mặt nhà sư đầu trọc, nét mặt điềm tĩnh, ánh mắt hiền hòa từ bi"
+      },
+      {
+        "id": "face_gossip_neighbor",
+        "name": "Khuôn mặt người hàng xóm thương cảm",
+        "semantic": "Khuôn mặt phụ nữ trung niên búi tóc thấp sau gáy, lông mày hơi nhíu vẻ thương cảm"
+      },
+      {
+        "id": "face_young_woman_braids",
+        "name": "Khuôn mặt cô gái trẻ tóc bện đuôi sam (1983)",
+        "semantic": "Khuôn mặt cô gái 19 tuổi năm 1983 với hai bím tóc đuôi sam dài rủ hai bên vai, ánh mắt hiền lành phảng phất nỗi buồn"
+      },
+      {
+        "id": "face_kind_young_mother",
+        "name": "Khuôn mặt người phụ nữ trẻ hiền hậu (1983)",
+        "semantic": "Khuôn mặt người phụ nữ khoảng 30 tuổi năm 1983, tóc búi gọn sau gáy, nụ cười dịu dàng nhân hậu"
       }
     ],
     "facial_actions": [
@@ -1951,6 +2048,13 @@
       "semantic_role": "Bóng đen 2D silhouette chiếc xe máy số phổ thông dựng chân chống bên lề con hẻm đô thị, đại diện cho phương tiện chạy xe ôm.",
       "allowed_slots": ["far_left", "mid_left", "center", "mid_right", "far_right"],
       "anchor": "bottom-center"
+    },
+    {
+      "id": "detail_small_stone_plaque",
+      "name": "Bia đá nhỏ khắc tên & ảnh ép nhựa",
+      "semantic_role": "Tấm bia đá hoa cương nhỏ màu xám đen gắn cạnh hộc gửi tro cốt số 42, khắc chữ trắng 'Nguyễn Thị Thơm, tức Tám Thơm, sinh năm 1964' kèm tấm ảnh đen trắng ép nhựa bóng dán góc bia.",
+      "allowed_slots": ["far_left", "mid_left", "center", "mid_right", "far_right"],
+      "anchor": "bottom-center"
     }
   ],
   "actor_motion_schema": {
@@ -2124,6 +2228,13 @@
       "sfx_scream_terror",
       "sfx_wooden_knock",
       "sfx_phone_buzz"
-    ]
+    ],
+    "sfx_cue_schema": {
+      "id": "SoundEffectId",
+      "atTimeSec": "number (giây bắt đầu)",
+      "durationSec": "number (tùy chọn - khóa chặt thời lượng SFX bằng loop/cut + fade-out)",
+      "volume": "number (0.05..1.5)"
+    },
+    "ambience_volume_range": "0.0..1.0"
   }
 }

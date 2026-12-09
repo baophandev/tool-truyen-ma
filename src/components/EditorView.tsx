@@ -1302,6 +1302,11 @@ export const EditorView: React.FC<EditorViewProps> = ({
                         <option value="outfit_traditional_ba_ba">Áo bà ba trắng truyền thống & quần lụa đen (outfit_traditional_ba_ba)</option>
                         <option value="outfit_funeral_white">Áo tang trắng xô gai & dải khăn tang (outfit_funeral_white)</option>
                         <option value="outfit_apron_casual">Áo thường ngày đeo tạp dề bán hàng (outfit_apron_casual)</option>
+                        <option value="outfit_street_vendor_ao_ba_ba">Trang phục cô bán vé số dạo (outfit_street_vendor_ao_ba_ba)</option>
+                        <option value="outfit_motorbike_jacket">Áo khoác tài xế xe ôm cũ (outfit_motorbike_jacket)</option>
+                        <option value="outfit_loan_shark_polo">Trang phục tay cho vay nóng (outfit_loan_shark_polo)</option>
+                        <option value="outfit_neighborhood_leader_shirt">Áo sơ mi cán bộ tổ dân phố (outfit_neighborhood_leader_shirt)</option>
+                        <option value="outfit_neighbor_floral_blouse">Áo kiểu hoa nhí phụ nữ xóm lao động (outfit_neighbor_floral_blouse)</option>
                       </select>
                     </div>
 
@@ -1334,6 +1339,14 @@ export const EditorView: React.FC<EditorViewProps> = ({
                         <option value="face_glowing_hollow">Hốc mắt miệng rực lửa ma trơi (face_glowing_hollow)</option>
                         <option value="face_talisman_covered">Dán bùa vàng chu sa che trán (face_talisman_covered)</option>
                         <option value="face_headless">Không đầu / Cổ đứt lìa (face_headless - Cuống cổ đứt lìa lộ xương, máu rỉ)</option>
+                        <option value="face_weathered_vendor">Khuôn mặt cô bán vé số rám nắng (face_weathered_vendor)</option>
+                        <option value="face_sly_middle_aged">Khuôn mặt đàn ông trung niên ranh mãnh (face_sly_middle_aged)</option>
+                        <option value="face_stern_scarred">Khuôn mặt bặm trợn có sẹo (face_stern_scarred)</option>
+                        <option value="face_kind_elder_man">Khuôn mặt cụ ông tổ trưởng hiền hậu (face_kind_elder_man)</option>
+                        <option value="face_serene_monk">Khuôn mặt thầy trụ trì từ bi (face_serene_monk)</option>
+                        <option value="face_gossip_neighbor">Khuôn mặt người hàng xóm thương cảm (face_gossip_neighbor)</option>
+                        <option value="face_young_woman_braids">Khuôn mặt cô gái trẻ tóc bện đuôi sam 1983 (face_young_woman_braids)</option>
+                        <option value="face_kind_young_mother">Khuôn mặt người phụ nữ trẻ hiền hậu 1983 (face_kind_young_mother)</option>
                       </select>
                     </div>
 
@@ -2461,6 +2474,8 @@ export const EditorView: React.FC<EditorViewProps> = ({
                         <option value="structure_wooden_altar">Bàn thờ gỗ nhỏ (structure_wooden_altar)</option>
                         <option value="structure_wooden_wardrobe">Tủ gỗ hai cánh cũ (structure_wooden_wardrobe)</option>
                         <option value="structure_hospital_ward_bed">Giường bệnh viện thông thường (structure_hospital_ward_bed)</option>
+                        <option value="structure_grocery_shelves">Kệ hàng tiệm tạp hóa truyền thống (structure_grocery_shelves)</option>
+                        <option value="structure_alley_shophouse_facade">Mặt tiền nhà hẻm đô thị Sài Gòn cũ (structure_alley_shophouse_facade)</option>
                       </select>
                     </div>
 

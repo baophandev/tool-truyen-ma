@@ -130,7 +130,7 @@ export async function renderFilmAudioBuffer(
     const { ambience, volume } = resolveSceneAmbience(seg.scene);
     const ambBuf = ambience !== "none" ? decodedMap.get(ambience) : undefined;
 
-    if (ambBuf) {
+    if (ambBuf && volume > 0) {
       const src = offlineCtx.createBufferSource();
       src.buffer = ambBuf;
       src.loop = true;
@@ -152,15 +152,37 @@ export async function renderFilmAudioBuffer(
       const sfxBuf = decodedMap.get(cue.id);
       if (!sfxBuf) continue;
       const cueTime = cursorSec + Math.max(0, Math.min(dur - 0.05, cue.atTimeSec));
+      const cueGain = Math.max(0.02, Math.min(1.5, cue.volume ?? 1.0));
       const src = offlineCtx.createBufferSource();
       src.buffer = sfxBuf;
 
       const g = offlineCtx.createGain();
-      g.gain.setValueAtTime(Math.max(0.05, Math.min(1.5, cue.volume ?? 1.0)), cueTime);
+      g.gain.setValueAtTime(cueGain, cueTime);
 
-      src.connect(g);
-      g.connect(masterGain);
-      src.start(cueTime);
+      const maxSceneEnd = cursorSec + dur;
+      const hasLockedDur = typeof cue.durationSec === "number" && cue.durationSec > 0;
+      const lockedDur = hasLockedDur
+        ? Math.max(0.05, Math.min(maxSceneEnd - cueTime, cue.durationSec!))
+        : undefined;
+
+      if (lockedDur !== undefined) {
+        if (lockedDur > sfxBuf.duration) {
+          src.loop = true;
+        }
+        const endTime = cueTime + lockedDur;
+        const fadeOut = Math.min(0.08, lockedDur * 0.2);
+        g.gain.setValueAtTime(cueGain, Math.max(cueTime, endTime - fadeOut));
+        g.gain.linearRampToValueAtTime(0.0001, endTime);
+        src.connect(g);
+        g.connect(masterGain);
+        src.start(cueTime);
+        src.stop(endTime + 0.01);
+      } else {
+        src.connect(g);
+        g.connect(masterGain);
+        src.start(cueTime);
+        src.stop(Math.min(maxSceneEnd + 0.05, cueTime + sfxBuf.duration + 0.05));
+      }
     }
 
     cursorSec += dur;
@@ -176,6 +198,7 @@ class HorrorAudioEngine {
   private decodedCache = new Map<string, AudioBuffer | null>();
   private activeAmbienceSource: AudioBufferSourceNode | null = null;
   private activeAmbienceGain: GainNode | null = null;
+  private activeSfxSources = new Set<AudioBufferSourceNode>();
   private currentAmbienceKey: string = "";
   private ambienceRequestSeq = 0;
 
@@ -213,6 +236,7 @@ class HorrorAudioEngine {
     if (this.isMuted) {
       this.masterGain.gain.setTargetAtTime(0, this.ctx.currentTime, 0.12);
       this.stopSceneAmbience();
+      this.stopAllSfx();
     } else {
       this.masterGain.gain.setTargetAtTime(0.85, this.ctx.currentTime, 0.2);
     }
@@ -223,7 +247,7 @@ class HorrorAudioEngine {
   }
 
   public async setSceneAmbience(ambience: AmbientSoundId, volume = 0.5) {
-    if (this.isMuted || ambience === "none") {
+    if (this.isMuted || ambience === "none" || volume <= 0) {
       this.stopSceneAmbience();
       return;
     }
@@ -279,7 +303,19 @@ class HorrorAudioEngine {
     this.currentAmbienceKey = "";
   }
 
-  public async playSfx(id: SoundEffectId, volume = 1.0) {
+  public stopAllSfx() {
+    for (const src of this.activeSfxSources) {
+      try {
+        src.stop();
+        src.disconnect();
+      } catch {
+        // Ignore already stopped
+      }
+    }
+    this.activeSfxSources.clear();
+  }
+
+  public async playSfx(id: SoundEffectId, volume = 1.0, durationSec?: number) {
     if (this.isMuted) return;
     this.initContext();
     if (!this.ctx || !this.masterGain) return;
@@ -287,15 +323,41 @@ class HorrorAudioEngine {
     const buf = await this.getRealtimeBuffer(id);
     if (!buf || this.isMuted || !this.ctx || !this.masterGain) return;
 
+    const now = this.ctx.currentTime;
+    const cueGain = Math.max(0.02, Math.min(1.5, volume));
     const src = this.ctx.createBufferSource();
     src.buffer = buf;
 
     const g = this.ctx.createGain();
-    g.gain.setValueAtTime(Math.max(0.05, Math.min(1.5, volume)), this.ctx.currentTime);
+    g.gain.setValueAtTime(cueGain, now);
 
     src.connect(g);
     g.connect(this.masterGain);
-    src.start(this.ctx.currentTime);
+
+    this.activeSfxSources.add(src);
+    src.onended = () => {
+      this.activeSfxSources.delete(src);
+      try {
+        src.disconnect();
+        g.disconnect();
+      } catch {
+        // Ignore
+      }
+    };
+
+    if (typeof durationSec === "number" && durationSec > 0) {
+      if (durationSec > buf.duration) {
+        src.loop = true;
+      }
+      const endTime = now + durationSec;
+      const fadeOut = Math.min(0.08, durationSec * 0.2);
+      g.gain.setValueAtTime(cueGain, Math.max(now, endTime - fadeOut));
+      g.gain.linearRampToValueAtTime(0.0001, endTime);
+      src.start(now);
+      src.stop(endTime + 0.01);
+    } else {
+      src.start(now);
+    }
   }
 
   public triggerSnapClick() {

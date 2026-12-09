@@ -51,6 +51,7 @@ export const DetailRenderer: React.FC<DetailRendererProps> = ({
       {id === "detail_ceiling_fan" && <CeilingFan />}
       {id === "detail_sweet_soup_pot" && <SweetSoupPot />}
       {id === "detail_motorbike_parked" && <MotorbikeParked />}
+      {id === "detail_small_stone_plaque" && <SmallStonePlaque />}
 
       {showAnchor && (
         <g className="detail-debug-anchor" pointerEvents="none">
@@ -2167,6 +2168,37 @@ const MotorbikeParked: React.FC = () => {
       {/* Rearview mirror */}
       <line x1="42" y1="-95" x2="36" y2="-112" stroke="#334155" strokeWidth="1.8" />
       <ellipse cx="34" cy="-114" rx="5" ry="3" fill="#1E293B" stroke="#64748B" strokeWidth="1" />
+    </g>
+  );
+};
+
+/**
+ * 37. SMALL STONE PLAQUE (Bia đá nhỏ khắc tên & ảnh ép nhựa gắn cạnh hộc tro cốt)
+ */
+const SmallStonePlaque: React.FC = () => {
+  return (
+    <g className="detail-small-stone-plaque">
+      <ellipse cx="0" cy="1" rx="34" ry="3" fill="#040406" opacity="0.75" />
+      {/* Dark granite stone plaque */}
+      <rect x="-32" y="-54" width="64" height="54" rx="2" fill="#181B22" stroke="#475569" strokeWidth="1.6" />
+      <rect x="-28" y="-50" width="56" height="46" fill="#0F1218" stroke="#334155" strokeWidth="0.8" />
+      {/* Laminated B&W portrait photo at top-right corner */}
+      <rect x="8" y="-46" width="16" height="20" fill="#1E293B" stroke="#94A3B8" strokeWidth="0.8" />
+      <circle cx="16" cy="-39" r="3.2" fill="#CBD5E1" opacity="0.75" />
+      <path d="M 10 -28 C 10 -33, 22 -33, 22 -28 Z" fill="#CBD5E1" opacity="0.7" />
+      {/* Engraved white text */}
+      <text x="-24" y="-38" fill="#E2E8F0" fontSize="4.6" fontFamily="serif" fontWeight="bold">
+        Nguyễn Thị Thơm
+      </text>
+      <text x="-24" y="-30" fill="#CBD5E1" fontSize="4.1" fontFamily="serif">
+        tức Tám Thơm
+      </text>
+      <text x="-24" y="-22" fill="#94A3B8" fontSize="3.8" fontFamily="monospace">
+        Sinh năm 1964
+      </text>
+      <text x="-24" y="-12" fill="#FACC15" fontSize="4.5" fontFamily="monospace" fontWeight="bold">
+        HỘC SỐ 42
+      </text>
     </g>
   );
 };

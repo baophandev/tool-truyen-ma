@@ -136,6 +136,8 @@ Mỗi công trình có kích thước và vai trò thị giác riêng, **chỉ �
 | `structure_wooden_altar` | Bàn thờ gỗ nhỏ | Bàn thờ gỗ đơn sơ áp tường đặt bát hương, chân đèn và tấm di ảnh cũ, neo mặt đất `Y=800px` | `["far_left", "mid_left", "center", "mid_right", "far_right"]` |
 | `structure_wooden_wardrobe` | Tủ gỗ hai cánh cũ | Tủ quần áo bằng gỗ tối màu hai cánh khép kín đặt sát góc tường nhà cũ, neo mặt đất `Y=800px` | `["far_left", "mid_left", "center", "mid_right", "far_right"]` |
 | `structure_hospital_ward_bed` | Giường bệnh viện thông thường | Giường y tế khung kim loại trắng/xám sạch sẽ trong phòng bệnh nội trú, có nệm trắng, gối đầu, lan can chắn hai bên và bảng bệnh án treo cuối giường, neo mặt đất `Y=800px` | `["far_left", "mid_left", "center", "mid_right", "far_right"]` |
+| `structure_grocery_shelves` | Kệ hàng tiệm tạp hóa truyền thống | Hệ kệ gỗ và khung sắt nhiều tầng đặt sát tường phía trong tiệm tạp hóa, xếp các chai lọ, hũ bánh kẹo và gói hàng hóa dạng bóng đen 2D silhouette, neo mặt đất `Y=800px` | `["far_left", "mid_left", "center", "mid_right", "far_right"]` |
+| `structure_alley_shophouse_facade` | Mặt tiền nhà hẻm đô thị Sài Gòn cũ | Mặt tiền căn nhà phố trong con hẻm nhỏ Sài Gòn với tường vôi cũ, ban công sắt, dây điện giăng ngang phía trên và khung cửa sổ gỗ, neo mặt đất `Y=800px` | `["far_left", "mid_left", "center", "mid_right", "far_right"]` |
 
 ---
 
@@ -181,6 +183,7 @@ Mỗi công trình có kích thước và vai trò thị giác riêng, **chỉ �
 | `detail_ceiling_fan` | Quạt trần cũ | Quạt trần ba cánh kim loại treo trục dài trên trần nhà quay chậm chạp | `["air_left", "air_center", "air_right"]` (Air only) |
 | `detail_sweet_soup_pot` | Nồi chè đậu đen & gáo múc trên sạp đầu hẻm | Nồi nhôm lớn đựng chè đậu đen đặt trên bếp than nhỏ kèm vá múc và chồng chén sứ bên sạp bán hàng đầu hẻm, tỏa làn khói ấm mỏng, neo mặt đất `Y=800px` | Cả 5 Ground Slots |
 | `detail_motorbike_parked` | Chiếc xe máy cũ đậu đầu hẻm | Bóng đen 2D silhouette chiếc xe máy số phổ thông dựng chân chống bên lề con hẻm đô thị, đại diện cho phương tiện chạy xe ôm, neo mặt đất `Y=800px` | Cả 5 Ground Slots |
+| `detail_small_stone_plaque` | Bia đá nhỏ khắc tên & ảnh ép nhựa | Tấm bia đá hoa cương nhỏ màu xám đen gắn cạnh hộc gửi tro cốt số 42 (hỗ trợ `offsetY` âm), khắc chữ trắng 'Nguyễn Thị Thơm, tức Tám Thơm, sinh năm 1964' kèm tấm ảnh đen trắng ép nhựa bóng dán góc bia | Cả 5 Ground Slots |
 
 #### Cấu trúc JSON mẫu cho cụm bối cảnh miền Tây đêm & rạng sáng:
 ```json
@@ -239,6 +242,11 @@ Mỗi nhân vật được định nghĩa trong mảng `actors` gồm 8 thành p
 - `"outfit_traditional_ba_ba"`: Áo bà ba trắng truyền thống Nam Bộ cổ tròn không bâu, hàng nút dọc giữa ngực, hai túi vuông nhỏ, vạt xẻ tà hông phối quần lụa đen ống rộng. Rất phù hợp cho tạo hình bóng người phụ nữ mặc áo bà ba trắng, tóc xõa dài đứng nhìn theo xe đò ở mé kênh.
 - `"outfit_funeral_white"`: Trang phục tang lễ trắng xô gai truyền thống & dải khăn tang trắng quấn ngang trán có hai vạt rủ sau gáy, quần lụa đen. Dành riêng cho các cảnh đám tang thôn quê, chịu tang gia đình hoặc nhân vật thức dậy đối diện cái chết (Cảnh 7).
 - `"outfit_apron_casual"`: Áo bà ba hoặc áo sơ mi đơn giản phối quần dài tối màu, phía trước thắt chiếc tạp dề vải có túi đựng tiền lẻ đặc trưng của chủ tiệm tạp hóa Sài Gòn xưa.
+- `"outfit_street_vendor_ao_ba_ba"`: Áo bà ba sẫm màu sờn vai phối quần lụa đen và túi vải đeo ngang hông đặc trưng người bán vé số dạo Sài Gòn.
+- `"outfit_motorbike_jacket"`: Áo khoác gió cổ bẻ sờn màu mặc ngoài áo sơ mi cũ, phối quần tây tối màu của người chạy xe ôm kiêm cò đất.
+- `"outfit_loan_shark_polo"`: Áo thun có cổ phanh cúc ngực lộ sợi dây chuyền bản to, phối quần tây tối màu của tay cho vay nóng.
+- `"outfit_neighborhood_leader_shirt"`: Áo sơ mi ngắn tay cài cúc ngay ngắn có túi ngực cài bút, phối quần tây sẫm màu kiểu cán bộ tổ dân phố.
+- `"outfit_neighbor_floral_blouse"`: Áo kiểu cổ tròn tay lỡ họa tiết hoa nhí tối màu mặc nhà cùng quần lụa đen đặc trưng phụ nữ xóm hẻm Nam Bộ.
 
 ### 5.3. 15 Biểu Cảm Khuôn Mặt & Đặc Điểm Phần Đầu (Faces - Gắn tại Head Socket)
 - `"face_calm"`: Mặt bình thường, mắt đen nhỏ vô hồn, lạnh lẽo.
@@ -256,6 +264,14 @@ Mỗi nhân vật được định nghĩa trong mảng `actors` gồm 8 thành p
 - `"face_glowing_hollow"`: Hốc mắt và miệng rỗng tuếch rực cháy lửa xanh lân tinh ma trơi.
 - `"face_talisman_covered"`: Lá bùa vàng chu sa che kín từ trán xuống miệng, bay phấp phới.
 - `"face_headless"`: Không đầu / Cổ đứt lìa (Headless Severed Neck). BẮT BUỘC dùng cho cốt truyện nhân vật không đầu (người đàn ông không đầu, tử sĩ cụt đầu, oan hồn mất đầu). Engine sẽ loại bỏ hoàn toàn đầu, tóc, mũ và nón, thay bằng cuống cổ chém đứt nham nhở, lộ đốt sống cổ trắng xám, máu tươi và máu đông rỉ rách nhỏ giọt xuống vạt áo kèm làn khói oán khí bốc lên nghi ngút.
+- `"face_weathered_vendor"`: Khuôn mặt cô bán vé số rám nắng gầy gò, ánh mắt mở nhẹ ngạc nhiên và dè chừng.
+- `"face_sly_middle_aged"`: Khuôn mặt đàn ông trung niên ranh mãnh, ria mép mỏng, lông mày nhướng và ánh mắt láo liên.
+- `"face_stern_scarred"`: Khuôn mặt bặm trợn lạnh lùng, có vết sẹo nhỏ bên gò má, chân mày rậm gây áp lực.
+- `"face_kind_elder_man"`: Khuôn mặt cụ ông tổ trưởng hiền hậu tóc bạc chải gọn, nếp nhăn hiền từ ở trán và đuôi mắt.
+- `"face_serene_monk"`: Khuôn mặt thầy trụ trì từ bi đầu trọc, nét mặt điềm tĩnh, ánh mắt hiền hòa.
+- `"face_gossip_neighbor"`: Khuôn mặt người hàng xóm thương cảm búi tóc thấp sau gáy, lông mày hơi nhíu quan tâm chuyện xóm giềng.
+- `"face_young_woman_braids"`: Khuôn mặt cô gái trẻ 19 tuổi năm 1983 tóc bện đuôi sam dài rủ hai bên vai, ánh mắt hiền lành phảng phất nỗi buồn.
+- `"face_kind_young_mother"`: Khuôn mặt người phụ nữ trẻ hiền hậu năm 1983, tóc búi gọn sau gáy, nụ cười dịu dàng nhân hậu.
 
 ### 5.4. Cử Động Gương Mặt & Vi Chuyển Động (Facial Actions / Micro-Animations)
 
@@ -445,8 +461,8 @@ export interface DirectorSceneScript {
   actors: Array<{
     id: string;
     base: "male_adult" | "female_adult" | "elder_hunched" | "brute_hulking" | "skeletal_emaciated" | "ghost_wraith" | "creepy_child" | "jiangshi_corpse" | "demon_shadow";
-    costume?: "outfit_tattered_tunic" | "outfit_flowing_ao_dai" | "outfit_shrouded_cloak" | "outfit_mandarin_court" | "outfit_monk_cassock" | "outfit_shredded_burial" | "outfit_ancient_armor" | "outfit_child_pajamas" | "outfit_doctor_coat" | "outfit_patient_gown" | "outfit_modern_casual" | "outfit_traditional_ba_ba" | "outfit_funeral_white" | "outfit_apron_casual";
-    face: "face_calm" | "face_scared" | "face_screaming_gasp" | "face_creepy_smile" | "face_bleeding_eyes" | "face_old_wrinkled" | "face_rage_furious" | "face_pale_corpse" | "face_weeping_ghost" | "face_sewn_mouth" | "face_haggard_gaunt" | "face_faceless" | "face_glowing_hollow" | "face_talisman_covered" | "face_headless";
+    costume?: "outfit_tattered_tunic" | "outfit_flowing_ao_dai" | "outfit_shrouded_cloak" | "outfit_mandarin_court" | "outfit_monk_cassock" | "outfit_shredded_burial" | "outfit_ancient_armor" | "outfit_child_pajamas" | "outfit_doctor_coat" | "outfit_patient_gown" | "outfit_modern_casual" | "outfit_traditional_ba_ba" | "outfit_funeral_white" | "outfit_apron_casual" | "outfit_street_vendor_ao_ba_ba" | "outfit_motorbike_jacket" | "outfit_loan_shark_polo" | "outfit_neighborhood_leader_shirt" | "outfit_neighbor_floral_blouse";
+    face: "face_calm" | "face_scared" | "face_screaming_gasp" | "face_creepy_smile" | "face_bleeding_eyes" | "face_old_wrinkled" | "face_rage_furious" | "face_pale_corpse" | "face_weeping_ghost" | "face_sewn_mouth" | "face_haggard_gaunt" | "face_faceless" | "face_glowing_hollow" | "face_talisman_covered" | "face_headless" | "face_weathered_vendor" | "face_sly_middle_aged" | "face_stern_scarred" | "face_kind_elder_man" | "face_serene_monk" | "face_gossip_neighbor" | "face_young_woman_braids" | "face_kind_young_mother";
     facialAction?: "none" | "blink_natural" | "blink_nervous" | "darting_eyes" | "crying_tears" | "bleeding_tears" | "creepy_laugh" | "terrified_scream" | "talking_jaw";
     pose: "pose_standing" | "pose_sitting" | "pose_sitting_twisted_legs" | "pose_holding" | "pose_shivering" | "pose_walking" | "pose_floating" | "pose_crawling" | "pose_reaching" | "pose_hanging" | "pose_lying_down" | "pose_lying_hammock" | "pose_sitting_bed" | "pose_climbing_stairs" | "pose_balancing_bridge" | "pose_kneeling" | "pose_squatting" | "pose_lying_ground" | "pose_swimming" | "pose_drowning" | "pose_floating_corpse";
     facing: "left" | "right";
@@ -1812,7 +1828,10 @@ Hệ thống tổng hợp âm thanh thuần code bằng Web Audio API (hoạt đ
 - `"amb_swamp_night"`: Đầm lầy u minh tĩnh mịch về đêm.
 
 ### 11.2. Hiệu Ứng Âm Thanh Tại Mốc Thời Gian (`audio.sfx[]`)
-Mỗi phần tử gồm `{ "id": SoundEffectId, "atTimeSec": number, "volume": 0.1..1.5 }`:
+Mỗi phần tử gồm `{ "id": SoundEffectId, "atTimeSec": number, "durationSec"?: number, "volume"?: number }`:
+- `atTimeSec`: Thời điểm bắt đầu phát SFX trong phân cảnh (giây).
+- `durationSec` *(tùy chọn)*: **Khóa chặt thời lượng SFX (giây)**. Nếu file âm thanh dài hơn `durationSec`, hệ thống sẽ tự động cắt và fade-out mượt tại `atTimeSec + durationSec`; nếu file ngắn hơn `durationSec`, âm thanh sẽ loop vừa khít đến đúng `durationSec` rồi fade-out.
+- `volume` *(tùy chọn, `0.05..1.5`)*: Âm lượng riêng cho từng SFX.
 - `"sfx_thunder_crack"`: Tiếng sấm sét nổ rền.
 - `"sfx_heartbeat_fast"`: Nhịp tim đập dồn dập hoảng loạn.
 - `"sfx_door_creak"`: Cánh cửa gỗ kẽo kẹt mở ra.
@@ -1826,15 +1845,18 @@ Mỗi phần tử gồm `{ "id": SoundEffectId, "atTimeSec": number, "volume": 0
 - `"sfx_wooden_knock"`: Tiếng gõ cửa / đập ván 3 nhịp rùng rợn.
 - `"sfx_phone_buzz"`: Tiếng điện thoại rung báo tin nhắn lạ ban đêm.
 
-**Ví dụ khối `"audio"` trong `DirectorSceneScript`:**
+**Ví dụ khối `"audio"` trong `DirectorSceneScript` (khóa chặt thời lượng SFX và giảm âm lượng nền):**
 ```json
 "audio": {
-  "ambience": "amb_night_wind",
-  "ambience_volume": 0.55,
+  "ambience": "amb_eerie_drone",
+  "ambience_volume": 0.25,
   "sfx": [
-    { "id": "sfx_wooden_knock", "atTimeSec": 1.2, "volume": 0.9 },
-    { "id": "sfx_door_creak", "atTimeSec": 3.0, "volume": 0.85 },
-    { "id": "sfx_scream_terror", "atTimeSec": 4.8, "volume": 1.0 }
+    {
+      "id": "sfx_footstep_wood",
+      "atTimeSec": 0.3,
+      "durationSec": 2.9,
+      "volume": 0.45
+    }
   ]
 }
 ```
