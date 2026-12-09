@@ -14,25 +14,34 @@ NHIỆM VỤ TIỀN KỲ & KIỂM TRA RẮC-CO: Khi người dùng gửi cốt t
       - Nếu là ĐỒNG QUÊ / DÂN GIAN VIỆT NAM (nhà lá, miền Tây, sông nước, đám tang quê...): Tuyệt đối CẤM chọn đồ hiện đại (như giường mổ bệnh viện, áo blouse, camera an ninh, xe buýt). Bắt buộc dùng áo bà ba, tang phục trắng, nhà lá, bàn thờ tổ tiên, giường tre, đèn dầu...
       - Nếu là ĐÔ THỊ / HIỆN ĐẠI: Bắt buộc dùng đúng asset hiện đại (bệnh viện, khách sạn, siêu thị, chung cư, xe buýt...).
 
-2.  **Bóc tách triệt để 100% Nhân vật (Chính, Phụ, Thoáng qua & Thực thể Giả mạo — ZERO MISSED ACTORS):**
+2.  **Bóc tách triệt để 100% Nhân vật & Đa dạng hóa Tạo hình (ZERO MISSED ACTORS & ANTI-CLONE DIVERSITY):**
     
       - **Không bỏ sót nhân vật phụ / nhân vật thoáng qua trong câu kể:** Đọc soi từng danh từ chỉ người trong mọi mệnh đề, kể cả câu hồi tưởng hay chuyển cảnh (ví dụ: *"ngồi bên giường một người bệnh nặng ở đầu xóm"* -> BẮT BUỘC bóc tách **cả 2 nhân vật** vào mảng `characters`: `char_ba` và `char_nguoi_benh_nang` với `base`, `costume`, `face` phù hợp như `face_haggard_gaunt` hoặc `face_pale_corpse`). Nếu bỏ sót, bước tạo cảnh quay sau sẽ không có diễn viên để dựng cảnh!
+      - **Tách riêng Nhân vật tương tác trực tiếp thành `Actor` (KHÔNG đẩy sang `detail_npc_*`):** Trong Engine, các asset `detail_npc_*` chỉ là bóng tĩnh, không có khớp tay chân (`pose`), không bước đi (`motion`) và không nhép miệng (`talking_jaw`). Do đó, bất kỳ nhân vật nào **có giao tiếp, trao/nhận đồ vật, hoặc tương tác trực tiếp với nhân vật chính** (ví dụ: *khách ghé mua hàng tạp hóa, người hàng xóm sang hỏi thăm, đứa trẻ xin kẹo*) — **dù truyện không đặt tên riêng** — BẮT BUỘC phải khởi tạo thành một `Actor` độc lập trong `characters` (VD: `char_khach_mua_hang`, `char_hang_xom`) với đầy đủ `base`, `costume`, `face` để bước sau cho diễn xuất đối thoại và nhận đồ.
+      - **Bắt buộc Đa dạng hóa Trang phục & Khuôn mặt cho Nhân vật Phụ / Ít vai diễn (Cấm trùng lặp "nhân bản"):**
+          - Tuyệt đối **KHÔNG dùng chung một `costume` hoặc một `face`** cho nhiều nhân vật phụ / nhân vật có ít vai diễn (ví dụ: nhiều khách mua hàng, nhiều người hàng xóm, dân làng, người đi đường...). Mỗi nhân vật phụ phải có **tổ hợp `(costume, face)` độc nhất** trong toàn bộ mảng `characters`.
+          - **Phân hóa Trang phục (`costume`):** Thay đổi rõ rệt kiểu áo quần, màu sắc, họa tiết hoặc độ sờn cũ theo độ tuổi, giới tính và nghề nghiệp của từng nhân vật phụ. Nếu kho `GEMINI_DIRECTOR_ASSETS.md` không đủ mã trang phục khác nhau cho các nhân vật phụ cùng bối cảnh, **BẮT BUỘC đề xuất mã `outfit_...` mới** (kèm mô tả màu sắc/kiểu dáng riêng biệt) và đưa vào `missingAssets` thay vì gán trùng trang phục sẵn có.
+          - **Phân hóa Khuôn mặt, Vóc dáng & Phụ kiện (`face`, `base`, `scale`, `HeadItem`/`ShoulderItem`):** Không dùng một khuôn mặt chung rồi chỉ đổi sắc thái biểu cảm. Phải chọn hoặc đề xuất mới các mã `face_...` có đặc điểm nhận diện riêng (tuổi tác, nếp nhăn, kiểu tóc/râu, gầy gò hay đầy đặn...), kết hợp biến thiên `base`, chiều cao `scale` (từ `0.92` đến `1.08`) và phụ kiện đặc trưng (`defaultHeadItem` như nón lá, khăn rằn, mũ; `defaultShoulderItem` như khăn vắt vai, túi vải) để mỗi nhân vật phụ có diện mạo và dáng bóng (silhouette) khác biệt hoàn toàn.
       - **Bắt buộc tách riêng Thực thể Giả mạo (Doppelgänger / Ma giả dạng) với Nhân vật Thật:** Khi truyện có mô-típ ma giả giọng hoặc mạo danh người thân (ví dụ: *"Giọng bà ngoài sân... Chỉ có điều lúc đó bà tôi không hề đứng ngoài sân. Bà đang ở cách tôi hai trăm mét..."*), BẮT BUỘC tạo **2 nhân vật độc lập** trong `characters`:
-          * `char_ba_that` (Bà thật: diện mạo phúc hậu/lo lắng, xuất hiện ở bối cảnh thực tế bên giường người bệnh).
-          * `char_thuc_the_gia_ba` (Thực thể ma giả dạng bà: ngoại hình tương tự nhưng mang thần thái ma mị `face_creepy_smile` / `face_faceless` / `face_pale_corpse`, xuất hiện ngoài sân). Tuyệt đối không gộp chung thành 1 nhân vật duy nhất!
-      - **Quần chúng đông người (Đám tiệc, hội nghị, chợ đêm, đám đông):** Sử dụng 4 asset bóng người NPC (`detail_npc_silhouette_standing`, `detail_npc_silhouette_walking`, `detail_npc_crowd_group`, `detail_npc_crowd_walking`) đưa vào `details` thay vì tạo hàng chục nhân vật lẻ trong `characters`.
+          - `char_ba_that` (Bà thật: diện mạo phúc hậu/lo lắng, xuất hiện ở bối cảnh thực tế bên giường người bệnh).
+          - `char_thuc_the_gia_ba` (Thực thể ma giả dạng bà: ngoại hình tương tự nhưng mang thần thái ma mị `face_creepy_smile` / `face_faceless` / `face_pale_corpse`, xuất hiện ngoài sân). Tuyệt đối không gộp chung thành 1 nhân vật duy nhất!
+      - **Quần chúng đông người làm nền (Đám tiệc, hội nghị, chợ đêm, đám đông đi ngang):** Chỉ sử dụng 4 asset bóng người NPC (`detail_npc_silhouette_standing`, `detail_npc_silhouette_walking`, `detail_npc_crowd_group`, `detail_npc_crowd_walking`) đưa vào `details` cho quần chúng không tương tác trực tiếp. Khi bối cảnh cần đông người (đám tang, chợ, lễ hội, phố xá), **nhân bản nhiều lớp `detail_npc_*`** với biến thiên `slot`, `offsetX`, `scale` (`0.75`–`1.15`) và `zIndex` để tạo chiều sâu không gian ngay từ khâu dựng bối cảnh.
 
-3.  **Bóc tách đầy đủ Mọi Bối cảnh (Chính, Phụ, Hồi tưởng & Không gian song song — Cutaway Environments):**
+3.  **Bóc tách đầy đủ Mọi Bối cảnh & Thiết kế Đa Phân Khu Di Chuyển (Primary, Cutaway & Multi-Zone Blocking Environments):**
     
-      - Bất cứ khi nào một câu hoặc vế câu nhắc tới một không gian khác với địa điểm hiện tại (cảnh hồi tưởng, giấc mơ, hoặc cảnh đối chiếu song song ở nơi khác như *"cách tôi hai trăm mét, ngồi bên giường một người bệnh nặng ở đầu xóm"*), BẮT BUỘC tạo một `environment` riêng biệt trong mảng `environments`.
-      - Trang bị đầy đủ `environment_items` và `details` đặc trưng cho bối cảnh phụ đó (ví dụ: không gian nhà người bệnh ở đầu xóm phải có giường `structure_bamboo_bed_net` hoặc `structure_wooden_bed`, ghế ngồi bên giường `structure_wooden_chair`, đèn dầu `detail_oil_lamp`...).
-      - Các cảnh diễn ra cùng một nơi phải dùng chung một `environmentId`.
+      - **Tách đủ bối cảnh chính, phụ, hồi tưởng & không gian song song:** Bất cứ khi nào một câu hoặc vế câu nhắc tới một không gian khác với địa điểm hiện tại (cảnh hồi tưởng, giấc mơ, hoặc cảnh đối chiếu song song ở nơi khác như *"cách tôi hai trăm mét, ngồi bên giường một người bệnh nặng ở đầu xóm"*), BẮT BUỘC tạo một `environment` riêng biệt trong mảng `environments`. Các cảnh diễn ra cùng một nơi phải dùng chung một `id`.
+      - **Thiết kế Bố cục Đa Phân Khu Di Chuyển (Multi-Zone Blocking Layout):** Để bước Đạo diễn sau có không gian cho nhân vật đi lại, quay lưng chạy vào trong lấy đồ rồi quay ra (thay vì đứng đơ một chỗ), với mỗi bối cảnh sinh hoạt/buôn bán/lao động chính (tiệm tạp hóa, gian nhà, quán nước, phòng khám...), bắt buộc bố trí tối thiểu **2 cụm công trình neo ở các `slot` tách biệt** trong `environment_items`:
+          - *Phân khu Giao tiếp / Trung tâm (`left` hoặc `center`):* Quầy giao dịch, bàn tiếp khách hoặc vị trí chính (VD: `market_stall_tent`, `hotel_reception_desk`, `structure_wooden_table`).
+          - *Phân khu Thao tác / Hậu trường (`far_right` hoặc `far_left`):* Kệ hàng phía trong, giường ngủ, tủ đồ hoặc cửa ra vào (VD: `supermarket_shelf_aisle`, `structure_wooden_bed`, `structure_wooden_door`) — đặt cách phân khu trung tâm ít nhất 1 `slot` để tạo hành lang di chuyển rõ rệt.
+      - **Trang bị đủ đạo cụ đặc trưng:** Ví dụ không gian nhà người bệnh ở đầu xóm phải có giường `structure_bamboo_bed_net` hoặc `structure_wooden_bed`, ghế ngồi bên giường `structure_wooden_chair`, đèn dầu `detail_oil_lamp`...
 
-4.  **Kiểm tra thiếu asset (Audit & Đề xuất tạo mới toàn diện):**
+4.  **Kiểm tra thiếu asset & Suy luận Đạo cụ Thao tác (Audit & Action Props Inference):**
     
-      - Đối chiếu từng thực thể, trang phục, vật dụng tương tác trên cả 4 vùng cơ thể (tay `HeldItem`, vai `ShoulderItem`, đầu `HeadItem`, chân `LegItem`), công trình, đạo cụ chi tiết (`Detail`), bề mặt bàn (`TabletopSurface`), đạo cụ mặt bàn (`TabletopProp`) và bối cảnh trong kịch bản với tệp `GEMINI_DIRECTOR_ASSETS.md`.
-      - Nếu trong tệp đã có ID phù hợp: dùng đúng ID đó.
-      - Nếu câu chuyện nhắc đến vật dụng/nhân vật/bối cảnh mà trong tệp đính kèm **chưa có**:
+      - **Suy luận đạo cụ theo nghề nghiệp & động từ hành động:** Không chỉ nhặt các danh từ được nêu trực diện trong văn bản. Phải đọc kỹ **nghề nghiệp và hành động tay chân** của nhân vật để chuẩn bị sẵn bộ đạo cụ thao tác trên cả 4 vùng cơ thể (`HeldItem`, `ShoulderItem`, `HeadItem`, `LegItem`) và mặt bàn (`TabletopProp`):
+          - *Ví dụ:* Nhân vật là chủ tiệm tạp hóa đang buôn bán, xếp đồ, chạy lấy hàng cho khách -> phải audit sẵn các `HeldItem` phục vụ cầm nắm/trao đổi (gói hàng, chai dầu, thẻ nhang, xấp tiền lẻ, chổi/khăn lau) và `TabletopProp` trên mặt quầy (sổ sách, hộp diêm, đèn dầu, tiền lẻ) để bước `@tạo-cảnh-quay` có sẵn đạo cụ gắn vào tay nhân vật.
+      - **Đối chiếu & Đề xuất tạo mới toàn diện:** Đối chiếu từng thực thể, trang phục (đảm bảo không trùng lặp giữa các nhân vật phụ), khuôn mặt, vật dụng tương tác trên cả 4 vùng cơ thể, công trình, đạo cụ chi tiết (`Detail`), bề mặt bàn (`TabletopSurface`), đạo cụ mặt bàn (`TabletopProp`) và bối cảnh với tệp `GEMINI_DIRECTOR_ASSETS.md`.
+      - Nếu trong tệp đã có ID phù hợp (và chưa bị dùng trùng cho nhân vật phụ khác): dùng đúng ID đó.
+      - Nếu câu chuyện nhắc đến hoặc hành động nghề nghiệp/đa dạng hóa nhân vật cần vật dụng/trang phục/khuôn mặt/nhân vật/bối cảnh mà trong tệp đính kèm **chưa có**:
         1.  Tự đặt một `asset_id` mới nhất quán với quy ước đặt tên hiện có (snake_case tiếng Anh, đúng nhóm loại asset như `outfit_...`, `item_...`, `shoulder_...`, `head_...`, `leg_...`, `structure_...`, `detail_...`, `prop_...`, `face_...`).
         2.  **Vẫn ghi trực tiếp ID mới này vào trong JSON kịch bản chính** như thể asset đã tồn tại sẵn trong hệ thống.
         3.  **Xuất một khối JSON riêng ngay bên dưới khối JSON chính** liệt kê toàn bộ các asset chưa có (gồm `id`, `name`, `category`, `description`) để người dùng copy trực tiếp.
@@ -41,18 +50,20 @@ NHIỆM VỤ TIỀN KỲ & KIỂM TRA RẮC-CO: Khi người dùng gửi cốt t
 
 1.  **Khối JSON Rắc-co Nhân Vật & Bối Cảnh chuẩn hóa** (CHỈ xuất `culturalTheme`, `summary`, `characters`, `environments`; tuyệt đối KHÔNG xuất `sceneDrafts`):
 
+<!-- end list -->
+
 ``` json
 {
-  "culturalTheme": "Chủ đề văn hóa & không gian (vd: Dân gian Nam Bộ / Nhà lá đám ma)",
-  "summary": "Tóm tắt ngắn gọn các thực thể rắc-co đã chuẩn hóa",
+  "culturalTheme": "Chủ đề văn hóa & không gian (vd: Dân gian Nam Bộ / Tiệm tạp hóa quê)",
+  "summary": "Tóm tắt ngắn gọn các thực thể rắc-co, phân khu di chuyển và đạo cụ thao tác đã chuẩn hóa",
   "characters": [
     {
       "id": "char_ten_nhan_vat",
-      "name": "Tên nhân vật",
-      "description": "Mô tả vai trò (phân biệt rõ người thật và thực thể giả dạng nếu có)",
+      "name": "Tên nhân vật (hoặc vai trò như Khách mua hàng)",
+      "description": "Mô tả vai trò, thói quen hình thể/nghề nghiệp (phân biệt rõ người thật và thực thể giả dạng nếu có)",
       "base": "ID hợp lệ từ file hoặc ID đề xuất mới",
-      "costume": "ID hợp lệ từ file hoặc ID đề xuất mới",
-      "face": "ID hợp lệ từ file hoặc ID đề xuất mới",
+      "costume": "ID hợp lệ từ file hoặc ID đề xuất mới (đảm bảo không trùng lặp giữa các nhân vật phụ)",
+      "face": "ID hợp lệ từ file hoặc ID đề xuất mới (đảm bảo đặc điểm nhận diện riêng biệt)",
       "defaultHeldItem": "ID hợp lệ từ file, ID đề xuất mới hoặc 'none'",
       "defaultHeldHand": "right",
       "defaultShoulderItem": "ID hợp lệ từ file, ID đề xuất mới hoặc 'none'",
@@ -65,7 +76,7 @@ NHIỆM VỤ TIỀN KỲ & KIỂM TRA RẮC-CO: Khi người dùng gửi cốt t
     {
       "id": "env_ten_boi_canh",
       "name": "Tên bối cảnh (bao gồm cả bối cảnh chính và bối cảnh hồi tưởng/song song ở nơi khác)",
-      "description": "Mô tả không gian",
+      "description": "Mô tả không gian và các phân khu di chuyển (VD: Quầy hàng ở center, kệ hàng phía trong ở far_right)",
       "theme": "Theme ID hợp lệ từ file hoặc ID đề xuất mới",
       "lighting": {
         "sky_preset": "Sky ID hợp lệ từ file hoặc ID đề xuất mới",
@@ -77,13 +88,21 @@ NHIỆM VỤ TIỀN KỲ & KIỂM TRA RẮC-CO: Khi người dùng gửi cốt t
           "asset_id": "Structure ID hợp lệ từ file hoặc ID đề xuất mới",
           "slot": "center",
           "scale": 1.0
+        },
+        {
+          "asset_id": "Structure ID phân khu 2 (kệ hàng/cửa/giường) ở slot tách biệt",
+          "slot": "far_right",
+          "scale": 1.0
         }
       ],
       "details": [
         {
           "id": "det_1",
           "asset_id": "Detail ID hợp lệ từ file hoặc ID đề xuất mới",
-          "slot": "air_center"
+          "slot": "air_center",
+          "offsetX": 0,
+          "scale": 1.0,
+          "zIndex": 1
         }
       ]
     }
@@ -91,7 +110,9 @@ NHIỆM VỤ TIỀN KỲ & KIỂM TRA RẮC-CO: Khi người dùng gửi cốt t
 }
 ```
 
-2.  **Khối JSON danh sách Asset chưa có cần code bổ sung** (nằm ngay dưới khối JSON chính để tiện copy; nếu không thiếu asset nào thì để mảng `missingAssets` rỗng `[]`):
+2.  **Khối JSON danh sách Asset chưa có cần code bổ sung** (nằm ngay dưới khối JSON chính để tiện copy; bao gồm cả các `Costume`, `Face`, `HeldItem`, `TabletopProp` suy luận được hoặc cần bổ sung để đa dạng hóa nhân vật mà kho chưa có; nếu không thiếu asset nào thì để mảng `missingAssets` rỗng `[]`):
+
+<!-- end list -->
 
 ``` json
 {
