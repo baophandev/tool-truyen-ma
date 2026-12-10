@@ -232,6 +232,16 @@ export const STRUCTURE_RULES: Record<StructureId, StructureRule> = {
     allowedSlots: ALL_GROUND_SLOT_IDS,
     reason: "Giường y tế khung kim loại trắng/xám sạch sẽ trong phòng bệnh nội trú, có nệm trắng, gối đầu, lan can chắn hai bên và bảng bệnh án treo cuối giường, neo mặt đất Y=800px.",
   },
+  structure_grocery_shelves: {
+    name: "Kệ hàng tiệm tạp hóa truyền thống",
+    allowedSlots: ALL_GROUND_SLOT_IDS,
+    reason: "Hệ kệ gỗ và khung sắt nhiều tầng đặt sát tường phía trong tiệm tạp hóa, xếp các chai lọ, hũ bánh kẹo và gói hàng hóa dạng bóng đen 2D silhouette, neo mặt đất Y=800px.",
+  },
+  structure_alley_shophouse_facade: {
+    name: "Mặt tiền nhà hẻm đô thị Sài Gòn cũ",
+    allowedSlots: ALL_GROUND_SLOT_IDS,
+    reason: "Mặt tiền căn nhà phố trong con hẻm nhỏ Sài Gòn với tường vôi cũ, ban công sắt, dây điện giăng ngang phía trên và khung cửa sổ gỗ, neo mặt đất Y=800px.",
+  },
 };
 
 export interface DetailRule {
@@ -420,6 +430,11 @@ export const DETAIL_RULES: Record<DetailId, DetailRule> = {
     name: "Chiếc xe máy cũ đậu đầu hẻm",
     allowedSlots: ALL_GROUND_SLOT_IDS,
     reason: "Bóng đen 2D silhouette chiếc xe máy số phổ thông dựng chân chống bên lề con hẻm đô thị, đại diện cho phương tiện chạy xe ôm, neo mặt đất Y=800px.",
+  },
+  detail_small_stone_plaque: {
+    name: "Bia đá nhỏ khắc tên & ảnh ép nhựa",
+    allowedSlots: ALL_GROUND_SLOT_IDS,
+    reason: "Tấm bia đá hoa cương nhỏ màu xám đen gắn cạnh hộc gửi tro cốt số 42 (hỗ trợ offsetY âm), khắc chữ trắng 'Nguyễn Thị Thơm, tức Tám Thơm, sinh năm 1964' kèm tấm ảnh đen trắng ép nhựa bóng dán góc bia.",
   },
 };
 

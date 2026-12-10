@@ -1247,6 +1247,106 @@ const TorsoOutfit: React.FC<{
         </g>
       );
 
+    case "outfit_street_vendor_ao_ba_ba":
+      return (
+        <g className="costume-street-vendor-ao-ba-ba-torso">
+          <path
+            d="M -21 -188 C -20 -155, -18 -125, -20 -88 L 20 -88 C 18 -125, 20 -155, 21 -188 Z"
+            fill={palette.primary}
+            stroke={palette.trim}
+            strokeWidth="1.2"
+          />
+          {/* Rounded collar & subtle center placket */}
+          <path d="M -8 -188 Q 0 -179 8 -188 Z" fill={appearance.skinShadow} stroke={palette.trim} strokeWidth="0.9" />
+          <line x1="0" y1="-179" x2="0" y2="-135" stroke={palette.secondary} strokeWidth="1.1" />
+          {/* Crossbody fabric strap & hip pouch (túi vải đeo ngang hông) */}
+          <line x1="-18" y1="-186" x2="18" y2="-112" stroke="#18181B" strokeWidth="3.5" />
+          <rect x="6" y="-115" width="16" height="20" rx="2.5" fill="#1F2937" stroke="#64748B" strokeWidth="1" />
+          <path d="M 6 -108 L 22 -108" stroke="#475569" strokeWidth="1" />
+        </g>
+      );
+
+    case "outfit_motorbike_jacket":
+      return (
+        <g className="costume-motorbike-jacket-torso">
+          {/* Inner old shirt */}
+          <path d="M -20 -188 L 20 -188 L 18 -92 L -18 -92 Z" fill="#64748B" opacity="0.6" />
+          {/* Worn windbreaker jacket */}
+          <path
+            d="M -23 -188 L -7 -188 L -5 -90 L -21 -90 Z M 23 -188 L 7 -188 L 5 -90 L 21 -90 Z"
+            fill={palette.primary}
+            stroke={palette.trim}
+            strokeWidth="1.2"
+          />
+          {/* Folded collar lapels */}
+          <polygon points="-13,-188 -5,-174 -15,-170" fill={palette.secondary} stroke={palette.trim} strokeWidth="0.9" />
+          <polygon points="13,-188 5,-174 15,-170" fill={palette.secondary} stroke={palette.trim} strokeWidth="0.9" />
+          {/* Slanted pockets */}
+          <line x1="-18" y1="-116" x2="-9" y2="-104" stroke={palette.trim} strokeWidth="1.2" />
+          <line x1="18" y1="-116" x2="9" y2="-104" stroke={palette.trim} strokeWidth="1.2" />
+        </g>
+      );
+
+    case "outfit_loan_shark_polo":
+      return (
+        <g className="costume-loan-shark-polo-torso">
+          <path
+            d="M -24 -188 C -23 -154, -19 -124, -19 -90 L 19 -90 C 19 -124, 23 -154, 24 -188 Z"
+            fill={palette.primary}
+            stroke={palette.trim}
+            strokeWidth="1.2"
+          />
+          {/* Open polo collar */}
+          <path d="M -10 -188 L 0 -164 L 10 -188 Z" fill={appearance.skinShadow} stroke={palette.trim} strokeWidth="1" />
+          {/* Thick gold chain */}
+          <path d="M -9 -185 Q 0 -169 9 -185" fill="none" stroke={palette.accent} strokeWidth="2.4" />
+          <path d="M -7 -186 Q 0 -173 7 -186" fill="none" stroke="#FDE047" strokeWidth="1" opacity="0.7" />
+        </g>
+      );
+
+    case "outfit_neighborhood_leader_shirt":
+      return (
+        <g className="costume-neighborhood-leader-shirt-torso">
+          <path
+            d="M -21 -188 C -20 -155, -18 -125, -18 -92 L 18 -92 C 18 -125, 20 -155, 21 -188 Z"
+            fill={palette.primary}
+            stroke={palette.trim}
+            strokeWidth="1.2"
+          />
+          {/* Neat buttoned collar & center line */}
+          <polygon points="-10,-188 0,-181 -12,-177" fill={palette.secondary} stroke={palette.trim} strokeWidth="0.8" />
+          <polygon points="10,-188 0,-181 12,-177" fill={palette.secondary} stroke={palette.trim} strokeWidth="0.8" />
+          <line x1="0" y1="-181" x2="0" y2="-92" stroke={palette.secondary} strokeWidth="1" />
+          {/* Chest pocket with pen clipped */}
+          <rect x="5" y="-164" width="10" height="12" rx="1" fill={palette.secondary} stroke={palette.trim} strokeWidth="0.8" />
+          <line x1="9" y1="-169" x2="9" y2="-160" stroke="#0F172A" strokeWidth="1.6" />
+          <circle cx="9" cy="-169" r="1" fill="#FACC15" />
+        </g>
+      );
+
+    case "outfit_neighbor_floral_blouse":
+      return (
+        <g className="costume-neighbor-floral-blouse-torso">
+          <path
+            d="M -21 -188 C -20 -155, -18 -125, -20 -88 L 20 -88 C 18 -125, 20 -155, 21 -188 Z"
+            fill={palette.primary}
+            stroke={palette.trim}
+            strokeWidth="1.2"
+          />
+          <path d="M -8 -188 Q 0 -177 8 -188 Z" fill={appearance.skinShadow} stroke={palette.trim} strokeWidth="0.9" />
+          {/* Subtle small floral dots pattern */}
+          {[
+            [-11, -166], [6, -158], [-5, -142], [11, -134], [-12, -118], [4, -110], [-3, -98],
+          ].map(([fx, fy], idx) => (
+            <g key={idx} transform={`translate(${fx}, ${fy})`} opacity="0.55">
+              <circle cx="0" cy="0" r="1.6" fill={palette.accent} />
+              <circle cx="-1.5" cy="-1" r="0.9" fill="#CBD5E1" />
+              <circle cx="1.5" cy="-1" r="0.9" fill="#CBD5E1" />
+            </g>
+          ))}
+        </g>
+      );
+
     case "outfit_tattered_tunic":
     default:
       return (
@@ -2028,7 +2128,12 @@ const LowerBodyOutfit: React.FC<{
   }
 
   // 10. Traditional White Áo Bà Ba & Funeral Mourning Costume (Hem over wide black trousers)
-  if (costume === "outfit_traditional_ba_ba" || costume === "outfit_funeral_white") {
+  if (
+    costume === "outfit_traditional_ba_ba" ||
+    costume === "outfit_funeral_white" ||
+    costume === "outfit_street_vendor_ao_ba_ba" ||
+    costume === "outfit_neighbor_floral_blouse"
+  ) {
     if (isSitting) {
       return (
         <g className="ba-ba-seated">
@@ -2996,6 +3101,158 @@ const FaceRig: React.FC<{
 
     case "face_headless":
       return null;
+
+    case "face_weathered_vendor":
+      return (
+        <g className="face-weathered-vendor">
+          <g className={resolveEyeAnimation(facialAction, true)}>
+            <g className={resolvePupilAnimation(facialAction)}>
+              <ellipse cx="-6" cy="-4" rx="2.8" ry="2.4" fill="#0F172A" />
+              <ellipse cx="6" cy="-4" rx="2.8" ry="2.4" fill="#0F172A" />
+              <circle cx="-5.5" cy="-4.5" r="0.8" fill="#E2E8F0" />
+              <circle cx="6.5" cy="-4.5" r="0.8" fill="#E2E8F0" />
+            </g>
+          </g>
+          <path d="M -10 -8 Q -6 -10 -2 -8" fill="none" stroke="#1E293B" strokeWidth="1.2" />
+          <path d="M 2 -8 Q 6 -10 10 -8" fill="none" stroke="#1E293B" strokeWidth="1.2" />
+          <path d="M -12 3 Q -9 6 -7 9 M 12 3 Q 9 6 7 9" fill="none" stroke="#3F3F46" strokeWidth="1" opacity="0.65" />
+          <ellipse cx="0" cy="11" rx="2.5" ry="1.8" fill="#18181B" />
+          {renderFacialOverlay(facialAction)}
+        </g>
+      );
+
+    case "face_sly_middle_aged":
+      return (
+        <g className="face-sly-middle-aged">
+          <g className={resolveEyeAnimation(facialAction, true)}>
+            <g className={resolvePupilAnimation(facialAction)}>
+              <ellipse cx="-6" cy="-4" rx="2.8" ry="1.8" fill="#0F172A" />
+              <ellipse cx="6" cy="-4" rx="2.8" ry="1.8" fill="#0F172A" />
+              <circle cx="-4.8" cy="-4" r="0.8" fill="#E2E8F0" />
+              <circle cx="7.2" cy="-4" r="0.8" fill="#E2E8F0" />
+            </g>
+          </g>
+          {/* Cocked sly eyebrows */}
+          <path d="M -11 -9 Q -6 -12 -2 -7" fill="none" stroke="#0F172A" strokeWidth="1.5" />
+          <path d="M 2 -8 Q 7 -13 11 -9" fill="none" stroke="#0F172A" strokeWidth="1.5" />
+          {/* Thin mustache */}
+          <path d="M -6 7 Q 0 5 6 7" fill="none" stroke="#18181B" strokeWidth="1.8" strokeLinecap="round" />
+          <path d="M -5 11 Q 0 13 6 10" fill="none" stroke="#1F172A" strokeWidth="1.3" />
+          {renderFacialOverlay(facialAction)}
+        </g>
+      );
+
+    case "face_stern_scarred":
+      return (
+        <g className="face-stern-scarred">
+          <g className={resolveEyeAnimation(facialAction, true)}>
+            <g className={resolvePupilAnimation(facialAction)}>
+              <ellipse cx="-6" cy="-4" rx="2.6" ry="2" fill="#0F172A" />
+              <ellipse cx="6" cy="-4" rx="2.6" ry="2" fill="#0F172A" />
+              <circle cx="-6" cy="-4" r="0.8" fill="#E2E8F0" />
+              <circle cx="6" cy="-4" r="0.8" fill="#E2E8F0" />
+            </g>
+          </g>
+          {/* Thick furrowed brows */}
+          <path d="M -12 -9 L -2 -6 M 12 -9 L 2 -6" stroke="#09090B" strokeWidth="2.2" strokeLinecap="round" />
+          {/* Small cheek scar */}
+          <path d="M 8 1 L 12 8" stroke="#7F1D1D" strokeWidth="1.5" strokeLinecap="round" />
+          <line x1="9" y1="3" x2="11" y2="2" stroke="#7F1D1D" strokeWidth="0.9" />
+          <line x1="10" y1="6" x2="12" y2="5" stroke="#7F1D1D" strokeWidth="0.9" />
+          <line x1="-5" y1="11" x2="5" y2="11" stroke="#18181B" strokeWidth="1.8" />
+          {renderFacialOverlay(facialAction)}
+        </g>
+      );
+
+    case "face_kind_elder_man":
+      return (
+        <g className="face-kind-elder-man">
+          {/* Neat silver hair crown */}
+          <path d="M -16 -9 Q 0 -22 16 -9 Q 10 -15 0 -15 Q -10 -15 -16 -9 Z" fill="#CBD5E1" opacity="0.85" />
+          <g className={resolveEyeAnimation(facialAction, true)}>
+            <path d="M -9 -4 Q -6 -6 -3 -4" fill="none" stroke="#1E293B" strokeWidth="1.6" strokeLinecap="round" />
+            <path d="M 3 -4 Q 6 -6 9 -4" fill="none" stroke="#1E293B" strokeWidth="1.6" strokeLinecap="round" />
+          </g>
+          <path d="M -7 -12 Q 0 -13 7 -12" fill="none" stroke="#475569" strokeWidth="0.9" />
+          <path d="M -5 10 Q 0 13 5 10" fill="none" stroke="#1F172A" strokeWidth="1.3" strokeLinecap="round" />
+          {renderFacialOverlay(facialAction)}
+        </g>
+      );
+
+    case "face_serene_monk":
+      return (
+        <g className="face-serene-monk">
+          {/* Smooth bald head shine */}
+          <path d="M -6 -14 Q 0 -16 6 -14" fill="none" stroke="#E2E8F0" strokeWidth="1.2" opacity="0.45" />
+          <g className={resolveEyeAnimation(facialAction, true)}>
+            <path d="M -9 -4 Q -6 -2 -3 -4" fill="none" stroke="#0F172A" strokeWidth="1.6" strokeLinecap="round" />
+            <path d="M 3 -4 Q 6 -2 9 -4" fill="none" stroke="#0F172A" strokeWidth="1.6" strokeLinecap="round" />
+          </g>
+          <path d="M -10 -8 Q -6 -10 -2 -8 M 2 -8 Q 6 -10 10 -8" fill="none" stroke="#334155" strokeWidth="1.1" />
+          <path d="M -4 10 Q 0 12 4 10" fill="none" stroke="#1F172A" strokeWidth="1.2" strokeLinecap="round" />
+          {renderFacialOverlay(facialAction)}
+        </g>
+      );
+
+    case "face_gossip_neighbor":
+      return (
+        <g className="face-gossip-neighbor">
+          {/* Low hair bun at back */}
+          <circle cx="-16" cy="-1" r="6" fill="#0F172A" stroke="#334155" strokeWidth="1" />
+          <g className={resolveEyeAnimation(facialAction, true)}>
+            <g className={resolvePupilAnimation(facialAction)}>
+              <circle cx="-6" cy="-4" r="2.4" fill="#0F172A" />
+              <circle cx="6" cy="-4" r="2.4" fill="#0F172A" />
+              <circle cx="-5.5" cy="-4.5" r="0.7" fill="#E2E8F0" />
+              <circle cx="6.5" cy="-4.5" r="0.7" fill="#E2E8F0" />
+            </g>
+          </g>
+          {/* Sympathetic slightly worried brows */}
+          <path d="M -10 -7 L -2 -9 M 10 -7 L 2 -9" stroke="#1E293B" strokeWidth="1.3" strokeLinecap="round" />
+          <path d="M -4 11 Q 0 9 4 11" fill="none" stroke="#1F172A" strokeWidth="1.3" strokeLinecap="round" />
+          {renderFacialOverlay(facialAction)}
+        </g>
+      );
+
+    case "face_young_woman_braids":
+      return (
+        <g className="face-young-woman-braids">
+          {/* Two long braided pigtails hanging down */}
+          <path d="M -14 -4 Q -18 12 -16 28" fill="none" stroke="#0A0A0C" strokeWidth="4.2" strokeLinecap="round" strokeDasharray="3,2" />
+          <path d="M 14 -4 Q 18 12 16 28" fill="none" stroke="#0A0A0C" strokeWidth="4.2" strokeLinecap="round" strokeDasharray="3,2" />
+          <g className={resolveEyeAnimation(facialAction, true)}>
+            <g className={resolvePupilAnimation(facialAction)}>
+              <circle cx="-6" cy="-4" r="2.5" fill="#0F172A" />
+              <circle cx="6" cy="-4" r="2.5" fill="#0F172A" />
+              <circle cx="-5.5" cy="-4.5" r="0.8" fill="#E2E8F0" />
+              <circle cx="6.5" cy="-4.5" r="0.8" fill="#E2E8F0" />
+            </g>
+          </g>
+          <path d="M -9 -7 Q -6 -8 -3 -9 M 9 -7 Q 6 -8 3 -9" fill="none" stroke="#1E293B" strokeWidth="1.2" />
+          <path d="M -4 11 Q 0 10 4 11" fill="none" stroke="#1F172A" strokeWidth="1.2" />
+          {renderFacialOverlay(facialAction)}
+        </g>
+      );
+
+    case "face_kind_young_mother":
+      return (
+        <g className="face-kind-young-mother">
+          {/* Neat low hair bun */}
+          <circle cx="-15" cy="-2" r="5.5" fill="#09090B" />
+          <g className={resolveEyeAnimation(facialAction, true)}>
+            <g className={resolvePupilAnimation(facialAction)}>
+              <circle cx="-6" cy="-4" r="2.5" fill="#0F172A" />
+              <circle cx="6" cy="-4" r="2.5" fill="#0F172A" />
+              <circle cx="-5.5" cy="-4.5" r="0.8" fill="#E2E8F0" />
+              <circle cx="6.5" cy="-4.5" r="0.8" fill="#E2E8F0" />
+            </g>
+          </g>
+          <path d="M -9 -8 Q -6 -10 -3 -8 M 3 -8 Q 6 -10 9 -8" fill="none" stroke="#1E293B" strokeWidth="1.1" />
+          {/* Gentle warm smile */}
+          <path d="M -5 9 Q 0 13 5 9" fill="none" stroke="#1F172A" strokeWidth="1.4" strokeLinecap="round" />
+          {renderFacialOverlay(facialAction)}
+        </g>
+      );
 
     case "face_calm":
     default:

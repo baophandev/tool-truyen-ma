@@ -80,7 +80,9 @@ export type StructureId =
   | "structure_columbarium_wall"
   | "structure_wooden_altar"
   | "structure_wooden_wardrobe"
-  | "structure_hospital_ward_bed";
+  | "structure_hospital_ward_bed"
+  | "structure_grocery_shelves"
+  | "structure_alley_shophouse_facade";
 
 export type DetailId =
   | "detail_black_crow"
@@ -118,7 +120,8 @@ export type DetailId =
   | "detail_vintage_framed_photo"
   | "detail_ceiling_fan"
   | "detail_sweet_soup_pot"
-  | "detail_motorbike_parked";
+  | "detail_motorbike_parked"
+  | "detail_small_stone_plaque";
 
 export type CharacterBaseId =
   | "male_adult"
@@ -145,7 +148,12 @@ export type CostumeId =
   | "outfit_modern_casual"      // Trang phục thường ngày hiện đại (Hoodie / Áo khoác)
   | "outfit_traditional_ba_ba"  // Áo bà ba trắng truyền thống Nam Bộ & quần lụa đen
   | "outfit_funeral_white"     // Trang phục tang lễ trắng xô gai & dải khăn tang trắng quấn đầu
-  | "outfit_apron_casual";     // Áo bà ba / sơ mi đơn giản phối quần tối màu & tạp dề bán hàng có túi tiền lẻ
+  | "outfit_apron_casual"      // Áo bà ba / sơ mi đơn giản phối quần tối màu & tạp dề bán hàng có túi tiền lẻ
+  | "outfit_street_vendor_ao_ba_ba" // Áo bà ba sẫm màu cô bán vé số dạo & túi vải ngang hông
+  | "outfit_motorbike_jacket"  // Áo khoác gió cũ tài xế xe ôm kiêm cò đất
+  | "outfit_loan_shark_polo"   // Áo thun có cổ phanh cúc lộ dây chuyền tay cho vay nóng
+  | "outfit_neighborhood_leader_shirt" // Áo sơ mi ngắn tay cài bút cán bộ tổ dân phố
+  | "outfit_neighbor_floral_blouse"; // Áo kiểu hoa nhí phụ nữ xóm lao động & quần lụa đen
 
 export type CharacterFaceId =
   | "face_calm"
@@ -162,7 +170,15 @@ export type CharacterFaceId =
   | "face_weeping_ghost"
   | "face_sewn_mouth"
   | "face_haggard_gaunt"
-  | "face_headless";           // Không đầu / Cổ chém lìa vương máu (Headless Severed Neck)
+  | "face_headless"            // Không đầu / Cổ chém lìa vương máu (Headless Severed Neck)
+  | "face_weathered_vendor"    // Khuôn mặt cô bán vé số rám nắng gầy gò
+  | "face_sly_middle_aged"     // Khuôn mặt đàn ông trung niên ranh mãnh ria mép mỏng
+  | "face_stern_scarred"       // Khuôn mặt bặm trợn có sẹo bên gò má
+  | "face_kind_elder_man"      // Khuôn mặt cụ ông tổ trưởng hiền hậu tóc bạc
+  | "face_serene_monk"         // Khuôn mặt thầy trụ trì từ bi đầu trọc
+  | "face_gossip_neighbor"     // Khuôn mặt người hàng xóm thương cảm tóc búi thấp
+  | "face_young_woman_braids"  // Khuôn mặt cô gái trẻ tóc bện đuôi sam (1983)
+  | "face_kind_young_mother";  // Khuôn mặt người phụ nữ trẻ hiền hậu (1983)
 
 export type FacialActionId =
   | "none"
@@ -532,6 +548,7 @@ export type SoundEffectId =
 export interface AudioSfxCue {
   id: SoundEffectId;
   atTimeSec: number;
+  durationSec?: number; // Khóa chặt thời lượng phát SFX (giây); nếu ngắn hơn file sẽ cắt fade-out, nếu dài hơn sẽ loop trong đúng khoảng thời gian này
   volume?: number;
   durationSec?: number;
 }

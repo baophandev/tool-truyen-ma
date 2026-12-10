@@ -43,16 +43,112 @@ async function fetchSfxBytes(id: string): Promise<ArrayBuffer | null> {
   return loader;
 }
 
+/**
+ * Procedural Web Audio fallback for SFX IDs that don't yet have a file in public/sfx/.
+ * Works on both realtime AudioContext and OfflineAudioContext (MP4 export).
+ */
+function synthesizeFallbackSfxBuffer(
+  ctx: BaseAudioContext,
+  id: string
+): AudioBuffer | null {
+  const sr = ctx.sampleRate || 44100;
+
+  if (id === "sfx_ritual_bell") {
+    const dur = 2.8;
+    const len = Math.floor(sr * dur);
+    const buf = ctx.createBuffer(2, len, sr);
+    const partials = [
+      { freq: 392, amp: 0.45, decay: 1.6 },
+      { freq: 784, amp: 0.25, decay: 2.1 },
+      { freq: 1188, amp: 0.14, decay: 2.8 },
+      { freq: 1568, amp: 0.08, decay: 3.5 },
+      { freq: 196, amp: 0.35, decay: 1.2 },
+    ];
+    for (let ch = 0; ch < 2; ch++) {
+      const data = buf.getChannelData(ch);
+      for (let i = 0; i < len; i++) {
+        const t = i / sr;
+        const attack = Math.min(1, t / 0.008);
+        let sample = 0;
+        for (const p of partials) {
+          sample += Math.sin(2 * Math.PI * p.freq * t + ch * 0.15) * p.amp * Math.exp(-t * p.decay);
+        }
+        data[i] = sample * attack * 0.7;
+      }
+    }
+    return buf;
+  }
+
+  if (id === "sfx_knife_slash") {
+    const dur = 0.45;
+    const len = Math.floor(sr * dur);
+    const buf = ctx.createBuffer(2, len, sr);
+    for (let ch = 0; ch < 2; ch++) {
+      const data = buf.getChannelData(ch);
+      let prev = 0;
+      for (let i = 0; i < len; i++) {
+        const t = i / sr;
+        const env = Math.sin(Math.min(1, t / 0.06) * (Math.PI / 2)) * Math.exp(-t * 10);
+        const white = Math.random() * 2 - 1;
+        const high = white - prev * 0.85;
+        prev = white;
+        const metallic = Math.sin(2 * Math.PI * (2400 - t * 2800) * t) * 0.3;
+        data[i] = (high * 0.45 + metallic) * env;
+      }
+    }
+    return buf;
+  }
+
+  if (id === "sfx_ghost_whisper") {
+    const dur = 2.0;
+    const len = Math.floor(sr * dur);
+    const buf = ctx.createBuffer(2, len, sr);
+    for (let ch = 0; ch < 2; ch++) {
+      const data = buf.getChannelData(ch);
+      let lp = 0;
+      for (let i = 0; i < len; i++) {
+        const t = i / sr;
+        const env = Math.sin((t / dur) * Math.PI) * (0.65 + 0.35 * Math.sin(2 * Math.PI * 3.5 * t));
+        const noise = Math.random() * 2 - 1;
+        lp = lp * 0.88 + noise * 0.12;
+        data[i] = lp * env * 1.4;
+      }
+    }
+    return buf;
+  }
+
+  if (id === "sfx_phone_buzz") {
+    const dur = 1.6;
+    const len = Math.floor(sr * dur);
+    const buf = ctx.createBuffer(2, len, sr);
+    for (let ch = 0; ch < 2; ch++) {
+      const data = buf.getChannelData(ch);
+      for (let i = 0; i < len; i++) {
+        const t = i / sr;
+        const active = (t >= 0.05 && t <= 0.55) || (t >= 0.85 && t <= 1.35);
+        if (!active) continue;
+        const buzz = Math.sin(2 * Math.PI * 145 * t) * 0.5 + Math.sin(2 * Math.PI * 290 * t) * 0.25;
+        data[i] = buzz * 0.6;
+      }
+    }
+    return buf;
+  }
+
+  return null;
+}
+
 async function decodeOnContext(
   ctx: BaseAudioContext,
   id: string
 ): Promise<AudioBuffer | null> {
   const bytes = await fetchSfxBytes(id);
-  if (!bytes) return null;
+  if (!bytes) {
+    return synthesizeFallbackSfxBuffer(ctx, id);
+  }
   try {
     return await ctx.decodeAudioData(bytes.slice(0));
   } catch {
-    return null;
+    return synthesizeFallbackSfxBuffer(ctx, id);
   }
 }
 
@@ -140,7 +236,7 @@ export async function renderFilmAudioBuffer(
     const ambBuf = ambience !== "none" ? decodedMap.get(ambience) : undefined;
     const voiceEntry = getCachedVoiceEntry(seg.scene, DEFAULT_TTS_VOICE);
 
-    if (ambBuf) {
+    if (ambBuf && volume > 0) {
       const src = offlineCtx.createBufferSource();
       src.buffer = ambBuf;
       src.loop = true;
@@ -190,15 +286,37 @@ export async function renderFilmAudioBuffer(
       const sfxBuf = decodedMap.get(cue.id);
       if (!sfxBuf) continue;
       const cueTime = cursorSec + Math.max(0, Math.min(dur - 0.05, cue.atTimeSec));
+      const cueGain = Math.max(0.02, Math.min(1.5, cue.volume ?? 1.0));
       const src = offlineCtx.createBufferSource();
       src.buffer = sfxBuf;
 
       const g = offlineCtx.createGain();
-      g.gain.setValueAtTime(Math.max(0.05, Math.min(1.5, cue.volume ?? 1.0)), cueTime);
+      g.gain.setValueAtTime(cueGain, cueTime);
 
-      src.connect(g);
-      g.connect(masterGain);
-      src.start(cueTime);
+      const maxSceneEnd = cursorSec + dur;
+      const hasLockedDur = typeof cue.durationSec === "number" && cue.durationSec > 0;
+      const lockedDur = hasLockedDur
+        ? Math.max(0.05, Math.min(maxSceneEnd - cueTime, cue.durationSec!))
+        : undefined;
+
+      if (lockedDur !== undefined) {
+        if (lockedDur > sfxBuf.duration) {
+          src.loop = true;
+        }
+        const endTime = cueTime + lockedDur;
+        const fadeOut = Math.min(0.08, lockedDur * 0.2);
+        g.gain.setValueAtTime(cueGain, Math.max(cueTime, endTime - fadeOut));
+        g.gain.linearRampToValueAtTime(0.0001, endTime);
+        src.connect(g);
+        g.connect(masterGain);
+        src.start(cueTime);
+        src.stop(endTime + 0.01);
+      } else {
+        src.connect(g);
+        g.connect(masterGain);
+        src.start(cueTime);
+        src.stop(Math.min(maxSceneEnd + 0.05, cueTime + sfxBuf.duration + 0.05));
+      }
     }
 
     cursorSec += dur;
@@ -216,6 +334,7 @@ class HorrorAudioEngine {
   private activeAmbienceGain: GainNode | null = null;
   private activeAmbienceBaseVolume = 0.5;
   private activeVoiceSource: AudioBufferSourceNode | null = null;
+  private activeSfxSources = new Set<AudioBufferSourceNode>();
   private currentAmbienceKey: string = "";
   private ambienceRequestSeq = 0;
 
@@ -251,11 +370,14 @@ class HorrorAudioEngine {
     if (!this.masterGain || !this.ctx) return;
 
     if (this.isMuted) {
-      this.masterGain.gain.setTargetAtTime(0, this.ctx.currentTime, 0.12);
+      this.masterGain.gain.setTargetAtTime(0, this.ctx.currentTime, 0.08);
       this.stopSceneAmbience();
       this.stopSceneVoice();
     } else {
-      this.masterGain.gain.setTargetAtTime(0.85, this.ctx.currentTime, 0.2);
+      const now = this.ctx.currentTime;
+      this.masterGain.gain.cancelScheduledValues(now);
+      this.masterGain.gain.setValueAtTime(this.masterGain.gain.value, now);
+      this.masterGain.gain.linearRampToValueAtTime(0.95, now + 0.04);
     }
   }
 
@@ -264,7 +386,7 @@ class HorrorAudioEngine {
   }
 
   public async setSceneAmbience(ambience: AmbientSoundId, volume = 0.5) {
-    if (this.isMuted || ambience === "none") {
+    if (this.isMuted || ambience === "none" || volume <= 0) {
       this.stopSceneAmbience();
       return;
     }
@@ -383,23 +505,88 @@ class HorrorAudioEngine {
     this.currentAmbienceKey = "";
   }
 
-  public async playSfx(id: SoundEffectId, volume = 1.0) {
+  public async preloadScene(scene: DirectorSceneScript | undefined) {
+    if (!scene) return;
+    this.initContext();
+    const { ambience } = resolveSceneAmbience(scene);
+    const ids = new Set<string>();
+    if (ambience !== "none") ids.add(ambience);
+    for (const cue of scene.audio?.sfx || []) {
+      ids.add(cue.id);
+    }
+    await Promise.all(Array.from(ids).map((id) => this.getRealtimeBuffer(id)));
+  }
+
+  public stopAllSfx() {
+    for (const src of this.activeSfxSources) {
+      try {
+        src.stop();
+        src.disconnect();
+      } catch {
+        // Ignore already stopped
+      }
+    }
+    this.activeSfxSources.clear();
+  }
+
+  public async playSfx(
+    id: SoundEffectId,
+    volume = 1.0,
+    durationSec?: number,
+    offsetSec = 0
+  ) {
     if (this.isMuted) return;
     this.initContext();
     if (!this.ctx || !this.masterGain) return;
+    if (this.ctx.state === "suspended") {
+      try {
+        await this.ctx.resume();
+      } catch {
+        // Ignore autoplay restriction
+      }
+    }
 
     const buf = await this.getRealtimeBuffer(id);
     if (!buf || this.isMuted || !this.ctx || !this.masterGain) return;
 
+    const now = this.ctx.currentTime;
+    const cueGain = Math.max(0.02, Math.min(1.5, volume));
     const src = this.ctx.createBufferSource();
     src.buffer = buf;
 
     const g = this.ctx.createGain();
-    g.gain.setValueAtTime(Math.max(0.05, Math.min(1.5, volume)), this.ctx.currentTime);
+    g.gain.setValueAtTime(cueGain, now);
 
     src.connect(g);
     g.connect(this.masterGain);
-    src.start(this.ctx.currentTime);
+
+    this.activeSfxSources.add(src);
+    src.onended = () => {
+      this.activeSfxSources.delete(src);
+      try {
+        src.disconnect();
+        g.disconnect();
+      } catch {
+        // Ignore
+      }
+    };
+
+    const safeOffset =
+      buf.duration > 0 ? Math.max(0, offsetSec) % buf.duration : 0;
+
+    if (typeof durationSec === "number" && durationSec > 0) {
+      if (safeOffset + durationSec > buf.duration) {
+        src.loop = true;
+      }
+      const endTime = now + durationSec;
+      const fadeOut = Math.min(0.08, durationSec * 0.2);
+      g.gain.setValueAtTime(cueGain, Math.max(now, endTime - fadeOut));
+      g.gain.linearRampToValueAtTime(0.0001, endTime);
+      src.start(now, safeOffset);
+      src.stop(endTime + 0.01);
+    } else {
+      src.start(now, safeOffset);
+    }
   }
 
   public triggerSnapClick() {

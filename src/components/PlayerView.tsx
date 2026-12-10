@@ -54,10 +54,11 @@ export const PlayerView: React.FC<PlayerViewProps> = ({
   const triggeredSfxRef = useRef<Set<number>>(new Set());
   const voiceStartedRef = useRef<boolean>(false);
   const prevTimeRef = useRef<number>(0);
+  const userMutedRef = useRef<boolean>(false);
   const activeScene = scenes[currentSceneIndex] || scenes[0];
   const sceneDuration = activeScene?.duration_sec || 6;
 
-  // Reset timeline & SFX triggers when switching scenes
+  // Reset timeline & SFX triggers when switching scenes + preload scene audio buffers
   useEffect(() => {
     setCurrentTime(0);
     triggeredSfxRef.current.clear();
@@ -65,6 +66,12 @@ export const PlayerView: React.FC<PlayerViewProps> = ({
     prevTimeRef.current = 0;
     soundEngine.stopSceneVoice();
   }, [currentSceneIndex]);
+
+  useEffect(() => {
+    if (activeScene) {
+      void soundEngine.preloadScene(activeScene);
+    }
+  }, [activeScene]);
 
   // Sync Scene Ambience & Scheduled One-Shot SFX during playback
   useEffect(() => {
@@ -102,13 +109,16 @@ export const PlayerView: React.FC<PlayerViewProps> = ({
     if (!cues || cues.length === 0) return;
 
     cues.forEach((cue, idx) => {
-      if (
-        !triggeredSfxRef.current.has(idx) &&
-        currentTime >= cue.atTimeSec &&
-        currentTime - cue.atTimeSec < 0.45
-      ) {
+      if (triggeredSfxRef.current.has(idx)) return;
+
+      const hasDuration = typeof cue.durationSec === "number" && cue.durationSec > 0;
+      const windowEnd = hasDuration ? cue.atTimeSec + cue.durationSec! - 0.05 : cue.atTimeSec + 0.45;
+
+      if (currentTime >= cue.atTimeSec && currentTime < windowEnd) {
         triggeredSfxRef.current.add(idx);
-        soundEngine.playSfx(cue.id, cue.volume ?? 1.0);
+        const elapsed = Math.max(0, currentTime - cue.atTimeSec);
+        const remainingDur = hasDuration ? Math.max(0.05, cue.durationSec! - elapsed) : undefined;
+        void soundEngine.playSfx(cue.id, cue.volume ?? 1.0, remainingDur, elapsed);
       }
     });
   }, [currentTime, activeScene, isMuted, isPlaying]);
@@ -163,6 +173,7 @@ export const PlayerView: React.FC<PlayerViewProps> = ({
   // Audio mute sync
   const toggleAudio = () => {
     const nextMuted = !isMuted;
+    userMutedRef.current = nextMuted;
     setIsMuted(nextMuted);
     soundEngine.setMuted(nextMuted);
   };
@@ -327,7 +338,14 @@ export const PlayerView: React.FC<PlayerViewProps> = ({
             </button>
 
             <button
-              onClick={() => setIsPlaying(!isPlaying)}
+              onClick={() => {
+                const nextPlaying = !isPlaying;
+                if (nextPlaying && isMuted && !userMutedRef.current) {
+                  setIsMuted(false);
+                  soundEngine.setMuted(false);
+                }
+                setIsPlaying(nextPlaying);
+              }}
               className="px-5 py-2.5 rounded-xl bg-red-700 hover:bg-red-600 text-white font-medium flex items-center gap-2 shadow-lg shadow-red-900/30 transition-all"
             >
               {isPlaying ? <Pause className="w-5 h-5" /> : <Play className="w-5 h-5 fill-current" />}

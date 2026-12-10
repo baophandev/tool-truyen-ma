@@ -382,9 +382,9 @@ Ngoài cảnh toàn/trung/cận nhìn ngang mặc định ("perspective": "side_
 3.6. ÂM THANH NỀN & SOUND EFFECT TỰ ĐỘNG ("audio"):
 Mỗi phân cảnh nên kèm khối "audio" để dựng video có tiếng động khớp nhịp:
 - "ambience": "none"|"amb_eerie_drone"|"amb_night_wind"|"amb_rain_heavy"|"amb_fluorescent_hum"|"amb_swamp_night"
-- "ambience_volume": 0.3..0.8
-- "sfx": [{ "id": "sfx_thunder_crack"|"sfx_heartbeat_fast"|"sfx_door_creak"|"sfx_footstep_wood"|"sfx_ritual_bell"|"sfx_knife_slash"|"sfx_glass_shatter"|"sfx_water_splash"|"sfx_ghost_whisper"|"sfx_scream_terror"|"sfx_wooden_knock"|"sfx_phone_buzz", "atTimeSec": number, "volume": 0.5..1.2 }]
-Đặt "atTimeSec" khớp đúng giây hành động xảy ra (vd: gõ cửa, mở cửa, giật mình cắt cận mặt).
+- "ambience_volume": 0.0..1.0 (ví dụ 0.25 để giảm âm lượng nền, nhường không gian cho SFX và lời thoại)
+- "sfx": [{ "id": "sfx_thunder_crack"|"sfx_heartbeat_fast"|"sfx_door_creak"|"sfx_footstep_wood"|"sfx_ritual_bell"|"sfx_knife_slash"|"sfx_glass_shatter"|"sfx_water_splash"|"sfx_ghost_whisper"|"sfx_scream_terror"|"sfx_wooden_knock"|"sfx_phone_buzz", "atTimeSec": number, "durationSec"?: number, "volume": 0.05..1.5 }]
+Đặt "atTimeSec" khớp đúng giây hành động xảy ra và dùng "durationSec" (ví dụ 2.9) để khóa chặt thời lượng SFX (cắt/fade-out đúng điểm dừng hoặc loop vừa khít trong khoảng thời gian đó).
 
 4. QUY ĐỊNH ĐỊNH DẠNG ĐẦU RA:
 - BẮT BUỘC xuất ra CHÍNH XÁC MỘT JSON ARRAY gồm danh sách các cảnh (hoặc 1 JSON object nếu chỉ yêu cầu 1 cảnh duy nhất).

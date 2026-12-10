@@ -64,6 +64,8 @@ export const StructureRenderer: React.FC<StructureProps> = ({
       {id === "structure_wooden_altar" && <WoodenAltar />}
       {id === "structure_wooden_wardrobe" && <WoodenWardrobe />}
       {id === "structure_hospital_ward_bed" && <HospitalWardBed />}
+      {id === "structure_grocery_shelves" && <GroceryShelves />}
+      {id === "structure_alley_shophouse_facade" && <AlleyShophouseFacade />}
 
       {/* Debug anchor visualization */}
       {showAnchor && (
@@ -4919,6 +4921,71 @@ const HospitalWardBed: React.FC = () => {
         <line x1="2" y1="11" x2="8" y2="11" stroke="#64748B" strokeWidth="1" />
         <line x1="2" y1="15" x2="6" y2="15" stroke="#94A3B8" strokeWidth="1" />
       </g>
+    </g>
+  );
+};
+
+/**
+ * 42. GROCERY SHELVES (Kệ hàng tiệm tạp hóa truyền thống)
+ */
+const GroceryShelves: React.FC = () => {
+  const shelfY = [-172, -126, -80, -34];
+  return (
+    <g className="structure-grocery-shelves">
+      <ellipse cx="0" cy="2" rx="122" ry="5" fill="#040406" opacity="0.8" />
+      {/* Iron & wood upright posts */}
+      <rect x="-114" y="-220" width="6" height="220" fill="#090A0D" stroke="#1E242E" strokeWidth="1" />
+      <rect x="108" y="-220" width="6" height="220" fill="#090A0D" stroke="#1E242E" strokeWidth="1" />
+      <rect x="-2" y="-220" width="4" height="220" fill="#090A0D" />
+      {/* Back shadow board */}
+      <rect x="-108" y="-216" width="216" height="208" fill="#070709" opacity="0.92" />
+
+      {/* Shelves + assorted jars, bottles & snack packs */}
+      {shelfY.map((sy, idx) => (
+        <g key={sy}>
+          <rect x="-112" y={sy} width="224" height="6" fill="#181310" stroke="#332821" strokeWidth="1" />
+          {/* Bottles & jars */}
+          <rect x="-98" y={sy - 26} width="14" height="26" rx="2" fill="#141820" stroke="#334155" strokeWidth="0.9" />
+          <rect x="-78" y={sy - 20} width="18" height="20" rx="3" fill="#1A1614" stroke="#475569" strokeWidth="0.9" />
+          <rect x="-54" y={sy - 30} width="11" height="30" rx="2" fill="#11161D" stroke="#334155" strokeWidth="0.8" />
+          <rect x="-36" y={sy - 22} width="22" height="22" rx="1.5" fill="#191513" stroke="#292524" strokeWidth="0.9" />
+          <rect x="14" y={sy - 28} width="16" height="28" rx="3" fill="#151C24" stroke="#475569" strokeWidth="0.9" />
+          <rect x="38" y={sy - 24} width="20" height="24" rx="2" fill="#1C1917" stroke="#3F3F46" strokeWidth="0.9" />
+          <rect x="66" y={sy - 32} width="12" height="32" rx="2" fill="#141820" stroke="#334155" strokeWidth="0.8" />
+          <rect x="84" y={sy - 20} width="18" height="20" rx="2" fill={idx % 2 === 0 ? "#291818" : "#18241C"} stroke="#334155" strokeWidth="0.8" />
+        </g>
+      ))}
+      <rect x="-116" y="-224" width="232" height="8" rx="1.5" fill="#14100E" stroke="#2D241E" strokeWidth="1.2" />
+    </g>
+  );
+};
+
+/**
+ * 43. ALLEY SHOPHOUSE FACADE (Mặt tiền nhà hẻm đô thị Sài Gòn cũ)
+ */
+const AlleyShophouseFacade: React.FC = () => {
+  return (
+    <g className="structure-alley-shophouse-facade">
+      <ellipse cx="0" cy="2" rx="156" ry="6" fill="#040406" opacity="0.85" />
+      {/* Old weathered concrete wall */}
+      <rect x="-144" y="-330" width="288" height="330" fill="#0B0C10" stroke="#1E222B" strokeWidth="1.5" />
+      {/* Ground floor wooden door & shutter frame */}
+      <rect x="-64" y="-164" width="128" height="164" fill="#060709" stroke="#27272A" strokeWidth="1.5" />
+      <line x1="0" y1="-164" x2="0" y2="0" stroke="#18181B" strokeWidth="2" />
+      {/* Upper balcony concrete slab & iron railing */}
+      <rect x="-152" y="-196" width="304" height="12" fill="#12141B" stroke="#2E3646" strokeWidth="1.2" />
+      <rect x="-146" y="-234" width="292" height="38" fill="none" stroke="#1F2532" strokeWidth="2" />
+      {[-120, -90, -60, -30, 0, 30, 60, 90, 120].map((bx) => (
+        <line key={bx} x1={bx} y1="-234" x2={bx} y2="-196" stroke="#272E3D" strokeWidth="1.8" />
+      ))}
+      {/* Second floor wooden shutter window */}
+      <rect x="-46" y="-296" width="92" height="84" fill="#07080B" stroke="#2D2621" strokeWidth="2" />
+      <line x1="0" y1="-296" x2="0" y2="-212" stroke="#1F1916" strokeWidth="2" />
+      <rect x="-36" y="-286" width="28" height="64" fill="#14110F" stroke="#2E2620" strokeWidth="1" />
+      <rect x="8" y="-286" width="28" height="64" fill="#14110F" stroke="#2E2620" strokeWidth="1" />
+      {/* Tangled overhead alley electrical wires */}
+      <path d="M -160 -308 Q -40 -288 160 -314" fill="none" stroke="#1E293B" strokeWidth="1.6" />
+      <path d="M -160 -298 Q 20 -276 160 -302" fill="none" stroke="#0F172A" strokeWidth="1.3" />
     </g>
   );
 };
