@@ -533,6 +533,7 @@ export interface AudioSfxCue {
   id: SoundEffectId;
   atTimeSec: number;
   volume?: number;
+  durationSec?: number;
 }
 
 export interface SceneAudioConfig {

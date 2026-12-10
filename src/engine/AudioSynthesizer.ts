@@ -1,4 +1,9 @@
 import type { AmbientSoundId, DirectorSceneScript, SoundEffectId } from "./types";
+import {
+  DEFAULT_TTS_VOICE,
+  VOICE_LEAD_IN_SEC,
+  getCachedVoiceEntry,
+} from "./ttsService";
 
 /**
  * FILE-BASED HORROR AUDIO ENGINE (public/sfx/<id>.mp3 | .wav)
@@ -95,14 +100,18 @@ export async function renderFilmAudioBuffer(
 
   // Collect unique sound IDs needed across all scenes
   const neededIds = new Set<string>();
+  let hasAnyVoice = false;
   for (const seg of segments) {
     const { ambience } = resolveSceneAmbience(seg.scene);
     if (ambience !== "none") neededIds.add(ambience);
     for (const cue of seg.scene.audio?.sfx || []) {
       neededIds.add(cue.id);
     }
+    if (getCachedVoiceEntry(seg.scene, DEFAULT_TTS_VOICE)) {
+      hasAnyVoice = true;
+    }
   }
-  if (neededIds.size === 0) return null;
+  if (neededIds.size === 0 && !hasAnyVoice) return null;
 
   const totalSamples = Math.ceil(totalDurationSec * sampleRate);
   const offlineCtx = new OfflineCtx(2, totalSamples, sampleRate);
@@ -115,8 +124,8 @@ export async function renderFilmAudioBuffer(
     })
   );
 
-  // If none of the referenced files exist on disk, skip audio track cleanly
-  if (decodedMap.size === 0) {
+  // If none of the referenced files exist on disk and there's no voice track, skip audio cleanly
+  if (decodedMap.size === 0 && !hasAnyVoice) {
     return null;
   }
 
@@ -129,6 +138,7 @@ export async function renderFilmAudioBuffer(
     const dur = Math.max(0.5, seg.durationSec);
     const { ambience, volume } = resolveSceneAmbience(seg.scene);
     const ambBuf = ambience !== "none" ? decodedMap.get(ambience) : undefined;
+    const voiceEntry = getCachedVoiceEntry(seg.scene, DEFAULT_TTS_VOICE);
 
     if (ambBuf) {
       const src = offlineCtx.createBufferSource();
@@ -136,16 +146,44 @@ export async function renderFilmAudioBuffer(
       src.loop = true;
 
       const bedGain = offlineCtx.createGain();
+      const baseVol = Math.max(0.01, volume);
+      const duckedVol = Math.max(0.005, baseVol * 0.28);
       const fade = Math.min(0.35, dur * 0.25);
+
       bedGain.gain.setValueAtTime(0.0001, cursorSec);
-      bedGain.gain.linearRampToValueAtTime(Math.max(0.01, volume), cursorSec + fade);
-      bedGain.gain.setValueAtTime(Math.max(0.01, volume), cursorSec + dur - fade);
+      bedGain.gain.linearRampToValueAtTime(baseVol, cursorSec + fade);
+
+      if (voiceEntry) {
+        const vStart = cursorSec + VOICE_LEAD_IN_SEC;
+        const vEnd = Math.min(cursorSec + dur - 0.1, vStart + voiceEntry.durationSec);
+        if (vEnd > vStart) {
+          bedGain.gain.setValueAtTime(baseVol, Math.max(cursorSec + fade, vStart - 0.15));
+          bedGain.gain.linearRampToValueAtTime(duckedVol, vStart + 0.1);
+          bedGain.gain.setValueAtTime(duckedVol, Math.max(vStart + 0.1, vEnd - 0.1));
+          bedGain.gain.linearRampToValueAtTime(baseVol, Math.min(cursorSec + dur - fade, vEnd + 0.25));
+        }
+      }
+
+      bedGain.gain.setValueAtTime(baseVol, Math.max(cursorSec + fade, cursorSec + dur - fade));
       bedGain.gain.linearRampToValueAtTime(0.0001, cursorSec + dur);
 
       src.connect(bedGain);
       bedGain.connect(masterGain);
       src.start(cursorSec);
       src.stop(cursorSec + dur + 0.05);
+    }
+
+    if (voiceEntry) {
+      const voiceSrc = offlineCtx.createBufferSource();
+      voiceSrc.buffer = voiceEntry.buffer;
+
+      const vGain = offlineCtx.createGain();
+      vGain.gain.setValueAtTime(1.0, cursorSec + VOICE_LEAD_IN_SEC);
+
+      voiceSrc.connect(vGain);
+      vGain.connect(masterGain);
+      const maxPlayable = Math.max(0.1, dur - VOICE_LEAD_IN_SEC);
+      voiceSrc.start(cursorSec + VOICE_LEAD_IN_SEC, 0, Math.min(voiceEntry.durationSec, maxPlayable));
     }
 
     for (const cue of seg.scene.audio?.sfx || []) {
@@ -176,6 +214,8 @@ class HorrorAudioEngine {
   private decodedCache = new Map<string, AudioBuffer | null>();
   private activeAmbienceSource: AudioBufferSourceNode | null = null;
   private activeAmbienceGain: GainNode | null = null;
+  private activeAmbienceBaseVolume = 0.5;
+  private activeVoiceSource: AudioBufferSourceNode | null = null;
   private currentAmbienceKey: string = "";
   private ambienceRequestSeq = 0;
 
@@ -213,6 +253,7 @@ class HorrorAudioEngine {
     if (this.isMuted) {
       this.masterGain.gain.setTargetAtTime(0, this.ctx.currentTime, 0.12);
       this.stopSceneAmbience();
+      this.stopSceneVoice();
     } else {
       this.masterGain.gain.setTargetAtTime(0.85, this.ctx.currentTime, 0.2);
     }
@@ -254,7 +295,70 @@ class HorrorAudioEngine {
 
     this.activeAmbienceSource = src;
     this.activeAmbienceGain = g;
+    this.activeAmbienceBaseVolume = Math.max(0.01, volume);
     this.currentAmbienceKey = key;
+  }
+
+  public playSceneVoice(buffer: AudioBuffer, offsetSec = 0) {
+    this.stopSceneVoice();
+    if (this.isMuted) return;
+    this.initContext();
+    if (!this.ctx || !this.masterGain) return;
+    if (offsetSec >= buffer.duration) return;
+
+    const src = this.ctx.createBufferSource();
+    src.buffer = buffer;
+
+    const g = this.ctx.createGain();
+    g.gain.setValueAtTime(1.0, this.ctx.currentTime);
+
+    src.connect(g);
+    g.connect(this.masterGain);
+
+    // Auto-duck ambience while voice is playing
+    if (this.activeAmbienceGain) {
+      this.activeAmbienceGain.gain.setTargetAtTime(
+        Math.max(0.005, this.activeAmbienceBaseVolume * 0.28),
+        this.ctx.currentTime,
+        0.12
+      );
+    }
+
+    src.onended = () => {
+      if (this.activeVoiceSource === src) {
+        this.activeVoiceSource = null;
+        if (this.activeAmbienceGain && this.ctx && !this.isMuted) {
+          this.activeAmbienceGain.gain.setTargetAtTime(
+            this.activeAmbienceBaseVolume,
+            this.ctx.currentTime,
+            0.25
+          );
+        }
+      }
+    };
+
+    this.activeVoiceSource = src;
+    src.start(this.ctx.currentTime, Math.max(0, offsetSec));
+  }
+
+  public stopSceneVoice() {
+    if (this.activeVoiceSource) {
+      try {
+        this.activeVoiceSource.onended = null;
+        this.activeVoiceSource.stop();
+        this.activeVoiceSource.disconnect();
+      } catch {
+        // Ignore already stopped
+      }
+      this.activeVoiceSource = null;
+    }
+    if (this.activeAmbienceGain && this.ctx && !this.isMuted) {
+      this.activeAmbienceGain.gain.setTargetAtTime(
+        this.activeAmbienceBaseVolume,
+        this.ctx.currentTime,
+        0.2
+      );
+    }
   }
 
   public stopSceneAmbience() {

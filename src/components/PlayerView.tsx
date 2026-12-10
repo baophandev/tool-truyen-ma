@@ -3,6 +3,11 @@ import type { DirectorSceneScript } from "../engine/types";
 import { SceneRenderer } from "../engine/SceneRenderer";
 import { soundEngine, resolveSceneAmbience } from "../engine/AudioSynthesizer";
 import {
+  DEFAULT_TTS_VOICE,
+  VOICE_LEAD_IN_SEC,
+  getCachedVoiceEntry,
+} from "../engine/ttsService";
+import {
   Play,
   Pause,
   SkipBack,
@@ -47,6 +52,7 @@ export const PlayerView: React.FC<PlayerViewProps> = ({
 
   const containerRef = useRef<HTMLDivElement>(null);
   const triggeredSfxRef = useRef<Set<number>>(new Set());
+  const voiceStartedRef = useRef<boolean>(false);
   const prevTimeRef = useRef<number>(0);
   const activeScene = scenes[currentSceneIndex] || scenes[0];
   const sceneDuration = activeScene?.duration_sec || 6;
@@ -55,13 +61,17 @@ export const PlayerView: React.FC<PlayerViewProps> = ({
   useEffect(() => {
     setCurrentTime(0);
     triggeredSfxRef.current.clear();
+    voiceStartedRef.current = false;
     prevTimeRef.current = 0;
+    soundEngine.stopSceneVoice();
   }, [currentSceneIndex]);
 
   // Sync Scene Ambience & Scheduled One-Shot SFX during playback
   useEffect(() => {
     if (!activeScene || isMuted || !isPlaying) {
       soundEngine.stopSceneAmbience();
+      soundEngine.stopSceneVoice();
+      voiceStartedRef.current = false;
       return;
     }
     const { ambience, volume } = resolveSceneAmbience(activeScene);
@@ -71,10 +81,23 @@ export const PlayerView: React.FC<PlayerViewProps> = ({
   useEffect(() => {
     if (currentTime < prevTimeRef.current - 0.15) {
       triggeredSfxRef.current.clear();
+      voiceStartedRef.current = false;
+      soundEngine.stopSceneVoice();
     }
     prevTimeRef.current = currentTime;
 
     if (!activeScene || isMuted || !isPlaying) return;
+
+    // Trigger Gemini TTS voiceover synced to VOICE_LEAD_IN_SEC
+    if (!voiceStartedRef.current && currentTime >= VOICE_LEAD_IN_SEC) {
+      const voiceEntry = getCachedVoiceEntry(activeScene, DEFAULT_TTS_VOICE);
+      if (voiceEntry) {
+        voiceStartedRef.current = true;
+        const offset = Math.max(0, currentTime - VOICE_LEAD_IN_SEC);
+        soundEngine.playSceneVoice(voiceEntry.buffer, offset);
+      }
+    }
+
     const cues = activeScene.audio?.sfx;
     if (!cues || cues.length === 0) return;
 
@@ -93,6 +116,7 @@ export const PlayerView: React.FC<PlayerViewProps> = ({
   useEffect(() => {
     return () => {
       soundEngine.stopSceneAmbience();
+      soundEngine.stopSceneVoice();
     };
   }, []);
 

@@ -314,14 +314,17 @@ export async function recordScenesToVideo(
     throw new Error("Không có cảnh nào để xuất video.");
   }
 
-  const normalizedSegments = segments.map((seg) => ({
-    ...seg,
-    durationSec: Math.max(0.5, Number(seg.durationSec) || 6),
-  }));
-
   const width = 1920;
   const height = 1080;
   const fps = 30;
+  const normalizedSegments = segments.map((seg) => {
+    const rawDur = Math.max(0.5, Number(seg.durationSec) || 6);
+    const frameLockedDur = Math.max(1 / fps, Math.round(rawDur * fps) / fps);
+    return {
+      ...seg,
+      durationSec: frameLockedDur,
+    };
+  });
   const canvas = document.createElement("canvas");
   canvas.width = width;
   canvas.height = height;
@@ -330,7 +333,7 @@ export async function recordScenesToVideo(
 
   const serializer = new XMLSerializer();
   const totalDurationSec = normalizedSegments.reduce((sum, s) => sum + s.durationSec, 0);
-  const totalFrames = Math.max(1, Math.floor(totalDurationSec * fps));
+  const totalFrames = Math.max(1, Math.round(totalDurationSec * fps));
 
   const waitForFrameCommit = async () => {
     await new Promise<void>((res) => {

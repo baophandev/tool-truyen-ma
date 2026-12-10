@@ -1,8 +1,13 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import type { DirectorSceneScript, ThemeId, SkyPresetId, CharacterBaseId, CostumeId, CharacterFaceId, CharacterPoseId, StructureId } from "./engine/types";
 import { DEFAULT_HORROR_SCENES } from "./engine/defaultScenes";
 import { resetStoredNamedEnvironments } from "./engine/environmentPresets";
 import { resetStoredNamedCharacters } from "./engine/characterPresets";
+import {
+  DEFAULT_TTS_VOICE,
+  autoDubAndSyncScenes,
+  hasAllScenesVoiceCached,
+} from "./engine/ttsService";
 import { PlayerView } from "./components/PlayerView";
 import { EditorView } from "./components/EditorView";
 import { ExporterView } from "./components/ExporterView";
@@ -119,6 +124,59 @@ export function App() {
   });
   const [isAiModalOpen, setIsAiModalOpen] = useState<boolean>(false);
   const [aiModalMode, setAiModalMode] = useState<AiModalMode>("description_film");
+  const [ttsStatus, setTtsStatus] = useState<{
+    state: "idle" | "dubbing" | "ready" | "error";
+    message: string;
+  }>({ state: "idle", message: "" });
+  const dubbingSeqRef = useRef<number>(0);
+
+  // Automatically dub & sync timeline whenever scenes have uncached Vietnamese dialogue
+  useEffect(() => {
+    const hasDialogue = scenes.some((sc) => Boolean(sc.dialogue?.trim()));
+    if (!hasDialogue) {
+      setTtsStatus({ state: "idle", message: "" });
+      return;
+    }
+    if (hasAllScenesVoiceCached(scenes, DEFAULT_TTS_VOICE)) {
+      setTtsStatus({
+        state: "ready",
+        message: `Đã khớp giọng nam (${scenes.filter((s) => s.dialogue?.trim()).length} cảnh)`,
+      });
+      return;
+    }
+
+    const seq = ++dubbingSeqRef.current;
+    const timer = window.setTimeout(async () => {
+      try {
+        setTtsStatus({ state: "dubbing", message: "Đang tự động lồng tiếng giọng nam..." });
+        const synced = await autoDubAndSyncScenes(scenes, {
+          voiceName: DEFAULT_TTS_VOICE,
+          onProgress: (msg) => {
+            if (dubbingSeqRef.current === seq) {
+              setTtsStatus({ state: "dubbing", message: msg });
+            }
+          },
+        });
+        if (dubbingSeqRef.current !== seq) return;
+        setScenes(synced);
+        setTtsStatus({
+          state: "ready",
+          message: `Đã khớp giọng nam (${synced.filter((s) => s.dialogue?.trim()).length} cảnh)`,
+        });
+      } catch (err: any) {
+        if (dubbingSeqRef.current !== seq) return;
+        console.warn("Auto-dubbing failed:", err);
+        setTtsStatus({
+          state: "error",
+          message: err?.message || "Lỗi kết nối Gemini TTS",
+        });
+      }
+    }, 350);
+
+    return () => {
+      window.clearTimeout(timer);
+    };
+  }, [scenes]);
 
   const handleToggleVignette = () => {
     setShowVignette((prev) => {
@@ -307,6 +365,30 @@ export function App() {
 
           {/* Quick AI Director Launcher & Tab Navigation */}
           <div className="flex flex-wrap items-center gap-3">
+            {ttsStatus.state !== "idle" && (
+              <div
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[11px] font-medium border ${
+                  ttsStatus.state === "dubbing"
+                    ? "bg-amber-950/60 text-amber-300 border-amber-700/60 animate-pulse"
+                    : ttsStatus.state === "ready"
+                      ? "bg-emerald-950/60 text-emerald-300 border-emerald-700/50"
+                      : "bg-red-950/60 text-red-300 border-red-700/60"
+                }`}
+                title={ttsStatus.message}
+              >
+                <span
+                  className={`w-2 h-2 rounded-full ${
+                    ttsStatus.state === "dubbing"
+                      ? "bg-amber-400"
+                      : ttsStatus.state === "ready"
+                        ? "bg-emerald-400"
+                        : "bg-red-400"
+                  }`}
+                />
+                <span className="max-w-[220px] truncate">{ttsStatus.message}</span>
+              </div>
+            )}
+
             <button
               onClick={() => handleOpenAiDirector("description_film")}
               className="flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-red-600 via-amber-600 to-purple-600 hover:from-red-500 hover:via-amber-500 hover:to-purple-500 text-white shadow-lg shadow-red-950/50 border border-amber-400/40 transition-all transform hover:scale-[1.02] active:scale-[0.98]"
