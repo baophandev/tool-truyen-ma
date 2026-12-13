@@ -877,6 +877,26 @@
         "width": 304,
         "height": 330,
         "anchor": "bottom-center"
+      },
+      {
+        "id": "structure_motorbike",
+        "name": "Xe máy (2D Silhouette)",
+        "semantic_role": "Chiếc xe máy số/tay ga phổ thông đặt tiếp đất tại trục Ground Y=800px, có đèn pha chiếu sáng",
+        "allowed_slots": ["far_left", "mid_left", "center", "mid_right", "far_right"],
+        "layer": "midground",
+        "width": 148,
+        "height": 100,
+        "anchor": "bottom-center"
+      },
+      {
+        "id": "structure_car_exterior",
+        "name": "Xe hơi nhìn từ ngoài vào",
+        "semantic_role": "Chiếc xe hơi sedan 4 chỗ nhìn ngang từ bên ngoài với kính cửa tối mờ lộ khoang lái và đèn pha chiếu sáng",
+        "allowed_slots": ["far_left", "mid_left", "center", "mid_right", "far_right"],
+        "layer": "midground",
+        "width": 340,
+        "height": 126,
+        "anchor": "bottom-center"
       }
     ]
   },
@@ -1383,6 +1403,16 @@
         "id": "pose_floating_corpse",
         "type": "ground",
         "desc": "Tư thế xác chết trôi sông / xác chết đuối nổi lờ đờ: toàn thân bất động nổi ngang dập dềnh theo nhịp sóng nước bập bềnh, tóc xõa dài bồng bềnh lơ lửng như rêu nước, tay chân buông thõng chìm dưới dòng nước lạnh, có vệt sóng nước và rêu rác phù sa dạt quanh; kinh điển cho truyện kinh dị vớt xác sông nước Nam Bộ"
+      },
+      {
+        "id": "pose_riding_motorbike",
+        "type": "ground",
+        "desc": "Nhân vật ngồi trực tiếp trên yên xe máy, hai chân gác lên gác chân, tay nắm ghi-đông, bánh xe quay và đèn pha chiếu sáng đồng bộ khi di chuyển"
+      },
+      {
+        "id": "pose_driving_car",
+        "type": "ground",
+        "desc": "Nhân vật ngồi trong khoang lái xe hơi nhìn từ ngoài vào: lộ phần thân trên, đầu và tay cầm vô lăng qua cửa kính xe, bánh xe quay và đèn pha rọi sáng"
       }
     ],
     "held_items": [
@@ -2055,6 +2085,41 @@
       "semantic_role": "Tấm bia đá hoa cương nhỏ màu xám đen gắn cạnh hộc gửi tro cốt số 42, khắc chữ trắng 'Nguyễn Thị Thơm, tức Tám Thơm, sinh năm 1964' kèm tấm ảnh đen trắng ép nhựa bóng dán góc bia.",
       "allowed_slots": ["far_left", "mid_left", "center", "mid_right", "far_right"],
       "anchor": "bottom-center"
+    },
+    {
+      "id": "detail_peeking_shadow_door",
+      "name": "Bóng lấp ló sau khe cửa / rìa tường",
+      "semantic_role": "Bóng người mờ ảo chỉ lộ nửa đầu, vai và một con mắt trắng mờ hé nhìn ra từ mép cửa hoặc góc tường, dùng cho cảnh rình rập nửa ẩn nửa hiện.",
+      "allowed_slots": ["far_left", "mid_left", "center", "mid_right", "far_right", "air_left", "air_center", "air_right"],
+      "anchor": "bottom-center"
+    },
+    {
+      "id": "detail_curtain_silhouette",
+      "name": "Bóng người ẩn sau màn sương / rèm mỏng",
+      "semantic_role": "Dáng đứng mờ nhòe với đường viền mềm ẩn sau lớp màn vải hoặc làn sương mỏng đung đưa nhẹ.",
+      "allowed_slots": ["far_left", "mid_left", "center", "mid_right", "far_right"],
+      "anchor": "bottom-center"
+    },
+    {
+      "id": "detail_distant_mist_figure",
+      "name": "Bóng ma mờ tít phía xa",
+      "semantic_role": "Bóng người đứng bất động mờ ảo không rõ ngũ quan ở tầng hậu cảnh xa trong sương đêm.",
+      "allowed_slots": ["far_left", "mid_left", "center", "mid_right", "far_right"],
+      "anchor": "bottom-center"
+    },
+    {
+      "id": "detail_shadow_hand_reach",
+      "name": "Cánh tay bóng mờ thò ra từ góc khuất",
+      "semantic_role": "Cánh tay gầy dài mờ ảo với các ngón tay xương xẩu thò nhẹ ra từ gầm giường, khe tủ hoặc góc tường.",
+      "allowed_slots": ["far_left", "mid_left", "center", "mid_right", "far_right", "air_left", "air_center", "air_right"],
+      "anchor": "center"
+    },
+    {
+      "id": "detail_eerie_glowing_eyes",
+      "name": "Đôi mắt mờ lóe trong bóng tối",
+      "semantic_role": "Cặp mắt trắng đục lờ mờ ẩn hiện trong góc tối hoàn toàn (hốc tủ, tán cây, cửa sổ tối) mà không lộ thân hình.",
+      "allowed_slots": ["far_left", "mid_left", "center", "mid_right", "far_right", "air_left", "air_center", "air_right"],
+      "anchor": "center"
     }
   ],
   "actor_motion_schema": {
@@ -2149,7 +2214,8 @@
     "hand_modes": [
       "right_hand",
       "left_hand",
-      "two_hands"
+      "two_hands",
+      "steering_wheel"
     ],
     "sleeve_styles": [
       "modern_casual",

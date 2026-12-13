@@ -138,6 +138,8 @@ Mỗi công trình có kích thước và vai trò thị giác riêng, **chỉ �
 | `structure_hospital_ward_bed` | Giường bệnh viện thông thường | Giường y tế khung kim loại trắng/xám sạch sẽ trong phòng bệnh nội trú, có nệm trắng, gối đầu, lan can chắn hai bên và bảng bệnh án treo cuối giường, neo mặt đất `Y=800px` | `["far_left", "mid_left", "center", "mid_right", "far_right"]` |
 | `structure_grocery_shelves` | Kệ hàng tiệm tạp hóa truyền thống | Hệ kệ gỗ và khung sắt nhiều tầng đặt sát tường phía trong tiệm tạp hóa, xếp các chai lọ, hũ bánh kẹo và gói hàng hóa dạng bóng đen 2D silhouette, neo mặt đất `Y=800px` | `["far_left", "mid_left", "center", "mid_right", "far_right"]` |
 | `structure_alley_shophouse_facade` | Mặt tiền nhà hẻm đô thị Sài Gòn cũ | Mặt tiền căn nhà phố trong con hẻm nhỏ Sài Gòn với tường vôi cũ, ban công sắt, dây điện giăng ngang phía trên và khung cửa sổ gỗ, neo mặt đất `Y=800px` | `["far_left", "mid_left", "center", "mid_right", "far_right"]` |
+| `structure_motorbike` | Xe máy (2D Silhouette) | Chiếc xe máy số/tay ga phổ thông đặt tiếp đất tại trục Ground `Y=800px`, có đèn pha chiếu sáng xuyên màn đêm | `["far_left", "mid_left", "center", "mid_right", "far_right"]` |
+| `structure_car_exterior` | Xe hơi nhìn từ ngoài vào | Chiếc xe hơi sedan 4 chỗ nhìn ngang từ bên ngoài với kính cửa tối mờ lộ khoang lái và đèn pha chiếu sáng, neo mặt đất `Y=800px` | `["far_left", "mid_left", "center", "mid_right", "far_right"]` |
 
 ---
 
@@ -184,6 +186,11 @@ Mỗi công trình có kích thước và vai trò thị giác riêng, **chỉ �
 | `detail_sweet_soup_pot` | Nồi chè đậu đen & gáo múc trên sạp đầu hẻm | Nồi nhôm lớn đựng chè đậu đen đặt trên bếp than nhỏ kèm vá múc và chồng chén sứ bên sạp bán hàng đầu hẻm, tỏa làn khói ấm mỏng, neo mặt đất `Y=800px` | Cả 5 Ground Slots |
 | `detail_motorbike_parked` | Chiếc xe máy cũ đậu đầu hẻm | Bóng đen 2D silhouette chiếc xe máy số phổ thông dựng chân chống bên lề con hẻm đô thị, đại diện cho phương tiện chạy xe ôm, neo mặt đất `Y=800px` | Cả 5 Ground Slots |
 | `detail_small_stone_plaque` | Bia đá nhỏ khắc tên & ảnh ép nhựa | Tấm bia đá hoa cương nhỏ màu xám đen gắn cạnh hộc gửi tro cốt số 42 (hỗ trợ `offsetY` âm), khắc chữ trắng 'Nguyễn Thị Thơm, tức Tám Thơm, sinh năm 1964' kèm tấm ảnh đen trắng ép nhựa bóng dán góc bia | Cả 5 Ground Slots |
+| `detail_peeking_shadow_door` | Bóng lấp ló sau khe cửa / rìa tường | Bóng người mờ ảo chỉ lộ nửa đầu, vai và một con mắt trắng mờ hé nhìn ra từ mép cửa hoặc góc tường, dùng cho cảnh rình rập nửa ẩn nửa hiện | Cả 5 Ground Slots và 3 Air Slots |
+| `detail_curtain_silhouette` | Bóng người ẩn sau màn sương / rèm mỏng | Dáng đứng mờ nhòe với đường viền mềm ẩn sau lớp màn vải hoặc làn sương mỏng đung đưa nhẹ (`Y=800px`) | Cả 5 Ground Slots (Ground only Y=800px) |
+| `detail_distant_mist_figure` | Bóng ma mờ tít phía xa | Bóng người đứng bất động mờ ảo không rõ ngũ quan ở tầng hậu cảnh xa trong sương đêm, tạo cảm giác bất an tinh tế | Cả 5 Ground Slots (Ground only Y=800px) |
+| `detail_shadow_hand_reach` | Cánh tay bóng mờ thò ra từ góc khuất | Cánh tay gầy dài mờ ảo với các ngón tay xương xẩu thò nhẹ ra từ gầm giường, khe tủ, góc tường hoặc rìa khung hình rồi thụt lại | Cả 5 Ground Slots và 3 Air Slots |
+| `detail_eerie_glowing_eyes` | Đôi mắt mờ lóe trong bóng tối | Cặp mắt trắng đục lờ mờ ẩn hiện trong góc tối hoàn toàn (hốc tủ, tán cây, khung cửa sổ tối) mà không lộ thân hình | Cả 5 Ground Slots và 3 Air Slots |
 
 #### Cấu trúc JSON mẫu cho cụm bối cảnh miền Tây đêm & rạng sáng:
 ```json
@@ -314,6 +321,8 @@ Giúp nhân vật sống động, không bị đơ cứng như ảnh tĩnh mà l
 | `pose_swimming` | Bơi lội / rẽ nước trên sông đầm | Ground | Cả 5 Ground Slots (Y=800 mặt nước, hỗ trợ `offsetY`) | **Tư thế bơi lội rẽ sóng nước:** Nửa thân dưới ngập trong bóng nước tối bí ẩn, thân trên nhô lên rẽ sóng, đầu ngẩng cao thở hoặc nghiêng mắt nhìn, hai cánh tay chèo sải rẽ nước nhịp nhàng (`anim-swimming-arm`). Xung quanh có các gợn sóng elip lan tỏa (`anim-water-ripple`) và bọt nước trắng đục dập dềnh (`anim-water-bob`). Hoàn hảo cho cảnh bơi qua đầm lầy `cursed_swamp`, bơi bám mạn xuồng `structure_wooden_sampan`, hoặc di chuyển bơi qua sông bằng khối `motion` (`movingPose: "pose_swimming"`). |
 | `pose_drowning` | Chết đuối / ngoi ngóp chới với | Ground | Cả 5 Ground Slots (Y=800 mặt nước, hỗ trợ `offsetY`) | **Vùng vẫy tuyệt vọng trong cơn ngạt nước:** Thân mình chìm sâu ngập đến cổ/cằm trong làn nước tối, đầu ngửa ra sau há hốc kinh hoàng đớp khí (`anim-drowning-body`), hai cánh tay giơ cao vung vẫy chới với lên khỏi mặt nước với các ngón tay co quắp run rẩy cầu cứu (`anim-drowning-arms`). Xung quanh có vòng xoáy nước ma quái hút xoáy và bọt khí sủi tăm sùng sục vỡ tung tóe (`anim-bubble-rise`). Rất đắt giá cho cảnh rơi xuống sông sâu, bị ma da túm chân lôi xuống nước. |
 | `pose_floating_corpse` | Xác chết trôi sông / trôi lờ đờ | Ground | Cả 5 Ground Slots (Y=800 mặt nước, hỗ trợ `offsetY`) | **Xác chết đuối nổi lờ đờ trên mặt sông rạch:** Toàn thân mềm oặt nằm ngang dập dềnh bập bềnh theo nhịp sóng nước trôi (`anim-corpse-drift`), mặt ngửa trắng bệch vô hồn, tóc xõa dài lơ lửng bồng bềnh trong làn nước như rong rêu ma quái, tay chân buông thõng chìm dưới dòng nước lạnh, có các vệt sóng nước và rêu rác phù sa dạt quanh. Yếu tố kinh dị kinh điển trong truyện ma sông nước, vớt xác lúc nửa đêm. |
+| `pose_riding_motorbike` | Ngồi lái xe máy | Ground | Cả 5 Ground Slots (`Y=800px`) | **Nhân vật ngồi trực tiếp trên yên xe máy:** Hai chân gác lên gác chân, thân hơi chồm nắm chặt ghi-đông, bánh xe quay và đèn pha chiếu sáng đồng bộ khi di chuyển từ A sang B. |
+| `pose_driving_car` | Lái xe hơi nhìn từ ngoài vào | Ground | Cả 5 Ground Slots (`Y=800px`) | **Nhân vật ngồi trong khoang lái xe hơi (nhìn từ ngoài vào):** Thấy rõ thân trên, đầu và đôi tay cầm vô lăng qua cửa kính xe hơi, bánh xe quay và đèn pha rọi xuyên đêm tối. |
 
 ---
 
@@ -464,7 +473,7 @@ export interface DirectorSceneScript {
     costume?: "outfit_tattered_tunic" | "outfit_flowing_ao_dai" | "outfit_shrouded_cloak" | "outfit_mandarin_court" | "outfit_monk_cassock" | "outfit_shredded_burial" | "outfit_ancient_armor" | "outfit_child_pajamas" | "outfit_doctor_coat" | "outfit_patient_gown" | "outfit_modern_casual" | "outfit_traditional_ba_ba" | "outfit_funeral_white" | "outfit_apron_casual" | "outfit_street_vendor_ao_ba_ba" | "outfit_motorbike_jacket" | "outfit_loan_shark_polo" | "outfit_neighborhood_leader_shirt" | "outfit_neighbor_floral_blouse";
     face: "face_calm" | "face_scared" | "face_screaming_gasp" | "face_creepy_smile" | "face_bleeding_eyes" | "face_old_wrinkled" | "face_rage_furious" | "face_pale_corpse" | "face_weeping_ghost" | "face_sewn_mouth" | "face_haggard_gaunt" | "face_faceless" | "face_glowing_hollow" | "face_talisman_covered" | "face_headless" | "face_weathered_vendor" | "face_sly_middle_aged" | "face_stern_scarred" | "face_kind_elder_man" | "face_serene_monk" | "face_gossip_neighbor" | "face_young_woman_braids" | "face_kind_young_mother";
     facialAction?: "none" | "blink_natural" | "blink_nervous" | "darting_eyes" | "crying_tears" | "bleeding_tears" | "creepy_laugh" | "terrified_scream" | "talking_jaw";
-    pose: "pose_standing" | "pose_sitting" | "pose_sitting_twisted_legs" | "pose_holding" | "pose_shivering" | "pose_walking" | "pose_floating" | "pose_crawling" | "pose_reaching" | "pose_hanging" | "pose_lying_down" | "pose_lying_hammock" | "pose_sitting_bed" | "pose_climbing_stairs" | "pose_balancing_bridge" | "pose_kneeling" | "pose_squatting" | "pose_lying_ground" | "pose_swimming" | "pose_drowning" | "pose_floating_corpse";
+    pose: "pose_standing" | "pose_sitting" | "pose_sitting_twisted_legs" | "pose_holding" | "pose_shivering" | "pose_walking" | "pose_floating" | "pose_crawling" | "pose_reaching" | "pose_hanging" | "pose_lying_down" | "pose_lying_hammock" | "pose_sitting_bed" | "pose_climbing_stairs" | "pose_balancing_bridge" | "pose_kneeling" | "pose_squatting" | "pose_lying_ground" | "pose_swimming" | "pose_drowning" | "pose_floating_corpse" | "pose_riding_motorbike" | "pose_driving_car";
     facing: "left" | "right";
     slot: "far_left" | "mid_left" | "center" | "mid_right" | "far_right" | "air_left" | "air_center" | "air_right";
     offsetX?: number;
@@ -485,7 +494,7 @@ export interface DirectorSceneScript {
       endTimeSec?: number;
       easing?: "linear" | "ease_in_out" | "ease_in" | "ease_out";
       autoFaceTarget?: boolean;
-      movingPose?: "pose_standing" | "pose_sitting" | "pose_sitting_twisted_legs" | "pose_holding" | "pose_shivering" | "pose_walking" | "pose_floating" | "pose_crawling" | "pose_reaching" | "pose_hanging" | "pose_lying_down" | "pose_lying_hammock" | "pose_sitting_bed" | "pose_climbing_stairs" | "pose_balancing_bridge" | "pose_kneeling" | "pose_squatting" | "pose_lying_ground" | "pose_swimming" | "pose_drowning" | "pose_floating_corpse";
+      movingPose?: "pose_standing" | "pose_sitting" | "pose_sitting_twisted_legs" | "pose_holding" | "pose_shivering" | "pose_walking" | "pose_floating" | "pose_crawling" | "pose_reaching" | "pose_hanging" | "pose_lying_down" | "pose_lying_hammock" | "pose_sitting_bed" | "pose_climbing_stairs" | "pose_balancing_bridge" | "pose_kneeling" | "pose_squatting" | "pose_lying_ground" | "pose_swimming" | "pose_drowning" | "pose_floating_corpse" | "pose_riding_motorbike" | "pose_driving_car";
     };
   }>;
   details?: Array<{
@@ -1799,7 +1808,7 @@ Ngoài góc nhìn ngang mặc định (`"perspective": "side_stage"`), hệ th�
 ### 10.1. Góc Nhìn Thứ Nhất (`"perspective": "pov_handheld"`)
 - **Vai trò:** Nhìn trực tiếp từ mắt nhân vật xuống đôi tay vươn ra từ cạnh dưới màn hình (`Y = 1080`), giữ nguyên bối cảnh/công trình/thời tiết phía sau.
 - **Cấu trúc `pov_config`:**
-  - `hand_mode`: `"right_hand"` | `"left_hand"` | `"two_hands"`
+  - `hand_mode`: `"right_hand"` | `"left_hand"` | `"two_hands"` | `"steering_wheel"` *(POV tay lái cầm lên vô lăng xe hơi nhìn qua kính chắn gió)*
   - `held_item`: Mọi `HeldItemId` (có phiên bản POV chi tiết cao cho `item_flashlight`, `item_smartphone`, `item_mysterious_note`, `item_book`, `item_yellow_talisman`, `item_oil_lamp`).
   - `sleeve_style`: `"modern_casual"` | `"tattered_tunic"` | `"ao_dai_ba_ba"` | `"doctor_coat"` | `"shrouded_cloak"` | `"bare_arm"`
   - `hand_motion`: `"steady"` | `"breathing_sway"` | `"nervous_tremor"` | `"raising_up"`

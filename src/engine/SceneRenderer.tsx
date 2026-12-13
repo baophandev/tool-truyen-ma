@@ -856,6 +856,7 @@ export const SceneRenderer: React.FC<SceneRendererProps> = ({
                       headItem={actor.headItem}
                       legItem={actor.legItem}
                       showSockets={showGizmo || isSelected || isBeingDragged}
+                      currentTime={currentTime}
                     />
 
                     {/* Label in Debug/Gizmo Mode */}

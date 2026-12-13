@@ -242,6 +242,16 @@ export const STRUCTURE_RULES: Record<StructureId, StructureRule> = {
     allowedSlots: ALL_GROUND_SLOT_IDS,
     reason: "Mặt tiền căn nhà phố trong con hẻm nhỏ Sài Gòn với tường vôi cũ, ban công sắt, dây điện giăng ngang phía trên và khung cửa sổ gỗ, neo mặt đất Y=800px.",
   },
+  structure_motorbike: {
+    name: "Xe máy (2D Silhouette)",
+    allowedSlots: ALL_GROUND_SLOT_IDS,
+    reason: "Chiếc xe máy số/tay ga phổ thông đặt tiếp đất tại trục Ground Y=800px, hỗ trợ đỗ bên đường hoặc làm phương tiện di chuyển.",
+  },
+  structure_car_exterior: {
+    name: "Xe hơi nhìn từ ngoài vào (Car Exterior)",
+    allowedSlots: ALL_GROUND_SLOT_IDS,
+    reason: "Chiếc xe hơi sedan 4 chỗ nhìn ngang từ bên ngoài với kính cửa tối mờ lộ khoang lái và đèn pha chiếu sáng, neo mặt đất Y=800px.",
+  },
 };
 
 export interface DetailRule {
@@ -435,6 +445,31 @@ export const DETAIL_RULES: Record<DetailId, DetailRule> = {
     name: "Bia đá nhỏ khắc tên & ảnh ép nhựa",
     allowedSlots: ALL_GROUND_SLOT_IDS,
     reason: "Tấm bia đá hoa cương nhỏ màu xám đen gắn cạnh hộc gửi tro cốt số 42 (hỗ trợ offsetY âm), khắc chữ trắng 'Nguyễn Thị Thơm, tức Tám Thơm, sinh năm 1964' kèm tấm ảnh đen trắng ép nhựa bóng dán góc bia.",
+  },
+  detail_peeking_shadow_door: {
+    name: "Bóng lấp ló sau khe cửa / rìa tường",
+    allowedSlots: ALL_SLOT_IDS,
+    reason: "Bóng người mờ ảo chỉ lộ nửa đầu, vai và một con mắt trắng mờ hé nhìn ra từ mép cửa hoặc góc tường, dùng tạo cảm giác bị theo dõi rình rập.",
+  },
+  detail_curtain_silhouette: {
+    name: "Bóng người ẩn sau màn sương / rèm mỏng",
+    allowedSlots: ALL_GROUND_SLOT_IDS,
+    reason: "Dáng đứng mờ nhòe với đường viền mềm ẩn sau lớp màn vải hoặc làn sương mỏng đung đưa nhẹ, neo mặt đất Y=800px.",
+  },
+  detail_distant_mist_figure: {
+    name: "Bóng ma mờ tít phía xa",
+    allowedSlots: ALL_GROUND_SLOT_IDS,
+    reason: "Bóng người đứng bất động mờ ảo không rõ ngũ quan ở tầng hậu cảnh xa trong sương đêm, độ mờ thấp tạo cảm giác rờn rợn tinh tế.",
+  },
+  detail_shadow_hand_reach: {
+    name: "Cánh tay bóng mờ thò ra từ góc khuất",
+    allowedSlots: ALL_SLOT_IDS,
+    reason: "Cánh tay gầy dài mờ ảo với các ngón tay xương xẩu thò nhẹ ra từ gầm giường, khe tủ, góc tường hoặc rìa khung hình rồi thụt lại.",
+  },
+  detail_eerie_glowing_eyes: {
+    name: "Đôi mắt mờ lóe trong bóng tối",
+    allowedSlots: ALL_SLOT_IDS,
+    reason: "Cặp mắt trắng đục hoặc đỏ nhạt lờ mờ ẩn hiện trong góc tối hoàn toàn (hốc tủ, tán cây, khung cửa sổ tối) mà không lộ thân hình.",
   },
 };
 

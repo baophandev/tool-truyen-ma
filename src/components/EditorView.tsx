@@ -1416,6 +1416,8 @@ export const EditorView: React.FC<EditorViewProps> = ({
                         <option value="pose_swimming">Bơi lội / rẽ nước sông đầm (pose_swimming)</option>
                         <option value="pose_drowning">Chết đuối / ngoi ngóp chới với (pose_drowning)</option>
                         <option value="pose_floating_corpse">Xác chết trôi sông / trôi dạt (pose_floating_corpse)</option>
+                        <option value="pose_riding_motorbike">Ngồi lái xe máy (pose_riding_motorbike)</option>
+                        <option value="pose_driving_car">Lái xe hơi nhìn từ ngoài vào (pose_driving_car)</option>
                       </select>
                     </div>
 
@@ -2328,6 +2330,8 @@ export const EditorView: React.FC<EditorViewProps> = ({
                                       <option value="pose_squatting">Ngồi xổm / chồm hổm tiến tới (pose_squatting)</option>
                                       <option value="pose_swimming">Bơi lội rẽ nước (pose_swimming)</option>
                                       <option value="pose_floating_corpse">Xác trôi lờ đờ (pose_floating_corpse)</option>
+                                      <option value="pose_riding_motorbike">Ngồi lái xe máy (pose_riding_motorbike)</option>
+                                      <option value="pose_driving_car">Lái xe hơi nhìn từ ngoài vào (pose_driving_car)</option>
                                       <option value="pose_lying_ground">Trườn bệt trên sàn (pose_lying_ground)</option>
                                       <option value="pose_drowning">Ngoi ngóp chìm dần (pose_drowning)</option>
                                     </>
@@ -2476,6 +2480,8 @@ export const EditorView: React.FC<EditorViewProps> = ({
                         <option value="structure_hospital_ward_bed">Giường bệnh viện thông thường (structure_hospital_ward_bed)</option>
                         <option value="structure_grocery_shelves">Kệ hàng tiệm tạp hóa truyền thống (structure_grocery_shelves)</option>
                         <option value="structure_alley_shophouse_facade">Mặt tiền nhà hẻm đô thị Sài Gòn cũ (structure_alley_shophouse_facade)</option>
+                        <option value="structure_motorbike">Xe máy (structure_motorbike)</option>
+                        <option value="structure_car_exterior">Xe hơi nhìn từ ngoài vào (structure_car_exterior)</option>
                       </select>
                     </div>
 
@@ -3344,6 +3350,7 @@ export const EditorView: React.FC<EditorViewProps> = ({
                         <option value="right_hand">Tay Phải (1 tay)</option>
                         <option value="left_hand">Tay Trái (1 tay)</option>
                         <option value="two_hands">Hai Tay (Đọc thư / Sách)</option>
+                        <option value="steering_wheel">POV Lái Xe Hơi (Cầm Vô Lăng)</option>
                       </select>
                     </div>
                     <div>

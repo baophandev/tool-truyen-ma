@@ -1,12 +1,11 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import type { DirectorSceneScript, ThemeId, SkyPresetId, CharacterBaseId, CostumeId, CharacterFaceId, CharacterPoseId, StructureId } from "./engine/types";
 import { DEFAULT_HORROR_SCENES } from "./engine/defaultScenes";
 import { resetStoredNamedEnvironments } from "./engine/environmentPresets";
 import { resetStoredNamedCharacters } from "./engine/characterPresets";
 import {
   DEFAULT_TTS_VOICE,
-  autoDubAndSyncScenes,
-  hasAllScenesVoiceCached,
+  getCachedVoiceEntry,
 } from "./engine/ttsService";
 import { PlayerView } from "./components/PlayerView";
 import { EditorView } from "./components/EditorView";
@@ -128,54 +127,20 @@ export function App() {
     state: "idle" | "dubbing" | "ready" | "error";
     message: string;
   }>({ state: "idle", message: "" });
-  const dubbingSeqRef = useRef<number>(0);
 
-  // Automatically dub & sync timeline whenever scenes have uncached Vietnamese dialogue
+  // Reflect local uploaded voiceover status without calling external TTS API
   useEffect(() => {
-    const hasDialogue = scenes.some((sc) => Boolean(sc.dialogue?.trim()));
-    if (!hasDialogue) {
-      setTtsStatus({ state: "idle", message: "" });
-      return;
-    }
-    if (hasAllScenesVoiceCached(scenes, DEFAULT_TTS_VOICE)) {
+    const cachedCount = scenes.filter((sc) =>
+      Boolean(getCachedVoiceEntry(sc, DEFAULT_TTS_VOICE))
+    ).length;
+    if (cachedCount > 0) {
       setTtsStatus({
         state: "ready",
-        message: `Đã khớp giọng nam (${scenes.filter((s) => s.dialogue?.trim()).length} cảnh)`,
+        message: `Đã nạp audio (${cachedCount}/${scenes.length} cảnh)`,
       });
-      return;
+    } else {
+      setTtsStatus({ state: "idle", message: "" });
     }
-
-    const seq = ++dubbingSeqRef.current;
-    const timer = window.setTimeout(async () => {
-      try {
-        setTtsStatus({ state: "dubbing", message: "Đang tự động lồng tiếng giọng nam..." });
-        const synced = await autoDubAndSyncScenes(scenes, {
-          voiceName: DEFAULT_TTS_VOICE,
-          onProgress: (msg) => {
-            if (dubbingSeqRef.current === seq) {
-              setTtsStatus({ state: "dubbing", message: msg });
-            }
-          },
-        });
-        if (dubbingSeqRef.current !== seq) return;
-        setScenes(synced);
-        setTtsStatus({
-          state: "ready",
-          message: `Đã khớp giọng nam (${synced.filter((s) => s.dialogue?.trim()).length} cảnh)`,
-        });
-      } catch (err: any) {
-        if (dubbingSeqRef.current !== seq) return;
-        console.warn("Auto-dubbing failed:", err);
-        setTtsStatus({
-          state: "error",
-          message: err?.message || "Lỗi kết nối Gemini TTS",
-        });
-      }
-    }, 350);
-
-    return () => {
-      window.clearTimeout(timer);
-    };
   }, [scenes]);
 
   const handleToggleVignette = () => {
@@ -582,6 +547,8 @@ export function App() {
             showVignette={showVignette}
             onToggleVignette={handleToggleVignette}
             onDisableAllShake={handleDisableAllShake}
+            ttsStatus={ttsStatus}
+            onUpdateScenes={(nextScenes) => setScenes(nextScenes)}
           />
         )}
 

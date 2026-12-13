@@ -1,0 +1,766 @@
+Giong nói:
+Tháng Năm, tôi không ngủ. Tôi mua một cái đầu ghi camera bốn mắt ở chợ điện tử, gắn một mắt trên cao nhìn xuống quầy, một mắt ngoài cửa cuốn. Đêm mười bốn, tôi ngồi canh tới hai giờ sáng rồi thiếp đi trên cái ghế đẩu. Sáng ra, phong bì đã nằm đó, mực tím còn chưa khô hẳn, trên mặt ghi: “Chân số 7, Tám Thơm, kỳ 5.” Tôi mở đoạn băng. Cửa cuốn ngoài kia suốt đêm không nhúc nhích. Nhưng ở mắt camera trên quầy, từ ba giờ lẻ bảy phút đến ba giờ mười phút, những hạt bàn tính tự gạt qua gạt lại, lách cách, lách cách, rồi dừng đúng ở con số của kỳ này. Tôi tua đi tua lại, phóng to lên, và tới giây thứ ba mươi mấy, tôi thấy ở mép màn hình, trong cái tối nhờ nhờ, hiện ra hai bàn tay. Chỉ hai bàn tay. Gầy, nổi gân, và ngón út bên trái cong vẹo. Hai bàn tay đặt phong bì xuống quầy, vuốt cho phẳng, rồi biến mất. Tôi ngồi đó, không sợ như người ta tưởng. Tôi chỉ thấy cổ họng nghèn nghẹn, vì chuyện hai bàn tay vuốt phẳng cái phong bì giống y như bà mỗi lần đóng hụi, lúc nào cũng vuốt, vuốt hoài, như sợ tiền bị nhăn thì mất giá trị. Tôi bắt đầu nhìn kỹ cuốn sổ hụi. Trong ô ghi chú của chân số 7, từ tháng Tư trở đi có thêm những dòng mực tím nhỏ xíu, nét chữ nghiêng nghiêng, mà tôi thề là mình không viết. Có dòng ghi: “Đã đóng đủ.” Có dòng ghi: “Cậu Phúc ăn cơm chưa.” Tôi nhìn dòng đó hồi lâu, lạnh cả gáy. Và đó mới chỉ là chuyện nhỏ. Chuyện lớn nhất tới vào tháng Bảy. Chân số 3 là anh Hải, chạy xe ôm kiêm cò đất, hốt hụi hồi tháng Sáu. Sáu chục triệu cầm trong tay, anh ta lên xe đi biệt, nhà cho thuê trả khóa, điện thoại thuê bao ngoài vùng phủ sóng. Trong hụi, chuyện đó gọi là bể hụi, và người gánh là chủ hụi. Nghĩa là tôi. Mỗi tháng từ đó đến cuối dây, tôi phải bù phần của anh Hải, năm triệu một kỳ, thêm sáu kỳ nữa, tức ba chục triệu, trong khi tiền viện phí của má đã làm tôi cạn túi. Tôi đi vay. Vay ngân hàng không được, vay người quen thì ai cũng đang bận hụi của mình, cuối cùng tôi dính vào một ông chú cho vay nóng lãi ngày ở đầu đường. Đêm mười bốn tháng Bảy, tôi ngồi một mình trong tiệm, tắt đèn, nhìn cuốn sổ, nghĩ đến chuyện nhắm mắt cho xong. Khoảng ba giờ sáng, tôi nghe tiếng lách cách. Hạt bàn tính. Tôi không quay lại, mắt vẫn dán vào cái màn hình camera nhỏ đặt trên quầy. Ở đó, trong ánh sáng xanh xám, hai bàn tay lại hiện ra, ngón út cong vẹo. Lần này, hai bàn tay không đặt một phong bì, mà hai. Cái thứ nhất ghi: “Chân số 7, Tám Thơm, kỳ 7.” Cái thứ hai, nét mực tím tươi như mới viết: “Chân số 3, Hải, kỳ 7.” Tôi run bắn lên. Tôi hiểu ra là bà đang đóng giùm cả phần của thằng chạy trốn. Tôi lao ra quầy, nhưng chẳng còn gì ngoài hai cái phong bì nằm đó, và mùi dầu gió xanh phảng phất. Tôi cầm lên, hai tay run, nước mắt chảy ròng ròng, và tôi nói lớn một câu mà tới giờ tôi vẫn không biết mình nói với ai: “Dì Tám, dì lấy tiền đâu ra vậy?” Tiệm im phăng phắc. Chỉ có cái quạt trần kẽo kẹt quay. 
+
+json tạo video:
+[
+  {
+    "scene_id": "scene_17",
+    "title": "Tháng Năm Mua Đầu Ghi Camera Bốn Mắt",
+    "duration_sec": 6.0,
+    "dialogue": "Tháng Năm, tôi không ngủ. Tôi mua một cái đầu ghi camera bốn mắt ở chợ điện tử, gắn một mắt trên cao nhìn xuống quầy, một mắt ngoài cửa cuốn.",
+    "perspective": "side_stage",
+    "theme": "modern_indoor",
+    "lighting": {
+      "sky_preset": "dim_indoor_night",
+      "fog_density": 0.2,
+      "weather": "none"
+    },
+    "environment_items": [
+      { "asset_id": "structure_grocery_shelves", "slot": "far_left", "scale": 1.0 },
+      { "asset_id": "structure_grocery_counter", "slot": "center", "scale": 1.0 }
+    ],
+    "actors": [
+      {
+        "id": "char_phuc",
+        "base": "male_adult",
+        "costume": "outfit_apron_casual",
+        "face": "face_haggard_gaunt",
+        "facialAction": "blink_nervous",
+        "pose": "pose_reaching",
+        "facing": "right",
+        "slot": "mid_left",
+        "offsetX": 40,
+        "offsetY": 0,
+        "scale": 1.0,
+        "heldItem": "none",
+        "heldHand": "right",
+        "motion": {
+          "targetSlot": "center",
+          "targetOffsetX": -110,
+          "targetOffsetY": 0,
+          "startTimeSec": 0.2,
+          "endTimeSec": 3.5,
+          "easing": "ease_in_out",
+          "autoFaceTarget": true,
+          "movingPose": "pose_walking"
+        }
+      }
+    ],
+    "details": [
+      { "id": "det_abacus_may", "asset_id": "detail_wooden_abacus", "slot": "center", "offsetX": -45, "offsetY": -75, "scale": 1.0 },
+      { "id": "det_cctv_mon_may", "asset_id": "detail_cctv_monitor", "slot": "center", "offsetX": 55, "offsetY": -75, "scale": 0.95 },
+      { "id": "det_cctv_cam_may", "asset_id": "detail_surveillance_camera", "slot": "air_center", "offsetX": 0, "offsetY": 0, "scale": 0.9 }
+    ],
+    "camera": {
+      "shot": "medium_wide",
+      "shake": "none",
+      "keyframes": [
+        { "startTimeSec": 0.0, "transition": "cut", "shot": "medium_wide", "shake": "none" },
+        { "startTimeSec": 3.6, "transition": "smooth", "transitionDurationSec": 1.2, "shot": "medium", "target_slot": "center", "shake": "none" }
+      ]
+    },
+    "audio": {
+      "ambience": "amb_eerie_drone",
+      "ambience_volume": 0.25,
+      "sfx": []
+    },
+    "narrative_note": "Phúc hốc hác thiếu ngủ bước tới lắp đặt đầu ghi màn hình camera 4 mắt lên quầy tạp hóa, mắt camera gắn trên cao hướng thẳng xuống."
+  },
+  {
+    "scene_id": "scene_18",
+    "title": "Đêm Mười Bốn Canh Camera Rồi Thiếp Đi",
+    "duration_sec": 6.0,
+    "dialogue": "Đêm mười bốn, tôi ngồi canh tới hai giờ sáng rồi thiếp đi trên cái ghế đẩu.",
+    "perspective": "side_stage",
+    "theme": "modern_indoor",
+    "lighting": {
+      "sky_preset": "foggy_night",
+      "fog_density": 0.3,
+      "weather": "none"
+    },
+    "environment_items": [
+      { "asset_id": "structure_grocery_counter", "slot": "center", "scale": 1.0 },
+      { "asset_id": "structure_wooden_chair", "slot": "mid_left", "offsetX": 55, "scale": 1.0, "facing": "right" }
+    ],
+    "actors": [
+      {
+        "id": "char_phuc",
+        "base": "male_adult",
+        "costume": "outfit_apron_casual",
+        "face": "face_haggard_gaunt",
+        "facialAction": "blink_natural",
+        "pose": "pose_sitting",
+        "facing": "right",
+        "slot": "mid_left",
+        "offsetX": 55,
+        "offsetY": 0,
+        "scale": 1.0,
+        "heldItem": "none",
+        "heldHand": "right"
+      }
+    ],
+    "details": [
+      { "id": "det_abacus_night14", "asset_id": "detail_wooden_abacus", "slot": "center", "offsetX": -45, "offsetY": -75, "scale": 1.0 },
+      { "id": "det_cctv_mon_night14", "asset_id": "detail_cctv_monitor", "slot": "center", "offsetX": 55, "offsetY": -75, "scale": 0.95 },
+      { "id": "det_cctv_cam_night14", "asset_id": "detail_surveillance_camera", "slot": "air_center", "scale": 0.9 }
+    ],
+    "camera": {
+      "shot": "medium",
+      "shake": "none",
+      "keyframes": [
+        { "startTimeSec": 0.0, "transition": "cut", "shot": "medium", "target_actor_id": "char_phuc", "shake": "none" },
+        { "startTimeSec": 3.0, "transition": "smooth", "transitionDurationSec": 2.0, "shot": "close_up", "target_actor_id": "char_phuc", "shake": "none", "motion": { "type": "push_in", "endZoom": 2.6, "startTimeSec": 3.0, "endTimeSec": 5.8, "easing": "ease_in_out" } }
+      ]
+    },
+    "audio": {
+      "ambience": "amb_eerie_drone",
+      "ambience_volume": 0.25,
+      "sfx": []
+    },
+    "narrative_note": "Đêm khuya thanh vắng, Phúc ngồi gục ngủ thiếp đi bên cạnh màn hình giám sát đang phát ánh sáng xanh xám lạnh lẽo."
+  },
+  {
+    "scene_id": "scene_19",
+    "title": "Sáng Ra Phong Bì Kỳ 5 Mực Tím Chưa Khô",
+    "duration_sec": 5.5,
+    "dialogue": "Sáng ra, phong bì đã nằm đó, mực tím còn chưa khô hẳn, trên mặt ghi: “Chân số 7, Tám Thơm, kỳ 5.”",
+    "perspective": "tabletop_topdown",
+    "theme": "modern_indoor",
+    "lighting": {
+      "sky_preset": "morning_dawn",
+      "fog_density": 0.15,
+      "weather": "none"
+    },
+    "environment_items": [],
+    "actors": [],
+    "details": [],
+    "tabletop_config": {
+      "surface": "surface_grocery_counter",
+      "ambient_lamp": false,
+      "edge_hands": "none",
+      "props": [
+        { "asset_id": "prop_wooden_abacus", "x": 760, "y": 510, "rotation": -2, "scale": 1.05 },
+        { "asset_id": "prop_brown_envelope", "x": 1140, "y": 530, "rotation": 4, "scale": 1.0 }
+      ]
+    },
+    "camera": {
+      "shot": "medium",
+      "shake": "none",
+      "keyframes": [
+        { "startTimeSec": 0.0, "transition": "cut", "shot": "medium", "shake": "none" },
+        { "startTimeSec": 2.0, "transition": "smooth", "transitionDurationSec": 1.8, "shot": "extreme_close_up", "shake": "none", "motion": { "type": "push_in", "endZoom": 3.2, "startTimeSec": 2.0, "endTimeSec": 5.2, "easing": "ease_in_out" } }
+      ]
+    },
+    "audio": {
+      "ambience": "amb_eerie_drone",
+      "ambience_volume": 0.22,
+      "sfx": []
+    },
+    "narrative_note": "[Cảnh Mặt Bàn Top-Down] Cận cảnh chiếc phong bì nâu kỳ 5 nằm ngay ngắn trên mặt quầy, nét mực tím còn ướt bóng."
+  },
+  {
+    "scene_id": "scene_20",
+    "title": "Cửa Cuốn Ngoài Kia Suốt Đêm Không Nhúc Nhích",
+    "duration_sec": 5.5,
+    "dialogue": "Tôi mở đoạn băng. Cửa cuốn ngoài kia suốt đêm không nhúc nhích.",
+    "perspective": "side_stage",
+    "theme": "urban_night_market",
+    "lighting": {
+      "sky_preset": "foggy_night",
+      "fog_density": 0.3,
+      "weather": "none"
+    },
+    "environment_items": [
+      { "asset_id": "structure_alley_shophouse_facade", "slot": "far_left", "scale": 1.0 },
+      { "asset_id": "structure_rolling_shutter_door", "slot": "center", "scale": 1.0, "isShaking": false }
+    ],
+    "actors": [],
+    "details": [
+      { "id": "det_cam_outdoor_1", "asset_id": "detail_surveillance_camera", "slot": "air_center", "offsetX": 80, "offsetY": 20, "scale": 0.85, "zIndex": 12 }
+    ],
+    "camera": {
+      "shot": "wide",
+      "shake": "none",
+      "keyframes": [
+        { "startTimeSec": 0.0, "transition": "cut", "shot": "wide", "shake": "none" },
+        { "startTimeSec": 2.2, "transition": "smooth", "transitionDurationSec": 2.0, "shot": "medium", "target_slot": "center", "shake": "none", "motion": { "type": "push_in", "endZoom": 1.75, "startTimeSec": 2.2, "endTimeSec": 5.0, "easing": "ease_in_out" } }
+      ]
+    },
+    "audio": {
+      "ambience": "amb_eerie_drone",
+      "ambience_volume": 0.25,
+      "sfx": []
+    },
+    "narrative_note": "Góc nhìn từ băng ghi hình camera ngoài cửa cuốn: con hẻm vắng lặng, cánh cửa cuốn khóa hai ổ đứng im lìm suốt đêm."
+  },
+  {
+    "scene_id": "scene_21",
+    "title": "03:07 Sáng: Những Hạt Bàn Tính Tự Gạt Lách Cách",
+    "duration_sec": 6.5,
+    "dialogue": "Nhưng ở mắt camera trên quầy, từ ba giờ lẻ bảy phút đến ba giờ mười phút, những hạt bàn tính tự gạt qua gạt lại, lách cách, lách cách, rồi dừng đúng ở con số của kỳ này.",
+    "perspective": "tabletop_topdown",
+    "theme": "modern_indoor",
+    "lighting": {
+      "sky_preset": "foggy_night",
+      "fog_density": 0.35,
+      "weather": "none"
+    },
+    "environment_items": [],
+    "actors": [],
+    "details": [],
+    "tabletop_config": {
+      "surface": "surface_grocery_counter",
+      "ambient_lamp": false,
+      "edge_hands": "none",
+      "props": [
+        { "asset_id": "prop_wooden_abacus", "x": 960, "y": 540, "rotation": 0, "scale": 1.25 }
+      ]
+    },
+    "camera": {
+      "shot": "medium",
+      "shake": "none",
+      "keyframes": [
+        { "startTimeSec": 0.0, "transition": "cut", "shot": "medium", "shake": "none" },
+        { "startTimeSec": 2.0, "transition": "smooth", "transitionDurationSec": 2.2, "shot": "close_up", "shake": "none", "motion": { "type": "push_in", "endZoom": 2.8, "startTimeSec": 2.0, "endTimeSec": 6.0, "easing": "ease_in_out" } }
+      ]
+    },
+    "audio": {
+      "ambience": "amb_eerie_drone",
+      "ambience_volume": 0.3,
+      "sfx": [
+        { "id": "sfx_wooden_knock", "atTimeSec": 1.2, "durationSec": 1.5, "volume": 0.45 },
+        { "id": "sfx_wooden_knock", "atTimeSec": 3.5, "durationSec": 1.5, "volume": 0.45 }
+      ]
+    },
+    "narrative_note": "[Cảnh Mặt Bàn Top-Down] Góc nhìn camera giám sát soi thẳng xuống bàn tính gỗ tự động gạt hạt lách cách giữa đêm khuya."
+  },
+  {
+    "scene_id": "scene_22",
+    "title": "Hai Bàn Tay Ngón Út Trái Cong Vẹo Vuốt Phẳng Phong Bì",
+    "duration_sec": 7.0,
+    "dialogue": "Tôi tua đi tua lại, phóng to lên, và tới giây thứ ba mươi mấy, tôi thấy ở mép màn hình, trong cái tối nhờ nhờ, hiện ra hai bàn tay. Chỉ hai bàn tay. Gầy, nổi gân, và ngón út bên trái cong vẹo. Hai bàn tay đặt phong bì xuống quầy, vuốt cho phẳng, rồi biến mất.",
+    "perspective": "tabletop_topdown",
+    "theme": "modern_indoor",
+    "lighting": {
+      "sky_preset": "foggy_night",
+      "fog_density": 0.4,
+      "weather": "none"
+    },
+    "environment_items": [],
+    "actors": [],
+    "details": [],
+    "tabletop_config": {
+      "surface": "surface_grocery_counter",
+      "ambient_lamp": false,
+      "edge_hands": "none",
+      "props": [
+        { "asset_id": "prop_wooden_abacus", "x": 700, "y": 460, "rotation": -3, "scale": 1.0 },
+        { "asset_id": "prop_brown_envelope", "x": 1060, "y": 560, "rotation": 4, "scale": 1.05 },
+        { "asset_id": "prop_crooked_pinky_hands", "x": 1060, "y": 640, "rotation": 0, "scale": 1.1 }
+      ]
+    },
+    "camera": {
+      "shot": "medium",
+      "shake": "none",
+      "keyframes": [
+        { "startTimeSec": 0.0, "transition": "cut", "shot": "medium", "shake": "none" },
+        { "startTimeSec": 2.5, "transition": "smooth", "transitionDurationSec": 2.0, "shot": "extreme_close_up", "shake": "none", "motion": { "type": "push_in", "endZoom": 3.4, "startTimeSec": 2.5, "endTimeSec": 6.5, "easing": "ease_in_out" } }
+      ]
+    },
+    "audio": {
+      "ambience": "amb_eerie_drone",
+      "ambience_volume": 0.3,
+      "sfx": [
+        { "id": "sfx_ghost_whisper", "atTimeSec": 2.5, "durationSec": 2.2, "volume": 0.35 }
+      ]
+    },
+    "narrative_note": "[Cảnh Mặt Bàn Top-Down] Đặc tả đôi bàn tay gầy nổi gân với ngón út bên trái cong vẹo vuốt phẳng phong bì nâu trên quầy rồi tan biến."
+  },
+  {
+    "scene_id": "scene_23",
+    "title": "Phúc Nghẹn Ngào Nhìn Màn Hình Camera",
+    "duration_sec": 6.0,
+    "dialogue": "Tôi ngồi đó, không sợ như người ta tưởng. Tôi chỉ thấy cổ họng nghèn nghẹn, vì chuyện hai bàn tay vuốt phẳng cái phong bì giống y như bà mỗi lần đóng hụi, lúc nào cũng vuốt, vuốt hoài, như sợ tiền bị nhăn thì mất giá trị.",
+    "perspective": "side_stage",
+    "theme": "modern_indoor",
+    "lighting": {
+      "sky_preset": "dim_indoor_night",
+      "fog_density": 0.25,
+      "weather": "none"
+    },
+    "environment_items": [
+      { "asset_id": "structure_grocery_counter", "slot": "center", "scale": 1.0 },
+      { "asset_id": "structure_wooden_chair", "slot": "mid_left", "offsetX": 55, "scale": 1.0, "facing": "right" }
+    ],
+    "actors": [
+      {
+        "id": "char_phuc",
+        "base": "male_adult",
+        "costume": "outfit_apron_casual",
+        "face": "face_scared",
+        "facialAction": "crying_tears",
+        "pose": "pose_sitting",
+        "facing": "right",
+        "slot": "mid_left",
+        "offsetX": 55,
+        "offsetY": 0,
+        "scale": 1.0,
+        "heldItem": "item_brown_envelope",
+        "heldHand": "right"
+      }
+    ],
+    "details": [
+      { "id": "det_cctv_mon_sad", "asset_id": "detail_cctv_monitor", "slot": "center", "offsetX": 55, "offsetY": -75, "scale": 0.95 },
+      { "id": "det_abacus_sad", "asset_id": "detail_wooden_abacus", "slot": "center", "offsetX": -45, "offsetY": -75, "scale": 1.0 }
+    ],
+    "camera": {
+      "shot": "medium",
+      "shake": "none",
+      "keyframes": [
+        { "startTimeSec": 0.0, "transition": "cut", "shot": "medium", "target_actor_id": "char_phuc", "shake": "none" },
+        { "startTimeSec": 2.8, "transition": "smooth", "transitionDurationSec": 1.5, "shot": "close_up", "target_actor_id": "char_phuc", "shake": "none" }
+      ]
+    },
+    "audio": {
+      "ambience": "amb_eerie_drone",
+      "ambience_volume": 0.22,
+      "sfx": []
+    },
+    "narrative_note": "Phúc ngồi lặng người trước màn hình camera, tay nâng phong bì, nước mắt rưng rưng xúc động."
+  },
+  {
+    "scene_id": "scene_24",
+    "title": "Dòng Chữ Mực Tím Lạ Trong Sổ Hụi: Cậu Phúc Ăn Cơm Chưa",
+    "duration_sec": 6.5,
+    "dialogue": "Tôi bắt đầu nhìn kỹ cuốn sổ hụi. Trong ô ghi chú của chân số 7, từ tháng Tư trở đi có thêm những dòng mực tím nhỏ xíu, nét chữ nghiêng nghiêng, mà tôi thề là mình không viết. Có dòng ghi: “Đã đóng đủ.” Có dòng ghi: “Cậu Phúc ăn cơm chưa.” Tôi nhìn dòng đó hồi lâu, lạnh cả gáy.",
+    "perspective": "tabletop_topdown",
+    "theme": "modern_indoor",
+    "lighting": {
+      "sky_preset": "dim_indoor_night",
+      "fog_density": 0.3,
+      "weather": "none"
+    },
+    "environment_items": [],
+    "actors": [],
+    "details": [],
+    "tabletop_config": {
+      "surface": "surface_grocery_counter",
+      "ambient_lamp": true,
+      "edge_hands": "both_resting",
+      "props": [
+        { "asset_id": "prop_black_ledger", "x": 960, "y": 530, "rotation": -2, "scale": 1.2 },
+        { "asset_id": "prop_purple_pen", "x": 1280, "y": 600, "rotation": -25, "scale": 1.0 }
+      ]
+    },
+    "camera": {
+      "shot": "medium",
+      "shake": "none",
+      "keyframes": [
+        { "startTimeSec": 0.0, "transition": "cut", "shot": "medium", "shake": "none" },
+        { "startTimeSec": 2.5, "transition": "smooth", "transitionDurationSec": 2.0, "shot": "extreme_close_up", "shake": "none", "motion": { "type": "push_in", "endZoom": 3.3, "startTimeSec": 2.5, "endTimeSec": 6.0, "easing": "ease_in_out" } }
+      ]
+    },
+    "audio": {
+      "ambience": "amb_eerie_drone",
+      "ambience_volume": 0.28,
+      "sfx": [
+        { "id": "sfx_heartbeat_fast", "atTimeSec": 3.5, "durationSec": 2.2, "volume": 0.4 }
+      ]
+    },
+    "narrative_note": "[Cảnh Mặt Bàn Top-Down] Soi vào trang sổ hụi bìa đen cột chân số 7 với dòng chữ mực tím nhỏ xíu hỏi thăm khiến Phúc lạnh sống lưng."
+  },
+  {
+    "scene_id": "scene_25",
+    "title": "Tháng Bảy: Anh Hải Hốt 60 Triệu Rồi Bỏ Trốn Bể Hụi",
+    "duration_sec": 6.5,
+    "dialogue": "Và đó mới chỉ là chuyện nhỏ. Chuyện lớn nhất tới vào tháng Bảy. Chân số 3 là anh Hải, chạy xe ôm kiêm cò đất, hốt hụi hồi tháng Sáu. Sáu chục triệu cầm trong tay, anh ta lên xe đi biệt, nhà cho thuê trả khóa, điện thoại thuê bao ngoài vùng phủ sóng.",
+    "perspective": "side_stage",
+    "theme": "urban_night_market",
+    "lighting": {
+      "sky_preset": "foggy_night",
+      "fog_density": 0.35,
+      "weather": "none"
+    },
+    "environment_items": [
+      { "asset_id": "structure_alley_shophouse_facade", "slot": "far_left", "scale": 1.0 },
+      { "asset_id": "structure_motorbike", "slot": "center", "offsetX": 40, "scale": 0.95 }
+    ],
+    "actors": [
+      {
+        "id": "char_anh_hai_xe_om",
+        "base": "male_adult",
+        "costume": "outfit_motorbike_jacket",
+        "face": "face_sly_middle_aged",
+        "facialAction": "darting_eyes",
+        "pose": "pose_riding_motorbike",
+        "facing": "right",
+        "slot": "mid_left",
+        "offsetX": 30,
+        "offsetY": 0,
+        "scale": 1.04,
+        "heldItem": "item_folded_cash_bundle",
+        "heldHand": "left",
+        "motion": {
+          "targetSlot": "far_right",
+          "targetOffsetX": 80,
+          "targetOffsetY": 0,
+          "startTimeSec": 0.4,
+          "endTimeSec": 5.5,
+          "easing": "ease_in",
+          "autoFaceTarget": true,
+          "movingPose": "pose_riding_motorbike"
+        }
+      }
+    ],
+    "details": [],
+    "camera": {
+      "shot": "wide",
+      "shake": "none",
+      "keyframes": [
+        { "startTimeSec": 0.0, "transition": "cut", "shot": "wide", "shake": "none" },
+        { "startTimeSec": 2.0, "transition": "smooth", "transitionDurationSec": 1.2, "shot": "medium_wide", "target_actor_id": "char_anh_hai_xe_om", "shake": "none", "motion": { "type": "follow_actor", "startTimeSec": 2.0, "endTimeSec": 5.5, "easing": "ease_in" } }
+      ]
+    },
+    "audio": {
+      "ambience": "amb_night_wind",
+      "ambience_volume": 0.25,
+      "sfx": []
+    },
+    "narrative_note": "Anh Hải ôm cọc tiền hụi 60 triệu phóng xe máy mất hút khỏi con hẻm trong đêm tối."
+  },
+  {
+    "scene_id": "scene_26",
+    "title": "Bể Hụi Ba Chục Triệu Đè Lên Vai Chủ Hụi",
+    "duration_sec": 6.5,
+    "dialogue": "Trong hụi, chuyện đó gọi là bể hụi, và người gánh là chủ hụi. Nghĩa là tôi. Mỗi tháng từ đó đến cuối dây, tôi phải bù phần của anh Hải, năm triệu một kỳ, thêm sáu kỳ nữa, tức ba chục triệu, trong khi tiền viện phí của má đã làm tôi cạn túi.",
+    "perspective": "side_stage",
+    "theme": "modern_indoor",
+    "lighting": {
+      "sky_preset": "dim_indoor_night",
+      "fog_density": 0.3,
+      "weather": "none"
+    },
+    "environment_items": [
+      { "asset_id": "structure_grocery_shelves", "slot": "far_left", "scale": 1.0 },
+      { "asset_id": "structure_grocery_counter", "slot": "center", "scale": 1.0 }
+    ],
+    "actors": [
+      {
+        "id": "char_phuc",
+        "base": "male_adult",
+        "costume": "outfit_apron_casual",
+        "face": "face_haggard_gaunt",
+        "facialAction": "blink_nervous",
+        "pose": "pose_shivering",
+        "facing": "right",
+        "slot": "mid_left",
+        "offsetX": 20,
+        "offsetY": 0,
+        "scale": 1.0,
+        "heldItem": "item_ledger_book",
+        "heldHand": "right",
+        "motion": {
+          "targetSlot": "center",
+          "targetOffsetX": -110,
+          "targetOffsetY": 0,
+          "startTimeSec": 0.3,
+          "endTimeSec": 3.5,
+          "easing": "ease_in_out",
+          "autoFaceTarget": true,
+          "movingPose": "pose_walking"
+        }
+      }
+    ],
+    "details": [
+      { "id": "det_abacus_broke", "asset_id": "detail_wooden_abacus", "slot": "center", "offsetX": -45, "offsetY": -75, "scale": 1.0 }
+    ],
+    "camera": {
+      "shot": "medium",
+      "shake": "none",
+      "keyframes": [
+        { "startTimeSec": 0.0, "transition": "cut", "shot": "medium", "target_actor_id": "char_phuc", "shake": "none" },
+        { "startTimeSec": 3.6, "transition": "smooth", "transitionDurationSec": 1.4, "shot": "close_up", "target_actor_id": "char_phuc", "shake": "none" }
+      ]
+    },
+    "audio": {
+      "ambience": "amb_eerie_drone",
+      "ambience_volume": 0.25,
+      "sfx": []
+    },
+    "narrative_note": "Phúc ôm cuốn sổ hụi bước tới quầy hàng, khuôn mặt hốc hác tuyệt vọng trước gánh nặng nợ ba chục triệu."
+  },
+  {
+    "scene_id": "scene_27",
+    "title": "Dính Vào Ông Chú Cho Vay Nóng Lãi Ngày Đầu Đường",
+    "duration_sec": 6.5,
+    "dialogue": "Tôi đi vay. Vay ngân hàng không được, vay người quen thì ai cũng đang bận hụi của mình, cuối cùng tôi dính vào một ông chú cho vay nóng lãi ngày ở đầu đường.",
+    "perspective": "side_stage",
+    "theme": "urban_night_market",
+    "lighting": {
+      "sky_preset": "foggy_night",
+      "fog_density": 0.3,
+      "weather": "none"
+    },
+    "environment_items": [
+      { "asset_id": "structure_alley_shophouse_facade", "slot": "far_left", "scale": 1.0 },
+      { "asset_id": "structure_motorbike", "slot": "far_right", "scale": 0.95 }
+    ],
+    "actors": [
+      {
+        "id": "char_phuc",
+        "base": "male_adult",
+        "costume": "outfit_modern_casual",
+        "face": "face_scared",
+        "facialAction": "blink_nervous",
+        "pose": "pose_reaching",
+        "facing": "right",
+        "slot": "mid_left",
+        "offsetX": 10,
+        "offsetY": 0,
+        "scale": 1.0,
+        "heldItem": "none",
+        "heldHand": "right",
+        "motion": {
+          "targetSlot": "center",
+          "targetOffsetX": -75,
+          "targetOffsetY": 0,
+          "startTimeSec": 0.2,
+          "endTimeSec": 3.2,
+          "easing": "ease_in_out",
+          "autoFaceTarget": true,
+          "movingPose": "pose_walking"
+        }
+      },
+      {
+        "id": "char_chu_cho_vay_nong",
+        "base": "brute_hulking",
+        "costume": "outfit_loan_shark_polo",
+        "face": "face_stern_scarred",
+        "facialAction": "talking_jaw",
+        "pose": "pose_holding",
+        "facing": "left",
+        "slot": "center",
+        "offsetX": 95,
+        "offsetY": 0,
+        "scale": 1.12,
+        "heldItem": "item_folded_cash_bundle",
+        "heldHand": "right"
+      }
+    ],
+    "details": [
+      { "id": "det_street_walker_1", "asset_id": "detail_npc_silhouette_walking", "slot": "far_left", "offsetX": -40, "scale": 0.8, "zIndex": 0 },
+      { "id": "det_street_walker_2", "asset_id": "detail_npc_crowd_walking", "slot": "mid_right", "offsetX": 50, "scale": 0.85, "zIndex": 1 }
+    ],
+    "camera": {
+      "shot": "medium_wide",
+      "shake": "none",
+      "keyframes": [
+        { "startTimeSec": 0.0, "transition": "cut", "shot": "medium_wide", "shake": "none" },
+        { "startTimeSec": 3.4, "transition": "cut", "shot": "medium", "target_slot": "center", "shake": "none" }
+      ]
+    },
+    "audio": {
+      "ambience": "amb_eerie_drone",
+      "ambience_volume": 0.25,
+      "sfx": []
+    },
+    "narrative_note": "Ở đầu đường đêm tối, Phúc bước tới vay tiền nóng từ ông chú bặm trợn lực lưỡng."
+  },
+  {
+    "scene_id": "scene_28",
+    "title": "Đêm 14 Tháng Bảy: Tắt Đèn Nghĩ Chuyện Nhắm Mắt Cho Xong",
+    "duration_sec": 6.0,
+    "dialogue": "Đêm mười bốn tháng Bảy, tôi ngồi một mình trong tiệm, tắt đèn, nhìn cuốn sổ, nghĩ đến chuyện nhắm mắt cho xong.",
+    "perspective": "side_stage",
+    "theme": "modern_indoor",
+    "lighting": {
+      "sky_preset": "foggy_night",
+      "fog_density": 0.45,
+      "weather": "none"
+    },
+    "environment_items": [
+      { "asset_id": "structure_grocery_counter", "slot": "center", "scale": 1.0 },
+      { "asset_id": "structure_wooden_chair", "slot": "mid_left", "offsetX": 55, "scale": 1.0, "facing": "right" }
+    ],
+    "actors": [
+      {
+        "id": "char_phuc",
+        "base": "male_adult",
+        "costume": "outfit_apron_casual",
+        "face": "face_haggard_gaunt",
+        "facialAction": "crying_tears",
+        "pose": "pose_sitting",
+        "facing": "right",
+        "slot": "mid_left",
+        "offsetX": 55,
+        "offsetY": 0,
+        "scale": 1.0,
+        "heldItem": "item_ledger_book",
+        "heldHand": "right"
+      }
+    ],
+    "details": [
+      { "id": "det_cctv_mon_jul14", "asset_id": "detail_cctv_monitor", "slot": "center", "offsetX": 55, "offsetY": -75, "scale": 0.95 },
+      { "id": "det_abacus_jul14", "asset_id": "detail_wooden_abacus", "slot": "center", "offsetX": -45, "offsetY": -75, "scale": 1.0 }
+    ],
+    "camera": {
+      "shot": "medium",
+      "shake": "none",
+      "keyframes": [
+        { "startTimeSec": 0.0, "transition": "cut", "shot": "medium", "target_actor_id": "char_phuc", "shake": "none" },
+        { "startTimeSec": 2.5, "transition": "smooth", "transitionDurationSec": 2.0, "shot": "close_up", "target_actor_id": "char_phuc", "shake": "none", "motion": { "type": "push_in", "endZoom": 2.8, "startTimeSec": 2.5, "endTimeSec": 5.5, "easing": "ease_in_out" } }
+      ]
+    },
+    "audio": {
+      "ambience": "amb_eerie_drone",
+      "ambience_volume": 0.3,
+      "sfx": []
+    },
+    "narrative_note": "Trong tiệm tạp hóa tắt đèn tối om, Phúc ngồi gục bên cuốn sổ hụi trong nỗi bế tắc cùng cực."
+  },
+  {
+    "scene_id": "scene_29",
+    "title": "Ba Giờ Sáng: Tiếng Bàn Tính Lách Cách & Hai Phong Bì Trên Màn Hình",
+    "duration_sec": 7.0,
+    "dialogue": "Khoảng ba giờ sáng, tôi nghe tiếng lách cách. Hạt bàn tính. Tôi không quay lại, mắt vẫn dán vào cái màn hình camera nhỏ đặt trên quầy. Ở đó, trong ánh sáng xanh xám, hai bàn tay lại hiện ra, ngón út cong vẹo. Lần này, hai bàn tay không đặt một phong bì, mà hai.",
+    "perspective": "tabletop_topdown",
+    "theme": "modern_indoor",
+    "lighting": {
+      "sky_preset": "foggy_night",
+      "fog_density": 0.4,
+      "weather": "none"
+    },
+    "environment_items": [],
+    "actors": [],
+    "details": [],
+    "tabletop_config": {
+      "surface": "surface_grocery_counter",
+      "ambient_lamp": false,
+      "edge_hands": "none",
+      "props": [
+        { "asset_id": "prop_wooden_abacus", "x": 680, "y": 480, "rotation": -2, "scale": 1.0 },
+        { "asset_id": "prop_brown_envelope", "x": 980, "y": 510, "rotation": -4, "scale": 1.0 },
+        { "asset_id": "prop_brown_envelope", "x": 1240, "y": 540, "rotation": 5, "scale": 1.0 },
+        { "asset_id": "prop_crooked_pinky_hands", "x": 1110, "y": 650, "rotation": 0, "scale": 1.1 }
+      ]
+    },
+    "camera": {
+      "shot": "medium",
+      "shake": "none",
+      "keyframes": [
+        { "startTimeSec": 0.0, "transition": "cut", "shot": "medium", "shake": "none" },
+        { "startTimeSec": 2.8, "transition": "smooth", "transitionDurationSec": 2.0, "shot": "close_up", "shake": "none", "motion": { "type": "push_in", "endZoom": 2.6, "startTimeSec": 2.8, "endTimeSec": 6.5, "easing": "ease_in_out" } }
+      ]
+    },
+    "audio": {
+      "ambience": "amb_eerie_drone",
+      "ambience_volume": 0.3,
+      "sfx": [
+        { "id": "sfx_wooden_knock", "atTimeSec": 0.8, "durationSec": 1.4, "volume": 0.45 }
+      ]
+    },
+    "narrative_note": "[Cảnh Mặt Bàn Top-Down] Qua ánh sáng xanh xám của màn hình camera, đôi bàn tay ngón út cong vẹo đặt xuống quầy tận hai chiếc phong bì nâu."
+  },
+  {
+    "scene_id": "scene_30",
+    "title": "Hai Phong Bì: Chân Số 7 Và Chân Số 3 Của Hải",
+    "duration_sec": 6.5,
+    "dialogue": "Cái thứ nhất ghi: “Chân số 7, Tám Thơm, kỳ 7.” Cái thứ hai, nét mực tím tươi như mới viết: “Chân số 3, Hải, kỳ 7.” Tôi run bắn lên. Tôi hiểu ra là bà đang đóng giùm cả phần của thằng chạy trốn.",
+    "perspective": "pov_handheld",
+    "theme": "modern_indoor",
+    "lighting": {
+      "sky_preset": "foggy_night",
+      "fog_density": 0.35,
+      "weather": "none"
+    },
+    "environment_items": [
+      { "asset_id": "structure_grocery_counter", "slot": "center", "scale": 1.0 }
+    ],
+    "actors": [],
+    "details": [],
+    "pov_config": {
+      "hand_mode": "two_hands",
+      "held_item": "item_brown_envelope",
+      "sleeve_style": "modern_casual",
+      "hand_motion": "nervous_tremor",
+      "note_text": "Chân số 3, Hải, kỳ 7."
+    },
+    "camera": {
+      "shot": "close_up",
+      "shake": "creepy_tremor",
+      "keyframes": [
+        { "startTimeSec": 0.0, "transition": "cut", "shot": "close_up", "shake": "creepy_tremor" },
+        { "startTimeSec": 2.5, "transition": "smooth", "transitionDurationSec": 1.8, "shot": "extreme_close_up", "shake": "none", "motion": { "type": "push_in", "endZoom": 3.4, "startTimeSec": 2.5, "endTimeSec": 5.8, "easing": "ease_in_out" } }
+      ]
+    },
+    "audio": {
+      "ambience": "amb_eerie_drone",
+      "ambience_volume": 0.3,
+      "sfx": [
+        { "id": "sfx_heartbeat_fast", "atTimeSec": 1.5, "durationSec": 2.5, "volume": 0.45 }
+      ]
+    },
+    "narrative_note": "[POV Thứ Nhất] Đôi tay Phúc run bắn lên khi đọc dòng chữ mực tím tươi rói đóng thay phần hụi của anh Hải."
+  },
+  {
+    "scene_id": "scene_31",
+    "title": "Dì Tám, Dì Lấy Tiền Đâu Ra Vậy?",
+    "duration_sec": 7.0,
+    "dialogue": "Tôi lao ra quầy, nhưng chẳng còn gì ngoài hai cái phong bì nằm đó, và mùi dầu gió xanh phảng phất. Tôi cầm lên, hai tay run, nước mắt chảy ròng ròng, và tôi nói lớn một câu mà tới giờ tôi vẫn không biết mình nói với ai: “Dì Tám, dì lấy tiền đâu ra vậy?” Tiệm im phăng phắc. Chỉ có cái quạt trần kẽo kẹt quay.",
+    "perspective": "side_stage",
+    "theme": "modern_indoor",
+    "lighting": {
+      "sky_preset": "dim_indoor_night",
+      "fog_density": 0.3,
+      "weather": "none"
+    },
+    "environment_items": [
+      { "asset_id": "structure_grocery_counter", "slot": "center", "scale": 1.0 }
+    ],
+    "actors": [
+      {
+        "id": "char_phuc",
+        "base": "male_adult",
+        "costume": "outfit_apron_casual",
+        "face": "face_scared",
+        "facialAction": "crying_tears",
+        "pose": "pose_holding",
+        "facing": "right",
+        "slot": "mid_left",
+        "offsetX": 10,
+        "offsetY": 0,
+        "scale": 1.0,
+        "heldItem": "item_brown_envelope",
+        "heldHand": "right",
+        "motion": {
+          "targetSlot": "center",
+          "targetOffsetX": -110,
+          "targetOffsetY": 0,
+          "startTimeSec": 0.1,
+          "endTimeSec": 2.5,
+          "easing": "ease_out",
+          "autoFaceTarget": true,
+          "movingPose": "pose_walking"
+        }
+      }
+    ],
+    "details": [
+      { "id": "det_abacus_cry", "asset_id": "detail_wooden_abacus", "slot": "center", "offsetX": -45, "offsetY": -75, "scale": 1.0 },
+      { "id": "det_ceiling_fan_only", "asset_id": "detail_ceiling_fan", "slot": "air_center", "scale": 1.0 }
+    ],
+    "camera": {
+      "shot": "medium_wide",
+      "shake": "none",
+      "keyframes": [
+        { "startTimeSec": 0.0, "transition": "cut", "shot": "medium_wide", "shake": "none" },
+        { "startTimeSec": 2.8, "transition": "smooth", "transitionDurationSec": 1.5, "shot": "close_up", "target_actor_id": "char_phuc", "shake": "none" }
+      ]
+    },
+    "audio": {
+      "ambience": "amb_eerie_drone",
+      "ambience_volume": 0.25,
+      "sfx": []
+    },
+    "narrative_note": "Phúc lao tới quầy cầm phong bì khóc nức nở gọi dì Tám; phía trên trần chỉ có chiếc quạt trần (detail_ceiling_fan) kẽo kẹt quay đúng như lời kể."
+  }
+]

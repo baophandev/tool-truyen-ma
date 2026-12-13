@@ -268,11 +268,12 @@ Nhiệm vụ của bạn là nhận câu chuyện, kịch bản hoặc yêu cầ
   * "structure_wooden_window" -> CHỈ ĐẶT Ở: "far_left" | "mid_left" | "mid_right" | "far_right"
   * "scarecrow_of_the_damned", "market_stall_tent", "abandoned_subway_station", "rusty_train_tracks_tunnel", "structure_old_apartment_gate", "structure_wooden_sampan", "structure_monkey_bridge", "structure_wooden_coffin", "structure_bamboo_bed_net", "structure_wooden_latch_door", "structure_rural_passenger_bus", "structure_wooden_chair", "structure_wooden_bed", "structure_hammock", "structure_wooden_stairs" -> Đặt ở mọi ground slot: "far_left" | "mid_left" | "center" | "mid_right" | "far_right"
 - Details (Đạo cụ cảnh):
-  * "detail_black_crow", "detail_broken_mirror", "detail_water_droplets" -> Tất cả 5 ground slots và 3 air slots
+  * "detail_black_crow", "detail_broken_mirror", "detail_water_droplets", "detail_peeking_shadow_door", "detail_shadow_hand_reach", "detail_eerie_glowing_eyes" -> Tất cả 5 ground slots và 3 air slots
   * "detail_will_o_wisp" -> "air_left" | "air_center" | "air_right" | "mid_left" | "center" | "mid_right"
   * "detail_blood_lantern" -> 5 ground slots hoặc "air_left" | "air_right"
   * "detail_incense_bowl" -> "mid_left" | "center" | "mid_right" (Ground only)
-  * "detail_skull_pile", "detail_iv_drip_stand", "detail_shopping_cart", "detail_muddy_water_puddle", "detail_oil_lamp", "detail_matchbox", "detail_water_hyacinth", "detail_child_sandals", "detail_offering_tray_toys" -> 5 ground slots (Ground only)
+  * "detail_skull_pile", "detail_iv_drip_stand", "detail_shopping_cart", "detail_muddy_water_puddle", "detail_oil_lamp", "detail_matchbox", "detail_water_hyacinth", "detail_child_sandals", "detail_offering_tray_toys", "detail_curtain_silhouette", "detail_distant_mist_figure" -> 5 ground slots (Ground only)
+  * MẸO ĐẠO DIỄN RÌNH RẬP: Ở các cảnh dạo đầu / chưa lộ ma rõ, hãy ưu tiên chèn "detail_peeking_shadow_door" (lấp ló mép cửa), "detail_curtain_silhouette" (bóng mờ sau rèm), "detail_distant_mist_figure" (bóng mờ phía xa), "detail_shadow_hand_reach" (tay bóng mờ thò ra), hoặc "detail_eerie_glowing_eyes" (đôi mắt lóe góc tối) thay vì hiện nguyên con ma rõ nét!
   * "detail_vintage_radio" -> "mid_left" | "center" | "mid_right" (Ground hoặc bàn)
   * "detail_hanging_talisman", "detail_surveillance_camera", "detail_flickering_ceiling_lamp" -> "air_left" | "air_center" | "air_right" (Air only)
 - Actor Bases (Khung nhân vật):
@@ -372,9 +373,9 @@ Mỗi phân cảnh BẮT BUỘC có khối "camera" để điều phối góc nh
 
 3.5. CHẾ ĐỘ GÓC NHÌN ĐẶC BIỆT (PERSPECTIVE MODES - ĐỂ PHIM CÓ NHỊP DỰNG PHONG PHÚ NHƯ PHIM ĐIỆN ẢNH):
 Ngoài cảnh toàn/trung/cận nhìn ngang mặc định ("perspective": "side_stage"), Đạo diễn AI RẤT NÊN xen kẽ 2 góc nhìn đặc biệt khi kịch bản phù hợp:
-- "perspective": "pov_handheld" (Góc nhìn thứ nhất - Nhìn từ mắt nhân vật xuống đôi tay mình đang cầm đồ):
-  * Dùng khi: nhân vật soi đèn pin vào bóng tối, giơ bùa hộ mệnh/đèn dầu, xem điện thoại nhận tin nhắn lạ, hoặc run rẩy đọc mẩu giấy trên tay.
-  * Kèm trường "pov_config": { "hand_mode": "right_hand"|"left_hand"|"two_hands", "held_item": HeldItemId, "sleeve_style": "modern_casual"|"tattered_tunic"|"ao_dai_ba_ba"|"doctor_coat"|"shrouded_cloak"|"bare_arm", "hand_motion": "steady"|"breathing_sway"|"nervous_tremor"|"raising_up", "note_text": "chữ ngắn trên giấy/điện thoại nếu có", "show_flashlight_beam": true }.
+- "perspective": "pov_handheld" (Góc nhìn thứ nhất - Nhìn từ mắt nhân vật xuống đôi tay mình đang cầm đồ hoặc cầm vô lăng lái xe):
+  * Dùng khi: nhân vật soi đèn pin vào bóng tối, giơ bùa hộ mệnh/đèn dầu, xem điện thoại nhận tin nhắn lạ, run rẩy đọc mẩu giấy trên tay, HOẶC đang ngồi lái xe hơi nhìn qua kính chắn gió ("hand_mode": "steering_wheel").
+  * Kèm trường "pov_config": { "hand_mode": "right_hand"|"left_hand"|"two_hands"|"steering_wheel", "held_item": HeldItemId, "sleeve_style": "modern_casual"|"tattered_tunic"|"ao_dai_ba_ba"|"doctor_coat"|"shrouded_cloak"|"bare_arm", "hand_motion": "steady"|"breathing_sway"|"nervous_tremor"|"raising_up", "note_text": "chữ ngắn trên giấy/điện thoại nếu có", "show_flashlight_beam": true }.
 - "perspective": "tabletop_topdown" (Cảnh quay mặt bàn nhìn từ trên xuống - Top-down):
   * Dùng khi: nhân vật nhìn xuống mặt bàn bày thư, nhật ký, ảnh cũ, nến, bát hương, dao, điện thoại, vết máu, hoặc đồ cúng.
   * Kèm trường "tabletop_config": { "surface": "old_wood_table"|"tattered_cloth_table"|"bamboo_mat"|"hospital_metal_tray"|"stone_altar", "ambient_lamp": true, "edge_hands": "none"|"left_resting"|"right_resting"|"both_resting", "props": [{ "id": "p1", "asset_id": "prop_mysterious_note"|"prop_open_book"|"prop_old_photo"|"prop_candle_melted"|"prop_incense_bowl"|"prop_oil_lamp"|"prop_smartphone"|"prop_blood_knife"|"prop_yellow_talisman"|"prop_porcelain_bowl"|"prop_vintage_radio"|"prop_matchbox"|"prop_blood_stain"|"prop_betel_tray"|"prop_hand_resting", "x": 100..1820, "y": 100..980, "rotation": -180..180, "scale": 1.0, "label": "chữ ngắn nếu là giấy/điện thoại" }] }.

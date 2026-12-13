@@ -86,6 +86,74 @@ export const POVHandLayer: React.FC<POVHandLayerProps> = ({ config, currentTime 
   const skinFill = "#1C191F";
   const skinHighlight = "#3F3A47";
 
+  // Special POV Mode: Driving Car (Tay lái cầm lên vô lăng nhìn qua kính chắn gió)
+  if (handMode === "steering_wheel") {
+    const steerAngle = Math.sin(currentTime * 1.8) * 6 + rot;
+    return (
+      <g id="layer-pov-foreground" pointerEvents="none">
+        {/* Dual car headlights illuminating the dark road ahead */}
+        {showBeam && (
+          <g opacity="0.75">
+            <polygon points="360,760 60,260 880,260" fill="url(#flashlight-beam-grad)" opacity="0.28" />
+            <polygon points="1560,760 1040,260 1860,260" fill="url(#flashlight-beam-grad)" opacity="0.28" />
+          </g>
+        )}
+
+        {/* Windshield A-pillars framing edges */}
+        <polygon points="0,0 130,0 40,860 0,860" fill="#06070A" opacity="0.92" />
+        <polygon points="1920,0 1790,0 1880,860 1920,860" fill="#06070A" opacity="0.92" />
+
+        {/* Car Dashboard */}
+        <path
+          d="M 0 840 Q 960 770 1920 840 L 1920 1080 L 0 1080 Z"
+          fill="#090B10"
+          stroke="#1E293B"
+          strokeWidth="3"
+        />
+        {/* Glowing instrument cluster */}
+        <ellipse cx="960" cy="870" rx="190" ry="70" fill="#05070A" stroke="#1E293B" strokeWidth="3" />
+        <circle cx="885" cy="865" r="36" fill="#09131D" stroke="#334155" strokeWidth="2" />
+        <circle cx="1035" cy="865" r="36" fill="#09131D" stroke="#334155" strokeWidth="2" />
+        <line x1="885" y1="865" x2="868" y2="844" stroke="#38BDF8" strokeWidth="2.5" strokeLinecap="round" />
+        <line x1="1035" y1="865" x2="1055" y2="852" stroke="#EF4444" strokeWidth="2.5" strokeLinecap="round" />
+
+        {/* Steering Wheel + Two Hands Gripping at 9 & 3 o'clock */}
+        <g transform={`translate(${960 + dx * 0.4}, ${890 + dy * 0.4}) rotate(${steerAngle.toFixed(2)})`}>
+          {/* Steering wheel outer rim */}
+          <circle cx="0" cy="0" r="190" fill="none" stroke="#141821" strokeWidth="30" />
+          <circle cx="0" cy="0" r="190" fill="none" stroke="#2D3748" strokeWidth="2.5" />
+          {/* Steering wheel spokes & center hub */}
+          <path d="M -178 -12 L -46 -12 L 46 -12 L 178 -12 L 178 18 L 46 22 L 22 178 L -22 178 L -46 22 L -178 18 Z" fill="#0F131B" stroke="#2D3748" strokeWidth="2" />
+          <circle cx="0" cy="4" r="46" fill="#141821" stroke="#334155" strokeWidth="2.5" />
+
+          {/* Left Arm & Hand gripping 9 o'clock */}
+          <g>
+            <path
+              d="M -420 260 L -250 18 C -232 -4, -198 -10, -184 -4 L -174 28 C -196 36, -212 52, -290 260 Z"
+              fill={sleeve.fill}
+              stroke={sleeve.stroke}
+              strokeWidth="3"
+            />
+            <ellipse cx="-186" cy="4" rx="28" ry="38" fill={skinFill} stroke={skinHighlight} strokeWidth="2.2" />
+            <path d="M -204 -18 Q -180 -22 -168 -14 M -204 -4 Q -178 -8 -166 0 M -202 10 Q -178 8 -168 14" fill="none" stroke={skinHighlight} strokeWidth="2" />
+          </g>
+
+          {/* Right Arm & Hand gripping 3 o'clock */}
+          <g>
+            <path
+              d="M 420 260 L 250 18 C 232 -4, 198 -10, 184 -4 L 174 28 C 196 36, 212 52, 290 260 Z"
+              fill={sleeve.fill}
+              stroke={sleeve.stroke}
+              strokeWidth="3"
+            />
+            <ellipse cx="186" cy="4" rx="28" ry="38" fill={skinFill} stroke={skinHighlight} strokeWidth="2.2" />
+            <path d="M 204 -18 Q 180 -22 168 -14 M 204 -4 Q 178 -8 166 0 M 202 10 Q 178 8 168 14" fill="none" stroke={skinHighlight} strokeWidth="2" />
+          </g>
+        </g>
+      </g>
+    );
+  }
+
   // Palm grip anchor coordinates in 1920x1080 screen space
   const isTwoHands = handMode === "two_hands";
   const isLeft = handMode === "left_hand";
@@ -137,17 +205,17 @@ export const POVHandLayer: React.FC<POVHandLayerProps> = ({ config, currentTime 
             {/* Left Forearm */}
             <g>
               <path
-                d="M 280 1120 L 660 760 L 745 825 L 430 1120 Z"
+                d="M 280 1120 L 690 750 L 775 815 L 430 1120 Z"
                 fill={sleeve.fill}
                 stroke={sleeve.stroke}
                 strokeWidth="3"
               />
               {sleeveStyle !== "bare_arm" && (
-                <path d="M 635 785 L 720 850 L 745 825 L 660 760 Z" fill={sleeve.cuff} stroke={sleeve.stroke} strokeWidth="2" />
+                <path d="M 665 775 L 750 840 L 775 815 L 690 750 Z" fill={sleeve.cuff} stroke={sleeve.stroke} strokeWidth="2" />
               )}
               {/* Left Hand gripping */}
               <path
-                d="M 660 760 C 685 715, 735 695, 770 718 C 788 730, 785 770, 745 825 Z"
+                d="M 690 750 C 715 705, 765 685, 800 708 C 818 720, 815 760, 775 815 Z"
                 fill={skinFill}
                 stroke={skinHighlight}
                 strokeWidth="2.2"
@@ -156,17 +224,17 @@ export const POVHandLayer: React.FC<POVHandLayerProps> = ({ config, currentTime 
             {/* Right Forearm */}
             <g>
               <path
-                d="M 1640 1120 L 1260 760 L 1175 825 L 1490 1120 Z"
+                d="M 1640 1120 L 1230 750 L 1145 815 L 1490 1120 Z"
                 fill={sleeve.fill}
                 stroke={sleeve.stroke}
                 strokeWidth="3"
               />
               {sleeveStyle !== "bare_arm" && (
-                <path d="M 1285 785 L 1200 850 L 1175 825 L 1260 760 Z" fill={sleeve.cuff} stroke={sleeve.stroke} strokeWidth="2" />
+                <path d="M 1255 775 L 1170 840 L 1145 815 L 1230 750 Z" fill={sleeve.cuff} stroke={sleeve.stroke} strokeWidth="2" />
               )}
               {/* Right Hand gripping */}
               <path
-                d="M 1260 760 C 1235 715, 1185 695, 1150 718 C 1132 730, 1135 770, 1175 825 Z"
+                d="M 1230 750 C 1205 705, 1155 685, 1120 708 C 1102 720, 1105 760, 1145 815 Z"
                 fill={skinFill}
                 stroke={skinHighlight}
                 strokeWidth="2.2"
@@ -219,8 +287,8 @@ export const POVHandLayer: React.FC<POVHandLayerProps> = ({ config, currentTime 
         {/* Front Thumb/Fingers wrapping over the held item */}
         {isTwoHands ? (
           <>
-            <ellipse cx="760" cy="740" rx="22" ry="13" transform="rotate(-18 760 740)" fill={skinFill} stroke={skinHighlight} strokeWidth="2" />
-            <ellipse cx="1160" cy="740" rx="22" ry="13" transform="rotate(18 1160 740)" fill={skinFill} stroke={skinHighlight} strokeWidth="2" />
+            <ellipse cx="792" cy="730" rx="24" ry="14" transform="rotate(-18 792 730)" fill={skinFill} stroke={skinHighlight} strokeWidth="2" />
+            <ellipse cx="1128" cy="730" rx="24" ry="14" transform="rotate(18 1128 730)" fill={skinFill} stroke={skinHighlight} strokeWidth="2" />
           </>
         ) : (
           <g transform={`translate(${gripX}, ${gripY})`}>
@@ -361,10 +429,39 @@ function renderPOVItem(
         </g>
       );
 
+    case "item_brown_envelope":
+      return (
+        <g transform={`translate(0, ${isTwoHands ? -40 : -75}) rotate(-2)`}>
+          {/* Large damp brown paper envelope sized proportionally to POV hands */}
+          <rect x="-195" y="-115" width="390" height="230" rx="6" fill="#5C4028" stroke="#26180D" strokeWidth="4.5" />
+          {/* Damp water stains */}
+          <ellipse cx="-135" cy="72" rx="48" ry="28" fill="#3B2717" opacity="0.48" />
+          <ellipse cx="140" cy="-64" rx="40" ry="24" fill="#3B2717" opacity="0.4" />
+          {/* Envelope top flap */}
+          <path d="M -195 -115 L 0 12 L 195 -115" fill="#4A331F" stroke="#26180D" strokeWidth="3.5" />
+          {/* Purple ink handwriting */}
+          <text
+            x="0"
+            y="45"
+            textAnchor="middle"
+            fill="#7E22CE"
+            fontSize="26"
+            fontFamily="Georgia, serif"
+            fontStyle="italic"
+            fontWeight="bold"
+            transform="rotate(-3 0 45)"
+            opacity="0.92"
+          >
+            {noteText ? noteText.slice(0, 28) : "Chân số 7, Tám Thơm..."}
+          </text>
+          <line x1="-130" y1="68" x2="115" y2="56" stroke="#7E22CE" strokeWidth="2.2" strokeDasharray="10,6" opacity="0.6" />
+        </g>
+      );
+
     case "item_oil_lamp": {
       const flicker = 1 + Math.sin(currentTime * 11) * 0.08;
       return (
-        <g transform="translate(0, -85) scale(2.8)">
+        <g transform="translate(0, -100) scale(4.6)">
           <HandheldItemRenderer itemId="item_oil_lamp" scale={1} />
           <circle cx="0" cy="-58" r={22 * flicker} fill="#FDE047" opacity="0.22" />
         </g>
@@ -373,7 +470,7 @@ function renderPOVItem(
 
     default:
       return (
-        <g transform="translate(0, -40) scale(3.1)">
+        <g transform={`translate(0, ${isTwoHands ? -25 : -55}) scale(6.8)`}>
           <HandheldItemRenderer itemId={itemId} scale={1} />
         </g>
       );

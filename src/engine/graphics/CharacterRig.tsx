@@ -206,6 +206,18 @@ function resolveHandSockets(
       right: { x: 42, y: -100, rot: 6 },
     };
   }
+  if (pose === "pose_riding_motorbike") {
+    return {
+      left: { x: 40, y: -96, rot: -15 },
+      right: { x: 46, y: -94, rot: -15 },
+    };
+  }
+  if (pose === "pose_driving_car") {
+    return {
+      left: { x: 34, y: -92, rot: -12 },
+      right: { x: 38, y: -90, rot: -12 },
+    };
+  }
   if (pose === "pose_floating") {
     return {
       left: { x: -93, y: -196, rot: -12 },
@@ -262,6 +274,7 @@ interface CharacterRigProps {
   headItem?: HeadItemId;
   legItem?: LegItemId;
   showSockets?: boolean;
+  currentTime?: number;
 }
 
 /**
@@ -394,6 +407,7 @@ export const CharacterRig: React.FC<CharacterRigProps> = ({
   headItem = "none",
   legItem = "none",
   showSockets = false,
+  currentTime = 0,
 }) => {
   const activeCostume = costume || getDefaultCostumeForBase(base);
   const appearance = BASE_APPEARANCE[base];
@@ -475,6 +489,45 @@ export const CharacterRig: React.FC<CharacterRigProps> = ({
         palette={palette}
         appearance={appearance}
         handSockets={handSockets}
+      />
+    );
+  }
+
+  if (pose === "pose_riding_motorbike") {
+    return (
+      <RidingMotorbikeRig
+        id={id}
+        base={base}
+        costume={activeCostume}
+        face={face}
+        facialAction={facialAction}
+        headItem={headItem}
+        scale={finalScale}
+        flip={flip}
+        opacity={opacity}
+        showSockets={showSockets}
+        palette={palette}
+        appearance={appearance}
+        currentTime={currentTime}
+      />
+    );
+  }
+
+  if (pose === "pose_driving_car") {
+    return (
+      <DrivingCarRig
+        id={id}
+        base={base}
+        face={face}
+        facialAction={facialAction}
+        headItem={headItem}
+        scale={finalScale}
+        flip={flip}
+        opacity={opacity}
+        showSockets={showSockets}
+        palette={palette}
+        appearance={appearance}
+        currentTime={currentTime}
       />
     );
   }
@@ -614,6 +667,11 @@ export const CharacterRig: React.FC<CharacterRigProps> = ({
   if (pose === "pose_kneeling") poseClass = "rig-kneeling";
   if (pose === "pose_squatting") poseClass = "rig-squatting";
 
+  const isWalkingPose = pose === "pose_walking";
+  const walkPhase = isWalkingPose ? currentTime * Math.PI * 2 * 0.85 : 0;
+  const walkBobY = isWalkingPose ? -Math.abs(Math.sin(walkPhase)) * 1.8 : 0;
+  const walkBobTransform = isWalkingPose ? `translate(0, ${walkBobY.toFixed(2)})` : undefined;
+
   return (
     <g
       id={id ? `actor-${id}` : undefined}
@@ -675,11 +733,14 @@ export const CharacterRig: React.FC<CharacterRigProps> = ({
             pose={pose}
             palette={palette}
             appearance={appearance}
+            walkPhase={walkPhase}
           />
         )}
         <LegItemRenderer itemId={legItem} pose={pose} />
       </g>
 
+      {/* Upper body group synced to walk vertical bobbing */}
+      <g transform={walkBobTransform}>
       {/* 2. TORSO & OUTFIT COLLECTION */}
       <g className="rig-torso-costume">
         <TorsoOutfit
@@ -711,6 +772,7 @@ export const CharacterRig: React.FC<CharacterRigProps> = ({
           heldItem={heldItem}
           heldHand={heldHand}
           handSockets={handSockets}
+          walkPhase={walkPhase}
         />
         <ShoulderItemRenderer itemId={shoulderItem} pose={pose} />
       </g>
@@ -916,6 +978,7 @@ export const CharacterRig: React.FC<CharacterRigProps> = ({
 
       {/* 7. HEAD ACCESSORY SOCKET (Nón lá, Khăn tang, Mũ rơm, Bùa dán trán, Mẹt đội đầu) */}
       {!isHeadless && <HeadItemRenderer itemId={headItem} headPos={headPos} />}
+      </g>
 
       {/* DEBUG SOCKETS & GIZMO OVERLAY */}
       {showSockets && (
@@ -1373,6 +1436,65 @@ const TorsoOutfit: React.FC<{
 };
 
 /**
+ * Articulated 2-joint walking legs (Hip -> Knee -> Foot) driven by walkPhase
+ */
+const ArticulatedWalkingLegs: React.FC<{
+  walkPhase: number;
+  pantsPrimary: string;
+  pantsSecondary: string;
+  shoeColor: string;
+  soleColor?: string;
+  thighWidth?: number;
+  shinWidth?: number;
+  outline?: string;
+}> = ({
+  walkPhase,
+  pantsPrimary,
+  pantsSecondary,
+  shoeColor,
+  soleColor,
+  thighWidth = 10,
+  shinWidth = 8.5,
+  outline = "none",
+}) => {
+  const renderLeg = (phaseSign: 1 | -1, color: string, hipOffsetX: number) => {
+    const hipDeg = Math.sin(walkPhase) * 15 * phaseSign;
+    const kneeDeg = Math.max(0, Math.cos(walkPhase) * phaseSign) * 14;
+    const halfThigh = thighWidth / 2;
+    const halfShin = shinWidth / 2;
+    return (
+      <g transform={`translate(${hipOffsetX}, -90) rotate(${hipDeg.toFixed(2)})`}>
+        <path
+          d={`M ${-halfThigh} 0 L ${-halfShin} 44 L ${halfShin} 44 L ${halfThigh} 0 Z`}
+          fill={color}
+          stroke={outline}
+          strokeWidth={outline === "none" ? 0 : 0.8}
+        />
+        <g transform={`translate(0, 44) rotate(${kneeDeg.toFixed(2)})`}>
+          <path
+            d={`M ${-halfShin} 0 L ${-halfShin * 0.82} 43 L ${halfShin * 0.82} 43 L ${halfShin} 0 Z`}
+            fill={color}
+            stroke={outline}
+            strokeWidth={outline === "none" ? 0 : 0.8}
+          />
+          <ellipse cx="4" cy="44" rx="8" ry="3.5" fill={shoeColor} />
+          {soleColor && (
+            <line x1="-3" y1="47" x2="11" y2="47" stroke={soleColor} strokeWidth="1.8" strokeLinecap="round" />
+          )}
+        </g>
+      </g>
+    );
+  };
+
+  return (
+    <g className="anim-articulated-walk-legs">
+      {renderLeg(-1, pantsSecondary, -4)}
+      {renderLeg(1, pantsPrimary, 4)}
+    </g>
+  );
+};
+
+/**
  * =========================================================
  * LOWER BODY & SKIRT / TROUSERS OUTFIT COLLECTION
  * Socket: Hip [0, -90] -> Ground [0, 0]
@@ -1384,7 +1506,8 @@ const LowerBodyOutfit: React.FC<{
   pose: CharacterPoseId;
   palette: CostumePalette;
   appearance: BaseAppearance;
-}> = ({ costume, base, pose, palette, appearance }) => {
+  walkPhase?: number;
+}> = ({ costume, base, pose, palette, appearance, walkPhase = 0 }) => {
   const isWalking = pose === "pose_walking";
   const isShivering = pose === "pose_shivering";
   const isSitting = pose === "pose_sitting";
@@ -2044,12 +2167,25 @@ const LowerBodyOutfit: React.FC<{
     }
     return (
       <g className={isWalking ? "anim-male-walk" : isShivering ? "anim-leg-tremble" : ""}>
-        {/* Dark Hospital Scrub Trousers */}
-        <line x1="-8" y1="-90" x2="-12" y2="-4" stroke={palette.pantsPrimary} strokeWidth="8" />
-        <line x1="8" y1="-90" x2="12" y2="-4" stroke={palette.pantsSecondary} strokeWidth="8" />
-        {/* Doctor Clogs / Shoes */}
-        <ellipse cx="-13" cy="-2" rx="7" ry="3.5" fill="#0F172A" />
-        <ellipse cx="13" cy="-2" rx="7" ry="3.5" fill="#0F172A" />
+        {isWalking ? (
+          <ArticulatedWalkingLegs
+            walkPhase={walkPhase}
+            pantsPrimary={palette.pantsPrimary}
+            pantsSecondary={palette.pantsSecondary}
+            shoeColor="#0F172A"
+            thighWidth={9}
+            shinWidth={8}
+          />
+        ) : (
+          <>
+            {/* Dark Hospital Scrub Trousers */}
+            <line x1="-8" y1="-90" x2="-12" y2="-4" stroke={palette.pantsPrimary} strokeWidth="8" />
+            <line x1="8" y1="-90" x2="12" y2="-4" stroke={palette.pantsSecondary} strokeWidth="8" />
+            {/* Doctor Clogs / Shoes */}
+            <ellipse cx="-13" cy="-2" rx="7" ry="3.5" fill="#0F172A" />
+            <ellipse cx="13" cy="-2" rx="7" ry="3.5" fill="#0F172A" />
+          </>
+        )}
         {/* White Lab Coat Tails (slit in center) */}
         <polygon points="-18,-90 -22,-38 -6,-38 -4,-90" fill={palette.primary} stroke={appearance.outline} strokeWidth="1" />
         <polygon points="4,-90 6,-38 22,-38 18,-90" fill={palette.primary} stroke={appearance.outline} strokeWidth="1" />
@@ -2113,8 +2249,21 @@ const LowerBodyOutfit: React.FC<{
         </g>
       );
     }
+    if (isWalking) {
+      return (
+        <ArticulatedWalkingLegs
+          walkPhase={walkPhase}
+          pantsPrimary={palette.pantsPrimary}
+          pantsSecondary={palette.pantsSecondary}
+          shoeColor={palette.primary}
+          soleColor={palette.accent}
+          thighWidth={9.5}
+          shinWidth={8}
+        />
+      );
+    }
     return (
-      <g className={isWalking ? "anim-male-walk" : isShivering ? "anim-leg-tremble" : ""}>
+      <g className={isShivering ? "anim-leg-tremble" : ""}>
         {/* Dark Cargo / Denim Pants */}
         <line x1="-8" y1="-90" x2="-11" y2="-6" stroke={palette.pantsPrimary} strokeWidth="7.5" />
         <line x1="8" y1="-90" x2="11" y2="-6" stroke={palette.pantsSecondary} strokeWidth="7.5" />
@@ -2156,30 +2305,36 @@ const LowerBodyOutfit: React.FC<{
     }
     return (
       <g className={isWalking ? "anim-skirt-walk" : isShivering ? "anim-leg-tremble" : ""}>
-        {/* Wide-leg flowing black silk trousers (Quần lụa đen ống rộng) */}
-        <path
-          d={
-            isWalking
-              ? "M -15 -90 L -26 -42 L -34 -3 L -18 -3 L -12 -44 L -3 -90 Z"
-              : "M -15 -90 L -20 -42 L -21 -3 L -5 -3 L -4 -44 L -2 -90 Z"
-          }
-          fill={palette.pantsPrimary}
-          stroke={appearance.outline}
-          strokeWidth="0.9"
-        />
-        <path
-          d={
-            isWalking
-              ? "M 3 -90 L 16 -42 L 28 -3 L 12 -3 L 6 -44 L -2 -90 Z"
-              : "M 2 -90 L 4 -44 L 5 -3 L 21 -3 L 20 -42 L 15 -90 Z"
-          }
-          fill={palette.pantsSecondary}
-          stroke={appearance.outline}
-          strokeWidth="0.9"
-        />
-        {/* Bare feet / simple traditional sandals peeking beneath wide black hems */}
-        <ellipse cx={isWalking ? "-26" : "-13"} cy="-2" rx="6.5" ry="2.8" fill={appearance.skinShadow} />
-        <ellipse cx={isWalking ? "20" : "13"} cy="-2" rx="6.5" ry="2.8" fill={appearance.skinShadow} />
+        {isWalking ? (
+          <ArticulatedWalkingLegs
+            walkPhase={walkPhase}
+            pantsPrimary={palette.pantsPrimary}
+            pantsSecondary={palette.pantsSecondary}
+            shoeColor={appearance.skinShadow}
+            thighWidth={14}
+            shinWidth={13}
+            outline={appearance.outline}
+          />
+        ) : (
+          <>
+            {/* Wide-leg flowing black silk trousers (Quần lụa đen ống rộng) */}
+            <path
+              d="M -15 -90 L -20 -42 L -21 -3 L -5 -3 L -4 -44 L -2 -90 Z"
+              fill={palette.pantsPrimary}
+              stroke={appearance.outline}
+              strokeWidth="0.9"
+            />
+            <path
+              d="M 2 -90 L 4 -44 L 5 -3 L 21 -3 L 20 -42 L 15 -90 Z"
+              fill={palette.pantsSecondary}
+              stroke={appearance.outline}
+              strokeWidth="0.9"
+            />
+            {/* Bare feet / simple traditional sandals peeking beneath wide black hems */}
+            <ellipse cx="-13" cy="-2" rx="6.5" ry="2.8" fill={appearance.skinShadow} />
+            <ellipse cx="13" cy="-2" rx="6.5" ry="2.8" fill={appearance.skinShadow} />
+          </>
+        )}
 
         {/* Hip-length white Áo Bà Ba rounded hem with center placket & side slits */}
         <path
@@ -2220,12 +2375,14 @@ const LowerBodyOutfit: React.FC<{
 
   if (isWalking) {
     return (
-      <g className="anim-male-walk">
-        <path d="M -12 -92 L -25 -45 L -35 -4 L -22 -4 L -14 -45 L -4 -92 Z" fill={palette.pantsPrimary} />
-        <path d="M 4 -92 L 18 -45 L 30 -4 L 18 -4 L 8 -45 L -2 -92 Z" fill={palette.pantsSecondary} />
-        <ellipse cx="-29" cy="-2" rx="8" ry="3.5" fill="#181512" />
-        <ellipse cx="24" cy="-2" rx="8" ry="3.5" fill="#181512" />
-      </g>
+      <ArticulatedWalkingLegs
+        walkPhase={walkPhase}
+        pantsPrimary={palette.pantsPrimary}
+        pantsSecondary={palette.pantsSecondary}
+        shoeColor="#181512"
+        thighWidth={base === "brute_hulking" ? 15 : base === "skeletal_emaciated" ? 5.5 : 11}
+        shinWidth={base === "brute_hulking" ? 12 : base === "skeletal_emaciated" ? 4.5 : 9}
+      />
     );
   }
 
@@ -2315,7 +2472,8 @@ const ArmsRig: React.FC<{
   heldItem?: HeldItemId;
   heldHand?: HeldHand;
   handSockets: { left: HandSocketPoint; right: HandSocketPoint };
-}> = ({ costume, base, pose, palette, appearance, heldItem = "none", heldHand = "right", handSockets }) => {
+  walkPhase?: number;
+}> = ({ costume, base, pose, palette, appearance, heldItem = "none", heldHand = "right", handSockets, walkPhase = 0 }) => {
   const sleeveColor = costume === "outfit_child_pajamas" ? appearance.skin : palette.sleeve;
   const sleeveShadowColor = costume === "outfit_child_pajamas" ? appearance.skinShadow : palette.sleeveShadow;
   const handColor = appearance.skin;
@@ -2419,15 +2577,22 @@ const ArmsRig: React.FC<{
     );
   }
 
-  // 7. Walking pose
+  // 7. Walking pose (arms swing counter-phase with legs driven by walkPhase)
   if (pose === "pose_walking") {
+    const leftArmSwing = -Math.sin(walkPhase) * (hasItem && heldHand === "left" ? 4 : 9);
+    const rightArmSwing = Math.sin(walkPhase) * (hasItem && heldHand === "right" ? 4 : 8);
     return (
       <g className="anim-arms-walk">
-        <path d="M -25 -185 C -35 -150, -45 -120, -50 -102 L -42 -100 C -37 -120, -28 -145, -20 -185 Z" fill={sleeveColor} />
-        <path d="M 25 -185 C 32 -150, 40 -120, 45 -104 L 38 -102 C 33 -120, 26 -145, 20 -185 Z" fill={sleeveShadowColor} />
-        <circle cx={handSockets.left.x} cy={handSockets.left.y} r="4.8" fill={handColor} />
-        <circle cx={handSockets.right.x} cy={handSockets.right.y} r="4.5" fill={handShadowColor} />
-        <AttachedProp socket={activeSocket} itemId={heldItem} />
+        <g transform={`rotate(${leftArmSwing.toFixed(2)}, -22, -184)`}>
+          <path d="M -25 -185 C -35 -150, -45 -120, -50 -102 L -42 -100 C -37 -120, -28 -145, -20 -185 Z" fill={sleeveColor} />
+          <circle cx={handSockets.left.x} cy={handSockets.left.y} r="4.8" fill={handColor} />
+          {heldHand === "left" && <AttachedProp socket={activeSocket} itemId={heldItem} />}
+        </g>
+        <g transform={`rotate(${rightArmSwing.toFixed(2)}, 22, -184)`}>
+          <path d="M 25 -185 C 32 -150, 40 -120, 45 -104 L 38 -102 C 33 -120, 26 -145, 20 -185 Z" fill={sleeveShadowColor} />
+          <circle cx={handSockets.right.x} cy={handSockets.right.y} r="4.5" fill={handShadowColor} />
+          {heldHand !== "left" && <AttachedProp socket={activeSocket} itemId={heldItem} />}
+        </g>
       </g>
     );
   }
@@ -5253,6 +5418,228 @@ const FloatingCorpseRig: React.FC<FloatingCorpseRigProps> = ({
           <circle cx={headPos.x} cy={headPos.y} r="5" fill="#EF4444" />
           <circle cx={handSockets.left.x} cy={handSockets.left.y} r="4" fill="#A855F7" />
           <circle cx={handSockets.right.x} cy={handSockets.right.y} r="5" fill="#22D3EE" />
+        </g>
+      )}
+    </g>
+  );
+};
+
+/**
+ * RIDING MOTORBIKE RIG (Nhân vật ngồi lái trên xe máy, bánh xe quay & động cơ rung nhẹ theo currentTime)
+ */
+const RidingMotorbikeRig: React.FC<{
+  id?: string;
+  base: CharacterBaseId;
+  costume: CostumeId;
+  face: CharacterFaceId;
+  facialAction?: FacialActionId;
+  headItem?: HeadItemId;
+  scale: number;
+  flip: number;
+  opacity: number;
+  showSockets: boolean;
+  palette: CostumePalette;
+  appearance: BaseAppearance;
+  currentTime: number;
+}> = ({
+  id,
+  base,
+  face,
+  facialAction,
+  headItem = "none",
+  scale,
+  flip,
+  opacity,
+  showSockets,
+  palette,
+  appearance,
+  currentTime,
+}) => {
+  const wheelSpin = (currentTime * 360 * 2.5) % 360;
+  const engineVibY = Math.sin(currentTime * 35) * 0.7;
+  const isHeadless = face === "face_headless";
+  const headPos = { x: 10, y: -158 };
+
+  return (
+    <g
+      id={id ? `actor-${id}` : undefined}
+      transform={`scale(${flip * scale}, ${scale}) translate(0, ${engineVibY.toFixed(2)})`}
+      opacity={opacity}
+      className="character-rig rig-riding-motorbike"
+    >
+      <ellipse cx="0" cy="2" rx="78" ry="5" fill="#040406" opacity="0.8" />
+      {/* Headlight beam */}
+      <polygon points="56,-86 240,-135 240,-20 56,-80" fill="#FEF08A" opacity="0.16" />
+
+      {/* Spinning Rear & Front Wheels */}
+      {[-44, 48].map((wx) => (
+        <g key={wx} transform={`translate(${wx}, -23) rotate(${wheelSpin.toFixed(1)})`}>
+          <circle cx="0" cy="0" r="22" fill="none" stroke="#090A0D" strokeWidth="6" />
+          <circle cx="0" cy="0" r="16" fill="none" stroke="#334155" strokeWidth="1.5" />
+          <circle cx="0" cy="0" r="4" fill="#475569" />
+          <line x1="-15" y1="0" x2="15" y2="0" stroke="#475569" strokeWidth="1.4" />
+          <line x1="0" y1="-15" x2="0" y2="15" stroke="#475569" strokeWidth="1.4" />
+        </g>
+      ))}
+
+      {/* Motorbike Frame */}
+      <path d="M -58 -22 L -10 -20 L 4 -28 L -12 -32 Z" fill="#1E293B" stroke="#475569" strokeWidth="1" />
+      <path d="M -60 -44 Q -42 -58 -18 -58 L 22 -55 L 36 -86 L 50 -83 L 36 -38 L -16 -34 Z" fill="#090A0D" stroke="#27272A" strokeWidth="1.5" />
+      <path d="M -46 -59 Q -18 -64 12 -58 L 8 -51 L -44 -52 Z" fill="#18181B" stroke="#3F3F46" strokeWidth="1.2" />
+      <line x1="42" y1="-82" x2="50" y2="-23" stroke="#334155" strokeWidth="4" strokeLinecap="round" />
+
+      {/* Rider Legs seated on motorbike & footpeg */}
+      <path d="M -18 -62 L 6 -50 L 8 -26 L -4 -26 L -6 -42 L -22 -54 Z" fill={palette.pantsPrimary} stroke={appearance.outline} strokeWidth="0.9" />
+      <ellipse cx="7" cy="-24" rx="8" ry="3.5" fill="#181512" />
+
+      {/* Rider Torso leaning slightly forward */}
+      <path
+        d="M -24 -60 C -22 -92, -16 -122, -6 -136 L 16 -132 C 12 -114, 4 -88, -6 -58 Z"
+        fill={palette.primary}
+        stroke={appearance.outline}
+        strokeWidth="1.2"
+      />
+
+      {/* Rider Arms reaching handlebars */}
+      <path d="M 4 -128 L 24 -106 L 44 -94 L 40 -88 L 18 -100 L -2 -122 Z" fill={palette.sleeve} stroke={appearance.outline} strokeWidth="1" />
+      <circle cx="44" cy="-91" r="4.8" fill={appearance.skin} />
+      <path d="M 32 -88 L 44 -98 L 52 -94" fill="none" stroke="#1E293B" strokeWidth="4" strokeLinecap="round" />
+      <circle cx="50" cy="-85" r="5" fill="#1E293B" stroke="#64748B" strokeWidth="1" />
+
+      {/* Rider Neck, Head & Face */}
+      {isHeadless ? (
+        <g transform="translate(8, 52)">
+          <SeveredNeckStump base={base} appearance={appearance} />
+        </g>
+      ) : (
+        <g>
+          <path d="M 0 -134 L 4 -146 L 14 -144 L 10 -130 Z" fill={appearance.skinShadow} />
+          <g transform={`translate(${headPos.x}, ${headPos.y})`}>
+            <ellipse cx="0" cy="0" rx="18" ry="20" fill={appearance.skin} stroke={appearance.outline} strokeWidth="1.2" />
+            <FaceRig face={face} facialAction={facialAction} />
+          </g>
+          <HeadItemRenderer itemId={headItem} headPos={headPos} />
+        </g>
+      )}
+
+      {showSockets && (
+        <g className="rig-debug-gizmo" pointerEvents="none">
+          <circle cx="0" cy="0" r="5" fill="#10B981" />
+          <circle cx={headPos.x} cy={headPos.y} r="5" fill="#EF4444" />
+        </g>
+      )}
+    </g>
+  );
+};
+
+/**
+ * DRIVING CAR EXTERIOR RIG (Hành động lái xe hơi nhìn từ ngoài vào: thấy người lái cầm vô lăng qua kính xe)
+ */
+const DrivingCarRig: React.FC<{
+  id?: string;
+  base: CharacterBaseId;
+  face: CharacterFaceId;
+  facialAction?: FacialActionId;
+  headItem?: HeadItemId;
+  scale: number;
+  flip: number;
+  opacity: number;
+  showSockets: boolean;
+  palette: CostumePalette;
+  appearance: BaseAppearance;
+  currentTime: number;
+}> = ({
+  id,
+  base,
+  face,
+  facialAction,
+  headItem = "none",
+  scale,
+  flip,
+  opacity,
+  showSockets,
+  palette,
+  appearance,
+  currentTime,
+}) => {
+  const wheelSpin = (currentTime * 360 * 2.2) % 360;
+  const vibY = Math.sin(currentTime * 30) * 0.5;
+  const isHeadless = face === "face_headless";
+  const headPos = { x: 14, y: -96 };
+
+  return (
+    <g
+      id={id ? `actor-${id}` : undefined}
+      transform={`scale(${flip * scale}, ${scale}) translate(0, ${vibY.toFixed(2)})`}
+      opacity={opacity}
+      className="character-rig rig-driving-car"
+    >
+      <ellipse cx="0" cy="2" rx="185" ry="7" fill="#040406" opacity="0.85" />
+      {/* Headlight beam */}
+      <polygon points="168,-52 440,-120 440,10 168,-40" fill="#FEF08A" opacity="0.18" />
+
+      {/* Rear dark cabin interior */}
+      <path d="M -100 -72 L -58 -118 L 46 -118 L 94 -72 Z" fill="#11151D" />
+
+      {/* Driver visible inside front side window */}
+      <g className="car-driver-inside">
+        {/* Driver torso */}
+        <path d="M -2 -68 L 4 -90 L 22 -88 L 20 -68 Z" fill={palette.primary} />
+        {/* Steering wheel silhouette & driver hands gripping it */}
+        <line x1="38" y1="-70" x2="28" y2="-88" stroke="#475569" strokeWidth="3" strokeLinecap="round" />
+        <path d="M 16 -84 L 30 -84" stroke={palette.sleeve} strokeWidth="5" strokeLinecap="round" />
+        <circle cx="31" cy="-84" r="3.5" fill={appearance.skin} />
+        {/* Driver Head & Face */}
+        {isHeadless ? (
+          <g transform={`translate(${headPos.x}, ${headPos.y + 98}) scale(0.72)`}>
+            <SeveredNeckStump base={base} appearance={appearance} />
+          </g>
+        ) : (
+          <g>
+            <g transform={`translate(${headPos.x}, ${headPos.y}) scale(0.75)`}>
+              <ellipse cx="0" cy="0" rx="18" ry="20" fill={appearance.skin} stroke={appearance.outline} strokeWidth="1.2" />
+              <FaceRig face={face} facialAction={facialAction} />
+            </g>
+            {headItem !== "none" && (
+              <g transform={`translate(${headPos.x}, ${headPos.y}) scale(0.75) translate(${-headPos.x}, ${-headPos.y})`}>
+                <HeadItemRenderer itemId={headItem} headPos={headPos} />
+              </g>
+            )}
+          </g>
+        )}
+      </g>
+
+      {/* Outer Car Body Frame & Semi-transparent Window Glass */}
+      <path
+        d="M -166 -26 L -164 -64 L -116 -72 L -62 -124 L 46 -124 L 106 -72 L 166 -58 L 172 -26 Z M -96 -74 L -4 -74 L -4 -116 L -56 -116 Z M 4 -74 L 92 -74 L 44 -116 L 4 -116 Z"
+        fill="#0B0D12"
+        fillRule="evenodd"
+        stroke="#27272A"
+        strokeWidth="2"
+      />
+      {/* Subtle window glass reflection */}
+      <path d="M 4 -74 L 4 -116 L 44 -116 L 92 -74 Z" fill="#94A3B8" opacity="0.14" stroke="#475569" strokeWidth="1" />
+      <path d="M -96 -74 L -56 -116 L -4 -116 L -4 -74 Z" fill="#64748B" opacity="0.16" stroke="#475569" strokeWidth="1" />
+
+      {/* Headlight & Taillight */}
+      <ellipse cx="168" cy="-46" rx="5" ry="6" fill="#FEF08A" opacity="0.9" />
+      <rect x="-168" y="-54" width="6" height="12" rx="1" fill="#991B1B" opacity="0.88" />
+
+      {/* Spinning Car Wheels */}
+      {[-106, 108].map((wx) => (
+        <g key={wx} transform={`translate(${wx}, -26) rotate(${wheelSpin.toFixed(1)})`}>
+          <circle cx="0" cy="0" r="26" fill="#050507" stroke="#1E293B" strokeWidth="3" />
+          <circle cx="0" cy="0" r="14" fill="#18181B" stroke="#475569" strokeWidth="1.5" />
+          <line x1="-13" y1="0" x2="13" y2="0" stroke="#64748B" strokeWidth="1.5" />
+          <line x1="0" y1="-13" x2="0" y2="13" stroke="#64748B" strokeWidth="1.5" />
+          <circle cx="0" cy="0" r="4" fill="#94A3B8" />
+        </g>
+      ))}
+
+      {showSockets && (
+        <g className="rig-debug-gizmo" pointerEvents="none">
+          <circle cx="0" cy="0" r="5" fill="#10B981" />
+          <circle cx={headPos.x} cy={headPos.y} r="5" fill="#EF4444" />
         </g>
       )}
     </g>

@@ -6,6 +6,12 @@ import {
   DEFAULT_TTS_VOICE,
   VOICE_LEAD_IN_SEC,
   getCachedVoiceEntry,
+  uploadCustomAudioForScene,
+  uploadCustomAudioBatch,
+  uploadSingleFullAudioForAllScenes,
+  clearCustomSceneVoice,
+  hasActiveFullAudioSession,
+  shiftSceneSplitBoundary,
 } from "../engine/ttsService";
 import {
   Play,
@@ -21,7 +27,14 @@ import {
   Layers,
   Activity,
   CircleDot,
+  Upload,
+  X,
 } from "lucide-react";
+
+interface TtsStatusInfo {
+  state: "idle" | "dubbing" | "ready" | "error";
+  message: string;
+}
 
 interface PlayerViewProps {
   scenes: DirectorSceneScript[];
@@ -32,6 +45,8 @@ interface PlayerViewProps {
   showVignette?: boolean;
   onToggleVignette?: () => void;
   onDisableAllShake?: () => void;
+  ttsStatus?: TtsStatusInfo;
+  onUpdateScenes?: (nextScenes: DirectorSceneScript[]) => void;
 }
 
 export const PlayerView: React.FC<PlayerViewProps> = ({
@@ -43,7 +58,13 @@ export const PlayerView: React.FC<PlayerViewProps> = ({
   showVignette = true,
   onToggleVignette,
   onDisableAllShake,
+  ttsStatus,
+  onUpdateScenes,
 }) => {
+  const singleAudioInputRef = useRef<HTMLInputElement>(null);
+  const batchAudioInputRef = useRef<HTMLInputElement>(null);
+  const fullAudioInputRef = useRef<HTMLInputElement>(null);
+  const [uploadFeedback, setUploadFeedback] = useState<string>("");
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
   const [currentTime, setCurrentTime] = useState<number>(0);
   const [isMuted, setIsMuted] = useState<boolean>(true);
@@ -170,6 +191,81 @@ export const PlayerView: React.FC<PlayerViewProps> = ({
     };
   }, [isPlaying, currentSceneIndex, scenes.length, sceneDuration, playbackSpeed, onSelectScene]);
 
+  const activeVoiceEntry = activeScene ? getCachedVoiceEntry(activeScene, DEFAULT_TTS_VOICE) : null;
+
+  const handleUploadSingleAudio = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file || !activeScene || !onUpdateScenes) return;
+    try {
+      const updated = await uploadCustomAudioForScene(activeScene, file, DEFAULT_TTS_VOICE);
+      const nextScenes = scenes.map((sc, idx) => (idx === currentSceneIndex ? updated : sc));
+      onUpdateScenes(nextScenes);
+      voiceStartedRef.current = false;
+      setUploadFeedback(`Đã nạp ${file.name} (${updated.duration_sec?.toFixed(1)}s)`);
+      window.setTimeout(() => setUploadFeedback(""), 3500);
+    } catch (err: any) {
+      setUploadFeedback(`Lỗi đọc file audio: ${err?.message || "Không hỗ trợ định dạng"}`);
+    }
+  };
+
+  const handleUploadBatchAudio = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = e.target.files ? Array.from(e.target.files) : [];
+    e.target.value = "";
+    if (files.length === 0 || !onUpdateScenes) return;
+    try {
+      const { scenes: nextScenes, matchedCount } = await uploadCustomAudioBatch(
+        scenes,
+        files,
+        DEFAULT_TTS_VOICE
+      );
+      onUpdateScenes(nextScenes);
+      voiceStartedRef.current = false;
+      setUploadFeedback(`Đã nạp ${matchedCount}/${scenes.length} cảnh từ ${files.length} file`);
+      window.setTimeout(() => setUploadFeedback(""), 4000);
+    } catch (err: any) {
+      setUploadFeedback(`Lỗi đọc file audio: ${err?.message || "Không hỗ trợ định dạng"}`);
+    }
+  };
+
+  const handleUploadFullAudio = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file || !onUpdateScenes) return;
+    try {
+      setUploadFeedback("Đang khởi chạy Whisper nhận diện & so khớp kịch bản...");
+      const { scenes: nextScenes, matchedCount, method } =
+        await uploadSingleFullAudioForAllScenes(scenes, file, DEFAULT_TTS_VOICE, {
+          useWhisper: true,
+          onProgress: (msg) => setUploadFeedback(msg),
+        });
+      onUpdateScenes(nextScenes);
+      voiceStartedRef.current = false;
+      setUploadFeedback(
+        method === "whisper"
+          ? `Đã khớp Whisper + kịch bản (${matchedCount}/${scenes.length} cảnh)`
+          : `Đã cắt DP theo khoảng lặng (${matchedCount}/${scenes.length} cảnh)`
+      );
+      window.setTimeout(() => setUploadFeedback(""), 5000);
+    } catch (err: any) {
+      setUploadFeedback(`Lỗi đọc file audio: ${err?.message || "Không hỗ trợ định dạng"}`);
+    }
+  };
+
+  const handleShiftSplit = (boundary: "start" | "end", direction: -1 | 1) => {
+    if (!onUpdateScenes) return;
+    const updated = shiftSceneSplitBoundary(scenes, currentSceneIndex, boundary, direction);
+    if (!updated) return;
+    onUpdateScenes(updated);
+    setCurrentTime(0);
+    voiceStartedRef.current = false;
+    soundEngine.stopSceneVoice();
+    setUploadFeedback(
+      `Đã dịch điểm ${boundary === "start" ? "bắt đầu" : "kết thúc"} cảnh (${updated[currentSceneIndex]?.duration_sec?.toFixed(1)}s)`
+    );
+    window.setTimeout(() => setUploadFeedback(""), 2500);
+  };
+
   // Audio mute sync
   const toggleAudio = () => {
     const nextMuted = !isMuted;
@@ -203,6 +299,138 @@ export const PlayerView: React.FC<PlayerViewProps> = ({
         </div>
 
         <div className="flex items-center gap-2">
+          {/* Voiceover status in PlayerView (only shown when audio is loaded) */}
+          {ttsStatus && ttsStatus.state === "ready" && (
+            <div
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border bg-emerald-950/70 text-emerald-300 border-emerald-700/50"
+              title={ttsStatus.message}
+            >
+              <span className="w-2 h-2 rounded-full bg-emerald-400" />
+              <span className="max-w-[220px] truncate">{ttsStatus.message}</span>
+            </div>
+          )}
+
+          {/* Upload custom voiceover audio (1 scene or batch) */}
+          {onUpdateScenes && (
+            <>
+              <input
+                ref={singleAudioInputRef}
+                type="file"
+                accept="audio/*"
+                className="hidden"
+                onChange={handleUploadSingleAudio}
+              />
+              <input
+                ref={batchAudioInputRef}
+                type="file"
+                accept="audio/*"
+                multiple
+                className="hidden"
+                onChange={handleUploadBatchAudio}
+              />
+              <input
+                ref={fullAudioInputRef}
+                type="file"
+                accept="audio/*"
+                className="hidden"
+                onChange={handleUploadFullAudio}
+              />
+              <button
+                type="button"
+                onClick={() => fullAudioInputRef.current?.click()}
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-950/80 hover:bg-emerald-900/90 text-emerald-200 border border-emerald-600/60 transition-all"
+                title="Chỉ cần tải 1 file audio lồng tiếng chung cho toàn bộ phim — hệ thống tự cắt theo khoảng lặng & lời thoại từng cảnh"
+              >
+                <Upload className="w-3.5 h-3.5" />
+                <span>Tải 1 Audio Chung</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => singleAudioInputRef.current?.click()}
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-cyan-950/70 hover:bg-cyan-900/80 text-cyan-200 border border-cyan-700/60 transition-all"
+                title="Tải file audio lồng tiếng (.mp3, .wav, .m4a...) cho cảnh hiện tại và tự động khớp thời lượng"
+              >
+                <Upload className="w-3.5 h-3.5" />
+                <span>
+                  {activeVoiceEntry?.voiceName === "custom_upload"
+                    ? `Audio cảnh (${activeVoiceEntry.durationSec.toFixed(1)}s)`
+                    : "Tải Audio Cảnh"}
+                </span>
+              </button>
+              {activeVoiceEntry?.voiceName === "custom_upload" && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (!activeScene) return;
+                    clearCustomSceneVoice(activeScene, DEFAULT_TTS_VOICE);
+                    voiceStartedRef.current = false;
+                    soundEngine.stopSceneVoice();
+                    onUpdateScenes([...scenes]);
+                  }}
+                  className="p-1.5 rounded-lg bg-neutral-800 hover:bg-red-900/80 text-neutral-300 hover:text-white border border-neutral-700 transition-all"
+                  title="Gỡ bỏ audio đã tải của cảnh này"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => batchAudioInputRef.current?.click()}
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-neutral-800 hover:bg-neutral-700 text-cyan-300 border border-neutral-700 transition-all"
+                title="Chọn nhiều file audio cùng lúc để tự động gán cho các cảnh (theo tên scene_01, scene_02... hoặc theo thứ tự)"
+              >
+                <Upload className="w-3.5 h-3.5" />
+                <span>Tải Audio Loạt</span>
+              </button>
+            </>
+          )}
+
+          {hasActiveFullAudioSession() && onUpdateScenes && (
+            <div className="flex items-center gap-1 bg-neutral-900/90 border border-neutral-700/80 rounded-lg px-2 py-1 text-[11px] text-neutral-300">
+              <span className="text-neutral-400 mr-0.5">Đầu:</span>
+              <button
+                type="button"
+                onClick={() => handleShiftSplit("start", -1)}
+                className="px-1.5 py-0.5 rounded bg-neutral-800 hover:bg-cyan-900/80 text-cyan-300"
+                title="Lùi điểm bắt đầu sang khoảng lặng trước"
+              >
+                ◀
+              </button>
+              <button
+                type="button"
+                onClick={() => handleShiftSplit("start", 1)}
+                className="px-1.5 py-0.5 rounded bg-neutral-800 hover:bg-cyan-900/80 text-cyan-300"
+                title="Tiến điểm bắt đầu sang khoảng lặng sau"
+              >
+                ▶
+              </button>
+              <span className="text-neutral-500 mx-1">|</span>
+              <span className="text-neutral-400 mr-0.5">Cuối:</span>
+              <button
+                type="button"
+                onClick={() => handleShiftSplit("end", -1)}
+                className="px-1.5 py-0.5 rounded bg-neutral-800 hover:bg-cyan-900/80 text-cyan-300"
+                title="Lùi điểm kết thúc sang khoảng lặng trước"
+              >
+                ◀
+              </button>
+              <button
+                type="button"
+                onClick={() => handleShiftSplit("end", 1)}
+                className="px-1.5 py-0.5 rounded bg-neutral-800 hover:bg-cyan-900/80 text-cyan-300"
+                title="Tiến điểm kết thúc sang khoảng lặng sau"
+              >
+                ▶
+              </button>
+            </div>
+          )}
+
+          {uploadFeedback && (
+            <span className="text-[11px] font-medium text-cyan-300 bg-cyan-950/60 border border-cyan-800/60 px-2.5 py-1 rounded-lg">
+              {uploadFeedback}
+            </span>
+          )}
+
           {/* Audio toggle button */}
           <button
             onClick={toggleAudio}

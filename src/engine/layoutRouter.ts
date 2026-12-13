@@ -177,6 +177,8 @@ const VALID_STRUCTURES: StructureId[] = [
   "structure_hospital_ward_bed",
   "structure_grocery_shelves",
   "structure_alley_shophouse_facade",
+  "structure_motorbike",
+  "structure_car_exterior",
 ];
 const VALID_BASES: CharacterBaseId[] = [
   "male_adult",
@@ -269,6 +271,8 @@ const VALID_POSES: CharacterPoseId[] = [
   "pose_swimming",
   "pose_drowning",
   "pose_floating_corpse",
+  "pose_riding_motorbike",
+  "pose_driving_car",
 ];
 const VALID_HELD_ITEMS: HeldItemId[] = [
   "none",
@@ -371,6 +375,11 @@ const VALID_DETAILS: DetailId[] = [
   "detail_sweet_soup_pot",
   "detail_motorbike_parked",
   "detail_small_stone_plaque",
+  "detail_peeking_shadow_door",
+  "detail_curtain_silhouette",
+  "detail_distant_mist_figure",
+  "detail_shadow_hand_reach",
+  "detail_eerie_glowing_eyes",
 ];
 const VALID_FACINGS: FacingDirection[] = ["left", "right"];
 const VALID_SLOTS: SlotId[] = [
@@ -422,6 +431,7 @@ export const VALID_POV_HAND_MODES: POVHandMode[] = [
   "right_hand",
   "left_hand",
   "two_hands",
+  "steering_wheel",
 ];
 
 export const VALID_POV_SLEEVE_STYLES: POVSleeveStyle[] = [

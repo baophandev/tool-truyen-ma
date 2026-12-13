@@ -82,7 +82,9 @@ export type StructureId =
   | "structure_wooden_wardrobe"
   | "structure_hospital_ward_bed"
   | "structure_grocery_shelves"
-  | "structure_alley_shophouse_facade";
+  | "structure_alley_shophouse_facade"
+  | "structure_motorbike"
+  | "structure_car_exterior";
 
 export type DetailId =
   | "detail_black_crow"
@@ -121,7 +123,12 @@ export type DetailId =
   | "detail_ceiling_fan"
   | "detail_sweet_soup_pot"
   | "detail_motorbike_parked"
-  | "detail_small_stone_plaque";
+  | "detail_small_stone_plaque"
+  | "detail_peeking_shadow_door"
+  | "detail_curtain_silhouette"
+  | "detail_distant_mist_figure"
+  | "detail_shadow_hand_reach"
+  | "detail_eerie_glowing_eyes";
 
 export type CharacterBaseId =
   | "male_adult"
@@ -213,7 +220,9 @@ export type CharacterPoseId =
   | "pose_lying_ground"
   | "pose_swimming"
   | "pose_drowning"
-  | "pose_floating_corpse";
+  | "pose_floating_corpse"
+  | "pose_riding_motorbike"
+  | "pose_driving_car";
 
 export type HeldItemId =
   | "none"
@@ -446,7 +455,7 @@ export interface DirectorCameraConfig {
 
 export type ScenePerspective = "side_stage" | "pov_handheld" | "tabletop_topdown";
 
-export type POVHandMode = "right_hand" | "left_hand" | "two_hands";
+export type POVHandMode = "right_hand" | "left_hand" | "two_hands" | "steering_wheel";
 
 export type POVSleeveStyle =
   | "bare_arm"
@@ -550,7 +559,6 @@ export interface AudioSfxCue {
   atTimeSec: number;
   durationSec?: number; // Khóa chặt thời lượng phát SFX (giây); nếu ngắn hơn file sẽ cắt fade-out, nếu dài hơn sẽ loop trong đúng khoảng thời gian này
   volume?: number;
-  durationSec?: number;
 }
 
 export interface SceneAudioConfig {

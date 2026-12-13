@@ -66,6 +66,8 @@ export const StructureRenderer: React.FC<StructureProps> = ({
       {id === "structure_hospital_ward_bed" && <HospitalWardBed />}
       {id === "structure_grocery_shelves" && <GroceryShelves />}
       {id === "structure_alley_shophouse_facade" && <AlleyShophouseFacade />}
+      {id === "structure_motorbike" && <MotorbikeStructure />}
+      {id === "structure_car_exterior" && <CarExteriorStructure />}
 
       {/* Debug anchor visualization */}
       {showAnchor && (
@@ -4986,6 +4988,72 @@ const AlleyShophouseFacade: React.FC = () => {
       {/* Tangled overhead alley electrical wires */}
       <path d="M -160 -308 Q -40 -288 160 -314" fill="none" stroke="#1E293B" strokeWidth="1.6" />
       <path d="M -160 -298 Q 20 -276 160 -302" fill="none" stroke="#0F172A" strokeWidth="1.3" />
+    </g>
+  );
+};
+
+/**
+ * 44. MOTORBIKE (Xe máy 2D Silhouette độc lập)
+ */
+const MotorbikeStructure: React.FC = () => {
+  return (
+    <g className="structure-motorbike">
+      <ellipse cx="0" cy="2" rx="74" ry="5" fill="#040406" opacity="0.8" />
+      {/* Rear & Front wheels */}
+      {[-44, 48].map((wx) => (
+        <g key={wx} transform={`translate(${wx}, -23)`}>
+          <circle cx="0" cy="0" r="22" fill="none" stroke="#090A0D" strokeWidth="6" />
+          <circle cx="0" cy="0" r="16" fill="none" stroke="#334155" strokeWidth="1.5" />
+          <circle cx="0" cy="0" r="4" fill="#475569" />
+          <line x1="-15" y1="0" x2="15" y2="0" stroke="#334155" strokeWidth="1.2" />
+          <line x1="0" y1="-15" x2="0" y2="15" stroke="#334155" strokeWidth="1.2" />
+        </g>
+      ))}
+      {/* Kickstand & Exhaust */}
+      <line x1="-10" y1="-22" x2="-20" y2="0" stroke="#334155" strokeWidth="3" strokeLinecap="round" />
+      <path d="M -58 -22 L -10 -20 L 4 -28 L -12 -32 Z" fill="#1E293B" stroke="#475569" strokeWidth="1" />
+      {/* Frame, seat & front shield */}
+      <path d="M -60 -44 Q -42 -58 -18 -58 L 22 -55 L 36 -86 L 50 -83 L 36 -38 L -16 -34 Z" fill={COLOR_PALETTE.silhouette_primary} stroke="#27272A" strokeWidth="1.5" />
+      <path d="M -46 -59 Q -18 -64 12 -58 L 8 -51 L -44 -52 Z" fill="#18181B" stroke="#3F3F46" strokeWidth="1.2" />
+      <line x1="42" y1="-82" x2="50" y2="-23" stroke="#334155" strokeWidth="4" strokeLinecap="round" />
+      {/* Handlebars, headlight & beam */}
+      <path d="M 32 -88 L 44 -98 L 52 -94" fill="none" stroke="#1E293B" strokeWidth="4" strokeLinecap="round" />
+      <circle cx="50" cy="-85" r="5" fill="#1E293B" stroke="#64748B" strokeWidth="1" />
+      <polygon points="55,-87 220,-135 220,-25 55,-82" fill="#FEF08A" opacity="0.14" />
+    </g>
+  );
+};
+
+/**
+ * 45. CAR EXTERIOR (Xe hơi nhìn từ ngoài vào - 2D Silhouette)
+ */
+const CarExteriorStructure: React.FC = () => {
+  return (
+    <g className="structure-car-exterior">
+      <ellipse cx="0" cy="2" rx="185" ry="7" fill="#040406" opacity="0.85" />
+      {/* Headlight beam projecting forward */}
+      <polygon points="168,-52 430,-118 430,8 168,-40" fill="#FEF08A" opacity="0.14" />
+      {/* Sedan silhouette body */}
+      <path
+        d="M -166 -26 L -164 -64 L -116 -72 L -62 -124 L 46 -124 L 106 -72 L 166 -58 L 172 -26 Z"
+        fill="#0B0D12"
+        stroke="#27272A"
+        strokeWidth="2"
+      />
+      {/* Tinted side windows showing dark cabin */}
+      <path d="M -96 -74 L -56 -116 L -4 -116 L -4 -74 Z" fill="#1E293B" opacity="0.65" stroke="#475569" strokeWidth="1.2" />
+      <path d="M 4 -74 L 4 -116 L 44 -116 L 92 -74 Z" fill="#1E293B" opacity="0.72" stroke="#475569" strokeWidth="1.2" />
+      {/* Headlight & taillight */}
+      <ellipse cx="168" cy="-46" rx="5" ry="6" fill="#FEF08A" opacity="0.85" />
+      <rect x="-168" y="-54" width="6" height="12" rx="1" fill="#991B1B" opacity="0.85" />
+      {/* Wheels */}
+      {[-106, 108].map((wx) => (
+        <g key={wx} transform={`translate(${wx}, -26)`}>
+          <circle cx="0" cy="0" r="26" fill="#050507" stroke="#1E293B" strokeWidth="3" />
+          <circle cx="0" cy="0" r="14" fill="#18181B" stroke="#475569" strokeWidth="1.5" />
+          <circle cx="0" cy="0" r="4" fill="#64748B" />
+        </g>
+      ))}
     </g>
   );
 };

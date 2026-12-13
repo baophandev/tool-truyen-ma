@@ -356,22 +356,27 @@ export function generateTimedSubtitleCues(
 
   const totalWeight = weights.reduce((sum, w) => sum + w, 0);
 
-  let currentStart = 0;
+  // Align chunk transitions with actual speech window [0.35s .. safeDuration - 0.55s]
+  const leadIn = safeDuration > 1.8 ? 0.35 : 0;
+  const leadOut = safeDuration > 1.8 ? 0.55 : 0;
+  const speechSpan = Math.max(0.8, safeDuration - leadIn - leadOut);
+
+  let currentSpeechCursor = leadIn;
   return chunks.map((chunk, idx) => {
+    const isFirst = idx === 0;
     const isLast = idx === chunks.length - 1;
-    const duration = isLast
-      ? safeDuration - currentStart
-      : (weights[idx] / totalWeight) * safeDuration;
-    const endTime = isLast ? safeDuration : currentStart + duration;
+    const chunkSpeechDur = (weights[idx] / totalWeight) * speechSpan;
+    const startTime = isFirst ? 0 : currentSpeechCursor;
+    const endTime = isLast ? safeDuration : currentSpeechCursor + chunkSpeechDur;
 
     const cue: TimedSubtitleCue = {
       index: idx + 1,
       text: chunk,
-      startTimeSec: Math.round(currentStart * 100) / 100,
+      startTimeSec: Math.round(startTime * 100) / 100,
       endTimeSec: Math.round(endTime * 100) / 100,
       wordCount: chunk.split(/\s+/).filter(Boolean).length,
     };
-    currentStart = endTime;
+    currentSpeechCursor += chunkSpeechDur;
     return cue;
   });
 }

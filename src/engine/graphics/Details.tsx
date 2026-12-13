@@ -52,6 +52,11 @@ export const DetailRenderer: React.FC<DetailRendererProps> = ({
       {id === "detail_sweet_soup_pot" && <SweetSoupPot />}
       {id === "detail_motorbike_parked" && <MotorbikeParked />}
       {id === "detail_small_stone_plaque" && <SmallStonePlaque />}
+      {id === "detail_peeking_shadow_door" && <PeekingShadowDoor />}
+      {id === "detail_curtain_silhouette" && <CurtainSilhouette />}
+      {id === "detail_distant_mist_figure" && <DistantMistFigure />}
+      {id === "detail_shadow_hand_reach" && <ShadowHandReach />}
+      {id === "detail_eerie_glowing_eyes" && <EerieGlowingEyes />}
 
       {showAnchor && (
         <g className="detail-debug-anchor" pointerEvents="none">
@@ -2199,6 +2204,139 @@ const SmallStonePlaque: React.FC = () => {
       <text x="-24" y="-12" fill="#FACC15" fontSize="4.5" fontFamily="monospace" fontWeight="bold">
         HỘC SỐ 42
       </text>
+    </g>
+  );
+};
+
+/**
+ * 38. PEEKING SHADOW DOOR (Bóng mờ lấp ló sau khe cửa / rìa tường)
+ */
+const PeekingShadowDoor: React.FC = () => {
+  return (
+    <g className="detail-peeking-shadow-door" opacity="0.62">
+      {/* Subtle peeking motion */}
+      <g>
+        <animateTransform
+          attributeName="transform"
+          type="translate"
+          values="0,0; 6,0; 6,0; -3,0; 0,0"
+          dur="5.5s"
+          repeatCount="indefinite"
+        />
+        {/* Half-hidden head & hunched shoulder */}
+        <path
+          d="M -2 -165 C 12 -165, 22 -152, 20 -136 C 18 -124, 8 -120, 4 -116 C 18 -108, 24 -86, 20 -40 L -4 -40 L -4 -165 Z"
+          fill="#07080C"
+        />
+        {/* Faint ghostly eye peeking out */}
+        <ellipse cx="11" cy="-143" rx="3.2" ry="1.8" fill="#E2E8F0" opacity="0.7" />
+        <circle cx="11.5" cy="-143" r="0.9" fill="#09090B" />
+        {/* Thin fingers gripping the edge */}
+        <path d="M -2 -96 L 10 -94 M -2 -90 L 12 -88 M -2 -84 L 9 -83" stroke="#18181B" strokeWidth="2.5" strokeLinecap="round" />
+      </g>
+      {/* Door/wall vertical edge mask */}
+      <rect x="-14" y="-180" width="12" height="180" fill="#040406" opacity="0.85" />
+    </g>
+  );
+};
+
+/**
+ * 39. CURTAIN SILHOUETTE (Bóng người mờ nhòe ẩn sau màn sương / rèm mỏng)
+ */
+const CurtainSilhouette: React.FC = () => {
+  return (
+    <g className="detail-curtain-silhouette">
+      {/* Soft blurred human silhouette standing behind */}
+      <g opacity="0.34">
+        <ellipse cx="0" cy="-136" rx="14" ry="18" fill="#050608" />
+        <path d="M -22 -112 C -24 -70, -18 -30, -16 0 L 16 0 C 18 -30, 24 -70, 22 -112 C 12 -120, -12 -120, -22 -112 Z" fill="#050608" />
+      </g>
+      {/* Translucent swaying sheer curtain / mist veil in front */}
+      <g opacity="0.28">
+        <animateTransform
+          attributeName="transform"
+          type="skewX"
+          values="0; 2; 0; -1.5; 0"
+          dur="6s"
+          repeatCount="indefinite"
+        />
+        <rect x="-46" y="-210" width="92" height="210" fill="#334155" />
+        <line x1="-26" y1="-210" x2="-28" y2="0" stroke="#64748B" strokeWidth="1.5" opacity="0.5" />
+        <line x1="0" y1="-210" x2="2" y2="0" stroke="#475569" strokeWidth="2" opacity="0.45" />
+        <line x1="24" y1="-210" x2="22" y2="0" stroke="#64748B" strokeWidth="1.5" opacity="0.5" />
+      </g>
+    </g>
+  );
+};
+
+/**
+ * 40. DISTANT MIST FIGURE (Bóng ma mờ tít phía xa trong màn sương)
+ */
+const DistantMistFigure: React.FC = () => {
+  return (
+    <g className="detail-distant-mist-figure">
+      {/* Outer misty aura */}
+      <g opacity="0.14">
+        <ellipse cx="0" cy="-102" rx="13" ry="16" fill="#090B10" />
+        <path d="M -18 -82 C -22 -48, -16 -18, -14 0 L 14 0 C 16 -18, 22 -48, 18 -82 Z" fill="#090B10" />
+      </g>
+      {/* Inner faint silhouette */}
+      <g opacity="0.28">
+        <ellipse cx="0" cy="-102" rx="9" ry="12" fill="#050608" />
+        <path d="M -13 -84 C -16 -50, -11 -20, -10 0 L 10 0 C 11 -20, 16 -50, 13 -84 Z" fill="#050608" />
+      </g>
+      {/* Low ground mist obscuring feet */}
+      <ellipse cx="0" cy="-2" rx="38" ry="10" fill="#94A3B8" opacity="0.12" />
+    </g>
+  );
+};
+
+/**
+ * 41. SHADOW HAND REACH (Cánh tay bóng mờ thò ra từ góc khuất)
+ */
+const ShadowHandReach: React.FC = () => {
+  return (
+    <g className="detail-shadow-hand-reach" opacity="0.55">
+      <g>
+        <animateTransform
+          attributeName="transform"
+          type="translate"
+          values="-12,0; 8,0; 8,0; -14,0; -12,0"
+          dur="4.8s"
+          repeatCount="indefinite"
+        />
+        {/* Thin elongated shadowy arm & skeletal fingers */}
+        <path
+          d="M -52 -6 L 4 -10 C 14 -16, 26 -20, 32 -18 C 34 -15, 22 -11, 14 -8 C 24 -10, 38 -11, 40 -7 C 40 -4, 24 -4, 14 -3 C 24 -1, 36 2, 34 6 C 31 8, 18 2, 10 1 C 18 5, 26 11, 22 14 C 17 14, 8 6, 0 2 L -52 5 Z"
+          fill="#07080B"
+          stroke="#27272A"
+          strokeWidth="0.9"
+        />
+      </g>
+    </g>
+  );
+};
+
+/**
+ * 42. EERIE GLOWING EYES (Đôi mắt mờ lóe trong bóng tối)
+ */
+const EerieGlowingEyes: React.FC = () => {
+  return (
+    <g className="detail-eerie-glowing-eyes">
+      {/* Faint dark void backing */}
+      <ellipse cx="0" cy="0" rx="22" ry="12" fill="#040406" opacity="0.45" />
+      <g>
+        <animate
+          attributeName="opacity"
+          values="0.12;0.78;0.78;0.08;0.68;0.12"
+          dur="4.5s"
+          repeatCount="indefinite"
+        />
+        <ellipse cx="-8" cy="0" rx="4" ry="2.1" fill="#E2E8F0" />
+        <ellipse cx="8" cy="0" rx="4" ry="2.1" fill="#E2E8F0" />
+        <circle cx="-8" cy="0" r="1.1" fill="#09090B" />
+        <circle cx="8" cy="0" r="1.1" fill="#09090B" />
+      </g>
     </g>
   );
 };
