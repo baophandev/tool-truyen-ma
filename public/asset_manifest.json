@@ -897,6 +897,56 @@
         "width": 340,
         "height": 126,
         "anchor": "bottom-center"
+      },
+      {
+        "id": "structure_rusted_iron_gate",
+        "name": "Cổng sắt sơn xanh khóa xích gỉ",
+        "semantic_role": "Cánh cổng sắt song dọc sơn xanh bạc màu, giữa hai cánh quấn sợi xích sắt gỉ nâu và ổ khóa lớn",
+        "allowed_slots": ["far_left", "mid_left", "center", "mid_right", "far_right"],
+        "layer": "midground",
+        "width": 268,
+        "height": 258,
+        "anchor": "bottom-center"
+      },
+      {
+        "id": "structure_wall_electric_meter",
+        "name": "Trụ tường gắn hộp công tơ điện cơ",
+        "semantic_role": "Mảng tường rêu phong gắn hộp công tơ điện vỏ nhựa đục, mặt kính tròn lộ đĩa nhôm quay chậm và dãy số 05212 phát sáng nhẹ",
+        "allowed_slots": ["far_left", "mid_left", "center", "mid_right", "far_right"],
+        "layer": "midground",
+        "width": 108,
+        "height": 280,
+        "anchor": "bottom-center"
+      },
+      {
+        "id": "structure_wooden_stool_hanging_bulb",
+        "name": "Ghế đẩu gỗ và bóng đèn tròn treo dây cuộn",
+        "semantic_role": "Chiếc ghế đẩu gỗ đặt sát cửa, phía trên treo bóng đèn tròn sợi đốt tỏa ánh sáng vàng ấm với đoạn dây điện cuộn gọn không cắm nguồn",
+        "allowed_slots": ["far_left", "mid_left", "center", "mid_right", "far_right"],
+        "layer": "midground",
+        "width": 72,
+        "height": 250,
+        "anchor": "bottom-center"
+      },
+      {
+        "id": "structure_white_sheet_furniture",
+        "name": "Bộ bàn ghế gỗ phủ vải trắng",
+        "semantic_role": "Bộ bàn ghế gỗ phòng khách bỏ hoang được phủ kín bằng tấm vải trắng bám bụi mờ ảo",
+        "allowed_slots": ["far_left", "mid_left", "center", "mid_right", "far_right"],
+        "layer": "midground",
+        "width": 224,
+        "height": 116,
+        "anchor": "bottom-center"
+      },
+      {
+        "id": "structure_mechanic_repair_stall",
+        "name": "Sạp sửa xe & quán nước cóc đầu hẻm",
+        "semantic_role": "Góc sạp sửa xe nhỏ đầu hẻm với thùng đồ nghề, lốp xe cũ, bàn nhựa thấp và ly thủy tinh",
+        "allowed_slots": ["far_left", "mid_left", "center", "mid_right", "far_right"],
+        "layer": "midground",
+        "width": 230,
+        "height": 70,
+        "anchor": "bottom-center"
       }
     ]
   },
@@ -1035,6 +1085,11 @@
         "id": "demon_shadow",
         "name": "Quỷ bóng đen dị hình (sừng cong, vuốt dài)",
         "features": "Thực thể khổng lồ đồ sộ, sừng nhọn hoắt, móng vuốt dài ngoằng, gai nhọn dọc sống lưng"
+      },
+      {
+        "id": "ghost_faceless_shroud",
+        "name": "Oan hồn không mặt tóc xõa (thực thể bí ẩn)",
+        "features": "Hình hài phi nhân dạng: vải liệm rách tan vào sương khói, đầu trống không mặt mũi phủ kín tóc đen dài xõa rũ, tay vuốt bóng tối và hào quang lạnh"
       }
     ],
     "costumes": [
@@ -1132,6 +1187,21 @@
         "id": "outfit_neighbor_floral_blouse",
         "name": "Áo kiểu hoa nhí phụ nữ xóm lao động",
         "desc": "Áo kiểu cổ tròn tay lỡ họa tiết hoa nhí tối màu mặc nhà cùng quần lụa đen"
+      },
+      {
+        "id": "outfit_electrician_uniform",
+        "name": "Đồng phục nhân viên điện lực",
+        "desc": "Áo sơ mi bảo hộ ngành điện tay dài cài cúc ngay ngắn, quần tây tối màu và giày vải lao động"
+      },
+      {
+        "id": "outfit_office_blouse_trousers",
+        "name": "Trang phục nữ nhân viên văn phòng / kế toán",
+        "desc": "Áo sơ mi nữ cổ bẻ thanh lịch phối quần âu công sở gọn gàng"
+      },
+      {
+        "id": "outfit_mechanic_workwear",
+        "name": "Đồ lao động thợ sửa xe dính nhớt",
+        "desc": "Áo sơ mi/áo thun lao động sờn cũ lấm lem vệt dầu nhớt, xắn tay áo cao, phối quần kaki tối màu"
       }
     ],
     "faces": [
@@ -1249,6 +1319,11 @@
         "id": "face_kind_young_mother",
         "name": "Khuôn mặt người phụ nữ trẻ hiền hậu (1983)",
         "semantic": "Khuôn mặt người phụ nữ khoảng 30 tuổi năm 1983, tóc búi gọn sau gáy, nụ cười dịu dàng nhân hậu"
+      },
+      {
+        "id": "face_hair_draped_faceless",
+        "name": "Đầu trống không mặt tóc xõa kín",
+        "semantic": "Không có mắt mũi miệng, toàn bộ khuôn mặt là khoảng tối trống rỗng bị che lấp bởi mái tóc đen dài xõa rũ rượi"
       }
     ],
     "facial_actions": [
@@ -1555,6 +1630,34 @@
       {
         "id": "item_folded_cash_bundle",
         "name": "Xấp tiền giấy cũ gấp tư / cọc tiền buộc dây thun"
+      },
+      {
+        "id": "item_folder_documents",
+        "name": "Tập hồ sơ biên bản cắt điện"
+      },
+      {
+        "id": "item_wrench",
+        "name": "Cờ lê sửa xe kim loại"
+      },
+      {
+        "id": "item_bunch_of_keys",
+        "name": "Chùm chìa khóa cũ"
+      },
+      {
+        "id": "item_krama_bundle",
+        "name": "Gói tro cốt bọc khăn rằn buộc nút chết"
+      },
+      {
+        "id": "item_electric_meter",
+        "name": "Công tơ điện cơ tháo rời"
+      },
+      {
+        "id": "item_delivery_parcel",
+        "name": "Gói hàng giao chuyển phát"
+      },
+      {
+        "id": "item_landline_phone",
+        "name": "Ống nghe điện thoại bàn cổ điển"
       }
     ],
     "shoulder_items": [
@@ -1592,6 +1695,11 @@
         "id": "shoulder_towel",
         "name": "Khăn vải cũ vắt vai",
         "desc": "Chiếc khăn mặt vải bông sờn màu vắt nhẹ trên vai hoặc cầm lau nước mắt"
+      },
+      {
+        "id": "shoulder_crossbody_bag",
+        "name": "Túi vải đeo chéo vai",
+        "desc": "Túi vải bố đeo chéo qua vai rủ ngang hông đựng sổ ghi điện, bút và đèn pin"
       }
     ],
     "head_items": [
@@ -1624,6 +1732,11 @@
         "id": "head_basket",
         "name": "Thúng / Mẹt tre đội đầu",
         "desc": "Mẹt tre đan mộc mạc đội thăng bằng trên đỉnh đầu có khăn đệm vải đen"
+      },
+      {
+        "id": "head_safety_helmet",
+        "name": "Mũ bảo hộ ngành điện",
+        "desc": "Mũ bảo hộ nhựa cứng có vành trước của công nhân kỹ thuật điện lực"
       }
     ],
     "leg_items": [
@@ -2118,6 +2231,55 @@
       "id": "detail_eerie_glowing_eyes",
       "name": "Đôi mắt mờ lóe trong bóng tối",
       "semantic_role": "Cặp mắt trắng đục lờ mờ ẩn hiện trong góc tối hoàn toàn (hốc tủ, tán cây, cửa sổ tối) mà không lộ thân hình.",
+      "allowed_slots": ["far_left", "mid_left", "center", "mid_right", "far_right", "air_left", "air_center", "air_right"],
+      "anchor": "center"
+    },
+    {
+      "id": "detail_cut_electric_wire",
+      "name": "Đầu dây điện bị cắt cụt cháy đen",
+      "semantic_role": "Sợi cáp điện từ trên cao thòng xuống cách tường hai mét, đầu dây bị cắt đứt nham nhở cháy đen như đuôi chuột.",
+      "allowed_slots": ["far_left", "mid_left", "center", "mid_right", "far_right", "air_left", "air_center", "air_right"],
+      "anchor": "center"
+    },
+    {
+      "id": "detail_krama_bundle_altar",
+      "name": "Gói khăn rằn buộc nút chết đặt trên bàn thờ",
+      "semantic_role": "Gói vải khăn rằn cũ buộc nút chết nằm trên mặt gỗ sạch bóng của bàn thờ (hỗ trợ offsetY âm).",
+      "allowed_slots": ["far_left", "mid_left", "center", "mid_right", "far_right"],
+      "anchor": "bottom-center"
+    },
+    {
+      "id": "detail_ceramic_ash_urn",
+      "name": "Hũ gốm nhỏ đựng tro cốt",
+      "semantic_role": "Chiếc hũ gốm men sứ nhỏ có nắp đậy đặt trong hộc tường chùa (hỗ trợ offsetY âm).",
+      "allowed_slots": ["far_left", "mid_left", "center", "mid_right", "far_right"],
+      "anchor": "bottom-center"
+    },
+    {
+      "id": "detail_faceless_hair_ghost",
+      "name": "Hồn ma không mặt tóc xõa bí ẩn",
+      "semantic_role": "Thực thể oan hồn phi nhân dạng: đầu trống không mặt mũi, mái tóc đen dài xõa rũ che kín, tà áo liệm tan vào sương khói và hào quang lạnh.",
+      "allowed_slots": ["far_left", "mid_left", "center", "mid_right", "far_right", "air_left", "air_center", "air_right"],
+      "anchor": "center"
+    },
+    {
+      "id": "detail_ghost_aura_cold_mist",
+      "name": "Hào quang sương lạnh âm khí",
+      "semantic_role": "Làn sương âm khí lạnh lẽo xoáy tròn màu xanh lân tinh nhạt đặt làm hào quang nền sau thực thể hoặc vật bị ám.",
+      "allowed_slots": ["far_left", "mid_left", "center", "mid_right", "far_right", "air_left", "air_center", "air_right"],
+      "anchor": "center"
+    },
+    {
+      "id": "detail_ghost_aura_blood_curse",
+      "name": "Hào quang oán khí đỏ thẫm",
+      "semantic_role": "Luồng oán khí đỏ máu pha khói đen bốc lên cuồn cuộn quanh thực thể hoặc vật bị nguyền rủa.",
+      "allowed_slots": ["far_left", "mid_left", "center", "mid_right", "far_right", "air_left", "air_center", "air_right"],
+      "anchor": "center"
+    },
+    {
+      "id": "detail_ghost_aura_void_vortex",
+      "name": "Vòng xoáy bóng tối nuốt sáng",
+      "semantic_role": "Vòng xoáy bóng tối thẳm sâu bẻ cong không gian xung quanh thực thể bí ẩn.",
       "allowed_slots": ["far_left", "mid_left", "center", "mid_right", "far_right", "air_left", "air_center", "air_right"],
       "anchor": "center"
     }

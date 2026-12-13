@@ -3,6 +3,7 @@ import type { DirectorSceneScript, ThemeId, SkyPresetId, CharacterBaseId, Costum
 import { DEFAULT_HORROR_SCENES } from "./engine/defaultScenes";
 import { resetStoredNamedEnvironments } from "./engine/environmentPresets";
 import { resetStoredNamedCharacters } from "./engine/characterPresets";
+import { scheduleRealtimeGoogleDocsSync } from "./engine/googleDocsSync";
 import {
   DEFAULT_TTS_VOICE,
   getCachedVoiceEntry,
@@ -142,6 +143,16 @@ export function App() {
       setTtsStatus({ state: "idle", message: "" });
     }
   }, [scenes]);
+
+  // Global real-time Google Docs sync listener for Environment/Character records & new projects
+  useEffect(() => {
+    const handleRecordsUpdated = (e: Event) => {
+      const reason = (e as CustomEvent<{ reason?: string }>).detail?.reason || "Cập nhật record dự án";
+      scheduleRealtimeGoogleDocsSync(reason);
+    };
+    window.addEventListener("limbo-records-updated", handleRecordsUpdated);
+    return () => window.removeEventListener("limbo-records-updated", handleRecordsUpdated);
+  }, []);
 
   const handleToggleVignette = () => {
     setShowVignette((prev) => {

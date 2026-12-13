@@ -140,6 +140,11 @@ Mỗi công trình có kích thước và vai trò thị giác riêng, **chỉ �
 | `structure_alley_shophouse_facade` | Mặt tiền nhà hẻm đô thị Sài Gòn cũ | Mặt tiền căn nhà phố trong con hẻm nhỏ Sài Gòn với tường vôi cũ, ban công sắt, dây điện giăng ngang phía trên và khung cửa sổ gỗ, neo mặt đất `Y=800px` | `["far_left", "mid_left", "center", "mid_right", "far_right"]` |
 | `structure_motorbike` | Xe máy (2D Silhouette) | Chiếc xe máy số/tay ga phổ thông đặt tiếp đất tại trục Ground `Y=800px`, có đèn pha chiếu sáng xuyên màn đêm | `["far_left", "mid_left", "center", "mid_right", "far_right"]` |
 | `structure_car_exterior` | Xe hơi nhìn từ ngoài vào | Chiếc xe hơi sedan 4 chỗ nhìn ngang từ bên ngoài với kính cửa tối mờ lộ khoang lái và đèn pha chiếu sáng, neo mặt đất `Y=800px` | `["far_left", "mid_left", "center", "mid_right", "far_right"]` |
+| `structure_rusted_iron_gate` | Cổng sắt sơn xanh khóa xích gỉ | Cánh cổng sắt song dọc sơn xanh bạc màu, giữa hai cánh quấn sợi xích sắt gỉ nâu và ổ khóa lớn, neo mặt đất `Y=800px` | `["far_left", "mid_left", "center", "mid_right", "far_right"]` |
+| `structure_wall_electric_meter` | Trụ tường gắn hộp công tơ điện cơ | Mảng tường rêu phong gắn hộp công tơ điện vỏ nhựa đục, mặt kính tròn sáng bóng lộ đĩa nhôm quay chậm và dãy số 05212 phát sáng nhẹ, neo mặt đất `Y=800px` | `["far_left", "mid_left", "center", "mid_right", "far_right"]` |
+| `structure_wooden_stool_hanging_bulb` | Ghế đẩu gỗ và bóng đèn tròn treo dây cuộn | Chiếc ghế đẩu gỗ đặt sát cửa, phía trên treo lơ lửng bóng đèn tròn sợi đốt tỏa ánh sáng vàng ấm với đoạn dây điện cuộn gọn buộc thắt không cắm nguồn, neo mặt đất `Y=800px` | `["far_left", "mid_left", "center", "mid_right", "far_right"]` |
+| `structure_white_sheet_furniture` | Bộ bàn ghế gỗ phủ vải trắng | Bộ bàn ghế gỗ phòng khách bỏ hoang được phủ kín bằng tấm vải trắng bám bụi mờ ảo, neo mặt đất `Y=800px` | `["far_left", "mid_left", "center", "mid_right", "far_right"]` |
+| `structure_mechanic_repair_stall` | Sạp sửa xe & quán nước cóc đầu hẻm | Góc sạp sửa xe nhỏ đầu hẻm với thùng đồ nghề, lốp xe cũ, bàn nhựa thấp và ly thủy tinh, neo mặt đất `Y=800px` | `["far_left", "mid_left", "center", "mid_right", "far_right"]` |
 
 ---
 
@@ -191,6 +196,13 @@ Mỗi công trình có kích thước và vai trò thị giác riêng, **chỉ �
 | `detail_distant_mist_figure` | Bóng ma mờ tít phía xa | Bóng người đứng bất động mờ ảo không rõ ngũ quan ở tầng hậu cảnh xa trong sương đêm, tạo cảm giác bất an tinh tế | Cả 5 Ground Slots (Ground only Y=800px) |
 | `detail_shadow_hand_reach` | Cánh tay bóng mờ thò ra từ góc khuất | Cánh tay gầy dài mờ ảo với các ngón tay xương xẩu thò nhẹ ra từ gầm giường, khe tủ, góc tường hoặc rìa khung hình rồi thụt lại | Cả 5 Ground Slots và 3 Air Slots |
 | `detail_eerie_glowing_eyes` | Đôi mắt mờ lóe trong bóng tối | Cặp mắt trắng đục lờ mờ ẩn hiện trong góc tối hoàn toàn (hốc tủ, tán cây, khung cửa sổ tối) mà không lộ thân hình | Cả 5 Ground Slots và 3 Air Slots |
+| `detail_cut_electric_wire` | Đầu dây điện bị cắt cụt cháy đen | Sợi cáp điện từ trên cao thòng xuống cách tường hai mét, đầu dây bị cắt đứt nham nhở cháy đen như đuôi chuột | Cả 5 Ground Slots và 3 Air Slots |
+| `detail_krama_bundle_altar` | Gói khăn rằn buộc nút chết đặt trên bàn thờ | Gói vải khăn rằn cũ buộc nút chết nằm trên mặt gỗ sạch bóng của bàn thờ (hỗ trợ `offsetY` âm) | `["far_left", "mid_left", "center", "mid_right", "far_right"]` |
+| `detail_ceramic_ash_urn` | Hũ gốm nhỏ đựng tro cốt | Chiếc hũ gốm men sứ nhỏ có nắp đậy đặt trong hộc tường chùa (hỗ trợ `offsetY` âm) | `["far_left", "mid_left", "center", "mid_right", "far_right"]` |
+| `detail_faceless_hair_ghost` | Hồn ma không mặt tóc xõa bí ẩn | Thực thể oan hồn phi nhân dạng: đầu trống không mặt mũi, mái tóc đen dài xõa rũ che kín, tà áo liệm tan vào sương khói và hào quang lạnh | Cả 5 Ground Slots và 3 Air Slots |
+| `detail_ghost_aura_cold_mist` | Hào quang sương lạnh âm khí | Làn sương âm khí lạnh lẽo xoáy tròn màu xanh lân tinh nhạt đặt làm hào quang nền sau thực thể hoặc vật bị ám | Cả 5 Ground Slots và 3 Air Slots |
+| `detail_ghost_aura_blood_curse` | Hào quang oán khí đỏ thẫm | Luồng oán khí đỏ máu pha khói đen bốc lên cuồn cuộn quanh thực thể hoặc vật bị nguyền rủa | Cả 5 Ground Slots và 3 Air Slots |
+| `detail_ghost_aura_void_vortex` | Vòng xoáy bóng tối nuốt sáng | Vòng xoáy bóng tối thẳm sâu bẻ cong không gian xung quanh thực thể bí ẩn | Cả 5 Ground Slots và 3 Air Slots |
 
 #### Cấu trúc JSON mẫu cho cụm bối cảnh miền Tây đêm & rạng sáng:
 ```json
@@ -233,6 +245,7 @@ Mỗi nhân vật được định nghĩa trong mảng `actors` gồm 8 thành p
 - `"creepy_child"`: Đứa trẻ ma (vóc dáng nhỏ bé 0.65x, yếm hoa, vẻ u uất bí hiểm).
 - `"jiangshi_corpse"`: Cương thi áo quan (xác chết nhảy búp, mũ quan phong kiến, tay duỗi thẳng phía trước).
 - `"demon_shadow"`: Quỷ bóng đen dị hình (vóc dáng to lớn 1.25x, sừng cong nhọn hoắt, móng vuốt, hào quang khói đen).
+- `"ghost_faceless_shroud"`: Oan hồn không mặt tóc xõa bí ẩn (hình hài phi nhân dạng hoàn toàn: vải liệm rách tan vào sương khói, đầu trống không mặt mũi phủ kín tóc đen dài xõa rũ, tay vuốt bóng tối và hào quang lạnh).
 
 ### 5.2. 13 Bộ Sưu Tập Trang Phục (Costumes)
 - `"outfit_tattered_tunic"`: Áo tơi / Áo nông phu nâu đất sờn rách, thắt lưng dây gai.
@@ -254,6 +267,9 @@ Mỗi nhân vật được định nghĩa trong mảng `actors` gồm 8 thành p
 - `"outfit_loan_shark_polo"`: Áo thun có cổ phanh cúc ngực lộ sợi dây chuyền bản to, phối quần tây tối màu của tay cho vay nóng.
 - `"outfit_neighborhood_leader_shirt"`: Áo sơ mi ngắn tay cài cúc ngay ngắn có túi ngực cài bút, phối quần tây sẫm màu kiểu cán bộ tổ dân phố.
 - `"outfit_neighbor_floral_blouse"`: Áo kiểu cổ tròn tay lỡ họa tiết hoa nhí tối màu mặc nhà cùng quần lụa đen đặc trưng phụ nữ xóm hẻm Nam Bộ.
+- `"outfit_electrician_uniform"`: Áo sơ mi bảo hộ ngành điện tay dài cài cúc ngay ngắn, quần tây tối màu và giày vải lao động phong cách 2D silhouette.
+- `"outfit_office_blouse_trousers"`: Áo sơ mi nữ cổ bẻ thanh lịch phối quần âu công sở gọn gàng, phong cách 2D silhouette.
+- `"outfit_mechanic_workwear"`: Áo sơ mi/áo thun lao động sờn cũ lấm lem vệt dầu nhớt, xắn tay áo cao, phối quần kaki tối màu.
 
 ### 5.3. 15 Biểu Cảm Khuôn Mặt & Đặc Điểm Phần Đầu (Faces - Gắn tại Head Socket)
 - `"face_calm"`: Mặt bình thường, mắt đen nhỏ vô hồn, lạnh lẽo.
@@ -279,6 +295,7 @@ Mỗi nhân vật được định nghĩa trong mảng `actors` gồm 8 thành p
 - `"face_gossip_neighbor"`: Khuôn mặt người hàng xóm thương cảm búi tóc thấp sau gáy, lông mày hơi nhíu quan tâm chuyện xóm giềng.
 - `"face_young_woman_braids"`: Khuôn mặt cô gái trẻ 19 tuổi năm 1983 tóc bện đuôi sam dài rủ hai bên vai, ánh mắt hiền lành phảng phất nỗi buồn.
 - `"face_kind_young_mother"`: Khuôn mặt người phụ nữ trẻ hiền hậu năm 1983, tóc búi gọn sau gáy, nụ cười dịu dàng nhân hậu.
+- `"face_hair_draped_faceless"`: Đầu trống không mặt mũi, toàn bộ khuôn mặt là khoảng tối trống rỗng bị che lấp bởi mái tóc đen dài xõa rũ rượi.
 
 ### 5.4. Cử Động Gương Mặt & Vi Chuyển Động (Facial Actions / Micro-Animations)
 
@@ -372,6 +389,13 @@ Nhân vật có thể cầm đồ vật trên tay thông qua Hand Socket. Vật 
 33. `"item_framed_old_photo"`: Tấm ảnh đen trắng ép nhựa năm 1983 cầm tay. Tấm ảnh cũ ngả vàng ép nhựa bóng chụp hai người phụ nữ đứng cạnh nhau.
 34. `"item_hand_towel"`: Khăn vải cầm tay. Chiếc khăn mặt vải bông nhỏ gấp gọn cầm trong lòng bàn tay (dùng cho nhân vật nắm chặt hoặc lau nước mắt).
 35. `"item_folded_cash_bundle"`: Xấp tiền giấy cũ gấp tư / cọc tiền buộc dây thun vàng cầm trên tay để đếm và trao đổi tiền hụi / tiền vay.
+36. `"item_folder_documents"`: Tập hồ sơ biên bản cắt điện kẹp các tờ biên bản ố vàng có đóng dấu đỏ.
+37. `"item_wrench"`: Cây cờ lê hai đầu bằng thép cứng cầm trên tay thợ sửa xe.
+38. `"item_bunch_of_keys"`: Khoen sắt xâu nhiều chìa khóa cửa cũ kỹ cầm trên tay.
+39. `"item_krama_bundle"`: Gói tro cốt bọc vải khăn rằn caro cũ kỹ, buộc thắt một nút chết chặt ở đỉnh.
+40. `"item_electric_meter"`: Công tơ điện cơ tháo rời mặt kính tròn lộ đĩa nhôm và dãy số cơ học.
+41. `"item_delivery_parcel"`: Gói hàng giao chuyển phát (hộp carton vuông nhỏ dán băng keo).
+42. `"item_landline_phone"`: Ống nghe điện thoại bàn cổ điển có dây xoắn ốc áp lên tai.
 
 ### 6.3. Hệ Thống Trang Bị Body Sockets (Vai, Đầu, Chân)
 
@@ -386,6 +410,7 @@ Neo tại trục vai `[0, -188px]`, đung đưa tự nhiên khi bước đi:
 5. `"shoulder_sack"`: **Bao tải gai cũ kỹ vác trĩu vai**. Bao tải vải thô phồng tròn vác trĩu đè lên một bên vai sau lưng (kẻ cướp mộ, người trốn chạy hoặc người khuân vác).
 6. `"shoulder_firewood_bundle"`: **Bó củi khô buộc lạt mây**. Chùm cành cây khô khẳng khiu buộc chặt bằng hai vòng lạt tre vàng vác trên vai người tiều phu.
 7. `"shoulder_towel"`: **Khăn vải cũ vắt vai**. Chiếc khăn mặt vải bông sờn màu vắt nhẹ trên vai hoặc cầm lau nước mắt.
+8. `"shoulder_crossbody_bag"`: **Túi vải đeo chéo vai**. Túi vải bố đeo chéo qua vai rủ ngang hông đựng sổ ghi điện, bút và đèn pin.
 
 #### B. Head Socket (Đồ vật đội / quấn trên đầu - `headItem`):
 Neo tại đỉnh đầu theo chuyển động đầu nhân vật:
@@ -395,6 +420,7 @@ Neo tại đỉnh đầu theo chuyển động đầu nhân vật:
 4. `"head_straw_hat"`: **Mũ cói / mũ rơm rách vành**. Mũ cói nông dân tròn vành tua rua rách mép tả tơi che nắng gió.
 5. `"head_talisman_mask"`: **Lá bùa vàng trấn yểm dán trán**. Lá bùa giấy vàng viết chu sa dán từ giữa trán rủ xuống che kín mắt mũi trừ tà hoặc niêm phong cương thi/oan hồn.
 6. `"head_basket"`: **Thúng / Mẹt tre đội đầu**. Mẹt tre đan mộc mạc đội thăng bằng trên đỉnh đầu có khăn đệm vải đen của người buôn thúng bán mẹt.
+7. `"head_safety_helmet"`: **Mũ bảo hộ ngành điện**. Mũ bảo hộ nhựa cứng có vành trước của công nhân kỹ thuật điện lực.
 
 #### C. Leg / Feet Socket (Cùm xích / thương tích ở chân - `legItem`):
 Neo tại cổ chân và mắt cá chân `[0, -20px đến 0px]`:
@@ -469,9 +495,9 @@ export interface DirectorSceneScript {
   }>;
   actors: Array<{
     id: string;
-    base: "male_adult" | "female_adult" | "elder_hunched" | "brute_hulking" | "skeletal_emaciated" | "ghost_wraith" | "creepy_child" | "jiangshi_corpse" | "demon_shadow";
-    costume?: "outfit_tattered_tunic" | "outfit_flowing_ao_dai" | "outfit_shrouded_cloak" | "outfit_mandarin_court" | "outfit_monk_cassock" | "outfit_shredded_burial" | "outfit_ancient_armor" | "outfit_child_pajamas" | "outfit_doctor_coat" | "outfit_patient_gown" | "outfit_modern_casual" | "outfit_traditional_ba_ba" | "outfit_funeral_white" | "outfit_apron_casual" | "outfit_street_vendor_ao_ba_ba" | "outfit_motorbike_jacket" | "outfit_loan_shark_polo" | "outfit_neighborhood_leader_shirt" | "outfit_neighbor_floral_blouse";
-    face: "face_calm" | "face_scared" | "face_screaming_gasp" | "face_creepy_smile" | "face_bleeding_eyes" | "face_old_wrinkled" | "face_rage_furious" | "face_pale_corpse" | "face_weeping_ghost" | "face_sewn_mouth" | "face_haggard_gaunt" | "face_faceless" | "face_glowing_hollow" | "face_talisman_covered" | "face_headless" | "face_weathered_vendor" | "face_sly_middle_aged" | "face_stern_scarred" | "face_kind_elder_man" | "face_serene_monk" | "face_gossip_neighbor" | "face_young_woman_braids" | "face_kind_young_mother";
+    base: "male_adult" | "female_adult" | "elder_hunched" | "brute_hulking" | "skeletal_emaciated" | "ghost_wraith" | "creepy_child" | "jiangshi_corpse" | "demon_shadow" | "ghost_faceless_shroud";
+    costume?: "outfit_tattered_tunic" | "outfit_flowing_ao_dai" | "outfit_shrouded_cloak" | "outfit_mandarin_court" | "outfit_monk_cassock" | "outfit_shredded_burial" | "outfit_ancient_armor" | "outfit_child_pajamas" | "outfit_doctor_coat" | "outfit_patient_gown" | "outfit_modern_casual" | "outfit_traditional_ba_ba" | "outfit_funeral_white" | "outfit_apron_casual" | "outfit_street_vendor_ao_ba_ba" | "outfit_motorbike_jacket" | "outfit_loan_shark_polo" | "outfit_neighborhood_leader_shirt" | "outfit_neighbor_floral_blouse" | "outfit_electrician_uniform" | "outfit_office_blouse_trousers" | "outfit_mechanic_workwear";
+    face: "face_calm" | "face_scared" | "face_screaming_gasp" | "face_creepy_smile" | "face_bleeding_eyes" | "face_old_wrinkled" | "face_rage_furious" | "face_pale_corpse" | "face_weeping_ghost" | "face_sewn_mouth" | "face_haggard_gaunt" | "face_faceless" | "face_glowing_hollow" | "face_talisman_covered" | "face_headless" | "face_weathered_vendor" | "face_sly_middle_aged" | "face_stern_scarred" | "face_kind_elder_man" | "face_serene_monk" | "face_gossip_neighbor" | "face_young_woman_braids" | "face_kind_young_mother" | "face_hair_draped_faceless";
     facialAction?: "none" | "blink_natural" | "blink_nervous" | "darting_eyes" | "crying_tears" | "bleeding_tears" | "creepy_laugh" | "terrified_scream" | "talking_jaw";
     pose: "pose_standing" | "pose_sitting" | "pose_sitting_twisted_legs" | "pose_holding" | "pose_shivering" | "pose_walking" | "pose_floating" | "pose_crawling" | "pose_reaching" | "pose_hanging" | "pose_lying_down" | "pose_lying_hammock" | "pose_sitting_bed" | "pose_climbing_stairs" | "pose_balancing_bridge" | "pose_kneeling" | "pose_squatting" | "pose_lying_ground" | "pose_swimming" | "pose_drowning" | "pose_floating_corpse" | "pose_riding_motorbike" | "pose_driving_car";
     facing: "left" | "right";
@@ -481,10 +507,10 @@ export interface DirectorSceneScript {
     scale?: number;
     opacity?: number;
     zIndex?: number;             // Thứ tự lớp hiển thị (số càng lớn càng nằm trên, mặc định 20)
-    heldItem?: "none" | "item_storm_lantern" | "item_paper_lantern" | "item_soul_candle" | "item_peach_wood_sword" | "item_yellow_talisman" | "item_rusty_sickle" | "item_ritual_bell" | "item_tattered_doll" | "item_tattered_umbrella" | "item_flashlight" | "item_scalpel" | "item_smartphone" | "item_severed_head" | "item_mysterious_note" | "item_offering_toys" | "item_areca_palm_fan" | "item_fresh_ginger" | "item_oil_lamp" | "item_incense_sticks" | "item_book" | "item_betel_quid" | "item_water_spinach_bundle" | "item_water_lily_flowers" | "item_brown_envelope" | "item_ledger_book" | "item_wooden_abacus" | "item_fountain_pen_purple" | "item_green_medicated_oil" | "item_black_bean_sweet_soup" | "item_lottery_tickets" | "item_tin_cookie_box" | "item_framed_old_photo" | "item_hand_towel" | "item_folded_cash_bundle";
+    heldItem?: "none" | "item_storm_lantern" | "item_paper_lantern" | "item_soul_candle" | "item_peach_wood_sword" | "item_yellow_talisman" | "item_rusty_sickle" | "item_ritual_bell" | "item_tattered_doll" | "item_tattered_umbrella" | "item_flashlight" | "item_scalpel" | "item_smartphone" | "item_severed_head" | "item_mysterious_note" | "item_offering_toys" | "item_areca_palm_fan" | "item_fresh_ginger" | "item_oil_lamp" | "item_incense_sticks" | "item_book" | "item_betel_quid" | "item_water_spinach_bundle" | "item_water_lily_flowers" | "item_brown_envelope" | "item_ledger_book" | "item_wooden_abacus" | "item_fountain_pen_purple" | "item_green_medicated_oil" | "item_black_bean_sweet_soup" | "item_lottery_tickets" | "item_tin_cookie_box" | "item_framed_old_photo" | "item_hand_towel" | "item_folded_cash_bundle" | "item_folder_documents" | "item_wrench" | "item_bunch_of_keys" | "item_krama_bundle" | "item_electric_meter" | "item_delivery_parcel" | "item_landline_phone";
     heldHand?: "right" | "left";
-    shoulderItem?: "none" | "shoulder_carrying_pole" | "shoulder_coffin_pole" | "shoulder_hoe" | "shoulder_sack" | "shoulder_firewood_bundle" | "shoulder_towel";
-    headItem?: "none" | "head_conical_hat" | "head_funeral_band" | "head_straw_hat" | "head_talisman_mask" | "head_basket";
+    shoulderItem?: "none" | "shoulder_carrying_pole" | "shoulder_coffin_pole" | "shoulder_hoe" | "shoulder_sack" | "shoulder_firewood_bundle" | "shoulder_towel" | "shoulder_crossbody_bag";
+    headItem?: "none" | "head_conical_hat" | "head_funeral_band" | "head_straw_hat" | "head_talisman_mask" | "head_basket" | "head_safety_helmet";
     legItem?: "none" | "leg_iron_chains" | "leg_wooden_shackles" | "leg_bloody_bandage" | "leg_muddy_splatter" | "leg_wheelchair";
     motion?: {
       targetSlot: "far_left" | "mid_left" | "center" | "mid_right" | "far_right" | "air_left" | "air_center" | "air_right";

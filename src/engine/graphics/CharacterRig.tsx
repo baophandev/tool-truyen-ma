@@ -427,6 +427,100 @@ export const CharacterRig: React.FC<CharacterRigProps> = ({
   const baseScaleModifier = isChild ? 0.65 : isDemon ? 1.25 : isBrute ? 1.2 : isElder ? 0.85 : isSkeletal ? 1.05 : 1;
   const finalScale = scale * baseScaleModifier;
 
+  // DEDICATED MYSTERIOUS FACELESS HAIR-DRAPED GHOST (Non-human spectral silhouette)
+  if (base === "ghost_faceless_shroud") {
+    return (
+      <g
+        id={id ? `actor-${id}` : undefined}
+        transform={`scale(${flip * finalScale}, ${finalScale})`}
+        opacity={Math.min(opacity, 0.94)}
+        className="character-rig rig-faceless-shroud-ghost"
+      >
+        <g>
+          <animateTransform
+            attributeName="transform"
+            type="translate"
+            values="0,0; 0,-9; 0,0"
+            dur="4.8s"
+            repeatCount="indefinite"
+          />
+          {/* Deep cold/void ghostly aura */}
+          <ellipse cx="0" cy="-145" rx="96" ry="155" fill="url(#ghost-aura-grad)" opacity="0.45" className="anim-pulse-slow" />
+          <ellipse cx="0" cy="-150" rx="58" ry="125" fill="#020617" opacity="0.55" filter="url(#ghost-blur)" />
+
+          {/* Swirling spectral mist tendrils at bottom */}
+          <path
+            d="M -28 -65 C -46 -25, -42 15, -22 36 C -14 14, -8 -20, -4 -55 Z"
+            fill="#0F172A"
+            opacity="0.72"
+          />
+          <path
+            d="M 28 -65 C 46 -25, 42 15, 22 36 C 14 14, 8 -20, 4 -55 Z"
+            fill="#0F172A"
+            opacity="0.72"
+          />
+          <path
+            d="M -8 -70 C -14 -15, -4 28, 0 54 C 5 26, 14 -15, 8 -70 Z"
+            fill="#05070B"
+            opacity="0.88"
+          />
+
+          {/* Warped tattered burial shroud body (no human waist/shoulders) */}
+          <path
+            d="M -16 -228 C -36 -195, -44 -145, -38 -85 L -26 -45 L -12 -65 L 0 -35 L 14 -65 L 28 -45 L 38 -85 C 44 -145, 36 -195, 16 -228 Z"
+            fill="#06080D"
+            stroke="#334155"
+            strokeWidth="1.2"
+          />
+          {/* Faint pale shroud folds */}
+          <path d="M -14 -215 C -22 -170, -24 -125, -18 -78" fill="none" stroke="#475569" strokeWidth="1" opacity="0.45" />
+          <path d="M 14 -215 C 22 -170, 24 -125, 18 -78" fill="none" stroke="#475569" strokeWidth="1" opacity="0.45" />
+
+          {/* Spindly elongated shadowy arms & clawed fingers */}
+          <path
+            d="M -24 -195 C -42 -172, -48 -142, -44 -116 L -50 -102 M -44 -116 L -43 -100 M -44 -116 L -38 -103"
+            fill="none"
+            stroke="#040507"
+            strokeWidth="4"
+            strokeLinecap="round"
+          />
+          <path
+            d="M 24 -195 C 42 -172, 48 -142, 44 -116 L 50 -102 M 44 -116 L 43 -100 M 44 -116 L 38 -103"
+            fill="none"
+            stroke="#040507"
+            strokeWidth="4"
+            strokeLinecap="round"
+          />
+
+          {/* Unnaturally tilted faceless void head & cascading pitch-black hair */}
+          <g transform="translate(0, -244) rotate(-8)">
+            {/* Blank shadowy void head */}
+            <ellipse cx="0" cy="0" rx="18" ry="23" fill="#030406" stroke="#1E293B" strokeWidth="1" />
+            {/* Long ragged hair cascading down over the face & chest */}
+            <path
+              d="M -22 -6 C -24 -28, 0 -34, 22 -6 L 26 68 L 16 54 L 11 78 L 2 60 L -5 82 L -13 58 L -21 74 Z"
+              fill="#020203"
+              stroke="#0F172A"
+              strokeWidth="0.9"
+            />
+            {/* Individual swaying hair strands */}
+            <path d="M -14 -12 Q -18 28 -16 66" stroke="#1E293B" strokeWidth="1" fill="none" opacity="0.55" />
+            <path d="M -4 -18 Q -6 32 -3 74" stroke="#1E293B" strokeWidth="1" fill="none" opacity="0.55" />
+            <path d="M 6 -16 Q 9 30 7 70" stroke="#1E293B" strokeWidth="1" fill="none" opacity="0.55" />
+            <path d="M 15 -10 Q 19 26 17 62" stroke="#1E293B" strokeWidth="1" fill="none" opacity="0.55" />
+          </g>
+
+          {/* Optional held item */}
+          {heldItem !== "none" && (
+            <g transform={heldHand === "left" ? "translate(-44, -114)" : "translate(44, -114)"}>
+              <HandheldItemRenderer itemId={heldItem} />
+            </g>
+          )}
+        </g>
+      </g>
+    );
+  }
+
   // CRAWLING HORIZONTAL LOW-SLUNG SIDE PROFILE OVERRIDE
   if (pose === "pose_crawling") {
     return (
@@ -1407,6 +1501,75 @@ const TorsoOutfit: React.FC<{
               <circle cx="1.5" cy="-1" r="0.9" fill="#CBD5E1" />
             </g>
           ))}
+        </g>
+      );
+
+    case "outfit_electrician_uniform":
+      return (
+        <g className="costume-electrician-uniform-torso">
+          <path
+            d="M -22 -188 C -21 -155, -19 -125, -19 -90 L 19 -90 C 19 -125, 21 -155, 22 -188 Z"
+            fill={palette.primary}
+            stroke={palette.trim}
+            strokeWidth="1.2"
+          />
+          {/* Neat buttoned collar & placket */}
+          <polygon points="-10,-188 0,-180 -12,-176" fill={palette.secondary} stroke={palette.trim} strokeWidth="0.8" />
+          <polygon points="10,-188 0,-180 12,-176" fill={palette.secondary} stroke={palette.trim} strokeWidth="0.8" />
+          <line x1="0" y1="-180" x2="0" y2="-90" stroke={palette.secondary} strokeWidth="1.2" />
+          {[-170, -152, -134, -116].map((by) => (
+            <circle key={by} cx="0" cy={by} r="1.1" fill={palette.trim} />
+          ))}
+          {/* Reflective safety band across chest */}
+          <rect x="-20" y="-142" width="40" height="4" fill="#94A3B8" opacity="0.45" />
+          {/* Chest pocket with voltage tester & lightning badge */}
+          <rect x="-15" y="-166" width="10" height="12" rx="1" fill={palette.secondary} stroke={palette.trim} strokeWidth="0.8" />
+          <line x1="-10" y1="-171" x2="-10" y2="-161" stroke={palette.accent} strokeWidth="1.5" />
+          <polygon points="10,-166 7,-160 11,-160 8,-154 13,-161 9,-161" fill={palette.accent} opacity="0.85" />
+          {/* Utility belt */}
+          <rect x="-19" y="-96" width="38" height="5" fill="#09090B" stroke={palette.trim} strokeWidth="0.7" />
+        </g>
+      );
+
+    case "outfit_office_blouse_trousers":
+      return (
+        <g className="costume-office-blouse-torso">
+          <path
+            d="M -20 -188 C -19 -156, -15 -132, -16 -92 L 16 -92 C 15 -132, 19 -156, 20 -188 Z"
+            fill={palette.primary}
+            stroke={palette.trim}
+            strokeWidth="1.1"
+          />
+          {/* Tailored pointed collar */}
+          <polygon points="-9,-188 0,-176 -12,-172" fill={palette.secondary} stroke={palette.trim} strokeWidth="0.8" />
+          <polygon points="9,-188 0,-176 12,-172" fill={palette.secondary} stroke={palette.trim} strokeWidth="0.8" />
+          <line x1="0" y1="-176" x2="0" y2="-92" stroke={palette.secondary} strokeWidth="0.9" />
+          {[-164, -148, -132, -116].map((by) => (
+            <circle key={by} cx="0" cy={by} r="1" fill={palette.accent} />
+          ))}
+          {/* Neat dark waistband */}
+          <rect x="-16" y="-96" width="32" height="4" fill={palette.pantsPrimary} />
+        </g>
+      );
+
+    case "outfit_mechanic_workwear":
+      return (
+        <g className="costume-mechanic-workwear-torso">
+          <path
+            d="M -22 -188 C -21 -154, -19 -124, -18 -90 L 18 -90 C 19 -124, 21 -154, 22 -188 Z"
+            fill={palette.primary}
+            stroke={palette.trim}
+            strokeWidth="1.2"
+          />
+          {/* Open work collar */}
+          <path d="M -9 -188 L 0 -170 L 9 -188 Z" fill={appearance.skinShadow} stroke={palette.trim} strokeWidth="0.9" />
+          {/* Rolled-sleeve cuff accents near shoulders & chest pocket */}
+          <rect x="5" y="-164" width="10" height="11" rx="1" fill={palette.secondary} stroke={palette.trim} strokeWidth="0.8" />
+          {/* Dark grease & oil stains */}
+          <ellipse cx="-9" cy="-148" rx="6" ry="4" fill={palette.accent} opacity="0.65" />
+          <ellipse cx="4" cy="-120" rx="8" ry="5" fill={palette.accent} opacity="0.55" />
+          <circle cx="-12" cy="-106" r="3.5" fill={palette.accent} opacity="0.6" />
+          <path d="M -5 -135 Q 2 -128 8 -134" stroke={palette.accent} strokeWidth="2.2" fill="none" opacity="0.5" />
         </g>
       );
 
@@ -2980,6 +3143,22 @@ const FaceRig: React.FC<{
       return (
         <g className="face-faceless">
           <ellipse cx="0" cy="0" rx="18" ry="24" fill="#E2E8F0" opacity="0.92" />
+        </g>
+      );
+
+    case "face_hair_draped_faceless":
+      return (
+        <g className="face-hair-draped-faceless">
+          <ellipse cx="0" cy="0" rx="18" ry="23" fill="#030406" />
+          <path
+            d="M -21 -8 C -23 -28, 0 -33, 21 -8 L 24 62 L 15 48 L 9 70 L 1 54 L -6 72 L -14 50 L -21 66 Z"
+            fill="#020203"
+            stroke="#0F172A"
+            strokeWidth="0.8"
+          />
+          <path d="M -11 -16 Q -14 24 -12 58" stroke="#1E293B" strokeWidth="1" fill="none" opacity="0.55" />
+          <path d="M 0 -20 Q 1 26 -1 64" stroke="#1E293B" strokeWidth="1" fill="none" opacity="0.55" />
+          <path d="M 11 -15 Q 14 24 12 56" stroke="#1E293B" strokeWidth="1" fill="none" opacity="0.55" />
         </g>
       );
 

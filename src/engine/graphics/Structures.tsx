@@ -68,6 +68,11 @@ export const StructureRenderer: React.FC<StructureProps> = ({
       {id === "structure_alley_shophouse_facade" && <AlleyShophouseFacade />}
       {id === "structure_motorbike" && <MotorbikeStructure />}
       {id === "structure_car_exterior" && <CarExteriorStructure />}
+      {id === "structure_rusted_iron_gate" && <RustedIronGate />}
+      {id === "structure_wall_electric_meter" && <WallElectricMeter />}
+      {id === "structure_wooden_stool_hanging_bulb" && <WoodenStoolHangingBulb />}
+      {id === "structure_white_sheet_furniture" && <WhiteSheetFurniture />}
+      {id === "structure_mechanic_repair_stall" && <MechanicRepairStall />}
 
       {/* Debug anchor visualization */}
       {showAnchor && (
@@ -5054,6 +5059,189 @@ const CarExteriorStructure: React.FC = () => {
           <circle cx="0" cy="0" r="4" fill="#64748B" />
         </g>
       ))}
+    </g>
+  );
+};
+
+/**
+ * 45. RUSTED IRON GATE (Cổng sắt sơn xanh khóa xích gỉ)
+ */
+const RustedIronGate: React.FC = () => {
+  const bars = [-95, -75, -55, -35, -15, 15, 35, 55, 75, 95];
+  return (
+    <g className="structure-rusted-iron-gate">
+      {/* Left & right weathered concrete pillars */}
+      <rect x="-132" y="-250" width="26" height="250" fill="#141419" stroke="#27272A" strokeWidth="1.5" />
+      <rect x="-136" y="-258" width="34" height="10" fill="#1E293B" />
+      <rect x="106" y="-250" width="26" height="250" fill="#141419" stroke="#27272A" strokeWidth="1.5" />
+      <rect x="102" y="-258" width="34" height="10" fill="#1E293B" />
+      {/* Gate frames (faded dark teal-green paint) */}
+      <rect x="-106" y="-225" width="102" height="215" fill="none" stroke="#134E4A" strokeWidth="4" />
+      <rect x="4" y="-225" width="102" height="215" fill="none" stroke="#134E4A" strokeWidth="4" />
+      {/* Horizontal crossbars */}
+      <rect x="-106" y="-190" width="102" height="5" fill="#115E59" opacity="0.7" />
+      <rect x="4" y="-190" width="102" height="5" fill="#115E59" opacity="0.7" />
+      <rect x="-106" y="-55" width="102" height="6" fill="#115E59" opacity="0.7" />
+      <rect x="4" y="-55" width="102" height="6" fill="#115E59" opacity="0.7" />
+      {/* Vertical iron bars with spear tips */}
+      {bars.map((bx) => (
+        <g key={bx}>
+          <rect x={bx - 2} y="-235" width="4" height="225" fill="#0F3D3E" stroke="#09090B" strokeWidth="0.8" />
+          <polygon points={`${bx - 4},-235 ${bx},-245 ${bx + 4},-235`} fill="#134E4A" />
+        </g>
+      ))}
+      {/* Rusted iron chain wrapped across center */}
+      {[-14, -7, 0, 7, 14].map((cx, i) => (
+        <ellipse
+          key={i}
+          cx={cx}
+          cy={-122 + (i % 2 === 0 ? -2 : 2)}
+          rx="6"
+          ry="4"
+          fill="none"
+          stroke="#78350F"
+          strokeWidth="2.8"
+        />
+      ))}
+      {/* Heavy rusted padlock */}
+      <path d="M -7 -118 C -7 -132, 7 -132, 7 -118" fill="none" stroke="#9A3412" strokeWidth="3" />
+      <rect x="-10" y="-118" width="20" height="22" rx="2.5" fill="#451A03" stroke="#9A3412" strokeWidth="1.5" />
+      <circle cx="0" cy="-108" r="2.2" fill="#09090B" />
+    </g>
+  );
+};
+
+/**
+ * 46. WALL ELECTRIC METER (Trụ tường gắn hộp công tơ điện cơ)
+ */
+const WallElectricMeter: React.FC = () => {
+  return (
+    <g className="structure-wall-electric-meter">
+      {/* Mossy concrete wall pillar */}
+      <rect x="-54" y="-280" width="108" height="280" fill="#141419" stroke="#27272A" strokeWidth="1.5" />
+      {/* Moss & damp patches */}
+      <path d="M -54 -40 Q -20 -65 10 -35 L 54 -50 L 54 0 L -54 0 Z" fill="#14532D" opacity="0.35" />
+      <ellipse cx="-28" cy="-210" rx="16" ry="26" fill="#0F291E" opacity="0.5" />
+      {/* Conduit pipes */}
+      <rect x="-10" y="-280" width="6" height="90" fill="#1E293B" stroke="#09090B" strokeWidth="1" />
+      <rect x="8" y="-280" width="6" height="90" fill="#1E293B" stroke="#09090B" strokeWidth="1" />
+      {/* Opaque meter housing */}
+      <rect x="-32" y="-195" width="64" height="84" rx="4" fill="#334155" stroke="#0F172A" strokeWidth="2" />
+      <rect x="-25" y="-187" width="50" height="62" rx="3" fill="#0F172A" stroke="#475569" strokeWidth="1.2" />
+      {/* Circular glass window & spinning aluminum disc */}
+      <circle cx="0" cy="-162" r="18" fill="#1E293B" stroke="#94A3B8" strokeWidth="1.5" />
+      <g>
+        <line x1="-13" y1="-160" x2="13" y2="-160" stroke="#E2E8F0" strokeWidth="2.5" opacity="0.8" />
+        <animateTransform
+          attributeName="transform"
+          type="rotate"
+          from="0 0 -160"
+          to="360 0 -160"
+          dur="6s"
+          repeatCount="indefinite"
+        />
+      </g>
+      {/* Faintly glowing mechanical digits 05212 */}
+      <rect x="-20" y="-140" width="40" height="11" rx="1" fill="#09090B" stroke="#64748B" strokeWidth="0.8" />
+      <text x="0" y="-131.5" textAnchor="middle" fill="#FEF08A" fontSize="8.5" fontFamily="monospace" opacity="0.9">
+        05212
+      </text>
+    </g>
+  );
+};
+
+/**
+ * 47. WOODEN STOOL & HANGING BULB (Ghế đẩu gỗ và bóng đèn tròn treo dây cuộn)
+ */
+const WoodenStoolHangingBulb: React.FC = () => {
+  return (
+    <g className="structure-wooden-stool-hanging-bulb">
+      {/* Wooden stool on ground */}
+      <rect x="-26" y="-58" width="52" height="8" rx="1.5" fill="#291A11" stroke="#451A03" strokeWidth="1.2" />
+      <path d="M -20 -50 L -25 0 L -19 0 L -14 -50 Z" fill="#1C120C" />
+      <path d="M 20 -50 L 25 0 L 19 0 L 14 -50 Z" fill="#1C120C" />
+      <rect x="-18" y="-26" width="36" height="4" fill="#291A11" />
+      {/* Coiled unplugged electric wire suspended above */}
+      <ellipse cx="0" cy="-242" rx="14" ry="7" fill="none" stroke="#09090B" strokeWidth="2.8" />
+      <ellipse cx="1" cy="-239" rx="12" ry="6" fill="none" stroke="#1E293B" strokeWidth="2" />
+      <line x1="0" y1="-235" x2="0" y2="-195" stroke="#09090B" strokeWidth="2.4" />
+      {/* Warm incandescent bulb */}
+      <circle cx="0" cy="-182" r="36" fill="#FACC15" opacity="0.16" />
+      <circle cx="0" cy="-182" r="20" fill="#FEF08A" opacity="0.28" />
+      <rect x="-4" y="-198" width="8" height="7" fill="#334155" />
+      <circle cx="0" cy="-182" r="10" fill="#FEF08A" stroke="#F59E0B" strokeWidth="1.2" opacity="0.92" />
+      <path d="M -3 -186 Q 0 -180 3 -186" fill="none" stroke="#D97706" strokeWidth="1" />
+    </g>
+  );
+};
+
+/**
+ * 48. WHITE SHEET FURNITURE (Bộ bàn ghế gỗ phủ vải trắng)
+ */
+const WhiteSheetFurniture: React.FC = () => {
+  return (
+    <g className="structure-white-sheet-furniture">
+      {/* Wooden legs peeking under the sheets */}
+      <rect x="-102" y="-24" width="6" height="24" fill="#1C120C" />
+      <rect x="-56" y="-24" width="6" height="24" fill="#1C120C" />
+      <rect x="-32" y="-26" width="7" height="26" fill="#1C120C" />
+      <rect x="25" y="-26" width="7" height="26" fill="#1C120C" />
+      <rect x="56" y="-24" width="6" height="24" fill="#1C120C" />
+      <rect x="96" y="-24" width="6" height="24" fill="#1C120C" />
+      {/* Left draped chair */}
+      <path
+        d="M -112 -22 L -108 -108 C -106 -116, -90 -116, -88 -105 L -84 -74 L -52 -68 L -48 -20 C -68 -16, -92 -18, -112 -22 Z"
+        fill="#CBD5E1"
+        stroke="#64748B"
+        strokeWidth="1.3"
+        opacity="0.88"
+      />
+      {/* Right draped chair */}
+      <path
+        d="M 112 -22 L 108 -108 C 106 -116, 90 -116, 88 -105 L 84 -74 L 52 -68 L 48 -20 C 68 -16, 92 -18, 112 -22 Z"
+        fill="#CBD5E1"
+        stroke="#64748B"
+        strokeWidth="1.3"
+        opacity="0.88"
+      />
+      {/* Center draped table */}
+      <path
+        d="M -48 -22 L -44 -82 C -20 -88, 20 -88, 44 -82 L 48 -22 C 20 -16, -20 -16, -48 -22 Z"
+        fill="#E2E8F0"
+        stroke="#64748B"
+        strokeWidth="1.4"
+        opacity="0.92"
+      />
+      {/* Subtle dust & cloth folds */}
+      <path d="M -24 -80 Q -18 -46 -22 -22 M 18 -80 Q 12 -48 16 -22" fill="none" stroke="#94A3B8" strokeWidth="1.2" opacity="0.65" />
+    </g>
+  );
+};
+
+/**
+ * 49. MECHANIC REPAIR STALL (Sạp sửa xe & quán nước cóc đầu hẻm)
+ */
+const MechanicRepairStall: React.FC = () => {
+  return (
+    <g className="structure-mechanic-repair-stall">
+      {/* Stacked old rubber tires on left */}
+      <ellipse cx="-78" cy="-12" rx="26" ry="12" fill="#09090B" stroke="#27272A" strokeWidth="1.5" />
+      <ellipse cx="-76" cy="-28" rx="25" ry="11" fill="#18181B" stroke="#27272A" strokeWidth="1.5" />
+      <ellipse cx="-76" cy="-28" rx="12" ry="5" fill="#050507" />
+      {/* Metal toolbox */}
+      <rect x="-38" y="-32" width="44" height="32" rx="2" fill="#334155" stroke="#0F172A" strokeWidth="1.5" />
+      <path d="M -26 -32 L -26 -39 L -6 -39 L -6 -32" fill="none" stroke="#64748B" strokeWidth="2.2" />
+      {/* Low plastic sidewalk table on right */}
+      <rect x="28" y="-44" width="66" height="7" rx="2" fill="#1E293B" stroke="#475569" strokeWidth="1.2" />
+      <rect x="34" y="-37" width="6" height="37" fill="#0F172A" />
+      <rect x="82" y="-37" width="6" height="37" fill="#0F172A" />
+      {/* Glass iced tea cup on table */}
+      <polygon points="52,-44 64,-44 66,-58 50,-58" fill="#94A3B8" opacity="0.55" stroke="#CBD5E1" strokeWidth="1" />
+      <line x1="60" y1="-58" x2="65" y2="-65" stroke="#E2E8F0" strokeWidth="1.2" />
+      {/* Small plastic stool */}
+      <rect x="102" y="-26" width="24" height="5" rx="1.5" fill="#1E293B" />
+      <rect x="105" y="-21" width="4" height="21" fill="#0F172A" />
+      <rect x="119" y="-21" width="4" height="21" fill="#0F172A" />
     </g>
   );
 };

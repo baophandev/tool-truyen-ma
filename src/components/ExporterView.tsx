@@ -10,6 +10,18 @@ import {
 } from "../engine/exportUtils";
 import { validateDirectorScript } from "../engine/layoutRouter";
 import {
+  loadGoogleDocsConfig,
+  saveGoogleDocsConfig,
+  connectGoogleDocs,
+  disconnectGoogleDocs,
+  isGoogleDocsConnected,
+  syncToGoogleDocs,
+  getGoogleDocUrl,
+  buildGoogleDocPayload,
+  APPS_SCRIPT_TEMPLATE,
+  type GoogleDocsConfig,
+} from "../engine/googleDocsSync";
+import {
   Download,
   Video,
   FileCode,
@@ -21,6 +33,10 @@ import {
   Bot,
   RefreshCw,
   CircleDot,
+  CloudUpload,
+  ExternalLink,
+  Link2,
+  Unlink,
 } from "lucide-react";
 
 interface ExporterViewProps {
@@ -57,6 +73,61 @@ export const ExporterView: React.FC<ExporterViewProps> = ({
 
   const [exportTime, setExportTime] = useState<number>(0);
   const [exportSceneIndex, setExportSceneIndex] = useState<number>(0);
+
+  // Google Docs Sync State
+  const [gdocsConfig, setGdocsConfig] = useState<GoogleDocsConfig>(() => loadGoogleDocsConfig());
+  const [gdocsConnected, setGdocsConnected] = useState<boolean>(() => isGoogleDocsConnected());
+  const [gdocsBusy, setGdocsBusy] = useState<boolean>(false);
+  const [copiedDocLink, setCopiedDocLink] = useState<boolean>(false);
+  const [copiedAppsScript, setCopiedAppsScript] = useState<boolean>(false);
+
+  useEffect(() => {
+    const refreshStatus = () => {
+      setGdocsConfig(loadGoogleDocsConfig());
+      setGdocsConnected(isGoogleDocsConnected());
+    };
+    window.addEventListener("limbo-gdocs-status", refreshStatus);
+    return () => window.removeEventListener("limbo-gdocs-status", refreshStatus);
+  }, []);
+
+  const handleGdocsConnect = async () => {
+    try {
+      setGdocsBusy(true);
+      await connectGoogleDocs(gdocsConfig.clientId);
+      setGdocsConnected(true);
+      if (gdocsConfig.documentId) {
+        await syncToGoogleDocs("Kết nối & đồng bộ lần đầu");
+      }
+    } catch (err) {
+      alert(err instanceof Error ? err.message : "Kết nối Google Docs thất bại.");
+    } finally {
+      setGdocsBusy(false);
+    }
+  };
+
+  const handleGdocsSyncNow = async () => {
+    try {
+      setGdocsBusy(true);
+      await syncToGoogleDocs("Trích xuất thủ công từ Export");
+    } catch (err) {
+      alert(err instanceof Error ? err.message : "Không thể ghi lên Google Docs.");
+    } finally {
+      setGdocsBusy(false);
+    }
+  };
+
+  const handleDownloadContextBundle = () => {
+    const payload = buildGoogleDocPayload(gdocsConfig.includeAssetsSpec);
+    const blob = new Blob([payload], { type: "text/markdown;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "GEMINI_DIRECTOR_AND_RECORDS.md";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  };
 
   // Sync export duration when switching scenes or changing duration_sec
   useEffect(() => {
@@ -542,6 +613,255 @@ HÃY XUẤT RA CHÍNH XÁC MỘT ĐOẠN JSON DUY NHẤT theo cấu trúc Direct
             </div>
           )}
         </div>
+      </div>
+
+      {/* Google Docs Real-time Sync Panel for Gemini Web */}
+      <div className="bg-neutral-900/70 border border-emerald-900/50 p-5 rounded-2xl flex flex-col gap-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5">
+            <CloudUpload className="w-5 h-5 text-emerald-400" />
+            <div>
+              <h4 className="text-sm font-semibold text-neutral-100">
+                Đồng Bộ Google Docs Real-Time (Cho Gemini Web)
+              </h4>
+              <p className="text-xs text-neutral-400">
+                Tự động ghi <code className="text-emerald-300">GEMINI_DIRECTOR_ASSETS.md</code> cùng toàn bộ record Environment &amp; Character lên Google Docs mỗi khi tạo dự án hoặc lưu record mới.
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <span
+              className={`px-2.5 py-1 rounded-full text-[11px] font-medium border ${
+                gdocsConnected
+                  ? "bg-emerald-950/60 border-emerald-700/70 text-emerald-300"
+                  : "bg-neutral-800 border-neutral-700 text-neutral-400"
+              }`}
+            >
+              {gdocsConnected ? "Đã kết nối Google Docs" : "Chưa kết nối"}
+            </span>
+            {gdocsConfig.documentId && (
+              <button
+                onClick={() => {
+                  const link = getGoogleDocUrl(gdocsConfig.documentId);
+                  navigator.clipboard.writeText(link);
+                  setCopiedDocLink(true);
+                  setTimeout(() => setCopiedDocLink(false), 2000);
+                }}
+                className="flex items-center gap-1.5 px-3 py-1 rounded-lg bg-neutral-800 hover:bg-neutral-700 text-xs text-neutral-200 border border-neutral-700"
+              >
+                {copiedDocLink ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+                <span>{copiedDocLink ? "Đã chép Link Doc!" : "Chép Link cho Gemini Web"}</span>
+              </button>
+            )}
+            {gdocsConfig.documentId && (
+              <a
+                href={getGoogleDocUrl(gdocsConfig.documentId)}
+                target="_blank"
+                rel="noreferrer"
+                className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-neutral-800 hover:bg-neutral-700 text-xs text-blue-300 border border-neutral-700"
+              >
+                <ExternalLink className="w-3.5 h-3.5" />
+                <span>Mở Doc</span>
+              </a>
+            )}
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            onClick={() => setGdocsConfig(saveGoogleDocsConfig({ mode: "apps_script" }))}
+            className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-all ${
+              gdocsConfig.mode === "apps_script"
+                ? "bg-emerald-950/70 border-emerald-600 text-emerald-200"
+                : "bg-black/50 border-neutral-800 text-neutral-400 hover:text-neutral-200"
+            }`}
+          >
+            Apps Script Web App (Đơn giản - Khuyên dùng)
+          </button>
+          <button
+            onClick={() => setGdocsConfig(saveGoogleDocsConfig({ mode: "oauth" }))}
+            className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-all ${
+              gdocsConfig.mode === "oauth"
+                ? "bg-emerald-950/70 border-emerald-600 text-emerald-200"
+                : "bg-black/50 border-neutral-800 text-neutral-400 hover:text-neutral-200"
+            }`}
+          >
+            Google Cloud OAuth API
+          </button>
+          {gdocsConfig.mode === "apps_script" && (
+            <button
+              onClick={() => {
+                navigator.clipboard.writeText(APPS_SCRIPT_TEMPLATE);
+                setCopiedAppsScript(true);
+                setTimeout(() => setCopiedAppsScript(false), 2500);
+              }}
+              className="ml-auto flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-neutral-800 hover:bg-neutral-700 text-xs text-amber-300 border border-neutral-700"
+            >
+              {copiedAppsScript ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+              <span>{copiedAppsScript ? "Đã chép code Apps Script!" : "Chép code Apps Script"}</span>
+            </button>
+          )}
+        </div>
+
+        {gdocsConfig.mode === "apps_script" ? (
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div className="flex flex-col gap-1">
+              <label className="text-[11px] font-medium text-neutral-300">
+                Web App #1 — Records Env &amp; Char (<code className="text-emerald-300">VITE_GOOGLE_DOCS_WEBHOOK_URL</code>):
+              </label>
+              <input
+                type="text"
+                value={gdocsConfig.webhookUrl}
+                onChange={(e) => setGdocsConfig(saveGoogleDocsConfig({ webhookUrl: e.target.value }))}
+                placeholder="https://script.google.com/macros/s/.../exec"
+                className="bg-black/70 border border-neutral-800 rounded-xl px-3 py-2 text-xs font-mono text-neutral-200 focus:outline-none focus:border-emerald-600"
+              />
+            </div>
+
+            <div className="flex flex-col gap-1">
+              <label className="text-[11px] font-medium text-neutral-300">
+                Web App #2 — GEMINI_DIRECTOR_ASSETS (<code className="text-emerald-300">tùy chọn tách Doc</code>):
+              </label>
+              <input
+                type="text"
+                value={gdocsConfig.assetsWebhookUrl}
+                onChange={(e) => setGdocsConfig(saveGoogleDocsConfig({ assetsWebhookUrl: e.target.value }))}
+                placeholder="https://script.google.com/macros/s/.../exec"
+                className="bg-black/70 border border-neutral-800 rounded-xl px-3 py-2 text-xs font-mono text-neutral-200 focus:outline-none focus:border-emerald-600"
+              />
+            </div>
+
+            <div className="flex flex-col gap-1">
+              <label className="text-[11px] font-medium text-neutral-300">
+                Google Doc URL (tùy chọn để mở nhanh / chép link):
+              </label>
+              <input
+                type="text"
+                value={gdocsConfig.documentId}
+                onChange={(e) => setGdocsConfig(saveGoogleDocsConfig({ documentId: e.target.value }))}
+                placeholder="https://docs.google.com/document/d/.../edit"
+                className="bg-black/70 border border-neutral-800 rounded-xl px-3 py-2 text-xs font-mono text-neutral-200 focus:outline-none focus:border-emerald-600"
+              />
+            </div>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div className="flex flex-col gap-1">
+              <label className="text-[11px] font-medium text-neutral-300">
+                Google OAuth Client ID (Web Application):
+              </label>
+              <input
+                type="text"
+                value={gdocsConfig.clientId}
+                onChange={(e) => setGdocsConfig(saveGoogleDocsConfig({ clientId: e.target.value }))}
+                placeholder="1234567890-abcxyz.apps.googleusercontent.com"
+                className="bg-black/70 border border-neutral-800 rounded-xl px-3 py-2 text-xs font-mono text-neutral-200 focus:outline-none focus:border-emerald-600"
+              />
+            </div>
+
+            <div className="flex flex-col gap-1">
+              <label className="text-[11px] font-medium text-neutral-300">
+                Google Doc URL hoặc Document ID đích:
+              </label>
+              <input
+                type="text"
+                value={gdocsConfig.documentId}
+                onChange={(e) => setGdocsConfig(saveGoogleDocsConfig({ documentId: e.target.value }))}
+                placeholder="https://docs.google.com/document/d/.../edit hoặc Document ID"
+                className="bg-black/70 border border-neutral-800 rounded-xl px-3 py-2 text-xs font-mono text-neutral-200 focus:outline-none focus:border-emerald-600"
+              />
+            </div>
+          </div>
+        )}
+
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+          <div className="flex flex-wrap items-center gap-4 text-xs text-neutral-300">
+            <label className="flex items-center gap-2 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={gdocsConfig.autoSync}
+                onChange={(e) => setGdocsConfig(saveGoogleDocsConfig({ autoSync: e.target.checked }))}
+                className="accent-emerald-500"
+              />
+              <span>Tự động đồng bộ real-time khi tạo dự án &amp; lưu record</span>
+            </label>
+            <label className="flex items-center gap-2 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={gdocsConfig.includeAssetsSpec}
+                onChange={(e) => setGdocsConfig(saveGoogleDocsConfig({ includeAssetsSpec: e.target.checked }))}
+                className="accent-emerald-500"
+              />
+              <span>Ghi kèm toàn bộ GEMINI_DIRECTOR_ASSETS.md</span>
+            </label>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            {gdocsConfig.mode === "oauth" && !gdocsConnected ? (
+              <button
+                onClick={handleGdocsConnect}
+                disabled={gdocsBusy || !gdocsConfig.clientId.trim()}
+                className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-600 disabled:opacity-40 text-xs font-semibold text-white transition-all"
+              >
+                <Link2 className="w-3.5 h-3.5" />
+                <span>{gdocsBusy ? "Đang kết nối..." : "Kết nối Google Docs"}</span>
+              </button>
+            ) : (
+              <>
+                <button
+                  onClick={handleGdocsSyncNow}
+                  disabled={
+                    gdocsBusy ||
+                    (gdocsConfig.mode === "apps_script"
+                      ? !gdocsConfig.webhookUrl.trim() && !gdocsConfig.assetsWebhookUrl.trim()
+                      : !gdocsConfig.documentId.trim())
+                  }
+                  className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-600 disabled:opacity-40 text-xs font-semibold text-white transition-all"
+                >
+                  <CloudUpload className="w-3.5 h-3.5" />
+                  <span>{gdocsBusy ? "Đang ghi..." : "Trích xuất & Ghi lên Google Docs"}</span>
+                </button>
+                {gdocsConfig.mode === "oauth" && (
+                  <button
+                    onClick={() => disconnectGoogleDocs()}
+                    className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-neutral-800 hover:bg-neutral-700 text-xs text-neutral-300 border border-neutral-700"
+                  >
+                    <Unlink className="w-3.5 h-3.5" />
+                    <span>Ngắt kết nối</span>
+                  </button>
+                )}
+              </>
+            )}
+
+            <button
+              onClick={handleDownloadContextBundle}
+              className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-neutral-800 hover:bg-neutral-700 text-xs text-neutral-200 border border-neutral-700"
+            >
+              <Download className="w-3.5 h-3.5 text-neutral-400" />
+              <span>Tải .MD dự phòng</span>
+            </button>
+          </div>
+        </div>
+
+        {(gdocsConfig.lastSyncedAt || gdocsConfig.lastSyncError) && (
+          <div
+            className={`p-3 rounded-xl border text-xs flex flex-col gap-0.5 ${
+              gdocsConfig.lastSyncStatus === "error"
+                ? "bg-red-950/40 border-red-800/60 text-red-300"
+                : "bg-emerald-950/30 border-emerald-800/50 text-emerald-300"
+            }`}
+          >
+            {gdocsConfig.lastSyncStatus === "error" ? (
+              <span>Lỗi đồng bộ: {gdocsConfig.lastSyncError}</span>
+            ) : (
+              <span>
+                Đã đồng bộ lên Google Docs lúc <strong>{gdocsConfig.lastSyncedAt}</strong>
+                {gdocsConfig.lastSyncReason ? ` (${gdocsConfig.lastSyncReason})` : ""}
+              </span>
+            )}
+          </div>
+        )}
       </div>
     </div>
   );

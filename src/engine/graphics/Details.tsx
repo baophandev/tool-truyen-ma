@@ -57,6 +57,13 @@ export const DetailRenderer: React.FC<DetailRendererProps> = ({
       {id === "detail_distant_mist_figure" && <DistantMistFigure />}
       {id === "detail_shadow_hand_reach" && <ShadowHandReach />}
       {id === "detail_eerie_glowing_eyes" && <EerieGlowingEyes />}
+      {id === "detail_cut_electric_wire" && <CutElectricWire />}
+      {id === "detail_krama_bundle_altar" && <KramaBundleAltar />}
+      {id === "detail_ceramic_ash_urn" && <CeramicAshUrn />}
+      {id === "detail_faceless_hair_ghost" && <FacelessHairGhost />}
+      {id === "detail_ghost_aura_cold_mist" && <GhostAuraColdMist />}
+      {id === "detail_ghost_aura_blood_curse" && <GhostAuraBloodCurse />}
+      {id === "detail_ghost_aura_void_vortex" && <GhostAuraVoidVortex />}
 
       {showAnchor && (
         <g className="detail-debug-anchor" pointerEvents="none">
@@ -2336,6 +2343,192 @@ const EerieGlowingEyes: React.FC = () => {
         <ellipse cx="8" cy="0" rx="4" ry="2.1" fill="#E2E8F0" />
         <circle cx="-8" cy="0" r="1.1" fill="#09090B" />
         <circle cx="8" cy="0" r="1.1" fill="#09090B" />
+      </g>
+    </g>
+  );
+};
+
+/**
+ * 43. CUT ELECTRIC WIRE (Đầu dây điện bị cắt cụt cháy đen)
+ */
+const CutElectricWire: React.FC = () => {
+  return (
+    <g className="detail-cut-electric-wire">
+      {/* Hanging severed black cable */}
+      <path
+        d="M -18 -90 C -12 -50, -4 -22, 2 -2"
+        fill="none"
+        stroke="#09090B"
+        strokeWidth="4.5"
+        strokeLinecap="round"
+      />
+      {/* Charred frayed "rat-tail" wire tip */}
+      <path d="M 2 -2 L 8 10 M 2 -2 L 1 12 M 2 -2 L -4 9" stroke="#18181B" strokeWidth="1.6" strokeLinecap="round" />
+      <circle cx="2" cy="1" r="4" fill="#050507" />
+      <circle cx="3" cy="3" r="1.4" fill="#DC2626" opacity="0.65" />
+    </g>
+  );
+};
+
+/**
+ * 44. KRAMA BUNDLE ON ALTAR (Gói khăn rằn buộc nút chết đặt trên bàn thờ)
+ */
+const KramaBundleAltar: React.FC = () => {
+  return (
+    <g className="detail-krama-bundle-altar">
+      {/* Round krama cloth bundle resting at [0, 0] */}
+      <path
+        d="M -18 0 C -20 -14, -10 -22, 0 -22 C 10 -22, 20 -14, 18 0 Z"
+        fill="#1E293B"
+        stroke="#09090B"
+        strokeWidth="1.4"
+      />
+      {/* Checkered krama pattern */}
+      <line x1="-14" y1="-8" x2="14" y2="-8" stroke="#94A3B8" strokeWidth="1.2" opacity="0.45" />
+      <line x1="-11" y1="-15" x2="11" y2="-15" stroke="#94A3B8" strokeWidth="1.2" opacity="0.45" />
+      <line x1="-6" y1="-21" x2="-6" y2="-1" stroke="#CBD5E1" strokeWidth="1.1" opacity="0.4" />
+      <line x1="6" y1="-21" x2="6" y2="-1" stroke="#CBD5E1" strokeWidth="1.1" opacity="0.4" />
+      {/* Tight dead knot at top */}
+      <circle cx="0" cy="-24" r="4.5" fill="#0F172A" stroke="#64748B" strokeWidth="1" />
+      <path d="M -2 -27 L -9 -35 L -3 -31 Z M 2 -27 L 9 -35 L 3 -31 Z" fill="#1E293B" stroke="#475569" strokeWidth="0.9" />
+    </g>
+  );
+};
+
+/**
+ * 45. CERAMIC ASH URN (Hũ gốm nhỏ đựng tro cốt)
+ */
+const CeramicAshUrn: React.FC = () => {
+  return (
+    <g className="detail-ceramic-ash-urn">
+      {/* Glazed ceramic urn body resting at [0, 0] */}
+      <path
+        d="M -11 0 L -14 -16 C -15 -26, -9 -32, -8 -34 L 8 -34 C 9 -32, 15 -26, 14 -16 L 11 0 Z"
+        fill="#334155"
+        stroke="#0F172A"
+        strokeWidth="1.4"
+      />
+      {/* Subtle porcelain glaze highlight */}
+      <path d="M -8 -28 C -10 -22, -10 -14, -7 -4" fill="none" stroke="#94A3B8" strokeWidth="1.4" opacity="0.55" />
+      {/* Lid with top knob */}
+      <ellipse cx="0" cy="-35" rx="10" ry="3" fill="#475569" stroke="#0F172A" strokeWidth="1.1" />
+      <circle cx="0" cy="-39" r="2.6" fill="#64748B" stroke="#0F172A" strokeWidth="1" />
+    </g>
+  );
+};
+
+/**
+ * 46. FACELESS HAIR-DRAPED GHOST (Hồn ma không mặt tóc xõa bí ẩn)
+ */
+const FacelessHairGhost: React.FC = () => {
+  return (
+    <g className="detail-faceless-hair-ghost">
+      <g>
+        <animateTransform
+          attributeName="transform"
+          type="translate"
+          values="0,0; 0,-10; 0,0"
+          dur="5s"
+          repeatCount="indefinite"
+        />
+        {/* Cold eerie spectral aura */}
+        <ellipse cx="0" cy="-120" rx="75" ry="125" fill="url(#ghost-aura-grad)" opacity="0.48" className="anim-pulse-slow" />
+        <ellipse cx="0" cy="-125" rx="44" ry="100" fill="#020617" opacity="0.52" filter="url(#ghost-blur)" />
+
+        {/* Tattered spectral shroud dissolving into mist */}
+        <path
+          d="M -14 -192 C -32 -162, -38 -118, -32 -65 L -22 -25 L -9 -46 L 0 -10 L 11 -46 L 24 -25 L 32 -65 C 38 -118, 32 -162, 14 -192 Z"
+          fill="#06080D"
+          stroke="#334155"
+          strokeWidth="1.2"
+          opacity="0.92"
+        />
+        {/* Spindly shadowy hands */}
+        <path d="M -22 -164 C -36 -144, -40 -116, -36 -94" fill="none" stroke="#040507" strokeWidth="3.5" strokeLinecap="round" />
+        <path d="M 22 -164 C 36 -144, 40 -116, 36 -94" fill="none" stroke="#040507" strokeWidth="3.5" strokeLinecap="round" />
+
+        {/* Tilted faceless void head + long cascading black hair */}
+        <g transform="translate(0, -206) rotate(7)">
+          <ellipse cx="0" cy="0" rx="16" ry="20" fill="#030406" />
+          <path
+            d="M -20 -6 C -22 -26, 0 -31, 20 -6 L 23 62 L 14 48 L 8 72 L 1 54 L -6 74 L -13 50 L -20 66 Z"
+            fill="#020203"
+            stroke="#1E293B"
+            strokeWidth="0.8"
+          />
+          <path d="M -10 -14 Q -13 24 -11 58" stroke="#334155" strokeWidth="0.9" fill="none" opacity="0.5" />
+          <path d="M 2 -18 Q 3 26 1 64" stroke="#334155" strokeWidth="0.9" fill="none" opacity="0.5" />
+          <path d="M 11 -13 Q 14 24 12 56" stroke="#334155" strokeWidth="0.9" fill="none" opacity="0.5" />
+        </g>
+      </g>
+    </g>
+  );
+};
+
+/**
+ * 47. GHOST AURA - COLD MIST (Hào quang sương lạnh âm khí)
+ */
+const GhostAuraColdMist: React.FC = () => {
+  return (
+    <g className="detail-ghost-aura-cold-mist">
+      <ellipse cx="0" cy="-110" rx="115" ry="155" fill="url(#ghost-aura-grad)" opacity="0.6" className="anim-pulse-slow" />
+      <g opacity="0.45" filter="url(#ghost-blur)">
+        <ellipse cx="0" cy="-115" rx="75" ry="110" fill="none" stroke="#BAE6FD" strokeWidth="3" strokeDasharray="24 18">
+          <animateTransform attributeName="transform" type="rotate" from="0 0 -115" to="360 0 -115" dur="14s" repeatCount="indefinite" />
+        </ellipse>
+        <ellipse cx="0" cy="-115" rx="52" ry="82" fill="none" stroke="#38BDF8" strokeWidth="2" strokeDasharray="16 22">
+          <animateTransform attributeName="transform" type="rotate" from="360 0 -115" to="0 0 -115" dur="10s" repeatCount="indefinite" />
+        </ellipse>
+      </g>
+      {/* Floating cold spirit wisps */}
+      {[-42, 0, 44].map((wx, idx) => (
+        <circle key={idx} cx={wx} cy={-60 - idx * 45} r="2.5" fill="#E0F2FE" opacity="0.7" className="anim-flicker-ember" />
+      ))}
+    </g>
+  );
+};
+
+/**
+ * 48. GHOST AURA - BLOOD CURSE (Hào quang oán khí đỏ thẫm)
+ */
+const GhostAuraBloodCurse: React.FC = () => {
+  return (
+    <g className="detail-ghost-aura-blood-curse">
+      <ellipse cx="0" cy="-115" rx="105" ry="150" fill="#450A0A" opacity="0.38" filter="url(#ghost-blur)" className="anim-pulse-slow" />
+      <ellipse cx="0" cy="-115" rx="68" ry="110" fill="#7F1D1D" opacity="0.28" filter="url(#ghost-blur)" />
+      {/* Rising crimson smoke tendrils */}
+      <path d="M -38 -15 Q -56 -85 -28 -165 Q -14 -215 -34 -260" fill="none" stroke="#991B1B" strokeWidth="4" opacity="0.48" filter="url(#ghost-blur)" />
+      <path d="M 38 -15 Q 56 -85 28 -165 Q 14 -215 34 -260" fill="none" stroke="#991B1B" strokeWidth="4" opacity="0.48" filter="url(#ghost-blur)" />
+      <path d="M 0 -5 Q -18 -95 12 -180 Q 22 -230 -8 -275" fill="none" stroke="#DC2626" strokeWidth="2.5" opacity="0.35" filter="url(#ghost-blur)" />
+    </g>
+  );
+};
+
+/**
+ * 49. GHOST AURA - VOID VORTEX (Vòng xoáy bóng tối nuốt sáng)
+ */
+const GhostAuraVoidVortex: React.FC = () => {
+  return (
+    <g className="detail-ghost-aura-void-vortex">
+      <ellipse cx="0" cy="-120" rx="110" ry="145" fill="#020617" opacity="0.62" filter="url(#ghost-blur)" />
+      <g>
+        <animateTransform attributeName="transform" type="rotate" from="0 0 -120" to="360 0 -120" dur="12s" repeatCount="indefinite" />
+        <path
+          d="M 0 -220 C 65 -215, 95 -165, 85 -115 C 75 -65, 35 -35, -15 -40 C -65 -45, -90 -90, -78 -140 C -66 -185, -25 -205, 18 -195"
+          fill="none"
+          stroke="#1E293B"
+          strokeWidth="6"
+          opacity="0.7"
+          filter="url(#ghost-blur)"
+        />
+        <path
+          d="M 0 -185 C 42 -180, 62 -145, 55 -112 C 48 -80, 18 -62, -12 -65 C -42 -68, -58 -98, -50 -130"
+          fill="none"
+          stroke="#94A3B8"
+          strokeWidth="1.8"
+          opacity="0.4"
+          strokeDasharray="10 14"
+        />
       </g>
     </g>
   );

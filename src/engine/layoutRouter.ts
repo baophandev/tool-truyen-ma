@@ -85,6 +85,7 @@ export function getDefaultCostumeForBase(base: CharacterBaseId): CostumeId {
     case "female_adult":
       return "outfit_flowing_ao_dai";
     case "ghost_wraith":
+    case "ghost_faceless_shroud":
       return "outfit_shredded_burial";
     case "creepy_child":
       return "outfit_child_pajamas";
@@ -179,6 +180,11 @@ const VALID_STRUCTURES: StructureId[] = [
   "structure_alley_shophouse_facade",
   "structure_motorbike",
   "structure_car_exterior",
+  "structure_rusted_iron_gate",
+  "structure_wall_electric_meter",
+  "structure_wooden_stool_hanging_bulb",
+  "structure_white_sheet_furniture",
+  "structure_mechanic_repair_stall",
 ];
 const VALID_BASES: CharacterBaseId[] = [
   "male_adult",
@@ -190,6 +196,7 @@ const VALID_BASES: CharacterBaseId[] = [
   "creepy_child",
   "jiangshi_corpse",
   "demon_shadow",
+  "ghost_faceless_shroud",
 ];
 const VALID_COSTUMES: CostumeId[] = [
   "outfit_tattered_tunic",
@@ -211,6 +218,9 @@ const VALID_COSTUMES: CostumeId[] = [
   "outfit_loan_shark_polo",
   "outfit_neighborhood_leader_shirt",
   "outfit_neighbor_floral_blouse",
+  "outfit_electrician_uniform",
+  "outfit_office_blouse_trousers",
+  "outfit_mechanic_workwear",
 ];
 const VALID_FACES: CharacterFaceId[] = [
   "face_calm",
@@ -236,6 +246,7 @@ const VALID_FACES: CharacterFaceId[] = [
   "face_gossip_neighbor",
   "face_young_woman_braids",
   "face_kind_young_mother",
+  "face_hair_draped_faceless",
 ];
 export const VALID_FACIAL_ACTIONS: FacialActionId[] = [
   "none",
@@ -310,6 +321,13 @@ const VALID_HELD_ITEMS: HeldItemId[] = [
   "item_framed_old_photo",
   "item_hand_towel",
   "item_folded_cash_bundle",
+  "item_folder_documents",
+  "item_wrench",
+  "item_bunch_of_keys",
+  "item_krama_bundle",
+  "item_electric_meter",
+  "item_delivery_parcel",
+  "item_landline_phone",
 ];
 export const VALID_SHOULDER_ITEMS: ShoulderItemId[] = [
   "none",
@@ -319,6 +337,7 @@ export const VALID_SHOULDER_ITEMS: ShoulderItemId[] = [
   "shoulder_sack",
   "shoulder_firewood_bundle",
   "shoulder_towel",
+  "shoulder_crossbody_bag",
 ];
 export const VALID_HEAD_ITEMS: HeadItemId[] = [
   "none",
@@ -327,6 +346,7 @@ export const VALID_HEAD_ITEMS: HeadItemId[] = [
   "head_straw_hat",
   "head_talisman_mask",
   "head_basket",
+  "head_safety_helmet",
 ];
 export const VALID_LEG_ITEMS: LegItemId[] = [
   "none",
@@ -380,6 +400,13 @@ const VALID_DETAILS: DetailId[] = [
   "detail_distant_mist_figure",
   "detail_shadow_hand_reach",
   "detail_eerie_glowing_eyes",
+  "detail_cut_electric_wire",
+  "detail_krama_bundle_altar",
+  "detail_ceramic_ash_urn",
+  "detail_faceless_hair_ghost",
+  "detail_ghost_aura_cold_mist",
+  "detail_ghost_aura_blood_curse",
+  "detail_ghost_aura_void_vortex",
 ];
 const VALID_FACINGS: FacingDirection[] = ["left", "right"];
 const VALID_SLOTS: SlotId[] = [

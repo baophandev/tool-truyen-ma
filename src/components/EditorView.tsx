@@ -1268,6 +1268,7 @@ export const EditorView: React.FC<EditorViewProps> = ({
                         <option value="creepy_child">Đứa trẻ ma (creepy_child - nhỏ bé, ôm búp bê rách)</option>
                         <option value="jiangshi_corpse">Cương thi áo quan (jiangshi_corpse - bùa trán, tay duỗi thẳng)</option>
                         <option value="demon_shadow">Quỷ bóng đen dị hình (demon_shadow - sừng cong, móng vuốt)</option>
+                        <option value="ghost_faceless_shroud">Oan hồn không mặt tóc xõa (ghost_faceless_shroud - bí ẩn, không hình người)</option>
                       </select>
                     </div>
 
@@ -1307,6 +1308,9 @@ export const EditorView: React.FC<EditorViewProps> = ({
                         <option value="outfit_loan_shark_polo">Trang phục tay cho vay nóng (outfit_loan_shark_polo)</option>
                         <option value="outfit_neighborhood_leader_shirt">Áo sơ mi cán bộ tổ dân phố (outfit_neighborhood_leader_shirt)</option>
                         <option value="outfit_neighbor_floral_blouse">Áo kiểu hoa nhí phụ nữ xóm lao động (outfit_neighbor_floral_blouse)</option>
+                        <option value="outfit_electrician_uniform">Đồng phục nhân viên điện lực (outfit_electrician_uniform)</option>
+                        <option value="outfit_office_blouse_trousers">Trang phục nữ nhân viên văn phòng / kế toán (outfit_office_blouse_trousers)</option>
+                        <option value="outfit_mechanic_workwear">Đồ lao động thợ sửa xe dính nhớt (outfit_mechanic_workwear)</option>
                       </select>
                     </div>
 
@@ -1347,6 +1351,7 @@ export const EditorView: React.FC<EditorViewProps> = ({
                         <option value="face_gossip_neighbor">Khuôn mặt người hàng xóm thương cảm (face_gossip_neighbor)</option>
                         <option value="face_young_woman_braids">Khuôn mặt cô gái trẻ tóc bện đuôi sam 1983 (face_young_woman_braids)</option>
                         <option value="face_kind_young_mother">Khuôn mặt người phụ nữ trẻ hiền hậu 1983 (face_kind_young_mother)</option>
+                        <option value="face_hair_draped_faceless">Đầu trống không mặt tóc xõa kín (face_hair_draped_faceless)</option>
                       </select>
                     </div>
 
@@ -2482,6 +2487,11 @@ export const EditorView: React.FC<EditorViewProps> = ({
                         <option value="structure_alley_shophouse_facade">Mặt tiền nhà hẻm đô thị Sài Gòn cũ (structure_alley_shophouse_facade)</option>
                         <option value="structure_motorbike">Xe máy (structure_motorbike)</option>
                         <option value="structure_car_exterior">Xe hơi nhìn từ ngoài vào (structure_car_exterior)</option>
+                        <option value="structure_rusted_iron_gate">Cổng sắt sơn xanh khóa xích gỉ (structure_rusted_iron_gate)</option>
+                        <option value="structure_wall_electric_meter">Trụ tường gắn hộp công tơ điện cơ (structure_wall_electric_meter)</option>
+                        <option value="structure_wooden_stool_hanging_bulb">Ghế đẩu gỗ & bóng đèn tròn treo dây cuộn (structure_wooden_stool_hanging_bulb)</option>
+                        <option value="structure_white_sheet_furniture">Bộ bàn ghế gỗ phủ vải trắng (structure_white_sheet_furniture)</option>
+                        <option value="structure_mechanic_repair_stall">Sạp sửa xe & quán nước cóc đầu hẻm (structure_mechanic_repair_stall)</option>
                       </select>
                     </div>
 

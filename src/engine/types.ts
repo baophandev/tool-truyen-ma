@@ -84,7 +84,12 @@ export type StructureId =
   | "structure_grocery_shelves"
   | "structure_alley_shophouse_facade"
   | "structure_motorbike"
-  | "structure_car_exterior";
+  | "structure_car_exterior"
+  | "structure_rusted_iron_gate"
+  | "structure_wall_electric_meter"
+  | "structure_wooden_stool_hanging_bulb"
+  | "structure_white_sheet_furniture"
+  | "structure_mechanic_repair_stall";
 
 export type DetailId =
   | "detail_black_crow"
@@ -128,7 +133,14 @@ export type DetailId =
   | "detail_curtain_silhouette"
   | "detail_distant_mist_figure"
   | "detail_shadow_hand_reach"
-  | "detail_eerie_glowing_eyes";
+  | "detail_eerie_glowing_eyes"
+  | "detail_cut_electric_wire"
+  | "detail_krama_bundle_altar"
+  | "detail_ceramic_ash_urn"
+  | "detail_faceless_hair_ghost"
+  | "detail_ghost_aura_cold_mist"
+  | "detail_ghost_aura_blood_curse"
+  | "detail_ghost_aura_void_vortex";
 
 export type CharacterBaseId =
   | "male_adult"
@@ -139,7 +151,8 @@ export type CharacterBaseId =
   | "ghost_wraith"
   | "creepy_child"
   | "jiangshi_corpse"
-  | "demon_shadow";
+  | "demon_shadow"
+  | "ghost_faceless_shroud";
 
 export type CostumeId =
   | "outfit_tattered_tunic"     // Áo tơi / Áo nông phu sờn rách
@@ -160,7 +173,10 @@ export type CostumeId =
   | "outfit_motorbike_jacket"  // Áo khoác gió cũ tài xế xe ôm kiêm cò đất
   | "outfit_loan_shark_polo"   // Áo thun có cổ phanh cúc lộ dây chuyền tay cho vay nóng
   | "outfit_neighborhood_leader_shirt" // Áo sơ mi ngắn tay cài bút cán bộ tổ dân phố
-  | "outfit_neighbor_floral_blouse"; // Áo kiểu hoa nhí phụ nữ xóm lao động & quần lụa đen
+  | "outfit_neighbor_floral_blouse" // Áo kiểu hoa nhí phụ nữ xóm lao động & quần lụa đen
+  | "outfit_electrician_uniform"     // Đồng phục nhân viên điện lực (áo bảo hộ tay dài, quần tây tối màu)
+  | "outfit_office_blouse_trousers"  // Trang phục nữ nhân viên văn phòng / kế toán (sơ mi cổ bẻ & quần âu)
+  | "outfit_mechanic_workwear";      // Đồ lao động thợ sửa xe dính nhớt xắn tay áo cao & quần kaki tối màu
 
 export type CharacterFaceId =
   | "face_calm"
@@ -185,7 +201,8 @@ export type CharacterFaceId =
   | "face_serene_monk"         // Khuôn mặt thầy trụ trì từ bi đầu trọc
   | "face_gossip_neighbor"     // Khuôn mặt người hàng xóm thương cảm tóc búi thấp
   | "face_young_woman_braids"  // Khuôn mặt cô gái trẻ tóc bện đuôi sam (1983)
-  | "face_kind_young_mother";  // Khuôn mặt người phụ nữ trẻ hiền hậu (1983)
+  | "face_kind_young_mother"   // Khuôn mặt người phụ nữ trẻ hiền hậu (1983)
+  | "face_hair_draped_faceless"; // Đầu trống không mặt mũi, tóc đen dài xõa rũ che kín
 
 export type FacialActionId =
   | "none"
@@ -259,7 +276,14 @@ export type HeldItemId =
   | "item_tin_cookie_box"       // Hộp thiếc bánh quy cũ
   | "item_framed_old_photo"     // Tấm ảnh đen trắng ép nhựa năm 1983
   | "item_hand_towel"           // Khăn vải bông nhỏ gấp gọn cầm tay
-  | "item_folded_cash_bundle";  // Xấp tiền giấy cũ gấp tư / cọc tiền buộc dây thun vàng
+  | "item_folded_cash_bundle"   // Xấp tiền giấy cũ gấp tư / cọc tiền buộc dây thun vàng
+  | "item_folder_documents"     // Tập hồ sơ biên bản cắt điện có dấu đỏ
+  | "item_wrench"               // Cờ lê sửa xe kim loại
+  | "item_bunch_of_keys"        // Chùm chìa khóa cũ
+  | "item_krama_bundle"         // Gói tro cốt bọc khăn rằn buộc nút chết
+  | "item_electric_meter"       // Công tơ điện cơ tháo rời
+  | "item_delivery_parcel"      // Gói hàng giao chuyển phát
+  | "item_landline_phone";      // Ống nghe điện thoại bàn cổ điển
 
 export type ShoulderItemId =
   | "none"
@@ -268,7 +292,8 @@ export type ShoulderItemId =
   | "shoulder_hoe"                 // Chiếc cuốc cày rỉ sét vác ngang vai nông phu
   | "shoulder_sack"                // Bao tải gai cũ kỹ vác trĩu một bên vai
   | "shoulder_firewood_bundle"     // Bó củi khô khẳng khiu buộc lạt mây vác vai
-  | "shoulder_towel";              // Khăn vải cũ vắt vai
+  | "shoulder_towel"               // Khăn vải cũ vắt vai
+  | "shoulder_crossbody_bag";      // Túi vải đeo chéo vai đựng sổ ghi điện, bút và đèn pin
 
 export type HeadItemId =
   | "none"
@@ -276,7 +301,8 @@ export type HeadItemId =
   | "head_funeral_band"            // Dải khăn tang trắng xô gai quấn trán rủ hai vạt dài
   | "head_straw_hat"               // Mũ cói rách vành che nắng gió ma mị
   | "head_talisman_mask"           // Lá bùa vàng trấn yểm dán rủ trước trán che kín mặt
-  | "head_basket";                 // Thúng / Mẹt tre đội thăng bằng trên đỉnh đầu
+  | "head_basket"                  // Thúng / Mẹt tre đội thăng bằng trên đỉnh đầu
+  | "head_safety_helmet";          // Mũ bảo hộ ngành điện nhựa cứng có vành trước
 
 export type LegItemId =
   | "none"

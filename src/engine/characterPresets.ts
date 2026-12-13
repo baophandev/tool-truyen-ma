@@ -284,6 +284,9 @@ export function loadDemoNamedCharacters(): NamedCharacterPreset[] {
 export function saveStoredNamedCharacters(chars: NamedCharacterPreset[]): void {
   try {
     localStorage.setItem(STORAGE_KEY_CHARACTERS, JSON.stringify(chars));
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(new CustomEvent("limbo-records-updated", { detail: { reason: `Cập nhật ${chars.length} record nhân vật` } }));
+    }
   } catch {
     // Ignore storage quota errors
   }
@@ -331,6 +334,9 @@ export function resetStoredNamedCharacters(): NamedCharacterPreset[] {
   try {
     localStorage.removeItem(STORAGE_KEY_CHARACTERS);
     setProjectIsolated(true);
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(new CustomEvent("limbo-records-updated", { detail: { reason: "Khởi tạo dự án mới (reset nhân vật)" } }));
+    }
   } catch {
     // Ignore storage errors
   }

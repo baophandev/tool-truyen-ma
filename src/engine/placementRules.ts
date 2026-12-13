@@ -252,6 +252,31 @@ export const STRUCTURE_RULES: Record<StructureId, StructureRule> = {
     allowedSlots: ALL_GROUND_SLOT_IDS,
     reason: "Chiếc xe hơi sedan 4 chỗ nhìn ngang từ bên ngoài với kính cửa tối mờ lộ khoang lái và đèn pha chiếu sáng, neo mặt đất Y=800px.",
   },
+  structure_rusted_iron_gate: {
+    name: "Cổng sắt sơn xanh khóa xích gỉ",
+    allowedSlots: ALL_GROUND_SLOT_IDS,
+    reason: "Cánh cổng sắt song dọc sơn xanh bạc màu, giữa hai cánh quấn sợi xích sắt gỉ nâu và ổ khóa lớn, neo mặt đất Y=800px.",
+  },
+  structure_wall_electric_meter: {
+    name: "Trụ tường gắn hộp công tơ điện cơ",
+    allowedSlots: ALL_GROUND_SLOT_IDS,
+    reason: "Mảng tường rêu phong gắn hộp công tơ điện vỏ nhựa đục, mặt kính tròn sáng bóng lộ đĩa nhôm quay chậm và dãy số 05212 phát sáng nhẹ, neo mặt đất Y=800px.",
+  },
+  structure_wooden_stool_hanging_bulb: {
+    name: "Ghế đẩu gỗ và bóng đèn tròn treo dây cuộn",
+    allowedSlots: ALL_GROUND_SLOT_IDS,
+    reason: "Chiếc ghế đẩu gỗ đặt sát cửa, phía trên treo lơ lửng bóng đèn tròn sợi đốt tỏa ánh sáng vàng ấm với đoạn dây điện cuộn gọn buộc thắt không cắm nguồn, neo mặt đất Y=800px.",
+  },
+  structure_white_sheet_furniture: {
+    name: "Bộ bàn ghế gỗ phủ vải trắng",
+    allowedSlots: ALL_GROUND_SLOT_IDS,
+    reason: "Bộ bàn ghế gỗ phòng khách bỏ hoang được phủ kín bằng tấm vải trắng bám bụi mờ ảo, neo mặt đất Y=800px.",
+  },
+  structure_mechanic_repair_stall: {
+    name: "Sạp sửa xe & quán nước cóc đầu hẻm",
+    allowedSlots: ALL_GROUND_SLOT_IDS,
+    reason: "Góc sạp sửa xe nhỏ đầu hẻm với thùng đồ nghề, lốp xe cũ, bàn nhựa thấp và ly thủy tinh, neo mặt đất Y=800px.",
+  },
 };
 
 export interface DetailRule {
@@ -470,6 +495,41 @@ export const DETAIL_RULES: Record<DetailId, DetailRule> = {
     name: "Đôi mắt mờ lóe trong bóng tối",
     allowedSlots: ALL_SLOT_IDS,
     reason: "Cặp mắt trắng đục hoặc đỏ nhạt lờ mờ ẩn hiện trong góc tối hoàn toàn (hốc tủ, tán cây, khung cửa sổ tối) mà không lộ thân hình.",
+  },
+  detail_cut_electric_wire: {
+    name: "Đầu dây điện bị cắt cụt cháy đen",
+    allowedSlots: ALL_SLOT_IDS,
+    reason: "Sợi cáp điện từ trên cao thòng xuống cách tường hai mét, đầu dây bị cắt đứt nham nhở cháy đen như đuôi chuột, hỗ trợ mọi Ground & Air Slots.",
+  },
+  detail_krama_bundle_altar: {
+    name: "Gói khăn rằn buộc nút chết đặt trên bàn thờ",
+    allowedSlots: ALL_GROUND_SLOT_IDS,
+    reason: "Gói vải khăn rằn cũ buộc nút chết nằm trên mặt gỗ sạch bóng của bàn thờ (hỗ trợ offsetY âm) hoặc tiếp đất Y=800px.",
+  },
+  detail_ceramic_ash_urn: {
+    name: "Hũ gốm nhỏ đựng tro cốt",
+    allowedSlots: ALL_GROUND_SLOT_IDS,
+    reason: "Chiếc hũ gốm men sứ nhỏ có nắp đậy đặt trong hộc tường chùa hoặc trên bàn thờ (hỗ trợ offsetY âm) hoặc tiếp đất Y=800px.",
+  },
+  detail_faceless_hair_ghost: {
+    name: "Hồn ma không mặt tóc xõa bí ẩn",
+    allowedSlots: ALL_SLOT_IDS,
+    reason: "Thực thể oan hồn bí ẩn không mang hình hài người thường: đầu trống không mặt mũi, mái tóc đen dài xõa kín phủ xuống tà áo liệm rách tan vào sương khói, hỗ trợ mọi Ground & Air Slots.",
+  },
+  detail_ghost_aura_cold_mist: {
+    name: "Hào quang sương lạnh âm khí",
+    allowedSlots: ALL_SLOT_IDS,
+    reason: "Làn sương âm khí lạnh lẽo xoáy tròn màu xanh lân tinh nhạt, đặt làm hào quang nền sau nhân vật hoặc vật bị ám tại mọi vị trí.",
+  },
+  detail_ghost_aura_blood_curse: {
+    name: "Hào quang oán khí đỏ thẫm",
+    allowedSlots: ALL_SLOT_IDS,
+    reason: "Luồng oán khí đỏ máu pha khói đen bốc lên cuồn cuộn quanh thực thể hoặc vật bị nguyền rủa tại mọi vị trí.",
+  },
+  detail_ghost_aura_void_vortex: {
+    name: "Vòng xoáy bóng tối nuốt sáng",
+    allowedSlots: ALL_SLOT_IDS,
+    reason: "Vòng xoáy bóng tối thẳm sâu kèm các đốm tro tàn ma mị bẻ cong không gian xung quanh thực thể bí ẩn tại mọi vị trí.",
   },
 };
 

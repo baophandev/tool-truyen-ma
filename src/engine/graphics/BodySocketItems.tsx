@@ -44,6 +44,11 @@ export const SHOULDER_ITEM_CATALOG: ShoulderItemMeta[] = [
     name: "Khăn vải cũ vắt vai",
     desc: "Chiếc khăn mặt vải bông sờn màu vắt nhẹ trên vai hoặc cầm lau nước mắt",
   },
+  {
+    id: "shoulder_crossbody_bag",
+    name: "Túi vải đeo chéo vai",
+    desc: "Túi vải bố đeo chéo qua vai rủ ngang hông đựng sổ ghi điện, bút và đèn pin",
+  },
 ];
 
 interface ShoulderItemRendererProps {
@@ -231,6 +236,29 @@ function renderShoulderItemSvg(itemId: Exclude<ShoulderItemId, "none">, isWalkin
           <line x1="11" y1="-149" x2="20" y2="-147" stroke="#475569" strokeWidth="1" />
         </g>
       );
+
+    case "shoulder_crossbody_bag":
+      return (
+        <g className="prop-shoulder-crossbody-bag">
+          {/* Canvas strap crossing diagonally from right shoulder [14,-188] to left hip [-20,-100] */}
+          <path
+            d="M 12 -190 L 17 -187 L -14 -96 L -20 -99 Z"
+            fill="#1E293B"
+            stroke="#475569"
+            strokeWidth="1"
+          />
+          {/* Canvas satchel hanging at hip */}
+          <g transform="translate(-20, -96) rotate(8)">
+            <rect x="-11" y="0" width="22" height="24" rx="2" fill="#334155" stroke="#0F172A" strokeWidth="1.3" />
+            {/* Flap */}
+            <path d="M -11 0 L 11 0 L 11 11 C 4 14, -4 14, -11 11 Z" fill="#1E293B" stroke="#475569" strokeWidth="1" />
+            {/* Buckle & strap */}
+            <rect x="-2" y="10" width="4" height="5" rx="0.5" fill="#94A3B8" />
+            {/* Peeking pen/flashlight */}
+            <rect x="4" y="-6" width="3" height="8" rx="0.5" fill="#0F172A" stroke="#64748B" strokeWidth="0.6" />
+          </g>
+        </g>
+      );
   }
 }
 
@@ -271,6 +299,11 @@ export const HEAD_ITEM_CATALOG: HeadItemMeta[] = [
     id: "head_basket",
     name: "Thúng / Mẹt tre đội đầu",
     desc: "Mẹt tre đan mộc mạc đội thăng bằng trên đỉnh đầu có khăn đệm vải đen",
+  },
+  {
+    id: "head_safety_helmet",
+    name: "Mũ bảo hộ ngành điện",
+    desc: "Mũ bảo hộ nhựa cứng có vành trước của công nhân kỹ thuật điện lực",
   },
 ];
 
@@ -425,6 +458,34 @@ function renderHeadItemSvg(itemId: Exclude<HeadItemId, "none">, headPos: { x: nu
           <ellipse cx={x} cy={y - 25} rx="28" ry="6" fill="#451A03" stroke="#78350F" strokeWidth="1.4" />
           <ellipse cx={x} cy={y - 26} rx="26" ry="4.5" fill="#B45309" />
           <path d={`M ${x - 22} ${y - 26} L ${x + 22} ${y - 26}`} stroke="#78350F" strokeWidth="1" opacity="0.6" />
+        </g>
+      );
+
+    case "head_safety_helmet":
+      return (
+        <g className="prop-head-safety-helmet">
+          {/* Hard hat dome */}
+          <path
+            d={`M ${x - 19} ${y - 7} C ${x - 19} ${y - 29}, ${x + 19} ${y - 29}, ${x + 19} ${y - 7} Z`}
+            fill="#CA8A04"
+            stroke="#713F12"
+            strokeWidth="1.4"
+          />
+          {/* Top protective ridge */}
+          <path
+            d={`M ${x - 3} ${y - 26} L ${x + 3} ${y - 26} L ${x + 5} ${y - 9} L ${x - 5} ${y - 9} Z`}
+            fill="#EAB308"
+            opacity="0.7"
+          />
+          {/* Front visor brim */}
+          <path
+            d={`M ${x - 20} ${y - 8} L ${x + 26} ${y - 6} L ${x + 24} ${y - 3} L ${x - 19} ${y - 5} Z`}
+            fill="#A16207"
+            stroke="#422006"
+            strokeWidth="1"
+          />
+          {/* Chin strap */}
+          <path d={`M ${x - 12} ${y - 5} Q ${x - 4} ${y + 14} ${x + 8} ${y + 12}`} fill="none" stroke="#1E293B" strokeWidth="1.2" />
         </g>
       );
   }

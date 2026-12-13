@@ -228,6 +228,12 @@ export const BASE_APPEARANCE: Record<CharacterBaseId, BaseAppearance> = {
     hair: "#140709",
     outline: "#090406",
   },
+  ghost_faceless_shroud: {
+    skin: "#090B10",
+    skinShadow: "#040507",
+    hair: "#030305",
+    outline: "#1E293B",
+  },
 };
 
 export interface CostumePalette {
@@ -431,5 +437,35 @@ export const COSTUME_PALETTES: Record<CostumeId, CostumePalette> = {
     pantsSecondary: "#08080A",
     sleeve: "#3F2E3E",
     sleeveShadow: "#2B1F2A",
+  },
+  outfit_electrician_uniform: {
+    primary: "#1E3A5F",
+    secondary: "#152842",
+    accent: "#F59E0B",
+    trim: "#64748B",
+    pantsPrimary: "#0F172A",
+    pantsSecondary: "#070B14",
+    sleeve: "#1E3A5F",
+    sleeveShadow: "#152842",
+  },
+  outfit_office_blouse_trousers: {
+    primary: "#CBD5E1",
+    secondary: "#94A3B8",
+    accent: "#334155",
+    trim: "#64748B",
+    pantsPrimary: "#18181B",
+    pantsSecondary: "#09090B",
+    sleeve: "#CBD5E1",
+    sleeveShadow: "#94A3B8",
+  },
+  outfit_mechanic_workwear: {
+    primary: "#334155",
+    secondary: "#1E293B",
+    accent: "#0A0A0C",
+    trim: "#475569",
+    pantsPrimary: "#292524",
+    pantsSecondary: "#1C1917",
+    sleeve: "#334155",
+    sleeveShadow: "#1E293B",
   },
 };

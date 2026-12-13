@@ -1072,6 +1072,9 @@ export function resetStoredNamedEnvironments(): NamedEnvironmentPreset[] {
   try {
     localStorage.removeItem(STORAGE_KEY_ENVIRONMENTS);
     setProjectIsolated(true);
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(new CustomEvent("limbo-records-updated", { detail: { reason: "Khởi tạo dự án mới (reset bối cảnh)" } }));
+    }
   } catch {
     // Ignore storage errors
   }
@@ -1112,6 +1115,9 @@ export function loadDemoNamedEnvironments(): NamedEnvironmentPreset[] {
 export function saveStoredNamedEnvironments(envs: NamedEnvironmentPreset[]): void {
   try {
     localStorage.setItem(STORAGE_KEY_ENVIRONMENTS, JSON.stringify(envs));
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(new CustomEvent("limbo-records-updated", { detail: { reason: `Cập nhật ${envs.length} record bối cảnh` } }));
+    }
   } catch {
     // Ignore storage quota errors
   }

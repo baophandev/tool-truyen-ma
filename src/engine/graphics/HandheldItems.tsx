@@ -44,6 +44,13 @@ export const HELD_ITEM_CATALOG: HeldItemMeta[] = [
   { id: "item_framed_old_photo", name: "Tấm ảnh đen trắng ép nhựa năm 1983", desc: "Tấm ảnh cũ ngả vàng ép nhựa bóng chụp hai người phụ nữ đứng cạnh nhau" },
   { id: "item_hand_towel", name: "Khăn vải cầm tay", desc: "Chiếc khăn mặt vải bông nhỏ gấp gọn cầm trong lòng bàn tay" },
   { id: "item_folded_cash_bundle", name: "Xấp tiền giấy cũ gấp tư / cọc tiền buộc dây thun", desc: "Xấp tiền giấy cũ nhàu nhĩ gấp làm tư hoặc cọc tiền buộc dây thun vàng" },
+  { id: "item_folder_documents", name: "Tập hồ sơ biên bản cắt điện", desc: "Bìa hồ sơ giấy kẹp các tờ biên bản ố vàng có đóng dấu đỏ" },
+  { id: "item_wrench", name: "Cờ lê sửa xe kim loại", desc: "Cây cờ lê hai đầu bằng thép cứng cầm trên tay thợ sửa xe" },
+  { id: "item_bunch_of_keys", name: "Chùm chìa khóa cũ", desc: "Khoen sắt xâu nhiều chìa khóa cửa cũ kỹ cầm trên tay" },
+  { id: "item_krama_bundle", name: "Gói tro cốt bọc khăn rằn buộc nút chết", desc: "Gói vải khăn rằn caro cũ kỹ bọc khối tròn nhỏ, buộc thắt một nút chết chặt ở đỉnh" },
+  { id: "item_electric_meter", name: "Công tơ điện cơ tháo rời", desc: "Hộp công tơ điện cơ mặt kính tròn lộ đĩa nhôm và dãy số cơ học" },
+  { id: "item_delivery_parcel", name: "Gói hàng giao chuyển phát", desc: "Hộp carton vuông nhỏ dán băng keo trên tay nhân viên giao hàng" },
+  { id: "item_landline_phone", name: "Ống nghe điện thoại bàn cổ điển", desc: "Ống nghe điện thoại bàn có dây xoắn ốc áp lên tai" },
 ];
 
 interface HandheldItemRendererProps {
@@ -1091,6 +1098,125 @@ function renderHeldItemSvg(itemId: Exclude<HeldItemId, "none">) {
           {/* Yellow rubber band wrapped around the middle */}
           <line x1="-1" y1="-12" x2="-1" y2="3" stroke="#FACC15" strokeWidth="2.2" />
           <line x1="2" y1="-12" x2="2" y2="3" stroke="#EAB308" strokeWidth="1.4" />
+        </g>
+      );
+
+    case "item_folder_documents":
+      return (
+        <g className="held-folder-documents" transform="rotate(-12)">
+          {/* Folder back & yellowed document sheets */}
+          <rect x="-14" y="-20" width="28" height="36" rx="1.5" fill="#451A03" stroke="#1C1917" strokeWidth="1.2" />
+          <rect x="-11" y="-22" width="23" height="32" rx="1" fill="#E7E5E4" stroke="#A8A29E" strokeWidth="0.8" />
+          <line x1="-7" y1="-15" x2="8" y2="-15" stroke="#64748B" strokeWidth="1" />
+          <line x1="-7" y1="-10" x2="8" y2="-10" stroke="#64748B" strokeWidth="1" />
+          <line x1="-7" y1="-5" x2="4" y2="-5" stroke="#64748B" strokeWidth="1" />
+          {/* Red official stamp */}
+          <circle cx="4" cy="2" r="4" fill="none" stroke="#DC2626" strokeWidth="1.2" opacity="0.85" />
+          <circle cx="4" cy="2" r="1.5" fill="#DC2626" opacity="0.65" />
+          {/* Folder front cover */}
+          <rect x="-14" y="-16" width="26" height="32" rx="1.5" fill="#78350F" stroke="#292524" strokeWidth="1.1" opacity="0.92" />
+        </g>
+      );
+
+    case "item_wrench":
+      return (
+        <g className="held-wrench" transform="rotate(-35)">
+          {/* Steel shaft */}
+          <rect x="-3" y="-26" width="6" height="44" rx="1.5" fill="#64748B" stroke="#0F172A" strokeWidth="1.2" />
+          <line x1="-1" y1="-20" x2="-1" y2="12" stroke="#CBD5E1" strokeWidth="0.9" opacity="0.6" />
+          {/* Top open-end jaw */}
+          <path d="M -8 -24 C -9 -32, -3 -35, -3 -28 L 3 -28 C 3 -35, 9 -32, 8 -24 L 4 -21 L -4 -21 Z" fill="#94A3B8" stroke="#0F172A" strokeWidth="1.2" />
+          {/* Bottom jaw */}
+          <path d="M -7 16 C -8 24, -3 26, -3 20 L 3 20 C 3 26, 8 24, 7 16 Z" fill="#94A3B8" stroke="#0F172A" strokeWidth="1.2" />
+        </g>
+      );
+
+    case "item_bunch_of_keys":
+      return (
+        <g className="held-bunch-of-keys">
+          {/* Iron key ring */}
+          <circle cx="0" cy="-2" r="6" fill="none" stroke="#94A3B8" strokeWidth="2" />
+          {/* Dangling old keys */}
+          {[-22, -6, 10, 26].map((deg, i) => (
+            <g key={i} transform={`translate(0, 3) rotate(${deg})`}>
+              <rect x="-1.2" y="0" width="2.4" height="16" rx="0.8" fill={i % 2 === 0 ? "#64748B" : "#78716C"} stroke="#0F172A" strokeWidth="0.8" />
+              <rect x="1" y="10" width="3.5" height="2" fill="#475569" />
+              <rect x="1" y="13.5" width="2.5" height="2" fill="#475569" />
+            </g>
+          ))}
+        </g>
+      );
+
+    case "item_krama_bundle":
+      return (
+        <g className="held-krama-bundle">
+          {/* Round cloth bundle */}
+          <path
+            d="M -14 8 C -16 20, 16 20, 14 8 C 14 -2, 6 -6, 0 -6 C -6 -6, -14 -2, -14 8 Z"
+            fill="#1E293B"
+            stroke="#09090B"
+            strokeWidth="1.4"
+          />
+          {/* Krama checkered pattern */}
+          <line x1="-10" y1="2" x2="10" y2="2" stroke="#94A3B8" strokeWidth="1.2" opacity="0.45" />
+          <line x1="-12" y1="9" x2="12" y2="9" stroke="#94A3B8" strokeWidth="1.2" opacity="0.45" />
+          <line x1="-5" y1="-4" x2="-5" y2="16" stroke="#CBD5E1" strokeWidth="1.1" opacity="0.4" />
+          <line x1="5" y1="-4" x2="5" y2="16" stroke="#CBD5E1" strokeWidth="1.1" opacity="0.4" />
+          {/* Tight dead knot & rabbit ears at top */}
+          <circle cx="0" cy="-7" r="4.5" fill="#0F172A" stroke="#64748B" strokeWidth="1" />
+          <path d="M -2 -10 L -8 -18 L -3 -14 Z M 2 -10 L 8 -18 L 3 -14 Z" fill="#1E293B" stroke="#475569" strokeWidth="0.9" />
+        </g>
+      );
+
+    case "item_electric_meter":
+      return (
+        <g className="held-electric-meter">
+          {/* Outer casing */}
+          <rect x="-15" y="-22" width="30" height="38" rx="3" fill="#334155" stroke="#0F172A" strokeWidth="1.4" />
+          <rect x="-11" y="-18" width="22" height="24" rx="2" fill="#0F172A" stroke="#475569" strokeWidth="1" />
+          {/* Circular glass window & spinning disc */}
+          <circle cx="0" cy="-8" r="8" fill="#1E293B" stroke="#94A3B8" strokeWidth="1" />
+          <line x1="-6" y1="-6" x2="6" y2="-6" stroke="#CBD5E1" strokeWidth="1.8" />
+          {/* Mechanical number strip */}
+          <rect x="-8" y="2" width="16" height="4.5" fill="#09090B" stroke="#64748B" strokeWidth="0.6" />
+          <text x="0" y="5.5" textAnchor="middle" fill="#E2E8F0" fontSize="3.8" fontFamily="monospace">05212</text>
+          {/* Terminal block */}
+          <rect x="-10" y="10" width="20" height="5" fill="#1E293B" />
+        </g>
+      );
+
+    case "item_delivery_parcel":
+      return (
+        <g className="held-delivery-parcel">
+          {/* Cardboard box */}
+          <rect x="-15" y="-14" width="30" height="26" rx="1.5" fill="#78350F" stroke="#292524" strokeWidth="1.3" />
+          {/* Packing tape */}
+          <rect x="-4" y="-14" width="8" height="26" fill="#D4AF37" opacity="0.65" />
+          {/* Shipping label */}
+          <rect x="-12" y="-9" width="10" height="7" fill="#E2E8F0" opacity="0.85" />
+          <line x1="-10" y1="-6" x2="-4" y2="-6" stroke="#0F172A" strokeWidth="0.8" />
+          <line x1="-10" y1="-4" x2="-5" y2="-4" stroke="#0F172A" strokeWidth="0.8" />
+        </g>
+      );
+
+    case "item_landline_phone":
+      return (
+        <g className="held-landline-phone" transform="rotate(-18)">
+          {/* Classic telephone handset */}
+          <path
+            d="M -6 -22 C -12 -22, -14 -14, -8 -10 L -6 -10 L -6 10 L -8 10 C -14 14, -12 22, -6 22 C 0 22, 2 14, 0 8 L 0 -8 C 2 -14, 0 -22, -6 -22 Z"
+            fill="#0F172A"
+            stroke="#475569"
+            strokeWidth="1.3"
+          />
+          {/* Coiled spiral cord */}
+          <path
+            d="M -6 22 Q -11 26 -6 30 Q -1 34 -6 38 Q -11 42 -6 46"
+            fill="none"
+            stroke="#334155"
+            strokeWidth="2"
+            strokeLinecap="round"
+          />
         </g>
       );
   }
