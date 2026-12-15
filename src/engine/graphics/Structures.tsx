@@ -73,6 +73,7 @@ export const StructureRenderer: React.FC<StructureProps> = ({
       {id === "structure_wooden_stool_hanging_bulb" && <WoodenStoolHangingBulb />}
       {id === "structure_white_sheet_furniture" && <WhiteSheetFurniture />}
       {id === "structure_mechanic_repair_stall" && <MechanicRepairStall />}
+      {id === "structure_two_story_abandoned_alley_house" && <TwoStoryAbandonedAlleyHouse />}
 
       {/* Debug anchor visualization */}
       {showAnchor && (
@@ -5242,6 +5243,44 @@ const MechanicRepairStall: React.FC = () => {
       <rect x="102" y="-26" width="24" height="5" rx="1.5" fill="#1E293B" />
       <rect x="105" y="-21" width="4" height="21" fill="#0F172A" />
       <rect x="119" y="-21" width="4" height="21" fill="#0F172A" />
+    </g>
+  );
+};
+
+/**
+ * 50. TWO-STORY ABANDONED ALLEY HOUSE (Mặt tiền nhà 1 trệt 1 lầu bỏ hoang rêu phong cuối hẻm)
+ */
+const TwoStoryAbandonedAlleyHouse: React.FC = () => {
+  return (
+    <g className="structure-two-story-abandoned-alley-house">
+      {/* Main 2-story weathered plaster facade */}
+      <rect x="-145" y="-410" width="290" height="410" fill="#141419" stroke="#27272A" strokeWidth="2" />
+      {/* Sloped roof cornice */}
+      <polygon points="-155,-410 155,-410 145,-430 -145,-430" fill="#09090B" stroke="#27272A" strokeWidth="1.5" />
+      {/* Dark moss & damp mildew patches */}
+      <path d="M -145 -60 Q -80 -95 -30 -40 L 60 -55 L 145 -30 L 145 0 L -145 0 Z" fill="#0F291E" opacity="0.52" />
+      <ellipse cx="-95" cy="-290" rx="34" ry="48" fill="#14532D" opacity="0.28" />
+      <ellipse cx="102" cy="-160" rx="28" ry="42" fill="#0F291E" opacity="0.4" />
+      {/* 1st floor empty balcony slab & rusted iron railing */}
+      <rect x="-152" y="-212" width="304" height="14" fill="#1E293B" stroke="#09090B" strokeWidth="1.5" />
+      <rect x="-148" y="-262" width="296" height="4" fill="#09090B" />
+      {[-130, -104, -78, -52, -26, 0, 26, 52, 78, 104, 130].map((rx) => (
+        <rect key={rx} x={rx - 1.5} y="-262" width="3" height="50" fill="#09090B" />
+      ))}
+      {/* 1st floor dark shuttered balcony door & window */}
+      <rect x="-54" y="-365" width="76" height="153" fill="#07080C" stroke="#27272A" strokeWidth="2" />
+      <rect x="44" y="-350" width="60" height="72" fill="#07080C" stroke="#27272A" strokeWidth="1.8" />
+      <line x1="74" y1="-350" x2="74" y2="-278" stroke="#1E293B" strokeWidth="1.5" />
+      {/* Ground floor frosted glass front door with drawn curtains inside */}
+      <rect x="-52" y="-175" width="104" height="175" fill="#1E293B" stroke="#09090B" strokeWidth="2.5" />
+      {/* Drawn fabric curtains behind frosted glass */}
+      <rect x="-46" y="-168" width="92" height="162" fill="#334155" opacity="0.65" />
+      {[-34, -18, -2, 14, 30].map((cx) => (
+        <line key={cx} x1={cx} y1="-168" x2={cx} y2="-6" stroke="#1E293B" strokeWidth="2" opacity="0.7" />
+      ))}
+      <line x1="0" y1="-175" x2="0" y2="0" stroke="#09090B" strokeWidth="3" />
+      {/* Ground step */}
+      <rect x="-66" y="-8" width="132" height="8" fill="#18181B" stroke="#27272A" strokeWidth="1" />
     </g>
   );
 };

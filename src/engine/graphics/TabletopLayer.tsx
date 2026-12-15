@@ -50,6 +50,8 @@ export const TABLETOP_PROP_CATALOG: TabletopPropMeta[] = [
   { id: "prop_purple_pen", name: "Cây bút mực tím trên quầy", desc: "Thân bút máy nắp mở nằm chéo bên cạnh cuốn sổ hụi" },
   { id: "prop_green_oil_bottle", name: "Chai dầu gió xanh trên quầy", desc: "Lọ dầu gió thủy tinh nhỏ ánh sắc xanh lục đặt góc mặt bàn" },
   { id: "prop_memorial_stone_plaque", name: "Tấm bia đá nhỏ khắc tên & ảnh ép nhựa", desc: "Tấm bia đá hoa cương xám đen khắc tên Nguyễn Thị Thơm, tức Tám Thơm, sinh năm 1964 kèm ảnh đen trắng ép nhựa" },
+  { id: "prop_electric_meter_notebook", name: "Cuốn sổ ghi chỉ số điện lực bìa nhàu & bút bi (Top-Down)", desc: "Sổ ghi điện mở trang kẻ cột chỉ số 2009-2017, ghi chú 'Ghi cho đúng' nhiều màu mực, kèm bút bi nhựa và bản đồ vẽ tay" },
+  { id: "prop_power_cutoff_report", name: "Tờ biên bản cắt điện ố vàng năm 2009 (Top-Down)", desc: "Biên bản cắt điện ố vàng đóng dấu đỏ ngày 28/03/2009, dòng lý do 'Chủ hộ đã mất' và chữ viết tay sát lề 'Đèn vẫn sáng'" },
 ];
 
 export const TableSurfaceLayer: React.FC<{
@@ -254,9 +256,11 @@ function renderTabletopPropSvg(assetId: TabletopPropId, label?: string, currentT
         <g>
           <path d="M -95 -125 L 92 -120 L 100 122 L -90 128 Z" fill="#D6C6A5" stroke="#4A3D31" strokeWidth="3" />
           <ellipse cx="48" cy="68" rx="28" ry="18" fill="#7F1D1D" opacity="0.32" />
-          <text x="0" y="-42" textAnchor="middle" fill="#7F1D1D" fontSize="18" fontWeight="bold" fontFamily="serif">
-            {label ? label.slice(0, 16) : "CẨN THẬN"}
-          </text>
+          {label && (
+            <text x="0" y="-42" textAnchor="middle" fill="#7F1D1D" fontSize="18" fontWeight="bold" fontFamily="serif">
+              {label.slice(0, 16)}
+            </text>
+          )}
           <line x1="-62" y1="-8" x2="62" y2="-6" stroke="#5C4D3C" strokeWidth="2.5" opacity="0.6" />
           <line x1="-62" y1="22" x2="55" y2="24" stroke="#5C4D3C" strokeWidth="2.5" opacity="0.6" />
           <line x1="-62" y1="52" x2="36" y2="54" stroke="#5C4D3C" strokeWidth="2.5" opacity="0.55" />
@@ -548,10 +552,7 @@ function renderTabletopPropSvg(assetId: TabletopPropId, label?: string, currentT
               <line x1="16" y1={ly} x2="154" y2={ly} stroke="#94A3B8" strokeWidth="1" opacity="0.55" />
             </g>
           ))}
-          {/* Purple ink entries & column "Chân số 7" */}
-          <text x="-144" y="-80" fill="#6B21A8" fontSize="14" fontWeight="bold" fontFamily="Georgia, serif">
-            Chân số 7
-          </text>
+          {/* Purple ink entries */}
           <path d="M -144 -54 L -36 -54 M -144 -30 L -50 -30 M 26 -54 L 138 -54 M 26 -30 L 116 -30 M 26 -6 L 140 -6" stroke="#7E22CE" strokeWidth="2.2" strokeDasharray="16,6" opacity="0.82" />
         </g>
       );
@@ -613,6 +614,82 @@ function renderTabletopPropSvg(assetId: TabletopPropId, label?: string, currentT
             Sinh năm 1964
           </text>
           <line x1="-18" y1="36" x2="94" y2="36" stroke="#52525B" strokeWidth="1.2" />
+        </g>
+      );
+
+    case "prop_electric_meter_notebook":
+      return (
+        <g className="prop-electric-meter-notebook">
+          {/* Hand-drawn alley map sheet tucked under right corner */}
+          <g transform="translate(135, 38) rotate(12)">
+            <rect x="-52" y="-68" width="104" height="136" rx="2" fill="#D6C6A5" stroke="#57473C" strokeWidth="2" />
+            <path d="M -36 -44 L 24 -44 L 24 40 M -12 -44 L -12 22 L 32 22" fill="none" stroke="#1E293B" strokeWidth="1.8" opacity="0.7" />
+            <rect x="14" y="28" width="16" height="14" fill="none" stroke="#991B1B" strokeWidth="1.5" />
+          </g>
+          {/* Worn thick hardbound notebook */}
+          <rect x="-178" y="-122" width="340" height="244" rx="5" fill="#18181B" stroke="#09090B" strokeWidth="4" />
+          <rect x="-166" y="-110" width="152" height="220" fill="#E5DEC9" stroke="#A89F89" strokeWidth="2" />
+          <rect x="-2" y="-110" width="152" height="220" fill="#DFD7C1" stroke="#A89F89" strokeWidth="2" />
+          <rect x="-14" y="-110" width="12" height="220" fill="#0F172A" opacity="0.35" />
+          {/* Table grid columns & rows (2009-2017) */}
+          {[-76, -50, -24, 2, 28, 54, 80].map((ry) => (
+            <g key={ry}>
+              <line x1="-158" y1={ry} x2="-20" y2={ry} stroke="#94A3B8" strokeWidth="1" opacity="0.6" />
+              <line x1="6" y1={ry} x2="142" y2={ry} stroke="#94A3B8" strokeWidth="1" opacity="0.6" />
+            </g>
+          ))}
+          <line x1="-112" y1="-102" x2="-112" y2="98" stroke="#64748B" strokeWidth="1" opacity="0.55" />
+          <line x1="-66" y1="-102" x2="-66" y2="98" stroke="#64748B" strokeWidth="1" opacity="0.55" />
+          <line x1="56" y1="-102" x2="56" y2="98" stroke="#64748B" strokeWidth="1" opacity="0.55" />
+          <text x="-152" y="-84" fill="#1E293B" fontSize="9.5" fontFamily="monospace" fontWeight="bold">2009-2017</text>
+          <text x="14" y="-84" fill="#1E293B" fontSize="9.5" fontFamily="monospace" fontWeight="bold">CHỈ SỐ</text>
+          {/* Multi-ink handwritten "Ghi cho đúng" notes */}
+          <text x="-106" y="-56" fill="#1D4ED8" fontSize="9.5" fontFamily="serif" fontStyle="italic">Ghi cho đúng</text>
+          <text x="-106" y="-30" fill="#B91C1C" fontSize="9.5" fontFamily="serif" fontStyle="italic">Ghi cho đúng</text>
+          <text x="14" y="-56" fill="#6B21A8" fontSize="9.5" fontFamily="serif" fontStyle="italic">05212</text>
+          <text x="14" y="-30" fill="#1D4ED8" fontSize="9.5" fontFamily="serif" fontStyle="italic">05212</text>
+          <text x="14" y="-4" fill="#B91C1C" fontSize="9.5" fontFamily="serif" fontStyle="italic">Ghi cho đúng</text>
+          {/* Plastic ballpoint pen */}
+          <g transform="translate(168, -10) rotate(22)">
+            <rect x="-5" y="-68" width="10" height="122" rx="4" fill="#1E40AF" stroke="#0F172A" strokeWidth="1.5" />
+            <polygon points="-4,54 4,54 0,72" fill="#CBD5E1" stroke="#475569" strokeWidth="1" />
+            <rect x="-5" y="-68" width="10" height="22" rx="2" fill="#E2E8F0" opacity="0.85" />
+          </g>
+        </g>
+      );
+
+    case "prop_power_cutoff_report":
+      return (
+        <g className="prop-power-cutoff-report" transform="rotate(-3)">
+          {/* Yellowed 2009 report sheet */}
+          <path d="M -112 -148 L 108 -144 L 114 146 L -108 150 Z" fill="#D6C6A5" stroke="#57473C" strokeWidth="2.8" />
+          <ellipse cx="-68" cy="108" rx="34" ry="20" fill="#92400E" opacity="0.14" />
+          <text x="0" y="-114" textAnchor="middle" fill="#1C1917" fontSize="13" fontWeight="bold" fontFamily="serif">
+            BIÊN BẢN CẮT ĐIỆN
+          </text>
+          <text x="0" y="-94" textAnchor="middle" fill="#44403C" fontSize="9.5" fontFamily="monospace">
+            Ngày: 28/03/2009
+          </text>
+          <line x1="-84" y1="-80" x2="84" y2="-80" stroke="#57473C" strokeWidth="1.4" opacity="0.6" />
+          {/* Reason line */}
+          <text x="-82" y="-48" fill="#1C1917" fontSize="10.5" fontFamily="serif">
+            Lý do: Chủ hộ đã mất
+          </text>
+          <line x1="-82" y1="-24" x2="72" y2="-24" stroke="#57473C" strokeWidth="1.5" opacity="0.45" />
+          <line x1="-82" y1="2" x2="64" y2="2" stroke="#57473C" strokeWidth="1.5" opacity="0.45" />
+          <line x1="-82" y1="28" x2="48" y2="28" stroke="#57473C" strokeWidth="1.5" opacity="0.45" />
+          {/* Red official stamp */}
+          <g transform="translate(46, 86)">
+            <circle cx="0" cy="0" r="28" fill="none" stroke="#991B1B" strokeWidth="2.2" opacity="0.72" />
+            <circle cx="0" cy="0" r="21" fill="none" stroke="#DC2626" strokeWidth="1" opacity="0.6" />
+            <text x="0" y="3" textAnchor="middle" fill="#991B1B" fontSize="7.5" fontFamily="monospace" fontWeight="bold" opacity="0.8">
+              ĐÃ CẮT
+            </text>
+          </g>
+          {/* Tiny handwritten margin note */}
+          <text x="-98" y="128" fill="#7F1D1D" fontSize="8.5" fontFamily="serif" fontStyle="italic" opacity="0.9">
+            {label ? label.slice(0, 22) : "Đèn vẫn sáng"}
+          </text>
         </g>
       );
   }

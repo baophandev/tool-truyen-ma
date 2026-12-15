@@ -277,6 +277,11 @@ export const STRUCTURE_RULES: Record<StructureId, StructureRule> = {
     allowedSlots: ALL_GROUND_SLOT_IDS,
     reason: "Góc sạp sửa xe nhỏ đầu hẻm với thùng đồ nghề, lốp xe cũ, bàn nhựa thấp và ly thủy tinh, neo mặt đất Y=800px.",
   },
+  structure_two_story_abandoned_alley_house: {
+    name: "Mặt tiền nhà 1 trệt 1 lầu bỏ hoang rêu phong cuối hẻm",
+    allowedSlots: ALL_GROUND_SLOT_IDS,
+    reason: "Mặt tiền căn nhà phố hẻm 1 trệt 1 lầu bỏ hoang lâu năm, tường vôi loang lổ mảng rêu mốc, cửa kính mờ kéo rèm kín, ban công tầng 1 trống rỗng, neo mặt đất Y=800px.",
+  },
 };
 
 export interface DetailRule {

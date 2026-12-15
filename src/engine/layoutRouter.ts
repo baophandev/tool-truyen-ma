@@ -185,6 +185,7 @@ const VALID_STRUCTURES: StructureId[] = [
   "structure_wooden_stool_hanging_bulb",
   "structure_white_sheet_furniture",
   "structure_mechanic_repair_stall",
+  "structure_two_story_abandoned_alley_house",
 ];
 const VALID_BASES: CharacterBaseId[] = [
   "male_adult",
@@ -509,6 +510,8 @@ export const VALID_TABLETOP_PROPS: TabletopPropId[] = [
   "prop_purple_pen",
   "prop_green_oil_bottle",
   "prop_memorial_stone_plaque",
+  "prop_electric_meter_notebook",
+  "prop_power_cutoff_report",
 ];
 
 export const VALID_AMBIENT_SOUNDS: AmbientSoundId[] = [

@@ -2492,6 +2492,7 @@ export const EditorView: React.FC<EditorViewProps> = ({
                         <option value="structure_wooden_stool_hanging_bulb">Ghế đẩu gỗ & bóng đèn tròn treo dây cuộn (structure_wooden_stool_hanging_bulb)</option>
                         <option value="structure_white_sheet_furniture">Bộ bàn ghế gỗ phủ vải trắng (structure_white_sheet_furniture)</option>
                         <option value="structure_mechanic_repair_stall">Sạp sửa xe & quán nước cóc đầu hẻm (structure_mechanic_repair_stall)</option>
+                        <option value="structure_two_story_abandoned_alley_house">Mặt tiền nhà 1 trệt 1 lầu bỏ hoang rêu phong cuối hẻm (structure_two_story_abandoned_alley_house)</option>
                       </select>
                     </div>
 

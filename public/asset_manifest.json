@@ -947,6 +947,16 @@
         "width": 230,
         "height": 70,
         "anchor": "bottom-center"
+      },
+      {
+        "id": "structure_two_story_abandoned_alley_house",
+        "name": "Mặt tiền nhà 1 trệt 1 lầu bỏ hoang rêu phong cuối hẻm",
+        "semantic_role": "Mặt tiền căn nhà phố hẻm 1 trệt 1 lầu bỏ hoang lâu năm, tường vôi loang rêu mốc, cửa kính mờ kéo rèm kín, ban công tầng 1 trống rỗng",
+        "allowed_slots": ["far_left", "mid_left", "center", "mid_right", "far_right"],
+        "layer": "midground",
+        "width": 290,
+        "height": 430,
+        "anchor": "bottom-center"
       }
     ]
   },
@@ -2431,7 +2441,9 @@
       "prop_black_ledger",
       "prop_purple_pen",
       "prop_green_oil_bottle",
-      "prop_memorial_stone_plaque"
+      "prop_memorial_stone_plaque",
+      "prop_electric_meter_notebook",
+      "prop_power_cutoff_report"
     ]
   },
   "audio_assets": {

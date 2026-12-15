@@ -89,7 +89,8 @@ export type StructureId =
   | "structure_wall_electric_meter"
   | "structure_wooden_stool_hanging_bulb"
   | "structure_white_sheet_furniture"
-  | "structure_mechanic_repair_stall";
+  | "structure_mechanic_repair_stall"
+  | "structure_two_story_abandoned_alley_house";
 
 export type DetailId =
   | "detail_black_crow"
@@ -538,7 +539,9 @@ export type TabletopPropId =
   | "prop_black_ledger"
   | "prop_purple_pen"
   | "prop_green_oil_bottle"
-  | "prop_memorial_stone_plaque";
+  | "prop_memorial_stone_plaque"
+  | "prop_electric_meter_notebook"
+  | "prop_power_cutoff_report";
 
 export interface TabletopPropConfig {
   id: string;

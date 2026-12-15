@@ -1,6 +1,25 @@
-import geminiDirectorAssetsMd from "../../GEMINI_DIRECTOR_ASSETS.md?raw";
 import { loadStoredNamedEnvironments } from "./environmentPresets";
 import { loadStoredNamedCharacters } from "./characterPresets";
+
+const rawDirectorAssetModules = import.meta.glob("../../director_assets/GEMINI_DIRECTOR_ASSETS_*.md", {
+  query: "?raw",
+  import: "default",
+  eager: true,
+}) as Record<string, string>;
+
+export interface DirectorAssetFileEntry {
+  filename: string;
+  content: string;
+}
+
+export function getDirectorAssetFiles(): DirectorAssetFileEntry[] {
+  return Object.entries(rawDirectorAssetModules)
+    .map(([path, content]) => ({
+      filename: path.split("/").pop() || path,
+      content: typeof content === "string" ? content : "",
+    }))
+    .sort((a, b) => a.filename.localeCompare(b.filename));
+}
 
 export interface GoogleDocsConfig {
   mode: "apps_script" | "oauth";
@@ -10,6 +29,7 @@ export interface GoogleDocsConfig {
   documentId: string;
   autoSync: boolean;
   includeAssetsSpec: boolean;
+  selectedAssetsFile: string; // "all" hoặc tên file cụ thể như "GEMINI_DIRECTOR_ASSETS_02.md"
   lastSyncedAt?: string;
   lastSyncStatus?: "idle" | "syncing" | "success" | "error";
   lastSyncError?: string;
@@ -95,6 +115,7 @@ export function loadGoogleDocsConfig(): GoogleDocsConfig {
         documentId: storedDocId || ENV_DOCUMENT_ID,
         autoSync: parsed.autoSync !== undefined ? Boolean(parsed.autoSync) : true,
         includeAssetsSpec: parsed.includeAssetsSpec !== undefined ? Boolean(parsed.includeAssetsSpec) : true,
+        selectedAssetsFile: typeof parsed.selectedAssetsFile === "string" && parsed.selectedAssetsFile ? parsed.selectedAssetsFile : "all",
         lastSyncedAt: typeof parsed.lastSyncedAt === "string" ? parsed.lastSyncedAt : undefined,
         lastSyncStatus: parsed.lastSyncStatus || "idle",
         lastSyncError: typeof parsed.lastSyncError === "string" ? parsed.lastSyncError : undefined,
@@ -112,6 +133,7 @@ export function loadGoogleDocsConfig(): GoogleDocsConfig {
     documentId: ENV_DOCUMENT_ID,
     autoSync: true,
     includeAssetsSpec: true,
+    selectedAssetsFile: "all",
     lastSyncStatus: "idle",
   };
 }
@@ -261,13 +283,30 @@ export async function connectGoogleDocs(clientId?: string): Promise<string> {
   });
 }
 
+export function getSelectedAssetsText(selectedFile = "all"): { label: string; text: string } {
+  const files = getDirectorAssetFiles();
+  if (files.length === 0) {
+    return { label: "GEMINI_DIRECTOR_ASSETS", text: "" };
+  }
+  if (selectedFile && selectedFile !== "all") {
+    const match = files.find((f) => f.filename === selectedFile);
+    if (match) {
+      return { label: match.filename, text: match.content.trim() };
+    }
+  }
+  return {
+    label: files.map((f) => f.filename).join(" + "),
+    text: files.map((f) => f.content.trim()).join("\n\n---\n\n"),
+  };
+}
+
 /**
  * Build the structured plain-text / Markdown document payload containing:
  * 1. Environment Records
  * 2. Character Records
- * 3. GEMINI_DIRECTOR_ASSETS.md specification
+ * 3. Selected GEMINI_DIRECTOR_ASSETS_XX.md specification
  */
-export function buildGoogleDocPayload(includeAssetsSpec = true): string {
+export function buildGoogleDocPayload(includeAssetsSpec = true, selectedAssetsFile = "all"): string {
   const environments = loadStoredNamedEnvironments();
   const characters = loadStoredNamedCharacters();
   const nowIso = new Date().toLocaleString("vi-VN", { hour12: false });
@@ -293,12 +332,13 @@ export function buildGoogleDocPayload(includeAssetsSpec = true): string {
   ];
 
   if (includeAssetsSpec) {
+    const { label, text } = getSelectedAssetsText(selectedAssetsFile);
     sections.push(
       ``,
       `======================================================================`,
-      `3. GEMINI DIRECTOR ASSETS SPECIFICATION (GEMINI_DIRECTOR_ASSETS.md)`,
+      `3. GEMINI DIRECTOR ASSETS (${label})`,
       `======================================================================`,
-      geminiDirectorAssetsMd.trim()
+      text
     );
   }
 
@@ -309,13 +349,14 @@ export function buildRecordsOnlyPayload(): string {
   return buildGoogleDocPayload(false);
 }
 
-export function buildAssetsSpecPayload(): string {
+export function buildAssetsSpecPayload(selectedAssetsFile = "all"): string {
   const nowIso = new Date().toLocaleString("vi-VN", { hour12: false });
+  const { label, text } = getSelectedAssetsText(selectedAssetsFile);
   return [
-    `GEMINI DIRECTOR ASSETS SPECIFICATION (GEMINI_DIRECTOR_ASSETS.md)`,
+    `GEMINI DIRECTOR ASSETS (${label})`,
     `Cập nhật lúc: ${nowIso}`,
     ``,
-    geminiDirectorAssetsMd.trim(),
+    text,
     ``,
   ].join("\n");
 }
@@ -377,11 +418,15 @@ export async function syncToGoogleDocs(
           if (docUrl && !returnedDocId) returnedDocId = extractGoogleDocId(docUrl);
         }
         if (syncTarget === "assets" || syncTarget === "all") {
-          await postToAppsScript(assetsWebhook, buildAssetsSpecPayload(), reason);
+          await postToAppsScript(assetsWebhook, buildAssetsSpecPayload(cfg.selectedAssetsFile), reason);
         }
       } else if (recordsWebhook) {
         // Single-Doc mode: combined payload
-        const docUrl = await postToAppsScript(recordsWebhook, buildGoogleDocPayload(cfg.includeAssetsSpec), reason);
+        const docUrl = await postToAppsScript(
+          recordsWebhook,
+          buildGoogleDocPayload(cfg.includeAssetsSpec, cfg.selectedAssetsFile),
+          reason
+        );
         if (docUrl && !returnedDocId) returnedDocId = extractGoogleDocId(docUrl);
       }
 
@@ -446,7 +491,7 @@ export async function syncToGoogleDocs(
     const contentBlocks = docJson.body?.content || [];
     const lastEndIndex = contentBlocks.length > 0 ? contentBlocks[contentBlocks.length - 1].endIndex || 1 : 1;
 
-    const payload = buildGoogleDocPayload(cfg.includeAssetsSpec);
+    const payload = buildGoogleDocPayload(cfg.includeAssetsSpec, cfg.selectedAssetsFile);
     const requests: Array<Record<string, unknown>> = [];
 
     if (lastEndIndex > 2) {

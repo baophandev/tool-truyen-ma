@@ -55,13 +55,13 @@ Khi thêm bất kỳ asset nào vào Engine, bắt buộc phải hoàn thành tu
    - Cập nhật hàm `validateDirectorScript` và logic sao chép trong `normalized` để script chứa asset mới không bị validator loại bỏ.
 5. **`src/components/EditorView.tsx`**:
    - Thêm `<option>` vào các dropdown tương ứng trong tab Nhân Vật, Công Trình hoặc Chi Tiết để người dùng có thể chọn và kéo thả trực tiếp trên giao diện Studio.
-6. **`GEMINI_DIRECTOR_ASSETS.md` (Trọng tâm của Skill)**:
-   - Thêm bảng hoặc mục mô tả rõ:
+6. **`director_assets/GEMINI_DIRECTOR_ASSETS_XX.md` (Trọng tâm của Skill)**:
+   - Toàn bộ tài liệu asset được lưu trong thư mục `director_assets/` và đánh số thứ tự tăng dần (`GEMINI_DIRECTOR_ASSETS_01.md`, `GEMINI_DIRECTOR_ASSETS_02.md`, ...).
+   - Khi thêm asset mới, ghi vào file số thứ tự mới nhất (hoặc tạo file số thứ tự kế tiếp nếu file hiện tại đã dài để Gemini Web đọc không bị cắt bớt), mô tả rõ:
      - `Asset ID`: Tên định danh chính xác bằng tiếng Anh viết thường (snake_case).
      - `Tên tiếng Việt`: Tên hiển thị dễ hiểu.
      - `Vai trò ngữ nghĩa (Semantic Role)`: Giải thích cảm xúc, ý nghĩa rùng rợn của vật thể trong phim kinh dị bóng đen.
      - `Slot được phép`: Liệt kê danh sách slot hợp lệ.
-     - `Cấu trúc JSON mẫu`: Đoạn JSON script mẫu để LLM học theo.
 7. **`public/asset_manifest.json`**:
    - Thêm node cấu hình vào file manifest chuẩn phục vụ các công cụ parsing tự động.
 

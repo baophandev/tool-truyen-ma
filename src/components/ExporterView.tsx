@@ -18,6 +18,7 @@ import {
   syncToGoogleDocs,
   getGoogleDocUrl,
   buildGoogleDocPayload,
+  getDirectorAssetFiles,
   APPS_SCRIPT_TEMPLATE,
   type GoogleDocsConfig,
 } from "../engine/googleDocsSync";
@@ -117,12 +118,15 @@ export const ExporterView: React.FC<ExporterViewProps> = ({
   };
 
   const handleDownloadContextBundle = () => {
-    const payload = buildGoogleDocPayload(gdocsConfig.includeAssetsSpec);
+    const payload = buildGoogleDocPayload(gdocsConfig.includeAssetsSpec, gdocsConfig.selectedAssetsFile);
     const blob = new Blob([payload], { type: "text/markdown;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = "GEMINI_DIRECTOR_AND_RECORDS.md";
+    a.download =
+      gdocsConfig.selectedAssetsFile && gdocsConfig.selectedAssetsFile !== "all"
+        ? gdocsConfig.selectedAssetsFile
+        : "GEMINI_DIRECTOR_AND_RECORDS.md";
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
@@ -793,8 +797,20 @@ HÃY XUẤT RA CHÍNH XÁC MỘT ĐOẠN JSON DUY NHẤT theo cấu trúc Direct
                 onChange={(e) => setGdocsConfig(saveGoogleDocsConfig({ includeAssetsSpec: e.target.checked }))}
                 className="accent-emerald-500"
               />
-              <span>Ghi kèm toàn bộ GEMINI_DIRECTOR_ASSETS.md</span>
+              <span>Ghi kèm Assets</span>
             </label>
+            <select
+              value={gdocsConfig.selectedAssetsFile}
+              onChange={(e) => setGdocsConfig(saveGoogleDocsConfig({ selectedAssetsFile: e.target.value }))}
+              className="bg-black/80 border border-neutral-800 rounded-lg px-2.5 py-1 text-xs text-emerald-300 focus:outline-none focus:border-emerald-600"
+            >
+              <option value="all">Tất cả file (director_assets/*)</option>
+              {getDirectorAssetFiles().map((f) => (
+                <option key={f.filename} value={f.filename}>
+                  {f.filename}
+                </option>
+              ))}
+            </select>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
