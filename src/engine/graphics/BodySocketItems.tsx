@@ -49,6 +49,11 @@ export const SHOULDER_ITEM_CATALOG: ShoulderItemMeta[] = [
     name: "Túi vải đeo chéo vai",
     desc: "Túi vải bố đeo chéo qua vai rủ ngang hông đựng sổ ghi điện, bút và đèn pin",
   },
+  {
+    id: "shoulder_old_duffel_bag",
+    name: "Túi vải bạt hành lý cũ đeo vai",
+    desc: "Chiếc túi trống vải bạt/bố sờn màu dây đeo dài vắt ngang vai thanh niên bỏ đi làm công trình xa",
+  },
 ];
 
 interface ShoulderItemRendererProps {
@@ -259,6 +264,21 @@ function renderShoulderItemSvg(itemId: Exclude<ShoulderItemId, "none">, isWalkin
           </g>
         </g>
       );
+
+    case "shoulder_old_duffel_bag":
+      return (
+        <g className="prop-shoulder-old-duffel-bag">
+          {/* Long worn canvas strap across shoulder */}
+          <path d="M 10 -192 L 16 -188 L -16 -92 L -22 -96 Z" fill="#292524" stroke="#57534E" strokeWidth="1" />
+          {/* Cylindrical weathered canvas duffel bag at hip */}
+          <g transform="translate(-22, -92) rotate(12)">
+            <rect x="-18" y="-8" width="36" height="22" rx="7" fill="#3F3B37" stroke="#0C0A09" strokeWidth="1.4" />
+            <line x1="-8" y1="-8" x2="-8" y2="14" stroke="#1C1917" strokeWidth="2" />
+            <line x1="8" y1="-8" x2="8" y2="14" stroke="#1C1917" strokeWidth="2" />
+            <rect x="-5" y="1" width="10" height="4" rx="1" fill="#78716C" />
+          </g>
+        </g>
+      );
   }
 }
 
@@ -304,6 +324,11 @@ export const HEAD_ITEM_CATALOG: HeadItemMeta[] = [
     id: "head_safety_helmet",
     name: "Mũ bảo hộ ngành điện",
     desc: "Mũ bảo hộ nhựa cứng có vành trước của công nhân kỹ thuật điện lực",
+  },
+  {
+    id: "head_motorbike_helmet",
+    name: "Mũ bảo hiểm nửa đầu phổ thông",
+    desc: "Mũ bảo hiểm chạy xe máy nửa đầu kiểu trơn tối giản dành cho người giao hàng",
   },
 ];
 
@@ -486,6 +511,29 @@ function renderHeadItemSvg(itemId: Exclude<HeadItemId, "none">, headPos: { x: nu
           />
           {/* Chin strap */}
           <path d={`M ${x - 12} ${y - 5} Q ${x - 4} ${y + 14} ${x + 8} ${y + 12}`} fill="none" stroke="#1E293B" strokeWidth="1.2" />
+        </g>
+      );
+
+    case "head_motorbike_helmet":
+      return (
+        <g className="prop-head-motorbike-helmet">
+          {/* Half-shell motorbike helmet dome */}
+          <path
+            d={`M ${x - 20} ${y - 4} C ${x - 21} ${y - 28}, ${x + 21} ${y - 28}, ${x + 20} ${y - 4} Z`}
+            fill="#1E293B"
+            stroke="#09090B"
+            strokeWidth="1.5"
+          />
+          {/* Subtle gloss highlight & front short visor */}
+          <path d={`M ${x - 10} ${y - 20} Q ${x} ${y - 24} ${x + 10} ${y - 18}`} fill="none" stroke="#64748B" strokeWidth="1.4" opacity="0.5" />
+          <path
+            d={`M ${x + 12} ${y - 7} L ${x + 25} ${y - 5} L ${x + 23} ${y - 2} L ${x + 12} ${y - 4} Z`}
+            fill="#0F172A"
+            stroke="#334155"
+            strokeWidth="1"
+          />
+          {/* Chin strap */}
+          <path d={`M ${x - 6} ${y - 4} L ${x - 2} ${y + 16}`} stroke="#09090B" strokeWidth="2" />
         </g>
       );
   }

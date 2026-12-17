@@ -74,6 +74,11 @@ export const StructureRenderer: React.FC<StructureProps> = ({
       {id === "structure_white_sheet_furniture" && <WhiteSheetFurniture />}
       {id === "structure_mechanic_repair_stall" && <MechanicRepairStall />}
       {id === "structure_two_story_abandoned_alley_house" && <TwoStoryAbandonedAlleyHouse />}
+      {id === "structure_office_desk_files" && <OfficeDeskFiles />}
+      {id === "structure_metal_filing_cabinet" && <MetalFilingCabinet />}
+      {id === "structure_locked_storage_locker" && <LockedStorageLocker />}
+      {id === "structure_clean_columbarium_wall" && <CleanColumbariumWall />}
+      {id === "structure_utility_pole_transformer" && <UtilityPoleTransformer />}
 
       {/* Debug anchor visualization */}
       {showAnchor && (
@@ -5281,6 +5286,215 @@ const TwoStoryAbandonedAlleyHouse: React.FC = () => {
       <line x1="0" y1="-175" x2="0" y2="0" stroke="#09090B" strokeWidth="3" />
       {/* Ground step */}
       <rect x="-66" y="-8" width="132" height="8" fill="#18181B" stroke="#27272A" strokeWidth="1" />
+    </g>
+  );
+};
+
+/**
+ * 51. OFFICE DESK WITH FILES & CHAIR (Bàn làm việc hành chính điện lực kèm ghế)
+ * Desk top at Y = -75px, anchored at Ground Y = 800px.
+ */
+const OfficeDeskFiles: React.FC = () => {
+  return (
+    <g className="structure-office-desk-files">
+      <ellipse cx="0" cy="-2" rx="135" ry="7" fill="#000000" opacity="0.6" />
+      {/* Office chair behind/beside desk */}
+      <g transform="translate(-52, 0)">
+        <rect x="-3" y="-36" width="6" height="28" fill="#18181B" />
+        <path d="M -22 -4 L 22 -4 L 18 -8 L -18 -8 Z" fill="#0A0A0C" />
+        <circle cx="-18" cy="-3" r="3" fill="#27272A" />
+        <circle cx="18" cy="-3" r="3" fill="#27272A" />
+        <rect x="-24" y="-44" width="48" height="8" rx="2" fill="#141419" stroke="#27272A" strokeWidth="1.2" />
+        <rect x="-4" y="-88" width="8" height="44" fill="#18181B" />
+        <rect x="-22" y="-116" width="44" height="32" rx="4" fill="#141419" stroke="#27272A" strokeWidth="1.5" />
+      </g>
+      {/* Metal/wood desk legs & side drawer pedestal */}
+      <rect x="-92" y="-75" width="8" height="75" fill="#111217" stroke="#27272A" strokeWidth="1" />
+      <rect x="36" y="-75" width="56" height="75" fill="#141419" stroke="#27272A" strokeWidth="1.5" />
+      <rect x="42" y="-65" width="44" height="24" fill="#0D0E12" stroke="#27272A" strokeWidth="1" />
+      <rect x="58" y="-56" width="12" height="3" rx="1" fill="#64748B" />
+      <rect x="42" y="-36" width="44" height="28" fill="#0D0E12" stroke="#27272A" strokeWidth="1" />
+      <rect x="58" y="-25" width="12" height="3" rx="1" fill="#64748B" />
+      {/* Desk top surface at Y = -75px */}
+      <rect x="-102" y="-82" width="204" height="9" rx="1.5" fill="#1E2028" stroke="#334155" strokeWidth="1.5" />
+      {/* Stack of old route logbooks on desk */}
+      <g transform="translate(-58, -82)">
+        <rect x="-24" y="-10" width="48" height="10" fill="#1E293B" stroke="#475569" strokeWidth="1" />
+        <rect x="-22" y="-19" width="44" height="9" fill="#334155" stroke="#64748B" strokeWidth="1" />
+        <rect x="-20" y="-27" width="40" height="8" fill="#475569" stroke="#94A3B8" strokeWidth="0.8" />
+      </g>
+      {/* Hand-drawn map paper sheet & pen */}
+      <g transform="translate(18, -82)">
+        <polygon points="-28,0 26,0 32,-3 -22,-3" fill="#CBD5E1" opacity="0.85" />
+        <line x1="-18" y1="-1.5" x2="18" y2="-1.5" stroke="#DC2626" strokeWidth="1" opacity="0.7" />
+        {/* Desk lamp / mug */}
+        <rect x="38" y="-14" width="10" height="14" rx="1" fill="#0F172A" stroke="#334155" strokeWidth="1" />
+      </g>
+    </g>
+  );
+};
+
+/**
+ * 52. METAL FILING CABINET (Tủ sắt đứng đựng hồ sơ lưu trữ)
+ */
+const MetalFilingCabinet: React.FC = () => {
+  return (
+    <g className="structure-metal-filing-cabinet">
+      <ellipse cx="0" cy="-2" rx="58" ry="6" fill="#000000" opacity="0.65" />
+      {/* Tall 4-drawer cabinet body */}
+      <rect x="-42" y="-196" width="84" height="196" rx="2" fill="#14171F" stroke="#2D3340" strokeWidth="2" />
+      {/* 4 vertical drawers */}
+      {[
+        { y: -188, label: "2008", ajar: false },
+        { y: -140, label: "2009", ajar: true },
+        { y: -92, label: "2010", ajar: false },
+        { y: -44, label: "2011", ajar: false },
+      ].map((d, idx) => (
+        <g key={idx} transform={d.ajar ? "translate(-10, 4)" : ""}>
+          {d.ajar && (
+            <>
+              {/* Interior dark slot & peeking old report folder */}
+              <rect x="-26" y={d.y - 4} width="64" height="38" fill="#050608" />
+              <polygon points="-20,-132 18,-132 22,-146 -16,-146" fill="#CBD5E1" opacity="0.75" />
+              <polygon points="-14,-132 24,-132 26,-143 -12,-143" fill="#94A3B8" opacity="0.8" />
+            </>
+          )}
+          <rect x="-35" y={d.y} width="70" height="40" rx="1.5" fill="#1C212C" stroke="#334155" strokeWidth="1.5" />
+          {/* Label slot with year */}
+          <rect x="-14" y={d.y + 6} width="28" height="10" rx="1" fill="#E2E8F0" opacity="0.82" />
+          <text x="0" y={d.y + 14} textAnchor="middle" fontSize="8" fontFamily="monospace" fontWeight="bold" fill="#0F172A">
+            {d.label}
+          </text>
+          {/* Metal handle */}
+          <rect x="-12" y={d.y + 22} width="24" height="5" rx="1.5" fill="#64748B" stroke="#0F172A" strokeWidth="0.8" />
+        </g>
+      ))}
+    </g>
+  );
+};
+
+/**
+ * 53. LOCKED STORAGE LOCKER (Ngăn tủ kho vật tư khóa hai ổ)
+ */
+const LockedStorageLocker: React.FC = () => {
+  return (
+    <g className="structure-locked-storage-locker">
+      <ellipse cx="0" cy="-2" rx="75" ry="7" fill="#000000" opacity="0.65" />
+      {/* Outer steel locker frame */}
+      <rect x="-62" y="-210" width="124" height="210" rx="2" fill="#0C0E12" stroke="#2D3340" strokeWidth="2.5" />
+      {/* Empty inner shelves visible behind mesh */}
+      <rect x="-54" y="-198" width="108" height="186" fill="#050608" />
+      <line x1="-54" y1="-138" x2="54" y2="-138" stroke="#1E2430" strokeWidth="3" />
+      <line x1="-54" y1="-78" x2="54" y2="-78" stroke="#1E2430" strokeWidth="3" />
+      {/* Wire mesh diamond/grid overlay */}
+      <g stroke="#272D38" strokeWidth="1" opacity="0.7">
+        {[-36, -18, 0, 18, 36].map((mx) => (
+          <line key={mx} x1={mx} y1="-198" x2={mx} y2="-12" />
+        ))}
+        {[-175, -150, -125, -100, -75, -50, -25].map((my) => (
+          <line key={my} x1="-54" y1={my} x2="54" y2={my} />
+        ))}
+      </g>
+      {/* Center door seam & latch plate */}
+      <line x1="0" y1="-202" x2="0" y2="-8" stroke="#334155" strokeWidth="3" />
+      <rect x="-10" y="-118" width="20" height="32" rx="2" fill="#1E2430" stroke="#475569" strokeWidth="1.2" />
+      {/* Two heavy padlocks */}
+      <g transform="translate(-4, -108)">
+        <path d="M -5 0 L -5 -7 A 5 5 0 0 1 5 -7 L 5 0" fill="none" stroke="#94A3B8" strokeWidth="2" />
+        <rect x="-7" y="0" width="14" height="13" rx="2" fill="#475569" stroke="#0F172A" strokeWidth="1" />
+      </g>
+      <g transform="translate(6, -96)">
+        <path d="M -5 0 L -5 -7 A 5 5 0 0 1 5 -7 L 5 0" fill="none" stroke="#94A3B8" strokeWidth="2" />
+        <rect x="-7" y="0" width="14" height="13" rx="2" fill="#334155" stroke="#0F172A" strokeWidth="1" />
+      </g>
+    </g>
+  );
+};
+
+/**
+ * 54. CLEAN COLUMBARIUM WALL (Tường hộc gửi tro cốt chùa trung tính - không gắn số 42)
+ */
+const CleanColumbariumWall: React.FC = () => {
+  const cols = [-108, -36, 36, 108];
+  const rows = [-270, -205, -140, -75];
+  return (
+    <g className="structure-clean-columbarium-wall">
+      <ellipse cx="0" cy="-2" rx="160" ry="8" fill="#000000" opacity="0.6" />
+      {/* Temple wall block */}
+      <rect x="-152" y="-310" width="304" height="310" rx="3" fill="#1A1512" stroke="#3B2B22" strokeWidth="2.5" />
+      {/* Cornice trim */}
+      <rect x="-160" y="-322" width="320" height="14" rx="2" fill="#2A1E17" stroke="#473327" strokeWidth="1.5" />
+      {/* Uniform grid of neutral niches */}
+      {rows.map((ry, rIdx) =>
+        cols.map((cx, cIdx) => {
+          const isHighlightedPair = rIdx === 1 && (cIdx === 1 || cIdx === 2);
+          return (
+            <g key={`${rIdx}-${cIdx}`} transform={`translate(${cx}, ${ry})`}>
+              <rect
+                x="-30"
+                y="-26"
+                width="60"
+                height="52"
+                rx="2"
+                fill={isHighlightedPair ? "#0F0B09" : "#120E0C"}
+                stroke={isHighlightedPair ? "#D4AF37" : "#3B2B22"}
+                strokeWidth={isHighlightedPair ? "2" : "1.2"}
+              />
+              {isHighlightedPair && (
+                <>
+                  {/* Small ceramic ash urn */}
+                  <ellipse cx="0" cy="18" rx="11" ry="4" fill="#000000" opacity="0.5" />
+                  <path d="M -9 17 Q -12 4 -7 -6 L 7 -6 Q 12 4 9 17 Z" fill="#CBD5E1" stroke="#475569" strokeWidth="1" />
+                  <ellipse cx="0" cy="-6" rx="8" ry="2.5" fill="#94A3B8" />
+                  <circle cx="0" cy="-9" r="2.5" fill="#CBD5E1" />
+                  {/* Neutral nameplate below niche */}
+                  <rect x="-18" y="21" width="36" height="8" rx="1" fill="#94A3B8" opacity="0.85" />
+                </>
+              )}
+            </g>
+          );
+        })
+      )}
+      {/* Base plinth */}
+      <rect x="-158" y="-20" width="316" height="20" fill="#120E0C" stroke="#2D211A" strokeWidth="1.5" />
+    </g>
+  );
+};
+
+/**
+ * 55. UTILITY POLE & TRANSFORMER (Cột điện bê tông & trạm biến áp đầu hẻm)
+ */
+const UtilityPoleTransformer: React.FC = () => {
+  return (
+    <g className="structure-utility-pole-transformer">
+      <ellipse cx="0" cy="-2" rx="48" ry="6" fill="#000000" opacity="0.65" />
+      {/* Tall concrete utility pole */}
+      <polygon points="-14,0 14,0 9,-440 -9,-440" fill="#1A1D24" stroke="#2D3340" strokeWidth="1.5" />
+      {/* Concrete climbing slots */}
+      {[-80, -140, -200, -260, -320].map((y) => (
+        <rect key={y} x="-3" y={y} width="6" height="12" rx="1" fill="#090A0D" />
+      ))}
+      {/* Transformer metal box mounted mid-high */}
+      <g transform="translate(26, -275)">
+        <rect x="-24" y="-36" width="48" height="72" rx="3" fill="#141820" stroke="#334155" strokeWidth="2" />
+        {/* Cooling fins */}
+        {[-18, -10, -2, 6, 14].map((fx) => (
+          <line key={fx} x1={fx} y1="-28" x2={fx} y2="28" stroke="#090A0D" strokeWidth="2" />
+        ))}
+        {/* Danger lightning bolt mark */}
+        <polygon points="0,-16 -6,-2 0,-2 -3,12 7,-4 1,-4" fill="#FACC15" opacity="0.85" />
+        {/* Subtle electrical spark glint */}
+        <circle cx="-18" cy="-38" r="3" fill="#38BDF8" className="anim-flicker-fast" opacity="0.8" />
+      </g>
+      {/* Top steel crossbar & insulators */}
+      <rect x="-56" y="-420" width="112" height="8" fill="#0F1117" stroke="#272D38" strokeWidth="1.2" />
+      {[-42, -18, 18, 42].map((ix) => (
+        <rect key={ix} x={ix - 3} y="-434" width="6" height="14" rx="2" fill="#334155" />
+      ))}
+      {/* Overhead cable bundle */}
+      <path d="M -260 -395 Q -120 -360 -42 -432" fill="none" stroke="#050608" strokeWidth="3" />
+      <path d="M 42 -432 Q 150 -360 280 -390" fill="none" stroke="#050608" strokeWidth="3" />
+      <path d="M -260 -382 Q -110 -340 18 -432" fill="none" stroke="#0A0C12" strokeWidth="2" />
     </g>
   );
 };

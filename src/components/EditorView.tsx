@@ -1311,6 +1311,15 @@ export const EditorView: React.FC<EditorViewProps> = ({
                         <option value="outfit_electrician_uniform">Đồng phục nhân viên điện lực (outfit_electrician_uniform)</option>
                         <option value="outfit_office_blouse_trousers">Trang phục nữ nhân viên văn phòng / kế toán (outfit_office_blouse_trousers)</option>
                         <option value="outfit_mechanic_workwear">Đồ lao động thợ sửa xe dính nhớt (outfit_mechanic_workwear)</option>
+                        <option value="outfit_faded_dark_ba_ba">Áo bà ba nâu xám bạc màu (outfit_faded_dark_ba_ba)</option>
+                        <option value="outfit_90s_worker_shirt">Áo sơ mi thập niên 90 & quần kaki (outfit_90s_worker_shirt)</option>
+                        <option value="outfit_dusty_laborer_clothes">Trang phục công nhân bám bụi & dép lê (outfit_dusty_laborer_clothes)</option>
+                        <option value="outfit_delivery_shipper_jacket">Áo khoác gió người giao hàng (outfit_delivery_shipper_jacket)</option>
+                        <option value="outfit_electrician_coverall">Đồ bảo hộ kỹ thuật điện lực liền thân (outfit_electrician_coverall)</option>
+                        <option value="outfit_electrician_vest_polo">Áo thun kèm áo gile kỹ thuật phản quang (outfit_electrician_vest_polo)</option>
+                        <option value="outfit_countryside_floral_ba_ba">Áo bà ba hoa nhí xanh rêu (outfit_countryside_floral_ba_ba)</option>
+                        <option value="outfit_faded_purple_ba_ba">Áo bà ba tím than sờn màu (outfit_faded_purple_ba_ba)</option>
+                        <option value="outfit_plaid_elder_blouse">Áo vải kẻ ô nâu nhạt (outfit_plaid_elder_blouse)</option>
                       </select>
                     </div>
 
@@ -1352,6 +1361,16 @@ export const EditorView: React.FC<EditorViewProps> = ({
                         <option value="face_young_woman_braids">Khuôn mặt cô gái trẻ tóc bện đuôi sam 1983 (face_young_woman_braids)</option>
                         <option value="face_kind_young_mother">Khuôn mặt người phụ nữ trẻ hiền hậu 1983 (face_kind_young_mother)</option>
                         <option value="face_hair_draped_faceless">Đầu trống không mặt tóc xõa kín (face_hair_draped_faceless)</option>
+                        <option value="face_office_woman_calm">Mặt nữ nhân viên văn phòng kín đáo (face_office_woman_calm)</option>
+                        <option value="face_kind_mechanic_man">Mặt chú thợ sửa xe trầm buồn (face_kind_mechanic_man)</option>
+                        <option value="face_haggard_elder_mother">Mặt người mẹ già gầy khắc khổ chờ con (face_haggard_elder_mother)</option>
+                        <option value="face_stubborn_young_man">Mặt nam thanh niên bướng bỉnh năm 1998 (face_stubborn_young_man)</option>
+                        <option value="face_sunburned_stranger">Mặt người đàn ông da đen sạm lầm lì (face_sunburned_stranger)</option>
+                        <option value="face_confused_young_courier">Mặt thanh niên giao hàng ngơ ngác (face_confused_young_courier)</option>
+                        <option value="face_weathered_technician">Mặt thợ kỹ thuật rắn rỏi hoài nghi (face_weathered_technician)</option>
+                        <option value="face_nervous_junior_worker">Mặt thợ phụ trẻ xanh xao bàng hoàng (face_nervous_junior_worker)</option>
+                        <option value="face_kind_middle_aged_mother">Mặt mẹ quê hiền từ hơi mờ mắt (face_kind_middle_aged_mother)</option>
+                        <option value="face_toothless_grandma_calm">Mặt cụ bà móm mém hiền từ (face_toothless_grandma_calm)</option>
                       </select>
                     </div>
 
@@ -2493,6 +2512,11 @@ export const EditorView: React.FC<EditorViewProps> = ({
                         <option value="structure_white_sheet_furniture">Bộ bàn ghế gỗ phủ vải trắng (structure_white_sheet_furniture)</option>
                         <option value="structure_mechanic_repair_stall">Sạp sửa xe & quán nước cóc đầu hẻm (structure_mechanic_repair_stall)</option>
                         <option value="structure_two_story_abandoned_alley_house">Mặt tiền nhà 1 trệt 1 lầu bỏ hoang rêu phong cuối hẻm (structure_two_story_abandoned_alley_house)</option>
+                        <option value="structure_office_desk_files">Bàn làm việc hành chính điện lực kèm ghế (structure_office_desk_files)</option>
+                        <option value="structure_metal_filing_cabinet">Tủ sắt đứng đựng hồ sơ lưu trữ (structure_metal_filing_cabinet)</option>
+                        <option value="structure_locked_storage_locker">Ngăn tủ kho vật tư khóa hai ổ (structure_locked_storage_locker)</option>
+                        <option value="structure_clean_columbarium_wall">Tường hộc gửi tro cốt chùa trung tính (structure_clean_columbarium_wall)</option>
+                        <option value="structure_utility_pole_transformer">Cột điện bê tông & trạm biến áp đầu hẻm (structure_utility_pole_transformer)</option>
                       </select>
                     </div>
 
@@ -3088,6 +3112,9 @@ export const EditorView: React.FC<EditorViewProps> = ({
                       <option value="vehicle_interior">Khoang Xe Bus & Tàu Xe Kinh Dị (vehicle_interior)</option>
                       <option value="urban_night_market">Khu Chợ Đêm & Đường Phố Đô Thị (urban_night_market)</option>
                       <option value="thatched_house_interior">Không Gian Bên Trong Căn Nhà Lá (thatched_house_interior)</option>
+                      <option value="theme_old_saigon_canal_alley">Con hẻm cũ nghèo ven kênh Quận 8 Sài Gòn (theme_old_saigon_canal_alley)</option>
+                      <option value="theme_abandoned_saigon_house_interior">Nội thất nhà phố 1 trệt 1 lầu bỏ hoang Sài Gòn (theme_abandoned_saigon_house_interior)</option>
+                      <option value="theme_vietnamese_temple_interior">Không gian gian gửi tro cốt chùa Việt Nam (theme_vietnamese_temple_interior)</option>
                     </select>
                   </div>
 

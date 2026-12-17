@@ -52,6 +52,9 @@ export const TABLETOP_PROP_CATALOG: TabletopPropMeta[] = [
   { id: "prop_memorial_stone_plaque", name: "Tấm bia đá nhỏ khắc tên & ảnh ép nhựa", desc: "Tấm bia đá hoa cương xám đen khắc tên Nguyễn Thị Thơm, tức Tám Thơm, sinh năm 1964 kèm ảnh đen trắng ép nhựa" },
   { id: "prop_electric_meter_notebook", name: "Cuốn sổ ghi chỉ số điện lực bìa nhàu & bút bi (Top-Down)", desc: "Sổ ghi điện mở trang kẻ cột chỉ số 2009-2017, ghi chú 'Ghi cho đúng' nhiều màu mực, kèm bút bi nhựa và bản đồ vẽ tay" },
   { id: "prop_power_cutoff_report", name: "Tờ biên bản cắt điện ố vàng năm 2009 (Top-Down)", desc: "Biên bản cắt điện ố vàng đóng dấu đỏ ngày 28/03/2009, dòng lý do 'Chủ hộ đã mất' và chữ viết tay sát lề 'Đèn vẫn sáng'" },
+  { id: "prop_calendar_calculation_sheet", name: "Tờ lịch & giấy nháp đối chiếu 40W / 3W", desc: "Góc nhìn top-down tờ lịch tháng 2-5 năm 2017 cạnh tờ giấy nháp tính nhẩm 40W x 12h và bóng 3W kèm bút chì gỗ" },
+  { id: "prop_hand_drawn_alley_map", name: "Hai tờ bản đồ vẽ tay hẻm 215", desc: "Góc nhìn top-down hai tờ giấy kẻ ô vẽ tay sơ đồ nhánh hẻm 215, khoanh đỏ nhà 14/3" },
+  { id: "prop_meter_dial_closeup", name: "Cận cảnh mặt kính công tơ cơ & vòng lau ướt", desc: "Đặc tả mặt kính tròn công tơ điện cơ lộ đĩa nhôm, vạch đỏ, dãy số nhảy và vòng hơi nước lau ướt" },
 ];
 
 export const TableSurfaceLayer: React.FC<{
@@ -690,6 +693,111 @@ function renderTabletopPropSvg(assetId: TabletopPropId, label?: string, currentT
           <text x="-98" y="128" fill="#7F1D1D" fontSize="8.5" fontFamily="serif" fontStyle="italic" opacity="0.9">
             {label ? label.slice(0, 22) : "Đèn vẫn sáng"}
           </text>
+        </g>
+      );
+
+    case "prop_calendar_calculation_sheet":
+      return (
+        <g className="prop-calendar-calculation-sheet">
+          {/* 2017 Wall Calendar tear-off sheet on left */}
+          <g transform="translate(-85, -10) rotate(-6)">
+            <rect x="-65" y="-92" width="130" height="184" rx="2" fill="#E2E8F0" stroke="#334155" strokeWidth="2.5" />
+            <rect x="-65" y="-92" width="130" height="34" fill="#991B1B" />
+            <text x="0" y="-70" textAnchor="middle" fill="#FEF2F2" fontSize="14" fontWeight="bold" fontFamily="monospace">
+              2017 | T2 - T5
+            </text>
+            <text x="0" y="-12" textAnchor="middle" fill="#0F172A" fontSize="22" fontWeight="bold" fontFamily="sans-serif">
+              28 / 30 / 31
+            </text>
+            <line x1="-45" y1="15" x2="45" y2="15" stroke="#94A3B8" strokeWidth="1.5" />
+            <text x="0" y="42" textAnchor="middle" fill="#334155" fontSize="12" fontFamily="monospace">
+              13/28  15/31  14/30
+            </text>
+          </g>
+          {/* Calculation scratch paper on right */}
+          <g transform="translate(80, 12) rotate(4)">
+            <rect x="-72" y="-98" width="144" height="196" rx="2" fill="#F8FAFC" stroke="#475569" strokeWidth="2" />
+            <text x="-52" y="-62" fill="#1E293B" fontSize="13" fontFamily="monospace" fontWeight="bold">
+              40W x 12h = 0.48
+            </text>
+            <line x1="-52" y1="-44" x2="54" y2="-44" stroke="#CBD5E1" strokeWidth="1.2" />
+            <text x="-52" y="-20" fill="#991B1B" fontSize="14" fontFamily="monospace" fontWeight="bold">
+              1 kWh / 30d -&gt; 3W
+            </text>
+            <circle cx="14" cy="-25" r="22" fill="none" stroke="#DC2626" strokeWidth="1.6" opacity="0.75" />
+            <text x="-52" y="16" fill="#475569" fontSize="11" fontFamily="monospace">
+              13d | 15d | 14d
+            </text>
+          </g>
+          {/* Wooden pencil */}
+          <g transform="translate(15, 115) rotate(22)">
+            <rect x="-6" y="-80" width="12" height="145" rx="1.5" fill="#CA8A04" stroke="#422006" strokeWidth="1.5" />
+            <polygon points="-6,65 6,65 0,85" fill="#FDE68A" stroke="#422006" strokeWidth="1" />
+            <polygon points="-2,78 2,78 0,85" fill="#0F172A" />
+          </g>
+        </g>
+      );
+
+    case "prop_hand_drawn_alley_map":
+      return (
+        <g className="prop-hand-drawn-alley-map">
+          {/* Second graph-paper sheet underneath */}
+          <g transform="translate(32, -16) rotate(7)">
+            <rect x="-95" y="-125" width="190" height="250" fill="#E2E8F0" stroke="#475569" strokeWidth="2" />
+            {[-60, -30, 0, 30, 60].map((gx) => (
+              <line key={gx} x1={gx} y1="-125" x2={gx} y2="125" stroke="#CBD5E1" strokeWidth="0.9" />
+            ))}
+          </g>
+          {/* Primary graph-paper map of Alley 215 */}
+          <g transform="translate(-22, 10) rotate(-4)">
+            <rect x="-98" y="-128" width="196" height="256" fill="#F1F5F9" stroke="#334155" strokeWidth="2.4" />
+            {[-64, -32, 0, 32, 64].map((gx) => (
+              <line key={gx} x1={gx} y1="-128" x2={gx} y2="128" stroke="#CBD5E1" strokeWidth="0.9" />
+            ))}
+            {[-96, -64, -32, 0, 32, 64, 96].map((gy) => (
+              <line key={gy} x1="-98" y1={gy} x2="98" y2={gy} stroke="#CBD5E1" strokeWidth="0.9" />
+            ))}
+            {/* Hand-drawn alley branches */}
+            <path d="M -70 -90 L -70 90 M -70 -10 L 65 -10 L 65 55" fill="none" stroke="#1E293B" strokeWidth="3.2" strokeLinecap="round" />
+            <text x="-62" y="-75" fill="#0F172A" fontSize="12" fontWeight="bold" fontFamily="monospace">
+              HẺM 215
+            </text>
+            {/* Red circle on dead-end house 14/3 */}
+            <circle cx="65" cy="55" r="20" fill="none" stroke="#DC2626" strokeWidth="2.5" />
+            <text x="65" y="92" textAnchor="middle" fill="#991B1B" fontSize="13" fontWeight="bold" fontFamily="monospace">
+              14/3
+            </text>
+          </g>
+        </g>
+      );
+
+    case "prop_meter_dial_closeup":
+      return (
+        <g className="prop-meter-dial-closeup">
+          {/* Outer bakelite/plastic meter casing */}
+          <rect x="-135" y="-145" width="270" height="290" rx="18" fill="#18181B" stroke="#334155" strokeWidth="4" />
+          {/* Circular glass dial window */}
+          <circle cx="0" cy="-10" r="108" fill="#0F172A" stroke="#64748B" strokeWidth="4" />
+          <circle cx="0" cy="-10" r="98" fill="#1E293B" />
+          {/* Odometer number drum */}
+          <rect x="-66" y="-62" width="132" height="32" rx="3" fill="#09090B" stroke="#475569" strokeWidth="2" />
+          <text x="0" y="-40" textAnchor="middle" fill="#F8FAFC" fontSize="18" fontWeight="bold" fontFamily="monospace" letterSpacing="4">
+            {label ? label.slice(0, 10) : "05352"}
+          </text>
+          {/* Aluminum rotating disc & red marker */}
+          <rect x="-74" y="8" width="148" height="12" rx="2" fill="#94A3B8" stroke="#0F172A" strokeWidth="1.5" />
+          <rect x="-12" y="8" width="22" height="12" fill="#DC2626" />
+          {/* Circular wet sleeve wipe swirls & condensation droplets on glass */}
+          <path d="M -54 -10 A 54 54 0 1 1 38 28" fill="none" stroke="#E2E8F0" strokeWidth="2.5" opacity="0.45" strokeDasharray="34 10" />
+          <path d="M -36 -25 A 38 38 0 1 0 42 4" fill="none" stroke="#CBD5E1" strokeWidth="1.8" opacity="0.38" />
+          {[
+            [-72, -55],
+            [68, -62],
+            [78, 35],
+            [-64, 52],
+          ].map(([dx, dy], i) => (
+            <circle key={i} cx={dx} cy={dy} r="3" fill="#E2E8F0" opacity="0.55" />
+          ))}
         </g>
       );
   }

@@ -51,6 +51,13 @@ export const HELD_ITEM_CATALOG: HeldItemMeta[] = [
   { id: "item_electric_meter", name: "Công tơ điện cơ tháo rời", desc: "Hộp công tơ điện cơ mặt kính tròn lộ đĩa nhôm và dãy số cơ học" },
   { id: "item_delivery_parcel", name: "Gói hàng giao chuyển phát", desc: "Hộp carton vuông nhỏ dán băng keo trên tay nhân viên giao hàng" },
   { id: "item_landline_phone", name: "Ống nghe điện thoại bàn cổ điển", desc: "Ống nghe điện thoại bàn có dây xoắn ốc áp lên tai" },
+  { id: "item_electric_meter_notebook", name: "Sổ ghi chỉ số điện dày bìa nhàu kèm bút bi", desc: "Cuốn sổ dày gáy sờn bìa nhàu kèm cây bút bi nhựa xanh gắn ở Hand Socket" },
+  { id: "item_hand_drawn_map", name: "Hai tờ bản đồ hẻm vẽ tay", desc: "Tờ giấy đôi gấp mép vẽ ngoằn ngoèo sơ đồ các con hẻm và ký hiệu nhà 14/3" },
+  { id: "item_pencil_note_sheet", name: "Tờ giấy nháp tính nhẩm & bút chì gỗ", desc: "Tờ giấy rời ghi cột số ngày đối chiếu số điện kèm cây bút chì gỗ mảnh" },
+  { id: "item_folded_paper_fan", name: "Quạt giấy xếp cầm tay", desc: "Chiếc quạt giấy gấp nan tre cổ điển phe phẩy tạo nhịp khi nóng bức mất điện" },
+  { id: "item_insulated_pliers", name: "Kìm điện cách điện cầm tay", desc: "Cây kìm thép mũi bằng cán bọc nhựa cách điện sẫm màu dành cho thợ kỹ thuật" },
+  { id: "item_beer_glass", name: "Ly bia đá vỉa hè cầm tay", desc: "Chiếc ly thủy tinh dày đựng bia màu vàng hổ phách lẫn viên đá trắng" },
+  { id: "item_ceramic_ash_urn_held", name: "Hũ gốm nhỏ đựng tro cốt (cầm tay)", desc: "Chiếc hũ gốm men sứ nhỏ có nắp kín được ôm bằng hai tay" },
 ];
 
 interface HandheldItemRendererProps {
@@ -1217,6 +1224,100 @@ function renderHeldItemSvg(itemId: Exclude<HeldItemId, "none">) {
             strokeWidth="2"
             strokeLinecap="round"
           />
+        </g>
+      );
+
+    case "item_electric_meter_notebook":
+      return (
+        <g className="held-electric-meter-notebook" transform="rotate(-12)">
+          {/* Thick worn notebook */}
+          <rect x="-13" y="-18" width="26" height="32" rx="2" fill="#1E293B" stroke="#475569" strokeWidth="1.4" />
+          <rect x="-11" y="-16" width="20" height="28" fill="#CBD5E1" opacity="0.85" />
+          <line x1="-13" y1="-18" x2="-13" y2="14" stroke="#09090B" strokeWidth="3" />
+          {/* Ledger lines */}
+          {[-10, -4, 2, 8].map((ly) => (
+            <line key={ly} x1="-8" y1={ly} x2="6" y2={ly} stroke="#64748B" strokeWidth="0.9" />
+          ))}
+          {/* Blue plastic ballpoint pen */}
+          <g transform="translate(8, -8) rotate(25)">
+            <rect x="-1.5" y="-12" width="3" height="22" rx="0.8" fill="#1D4ED8" stroke="#0F172A" strokeWidth="0.6" />
+            <polygon points="-1.5,10 1.5,10 0,14" fill="#94A3B8" />
+          </g>
+        </g>
+      );
+
+    case "item_hand_drawn_map":
+      return (
+        <g className="held-hand-drawn-map" transform="rotate(-10)">
+          {/* Folded double map sheet */}
+          <polygon points="-16,-14 14,-16 18,12 -12,14" fill="#E2E8F0" stroke="#475569" strokeWidth="1.2" />
+          <line x1="0" y1="-15" x2="2" y2="13" stroke="#94A3B8" strokeWidth="1" strokeDasharray="2 2" />
+          {/* Hand-drawn alley paths & red circle */}
+          <path d="M -10 -6 L 10 -4 M -2 -10 L 0 8 M 4 -4 L 12 4" stroke="#1E293B" strokeWidth="1.1" fill="none" />
+          <circle cx="9" cy="3" r="3.5" fill="none" stroke="#DC2626" strokeWidth="1.1" />
+        </g>
+      );
+
+    case "item_pencil_note_sheet":
+      return (
+        <g className="held-pencil-note-sheet" transform="rotate(-8)">
+          <rect x="-12" y="-16" width="24" height="28" rx="1" fill="#F1F5F9" stroke="#64748B" strokeWidth="1.2" />
+          <line x1="-8" y1="-10" x2="8" y2="-10" stroke="#334155" strokeWidth="1" />
+          <line x1="-8" y1="-5" x2="5" y2="-5" stroke="#334155" strokeWidth="1" />
+          <line x1="-8" y1="0" x2="7" y2="0" stroke="#334155" strokeWidth="1" />
+          {/* Thin wooden pencil */}
+          <g transform="translate(6, -2) rotate(32)">
+            <rect x="-1.2" y="-14" width="2.4" height="22" fill="#CA8A04" stroke="#422006" strokeWidth="0.6" />
+            <polygon points="-1.2,8 1.2,8 0,12" fill="#1E293B" />
+          </g>
+        </g>
+      );
+
+    case "item_folded_paper_fan":
+      return (
+        <g className="held-folded-paper-fan" transform="rotate(-22)">
+          <path d="M 0 2 L -18 -18 A 22 22 0 0 1 18 -18 Z" fill="#CBD5E1" stroke="#334155" strokeWidth="1.2" />
+          {[-12, -6, 0, 6, 12].map((fx) => (
+            <line key={fx} x1="0" y1="2" x2={fx} y2="-18" stroke="#475569" strokeWidth="0.8" />
+          ))}
+          <rect x="-2" y="0" width="4" height="8" rx="1" fill="#78350F" />
+        </g>
+      );
+
+    case "item_insulated_pliers":
+      return (
+        <g className="held-insulated-pliers" transform="rotate(-28)">
+          {/* Steel jaws */}
+          <path d="M -3 -16 L -1 -4 L 1 -4 L 3 -16 L 1 -16 L 0 -8 L -1 -16 Z" fill="#94A3B8" stroke="#1E293B" strokeWidth="1" />
+          <circle cx="0" cy="-3" r="3" fill="#475569" stroke="#0F172A" strokeWidth="1" />
+          {/* Dark insulated handles */}
+          <path d="M -2 0 Q -6 10 -4 18" fill="none" stroke="#991B1B" strokeWidth="3.5" strokeLinecap="round" />
+          <path d="M 2 0 Q 6 10 4 18" fill="none" stroke="#991B1B" strokeWidth="3.5" strokeLinecap="round" />
+        </g>
+      );
+
+    case "item_beer_glass":
+      return (
+        <g className="held-beer-glass">
+          <polygon points="-7,-14 7,-14 5,6 -5,6" fill="#F59E0B" opacity="0.78" stroke="#CBD5E1" strokeWidth="1.4" />
+          <rect x="-3.5" y="-11" width="4" height="4" fill="#F8FAFC" opacity="0.8" />
+          <rect x="0.5" y="-8" width="3.5" height="3.5" fill="#F8FAFC" opacity="0.75" />
+          <ellipse cx="0" cy="-14" rx="7" ry="2" fill="#FEF3C7" opacity="0.6" />
+        </g>
+      );
+
+    case "item_ceramic_ash_urn_held":
+      return (
+        <g className="held-ceramic-ash-urn">
+          <path
+            d="M -10 8 L -13 -7 C -14 -17, -8 -23, -7 -25 L 7 -25 C 8 -23, 14 -17, 13 -7 L 10 8 Z"
+            fill="#475569"
+            stroke="#0F172A"
+            strokeWidth="1.4"
+          />
+          <path d="M -7 -19 C -9 -13, -9 -5, -6 4" fill="none" stroke="#CBD5E1" strokeWidth="1.4" opacity="0.55" />
+          <ellipse cx="0" cy="-26" rx="9" ry="2.8" fill="#64748B" stroke="#0F172A" strokeWidth="1.1" />
+          <circle cx="0" cy="-30" r="2.5" fill="#94A3B8" stroke="#0F172A" strokeWidth="1" />
         </g>
       );
   }

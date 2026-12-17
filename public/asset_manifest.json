@@ -90,6 +90,39 @@
           "stormy_dark",
           "blood_moon"
         ]
+      },
+      {
+        "id": "theme_old_saigon_canal_alley",
+        "name": "Con hẻm cũ nghèo ven kênh Quận 8 (Sài Gòn)",
+        "desc": "Phông nền 2D silhouette hẻm đô thị lao động cũ Sài Gòn (năm 2017): mặt nền xi măng ẩm nứt nẻ, dãy nhà phố thấp mái tôn/ngói mờ phía sau, dây điện chằng chịt trên cao, rào kênh tối thấp thoáng hậu cảnh, không có đèn neon sầm uất.",
+        "sky_options": [
+          "clear_day",
+          "golden_sunset",
+          "morning_dawn",
+          "foggy_night",
+          "stormy_dark"
+        ]
+      },
+      {
+        "id": "theme_abandoned_saigon_house_interior",
+        "name": "Nội thất nhà phố 1 trệt 1 lầu bỏ hoang Sài Gòn",
+        "desc": "Không gian phòng khách nhà gạch đô thị cũ bỏ hoang: tường vôi loang ẩm rêu mốc, nền gạch bông cũ phủ bụi xám dày, trần đúc/tôn cũ tối màu và khung cửa kính mờ phía trước hé sáng từ ngoài hẻm.",
+        "sky_options": [
+          "dim_indoor_night",
+          "foggy_night",
+          "clear_day"
+        ]
+      },
+      {
+        "id": "theme_vietnamese_temple_interior",
+        "name": "Không gian gian gửi tro cốt chùa Việt Nam",
+        "desc": "Nội thất khu lưu giữ tro cốt trong chùa cổ: cột gỗ nâu sẫm trầm mặc, nền gạch tàu/gạch men tĩnh lặng, ánh nắng sớm xuyên chéo qua cửa tạo bầu không khí thanh thản ấm áp.",
+        "sky_options": [
+          "morning_dawn",
+          "clear_day",
+          "golden_sunset",
+          "dim_indoor_night"
+        ]
       }
     ],
     "sky_presets": [
@@ -957,6 +990,56 @@
         "width": 290,
         "height": 430,
         "anchor": "bottom-center"
+      },
+      {
+        "id": "structure_office_desk_files",
+        "name": "Bàn làm việc hành chính điện lực kèm ghế",
+        "semantic_role": "Bàn gỗ/kim loại văn phòng mặt phẳng độ cao Y=-75px bày chồng sổ giao tuyến cũ và giấy bản đồ vẽ tay, kèm ghế tựa văn phòng.",
+        "allowed_slots": ["far_left", "mid_left", "center", "mid_right", "far_right"],
+        "layer": "midground",
+        "width": 210,
+        "height": 116,
+        "anchor": "bottom-center"
+      },
+      {
+        "id": "structure_metal_filing_cabinet",
+        "name": "Tủ sắt đứng đựng hồ sơ lưu trữ",
+        "semantic_role": "Tủ sắt hồ sơ cao 4 ngăn kéo dọc có tay cầm và nhãn dán năm (2009), một ngăn kéo hé nhẹ lộ tập biên bản cũ.",
+        "allowed_slots": ["far_left", "mid_left", "center", "mid_right", "far_right"],
+        "layer": "midground",
+        "width": 84,
+        "height": 196,
+        "anchor": "bottom-center"
+      },
+      {
+        "id": "structure_locked_storage_locker",
+        "name": "Ngăn tủ kho vật tư khóa hai ổ",
+        "semantic_role": "Kệ/tủ sắt lưới kho điện lực có cánh cửa chốt hai ổ khóa móc lớn, lộ ngăn trống rỗng không có công tơ bên trong.",
+        "allowed_slots": ["far_left", "mid_left", "center", "mid_right", "far_right"],
+        "layer": "midground",
+        "width": 124,
+        "height": 210,
+        "anchor": "bottom-center"
+      },
+      {
+        "id": "structure_clean_columbarium_wall",
+        "name": "Tường hộc gửi tro cốt chùa trung tính",
+        "semantic_role": "Bức tường chia nhiều ô vuông lưu tro cốt đồng đều trung tính, làm nổi bật hai ngăn nằm sát cạnh nhau ở tầm mắt đặt hai hũ gốm nhỏ.",
+        "allowed_slots": ["far_left", "mid_left", "center", "mid_right", "far_right"],
+        "layer": "midground",
+        "width": 320,
+        "height": 322,
+        "anchor": "bottom-center"
+      },
+      {
+        "id": "structure_utility_pole_transformer",
+        "name": "Cột điện bê tông & trạm biến áp đầu hẻm",
+        "semantic_role": "Trụ điện bê tông cao gắn hộp trạm biến áp kim loại và bó dây cáp điện vươn ngang qua hẻm, có thể nhá tia lửa nhẹ.",
+        "allowed_slots": ["far_left", "mid_left", "center", "mid_right", "far_right"],
+        "layer": "midground",
+        "width": 140,
+        "height": 440,
+        "anchor": "bottom-center"
       }
     ]
   },
@@ -1212,6 +1295,51 @@
         "id": "outfit_mechanic_workwear",
         "name": "Đồ lao động thợ sửa xe dính nhớt",
         "desc": "Áo sơ mi/áo thun lao động sờn cũ lấm lem vệt dầu nhớt, xắn tay áo cao, phối quần kaki tối màu"
+      },
+      {
+        "id": "outfit_faded_dark_ba_ba",
+        "name": "Áo bà ba nâu xám bạc màu (bà Hạnh)",
+        "desc": "Bộ áo bà ba sẫm màu nâu xám cũ kỹ sờn mép phối quần lụa đen rộng mặc ở nhà"
+      },
+      {
+        "id": "outfit_90s_worker_shirt",
+        "name": "Áo sơ mi thập niên 90 & quần kaki (anh Quân)",
+        "desc": "Áo sơ mi ngắn tay sọc mờ hơi rộng thùng thình kiểu năm 1998 bỏ ngoài quần kaki tối màu"
+      },
+      {
+        "id": "outfit_dusty_laborer_clothes",
+        "name": "Trang phục công nhân bám bụi & dép lê",
+        "desc": "Áo thun/sơ mi ngắn tay bạc màu lấm bụi đất công trình, quần vải dài cũ sờn"
+      },
+      {
+        "id": "outfit_delivery_shipper_jacket",
+        "name": "Áo khoác gió người giao hàng",
+        "desc": "Áo khoác gió mỏng thể thao có vạch sọc phản quang nhạt ngang ngực phối quần jean tối màu"
+      },
+      {
+        "id": "outfit_electrician_coverall",
+        "name": "Đồ bảo hộ kỹ thuật điện lực liền thân",
+        "desc": "Áo quần bảo hộ kỹ thuật điện lực màu xanh xám sẫm kèm dây đai nhỏ cài túi đồ nghề bên hông"
+      },
+      {
+        "id": "outfit_electrician_vest_polo",
+        "name": "Áo thun kèm áo gile kỹ thuật phản quang",
+        "desc": "Áo thun tối màu mặc bên trong áo gile kỹ thuật nhiều túi có dải phản quang nhạt"
+      },
+      {
+        "id": "outfit_countryside_floral_ba_ba",
+        "name": "Áo bà ba hoa nhí xanh rêu (mẹ Khôi)",
+        "desc": "Áo bà ba vải bông họa tiết hoa nhí nền xanh rêu dịu mắt kiểu mẹ quê Bến Tre"
+      },
+      {
+        "id": "outfit_faded_purple_ba_ba",
+        "name": "Áo bà ba tím than sờn màu (bà cụ 1)",
+        "desc": "Áo bà ba mặc nhà màu tím than sẫm bạc phếch theo năm tháng phối quần lụa đen"
+      },
+      {
+        "id": "outfit_plaid_elder_blouse",
+        "name": "Áo vải kẻ ô nâu nhạt (bà cụ 2)",
+        "desc": "Áo cánh cổ tròn kẻ ca-rô nhỏ tông nâu xám nhạt của phụ nữ lớn tuổi miền Nam xưa"
       }
     ],
     "faces": [
@@ -1334,6 +1462,56 @@
         "id": "face_hair_draped_faceless",
         "name": "Đầu trống không mặt tóc xõa kín",
         "semantic": "Không có mắt mũi miệng, toàn bộ khuôn mặt là khoảng tối trống rỗng bị che lấp bởi mái tóc đen dài xõa rũ rượi"
+      },
+      {
+        "id": "face_office_woman_calm",
+        "name": "Mặt nữ nhân viên văn phòng kín đáo",
+        "semantic": "Phụ nữ ngoài 30 tuổi tóc buộc gọn, ánh mắt điềm tĩnh né tránh cùng nụ cười mỉm gượng"
+      },
+      {
+        "id": "face_kind_mechanic_man",
+        "name": "Mặt chú thợ sửa xe trầm buồn",
+        "semantic": "Đàn ông trung niên Nam Bộ da sạm nắng, tóc ngắn điểm bạc, nếp nhăn hiền hậu nhưng đượm nét lo âu"
+      },
+      {
+        "id": "face_haggard_elder_mother",
+        "name": "Mặt người mẹ già gầy khắc khổ chờ con",
+        "semantic": "Bà lão gầy gò tóc bạc búi thấp, gò má cao hốc mắt sâu chất chứa ân hận mong mỏi"
+      },
+      {
+        "id": "face_stubborn_young_man",
+        "name": "Mặt nam thanh niên bướng bỉnh năm 1998",
+        "semantic": "Thanh niên tóc rẽ ngôi kiểu thập niên 90, lông mày chau lại nét nóng nảy bướng bỉnh"
+      },
+      {
+        "id": "face_sunburned_stranger",
+        "name": "Mặt người đàn ông da đen sạm lầm lì",
+        "semantic": "Đàn ông trung niên rám nắng sạm đen vì gió bụi công trình xa, ánh mắt trầm lặng"
+      },
+      {
+        "id": "face_confused_young_courier",
+        "name": "Mặt thanh niên giao hàng ngơ ngác",
+        "semantic": "Gương mặt trẻ trung tóc ngắn gọn, ánh mắt ngơ ngác tìm số nhà trong con hẻm vắng"
+      },
+      {
+        "id": "face_weathered_technician",
+        "name": "Mặt thợ kỹ thuật rắn rỏi hoài nghi",
+        "semantic": "Nam thợ kỹ thuật trung niên hàm vuông rắn rỏi, râu lún phún, ánh mắt nghi hoặc"
+      },
+      {
+        "id": "face_nervous_junior_worker",
+        "name": "Mặt thợ phụ trẻ xanh xao bàng hoàng",
+        "semantic": "Nam thanh niên trẻ gầy, lông mày nhíu nhẹ, đôi mắt mở lớn kinh ngạc"
+      },
+      {
+        "id": "face_kind_middle_aged_mother",
+        "name": "Mặt mẹ quê hiền từ hơi mờ mắt",
+        "semantic": "Phụ nữ trung niên miền Tây tóc búi thấp pha sợi bạc, nụ cười dịu dàng nhân hậu"
+      },
+      {
+        "id": "face_toothless_grandma_calm",
+        "name": "Mặt cụ bà móm mém hiền từ",
+        "semantic": "Cụ bà tóc bạc trắng búi tròn nhỏ, nhiều nếp nhăn hiền hậu, khuôn miệng móm nhẹ"
       }
     ],
     "facial_actions": [
@@ -1668,6 +1846,34 @@
       {
         "id": "item_landline_phone",
         "name": "Ống nghe điện thoại bàn cổ điển"
+      },
+      {
+        "id": "item_electric_meter_notebook",
+        "name": "Sổ ghi chỉ số điện dày bìa nhàu kèm bút bi"
+      },
+      {
+        "id": "item_hand_drawn_map",
+        "name": "Hai tờ bản đồ hẻm vẽ tay"
+      },
+      {
+        "id": "item_pencil_note_sheet",
+        "name": "Tờ giấy nháp tính nhẩm & bút chì gỗ"
+      },
+      {
+        "id": "item_folded_paper_fan",
+        "name": "Quạt giấy xếp cầm tay"
+      },
+      {
+        "id": "item_insulated_pliers",
+        "name": "Kìm điện cách điện cầm tay"
+      },
+      {
+        "id": "item_beer_glass",
+        "name": "Ly bia đá vỉa hè cầm tay"
+      },
+      {
+        "id": "item_ceramic_ash_urn_held",
+        "name": "Hũ gốm nhỏ đựng tro cốt (cầm tay)"
       }
     ],
     "shoulder_items": [
@@ -1710,6 +1916,11 @@
         "id": "shoulder_crossbody_bag",
         "name": "Túi vải đeo chéo vai",
         "desc": "Túi vải bố đeo chéo qua vai rủ ngang hông đựng sổ ghi điện, bút và đèn pin"
+      },
+      {
+        "id": "shoulder_old_duffel_bag",
+        "name": "Túi vải bạt hành lý cũ đeo vai",
+        "desc": "Chiếc túi trống vải bạt/bố sờn màu dây đeo dài vắt ngang vai thanh niên bỏ đi làm công trình xa"
       }
     ],
     "head_items": [
@@ -1747,6 +1958,11 @@
         "id": "head_safety_helmet",
         "name": "Mũ bảo hộ ngành điện",
         "desc": "Mũ bảo hộ nhựa cứng có vành trước của công nhân kỹ thuật điện lực"
+      },
+      {
+        "id": "head_motorbike_helmet",
+        "name": "Mũ bảo hiểm nửa đầu phổ thông",
+        "desc": "Mũ bảo hiểm chạy xe máy nửa đầu kiểu trơn tối giản dành cho người giao hàng"
       }
     ],
     "leg_items": [
@@ -2292,6 +2508,104 @@
       "semantic_role": "Vòng xoáy bóng tối thẳm sâu bẻ cong không gian xung quanh thực thể bí ẩn.",
       "allowed_slots": ["far_left", "mid_left", "center", "mid_right", "far_right", "air_left", "air_center", "air_right"],
       "anchor": "center"
+    },
+    {
+      "id": "detail_coal_stove_alley",
+      "name": "Bếp than tổ ong nhỏ đầu hẻm",
+      "semantic_role": "Chiếc bếp lò than tổ ong thấp đặt trên nền xi măng đầu hẻm, khe gió ánh đỏ hồng và làn khói mỏng.",
+      "allowed_slots": ["far_left", "mid_left", "center", "mid_right", "far_right"],
+      "anchor": "bottom-center"
+    },
+    {
+      "id": "detail_vegetable_basket",
+      "name": "Rổ tre đựng rau xanh",
+      "semantic_role": "Chiếc rổ tre tròn đầy cọng rau xanh sẫm đặt sát mặt đất trước cửa nhà hẻm.",
+      "allowed_slots": ["far_left", "mid_left", "center", "mid_right", "far_right"],
+      "anchor": "bottom-center"
+    },
+    {
+      "id": "detail_beer_table_glasses",
+      "name": "Bàn nhựa nhậu thấp & ly bia đầu hẻm",
+      "semantic_role": "Bàn nhựa vuông thấp kiểu vỉa hè Sài Gòn cùng 2 ly thủy tinh bia đá, chai bia cũ và đĩa mồi nhỏ.",
+      "allowed_slots": ["far_left", "mid_left", "center", "mid_right", "far_right"],
+      "anchor": "bottom-center"
+    },
+    {
+      "id": "detail_alley_street_lamp",
+      "name": "Đèn đường cột sắt đầu/cuối hẻm",
+      "semantic_role": "Cần đèn đường công cộng cũ nhô ra từ tường/cột cao tạo quầng sáng vàng trắng dịu.",
+      "allowed_slots": ["far_left", "mid_left", "center", "mid_right", "far_right", "air_left", "air_center", "air_right"],
+      "anchor": "bottom-center"
+    },
+    {
+      "id": "detail_warm_lit_frosted_window",
+      "name": "Ô cửa kính mờ phát ánh đèn vàng ấm & mép rèm khẽ động",
+      "semantic_role": "Khung cửa sổ kính mờ phát ánh vàng hổ phách đều ấm áp như đèn chờ cơm giữa bóng tối cúp điện toàn hẻm.",
+      "allowed_slots": ["far_left", "mid_left", "center", "mid_right", "far_right", "air_left", "air_center", "air_right"],
+      "anchor": "center"
+    },
+    {
+      "id": "detail_glass_wiping_condensation",
+      "name": "Vết hơi nước & vòng lau tròn trên mặt kính công tơ",
+      "semantic_role": "Cụm các vệt nước đọng dạng vòng xoắn tròn từ tâm kính lan ra mép giống dấu ống tay áo vừa lau sạch.",
+      "allowed_slots": ["far_left", "mid_left", "center", "mid_right", "far_right", "air_left", "air_center", "air_right"],
+      "anchor": "center"
+    },
+    {
+      "id": "detail_wrinkled_ghost_hands_altar",
+      "name": "Đôi bàn tay gầy nhăn đặt lên bàn thờ",
+      "semantic_role": "Cặp bàn tay người già gầy guộc, nổi gân và nếp nhăn mờ ảo đặt nhẹ lên mặt gỗ bàn thờ ngay cạnh gói khăn rằn.",
+      "allowed_slots": ["far_left", "mid_left", "center", "mid_right", "far_right"],
+      "anchor": "bottom-center"
+    },
+    {
+      "id": "detail_two_bw_altar_photos",
+      "name": "Hai khung ảnh thờ đen trắng đặt cạnh nhau",
+      "semantic_role": "Hai tấm khung di ảnh cổ đen trắng phủ lớp bụi mỏng đặt sát nhau trên mặt bàn thờ (hỗ trợ offsetY âm).",
+      "allowed_slots": ["far_left", "mid_left", "center", "mid_right", "far_right"],
+      "anchor": "bottom-center"
+    },
+    {
+      "id": "detail_columbarium_nameplate",
+      "name": "Tấm bảng tên nhỏ trung tính gắn ngăn tro cốt",
+      "semantic_role": "Tấm bảng tên nhỏ hình chữ nhật màu đá/mica xám nhạt gắn trước hộc lưu tro cốt, đặt hai tấm sát cạnh nhau.",
+      "allowed_slots": ["far_left", "mid_left", "center", "mid_right", "far_right", "air_left", "air_center", "air_right"],
+      "anchor": "center"
+    },
+    {
+      "id": "detail_open_krama_cloth",
+      "name": "Tấm khăn rằn đã gỡ nút rũ xuống mặt bàn",
+      "semantic_role": "Chiếc khăn rằn caro cũ bung mở mềm mại nằm cạnh chiếc hũ gốm nhỏ chứa tro cốt trên bàn thờ.",
+      "allowed_slots": ["far_left", "mid_left", "center", "mid_right", "far_right"],
+      "anchor": "bottom-center"
+    },
+    {
+      "id": "detail_tiny_3watt_bulb",
+      "name": "Bóng đèn tròn nhỏ 3 oát ánh vàng yếu",
+      "semantic_role": "Bóng đèn sợi đốt nhỏ xíu tỏa ánh sáng vàng dịu rất yếu chỉ đủ soi mờ cạnh di ảnh.",
+      "allowed_slots": ["far_left", "mid_left", "center", "mid_right", "far_right", "air_left", "air_center", "air_right"],
+      "anchor": "center"
+    },
+    {
+      "id": "detail_dust_motes_cobwebs",
+      "name": "Mạng nhện góc phòng & hạt bụi lơ lửng",
+      "semantic_role": "Mạng nhện mỏng giăng góc trần/vách cùng các hạt bụi li ti trôi chậm trong luồng sáng mờ.",
+      "allowed_slots": ["far_left", "mid_left", "center", "mid_right", "far_right", "air_left", "air_center", "air_right"],
+      "anchor": "center"
+    },
+    {
+      "id": "detail_wall_calendar_2017",
+      "name": "Tờ lịch treo tường năm 2017",
+      "semantic_role": "Tờ lịch giấy xé treo trên tường phòng trọ hiển thị rõ dãy số ngày 28, 30, 31 của các tháng năm 2017.",
+      "allowed_slots": ["far_left", "mid_left", "center", "mid_right", "far_right", "air_left", "air_center", "air_right"],
+      "anchor": "center"
+    },
+    {
+      "id": "detail_landline_phone_base",
+      "name": "Máy điện thoại bàn cố định kiểu cũ",
+      "semantic_role": "Đế máy điện thoại bàn bấm nút màu ngà/xám cũ kỹ kèm dây xoắn ốc đặt trên mặt bàn gỗ (hỗ trợ offsetY âm -75).",
+      "allowed_slots": ["far_left", "mid_left", "center", "mid_right", "far_right"],
+      "anchor": "bottom-center"
     }
   ],
   "actor_motion_schema": {
@@ -2443,7 +2757,10 @@
       "prop_green_oil_bottle",
       "prop_memorial_stone_plaque",
       "prop_electric_meter_notebook",
-      "prop_power_cutoff_report"
+      "prop_power_cutoff_report",
+      "prop_calendar_calculation_sheet",
+      "prop_hand_drawn_alley_map",
+      "prop_meter_dial_closeup"
     ]
   },
   "audio_assets": {

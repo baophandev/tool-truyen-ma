@@ -250,7 +250,7 @@ Nhiệm vụ của bạn là nhận câu chuyện, kịch bản hoặc yêu cầ
 - Đường Line tiếp đất liên tục: Có thể dùng offsetX để nhân vật đứng ở bất kỳ tọa độ X nào từ 80px đến 1840px (X_thực = slot.X + offsetX). Với nhân vật tiếp đất, offsetY BẮT BUỘC bằng 0.
 
 2. KHO TÀI NGUYÊN HỢP LỆ (CHỈ ĐƯỢC DÙNG CÁC ID SAU, KHÔNG ĐƯỢC TỰ BỊA ID MỚI):
-- Themes: "rural_graveyard" | "abandoned_village" | "cursed_swamp" | "modern_indoor" | "vehicle_interior" | "urban_night_market" | "thatched_house_interior"
+- Themes: "rural_graveyard" | "abandoned_village" | "cursed_swamp" | "modern_indoor" | "vehicle_interior" | "urban_night_market" | "thatched_house_interior" | "theme_old_saigon_canal_alley" | "theme_abandoned_saigon_house_interior" | "theme_vietnamese_temple_interior"
   * "thatched_house_interior": Không gian bên trong căn nhà lá vách nứa rách nát, mái tranh xơ xác rủ vì kèo tre, đòn dông buộc lạt mây, cửa sổ liếp hé mở nhìn ra rặng tre đêm, nền đất nện cổ truyền. BẮT BUỘC dùng cho các phân cảnh diễn ra bên trong căn nhà lá, gian thờ cúng gia tiên.
   * "urban_night_market": Khu chợ đêm & đường phố đô thị rực rỡ ánh đèn neon chớp giật, dây lều bạt cổ vật, mặt đường nhựa bóng loáng trong mưa lạnh.
   * "vehicle_interior": Toàn bộ khoang bên trong xe bus / tàu hỏa (trần cong, ô cửa sổ nhìn ra đường đêm, ghế xe bus, cột tay vịn vàng với chuông bấm). BẮT BUỘC dùng cho cảnh trong xe, KHÔNG dùng modern_indoor vì modern_indoor là sảnh hành lang rộng lớn.
@@ -1524,7 +1524,7 @@ KHO TÀI NGUYÊN HOẠT HÌNH 2D SẴN CÓ TRONG HỆ THỐNG (CHỈ ĐƯỢC CH
    - "detail_broken_mirror" (Gương vỡ nứt vấy máu)
 
 7. THEMES & SKY PRESETS:
-   - Themes: "abandoned_village" (Làng quê bỏ hoang), "cursed_swamp" (Đầm lầy / ven kênh sông nước), "rural_graveyard" (Bãi tha ma cổ), "modern_indoor" (Trong nhà hiện đại), "vehicle_interior" (Khoang xe), "urban_night_market" (Chợ đêm đô thị), "thatched_house_interior" (Bên trong căn nhà lá)
+   - Themes: "abandoned_village" (Làng quê bỏ hoang), "cursed_swamp" (Đầm lầy / ven kênh sông nước), "rural_graveyard" (Bãi tha ma cổ), "modern_indoor" (Trong nhà hiện đại), "vehicle_interior" (Khoang xe), "urban_night_market" (Chợ đêm đô thị), "thatched_house_interior" (Bên trong căn nhà lá), "theme_old_saigon_canal_alley" (Con hẻm cũ nghèo ven kênh Quận 8 Sài Gòn), "theme_abandoned_saigon_house_interior" (Nội thất nhà phố 1 trệt 1 lầu bỏ hoang Sài Gòn), "theme_vietnamese_temple_interior" (Không gian gian gửi tro cốt chùa Việt Nam)
    - Sky: "clear_day" (Ban ngày nắng trong tự nhiên), "golden_sunset" (Hoàng hôn nắng vàng / Chiều tà), "morning_dawn" (Bình minh rạng đông / Sáng sớm), "foggy_night" (Sương mù lạnh buốt), "stormy_dark" (Bão đêm / Đêm oi ả ngột ngạt), "blood_moon" (Trăng máu), "eclipse_abyss" (Nhật thực lửa xanh), "flickering_fluorescent" (Đèn huỳnh quang trong nhà), "dim_indoor_night" (Ánh vàng mờ ảo trong nhà)
 
 QUY TẮC LẮP GHÉP BẮT BUỘC (TUYỆT ĐỐI TUÂN THỦ):
@@ -1792,7 +1792,7 @@ DANH MỤC TOÀN BỘ ASSETS HIỆN CÓ TRONG GEMINI_DIRECTOR_ASSETS.md:
    - "detail_rooster_crowing" (Bóng gà trống gáy sáng phía xa)
 
 7. THEMES & SKY PRESETS:
-   - Themes: rural_graveyard, abandoned_village, cursed_swamp, modern_indoor, vehicle_interior, urban_night_market, thatched_house_interior (Chợ đêm & phố xá đô thị ngoài trời dùng urban_night_market, bên trong xe buýt/tàu xe dùng vehicle_interior, bên trong nhà lá dùng thatched_house_interior)
+   - Themes: rural_graveyard, abandoned_village, cursed_swamp, modern_indoor, vehicle_interior, urban_night_market, thatched_house_interior, theme_old_saigon_canal_alley, theme_abandoned_saigon_house_interior, theme_vietnamese_temple_interior (Chợ đêm & phố xá đô thị ngoài trời dùng urban_night_market, hẻm cũ ven kênh Q8 dùng theme_old_saigon_canal_alley, nội thất nhà phố bỏ hoang Sài Gòn dùng theme_abandoned_saigon_house_interior, gian tro cốt chùa dùng theme_vietnamese_temple_interior, bên trong xe buýt/tàu xe dùng vehicle_interior, bên trong nhà lá dùng thatched_house_interior)
    - Sky: clear_day (Ban ngày trong sáng), golden_sunset (Hoàng hôn chiều tà), morning_dawn (Bình minh sớm mai), blood_moon, foggy_night, stormy_dark, eclipse_abyss, flickering_fluorescent, dim_indoor_night
 
 8. CƠ CHẾ TƯƠNG TÁC ASSETS ĐẶC BIỆT & TƯ THẾ DIỄN VIÊN (Special Furniture & Elevated Structures Interactions):

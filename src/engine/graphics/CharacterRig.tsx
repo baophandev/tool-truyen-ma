@@ -1573,6 +1573,136 @@ const TorsoOutfit: React.FC<{
         </g>
       );
 
+    case "outfit_faded_dark_ba_ba":
+    case "outfit_faded_purple_ba_ba":
+    case "outfit_countryside_floral_ba_ba":
+      return (
+        <g className={`costume-${costume}-torso`}>
+          <path
+            d="M -20 -188 C -21 -155, -22 -120, -24 -80 L -4 -80 L 0 -86 L 4 -80 L 24 -80 C 22 -120, 21 -155, 20 -188 Z"
+            fill={palette.primary}
+            stroke={palette.trim}
+            strokeWidth="1.2"
+          />
+          {/* Traditional Ba Ba round neckline & center button placket */}
+          <path d="M -8 -188 Q 0 -180 8 -188" fill="none" stroke={palette.trim} strokeWidth="1.2" />
+          <line x1="0" y1="-182" x2="0" y2="-86" stroke={palette.secondary} strokeWidth="1" />
+          {[-172, -158, -144, -130].map((by) => (
+            <circle key={by} cx="0" cy={by} r="1.2" fill={palette.accent} />
+          ))}
+          {/* Side pocket */}
+          <rect x="-15" y="-122" width="10" height="11" rx="1" fill={palette.secondary} stroke={palette.trim} strokeWidth="0.7" />
+          {/* Tiny floral dots for countryside floral ba ba */}
+          {costume === "outfit_countryside_floral_ba_ba" &&
+            [
+              [-9, -162],
+              [10, -155],
+              [-11, -138],
+              [8, -125],
+              [-6, -104],
+              [11, -98],
+            ].map(([fx, fy], idx) => (
+              <circle key={idx} cx={fx} cy={fy} r="1.6" fill={palette.accent} opacity="0.75" />
+            ))}
+        </g>
+      );
+
+    case "outfit_90s_worker_shirt":
+    case "outfit_dusty_laborer_clothes":
+      return (
+        <g className={`costume-${costume}-torso`}>
+          <path
+            d="M -22 -188 C -23 -154, -22 -120, -21 -84 L 21 -84 C 22 -120, 23 -154, 22 -188 Z"
+            fill={palette.primary}
+            stroke={palette.trim}
+            strokeWidth="1.2"
+          />
+          <path d="M -9 -188 L 0 -173 L 9 -188 Z" fill={appearance.skinShadow} stroke={palette.trim} strokeWidth="0.9" />
+          <line x1="0" y1="-173" x2="0" y2="-84" stroke={palette.secondary} strokeWidth="1" />
+          {costume === "outfit_90s_worker_shirt" &&
+            [-14, -6, 6, 14].map((sx) => (
+              <line key={sx} x1={sx} y1="-186" x2={sx} y2="-86" stroke={palette.accent} strokeWidth="0.7" opacity="0.35" />
+            ))}
+          {costume === "outfit_dusty_laborer_clothes" && (
+            <>
+              <ellipse cx="-8" cy="-118" rx="7" ry="4" fill={palette.accent} opacity="0.32" />
+              <ellipse cx="9" cy="-102" rx="6" ry="3.5" fill={palette.accent} opacity="0.28" />
+            </>
+          )}
+        </g>
+      );
+
+    case "outfit_delivery_shipper_jacket":
+      return (
+        <g className="costume-delivery-shipper-jacket-torso">
+          <path
+            d="M -23 -188 C -24 -152, -22 -122, -20 -88 L 20 -88 C 22 -122, 24 -152, 23 -188 Z"
+            fill={palette.primary}
+            stroke={palette.trim}
+            strokeWidth="1.3"
+          />
+          {/* High windbreaker zip collar */}
+          <rect x="-8" y="-191" width="16" height="6" rx="1.5" fill={palette.secondary} stroke={palette.trim} strokeWidth="0.9" />
+          <line x1="0" y1="-185" x2="0" y2="-88" stroke={palette.trim} strokeWidth="1.2" />
+          {/* Reflective chest stripe */}
+          <rect x="-21" y="-154" width="42" height="4" fill={palette.accent} opacity="0.75" />
+        </g>
+      );
+
+    case "outfit_electrician_coverall":
+      return (
+        <g className="costume-electrician-coverall-torso">
+          <path
+            d="M -22 -188 C -22 -152, -20 -122, -19 -88 L 19 -88 C 20 -122, 22 -152, 22 -188 Z"
+            fill={palette.primary}
+            stroke={palette.trim}
+            strokeWidth="1.3"
+          />
+          <path d="M -8 -188 L 0 -173 L 8 -188 Z" fill={palette.secondary} stroke={palette.trim} strokeWidth="0.9" />
+          <line x1="0" y1="-173" x2="0" y2="-88" stroke={palette.secondary} strokeWidth="1.2" />
+          {/* Utility tool belt & side pouch */}
+          <rect x="-20" y="-96" width="40" height="5" fill="#09090B" stroke="#475569" strokeWidth="0.8" />
+          <rect x="8" y="-98" width="10" height="12" rx="1" fill="#1E293B" stroke={palette.accent} strokeWidth="0.8" />
+        </g>
+      );
+
+    case "outfit_electrician_vest_polo":
+      return (
+        <g className="costume-electrician-vest-polo-torso">
+          <path
+            d="M -22 -188 C -21 -154, -19 -124, -18 -90 L 18 -90 C 19 -124, 21 -154, 22 -188 Z"
+            fill={palette.primary}
+            stroke={palette.trim}
+            strokeWidth="1.2"
+          />
+          {/* Safety vest panels */}
+          <rect x="-18" y="-186" width="14" height="88" fill={palette.secondary} stroke={palette.trim} strokeWidth="0.9" />
+          <rect x="4" y="-186" width="14" height="88" fill={palette.secondary} stroke={palette.trim} strokeWidth="0.9" />
+          {/* Reflective yellow safety bands */}
+          <rect x="-18" y="-134" width="14" height="4" fill={palette.accent} opacity="0.85" />
+          <rect x="4" y="-134" width="14" height="4" fill={palette.accent} opacity="0.85" />
+        </g>
+      );
+
+    case "outfit_plaid_elder_blouse":
+      return (
+        <g className="costume-plaid-elder-blouse-torso">
+          <path
+            d="M -20 -188 C -21 -155, -21 -122, -22 -84 L 22 -84 C 21 -122, 21 -155, 20 -188 Z"
+            fill={palette.primary}
+            stroke={palette.trim}
+            strokeWidth="1.2"
+          />
+          {/* Subtle plaid grid */}
+          {[-12, 0, 12].map((px) => (
+            <line key={px} x1={px} y1="-186" x2={px} y2="-85" stroke={palette.accent} strokeWidth="0.8" opacity="0.35" />
+          ))}
+          {[-165, -142, -118, -96].map((py) => (
+            <line key={py} x1="-20" y1={py} x2="20" y2={py} stroke={palette.accent} strokeWidth="0.8" opacity="0.35" />
+          ))}
+        </g>
+      );
+
     case "outfit_tattered_tunic":
     default:
       return (
@@ -3159,6 +3289,154 @@ const FaceRig: React.FC<{
           <path d="M -11 -16 Q -14 24 -12 58" stroke="#1E293B" strokeWidth="1" fill="none" opacity="0.55" />
           <path d="M 0 -20 Q 1 26 -1 64" stroke="#1E293B" strokeWidth="1" fill="none" opacity="0.55" />
           <path d="M 11 -15 Q 14 24 12 56" stroke="#1E293B" strokeWidth="1" fill="none" opacity="0.55" />
+        </g>
+      );
+
+    case "face_office_woman_calm":
+      return (
+        <g className="face-office-woman-calm">
+          {/* Neat tied-back hair bun */}
+          <circle cx="-15" cy="-10" r="8" fill="#09090B" />
+          <path d="M -16 -14 Q 0 -26 16 -12 L 15 -2 Q 0 -10 -15 -2 Z" fill="#09090B" />
+          {/* Calm evasive eyes & polite slight smile */}
+          <ellipse cx="-6" cy="-2" rx="3" ry="1.8" fill="#E2E8F0" />
+          <ellipse cx="6" cy="-2" rx="3" ry="1.8" fill="#E2E8F0" />
+          <circle cx="-5" cy="-2" r="1.2" fill="#09090B" />
+          <circle cx="7" cy="-2" r="1.2" fill="#09090B" />
+          <path d="M -4 11 Q 0 13 5 10" stroke="#0F172A" strokeWidth="1.4" fill="none" strokeLinecap="round" />
+        </g>
+      );
+
+    case "face_kind_mechanic_man":
+      return (
+        <g className="face-kind-mechanic-man">
+          {/* Short graying hair */}
+          <path d="M -16 -12 Q 0 -24 16 -12 L 15 -5 Q 0 -12 -15 -5 Z" fill="#1E293B" />
+          {/* Gentle worried crow's-feet eyes */}
+          <path d="M -10 -8 Q -6 -10 -2 -7" stroke="#0F172A" strokeWidth="1.3" fill="none" />
+          <path d="M 2 -7 Q 6 -10 10 -8" stroke="#0F172A" strokeWidth="1.3" fill="none" />
+          <ellipse cx="-6" cy="-2" rx="3" ry="2" fill="#CBD5E1" />
+          <ellipse cx="6" cy="-2" rx="3" ry="2" fill="#CBD5E1" />
+          <circle cx="-6" cy="-2" r="1.2" fill="#09090B" />
+          <circle cx="6" cy="-2" r="1.2" fill="#09090B" />
+          <path d="M -5 12 Q 0 10 5 12" stroke="#0F172A" strokeWidth="1.4" fill="none" />
+        </g>
+      );
+
+    case "face_haggard_elder_mother":
+      return (
+        <g className="face-haggard-elder-mother">
+          {/* Low silver hair bun */}
+          <circle cx="-16" cy="4" r="7" fill="#CBD5E1" stroke="#475569" strokeWidth="1" />
+          <path d="M -16 -12 Q 0 -24 16 -12" stroke="#CBD5E1" strokeWidth="4" fill="none" />
+          {/* Deep sunken eyes & gaunt cheekbones */}
+          <ellipse cx="-6" cy="-3" rx="4" ry="3" fill="#1E293B" opacity="0.65" />
+          <ellipse cx="6" cy="-3" rx="4" ry="3" fill="#1E293B" opacity="0.65" />
+          <circle cx="-6" cy="-3" r="1.5" fill="#E2E8F0" />
+          <circle cx="6" cy="-3" r="1.5" fill="#E2E8F0" />
+          <path d="M -10 5 Q -6 9 -3 7" stroke="#334155" strokeWidth="1" fill="none" />
+          <path d="M 10 5 Q 6 9 3 7" stroke="#334155" strokeWidth="1" fill="none" />
+          <path d="M -5 13 Q 0 10 5 13" stroke="#0F172A" strokeWidth="1.4" fill="none" />
+        </g>
+      );
+
+    case "face_stubborn_young_man":
+      return (
+        <g className="face-stubborn-young-man">
+          {/* 1990s parted hair */}
+          <path d="M -16 -10 Q -4 -24 2 -14 Q 8 -23 16 -10 L 14 -4 Q 0 -11 -14 -4 Z" fill="#09090B" />
+          {/* Furrowed stubborn brows */}
+          <path d="M -10 -9 L -3 -5" stroke="#09090B" strokeWidth="2" strokeLinecap="round" />
+          <path d="M 10 -9 L 3 -5" stroke="#09090B" strokeWidth="2" strokeLinecap="round" />
+          <ellipse cx="-6" cy="-1" rx="2.8" ry="2" fill="#E2E8F0" />
+          <ellipse cx="6" cy="-1" rx="2.8" ry="2" fill="#E2E8F0" />
+          <circle cx="-6" cy="-1" r="1.2" fill="#09090B" />
+          <circle cx="6" cy="-1" r="1.2" fill="#09090B" />
+          <path d="M -5 12 Q 0 9 5 12" stroke="#0F172A" strokeWidth="1.6" fill="none" />
+        </g>
+      );
+
+    case "face_sunburned_stranger":
+      return (
+        <g className="face-sunburned-stranger">
+          <path d="M -16 -12 Q 0 -22 16 -12" stroke="#09090B" strokeWidth="4" fill="none" />
+          <ellipse cx="0" cy="2" rx="15" ry="18" fill="#1C1917" opacity="0.28" />
+          <ellipse cx="-6" cy="-2" rx="2.8" ry="1.8" fill="#CBD5E1" />
+          <ellipse cx="6" cy="-2" rx="2.8" ry="1.8" fill="#CBD5E1" />
+          <circle cx="-6" cy="-2" r="1.1" fill="#09090B" />
+          <circle cx="6" cy="-2" r="1.1" fill="#09090B" />
+          <line x1="-5" y1="12" x2="5" y2="12" stroke="#09090B" strokeWidth="1.8" strokeLinecap="round" />
+        </g>
+      );
+
+    case "face_confused_young_courier":
+      return (
+        <g className="face-confused-young-courier">
+          <path d="M -16 -11 Q 0 -23 16 -11 L 14 -6 Q 0 -13 -14 -6 Z" fill="#09090B" />
+          <path d="M -10 -9 Q -6 -12 -2 -8" stroke="#0F172A" strokeWidth="1.4" fill="none" />
+          <path d="M 2 -8 Q 6 -10 10 -8" stroke="#0F172A" strokeWidth="1.4" fill="none" />
+          <ellipse cx="-6" cy="-2" rx="3" ry="2.4" fill="#F8FAFC" />
+          <ellipse cx="6" cy="-2" rx="3" ry="2.4" fill="#F8FAFC" />
+          <circle cx="-5" cy="-2" r="1.2" fill="#09090B" />
+          <circle cx="7" cy="-2" r="1.2" fill="#09090B" />
+          <ellipse cx="0" cy="11" rx="3" ry="2" fill="#0F172A" />
+        </g>
+      );
+
+    case "face_weathered_technician":
+      return (
+        <g className="face-weathered-technician">
+          <path d="M -16 -12 Q 0 -22 16 -12" stroke="#18181B" strokeWidth="4" fill="none" />
+          <path d="M -10 -8 L -3 -7 M 3 -7 L 10 -8" stroke="#09090B" strokeWidth="1.8" />
+          <ellipse cx="-6" cy="-2" rx="3" ry="1.8" fill="#E2E8F0" />
+          <ellipse cx="6" cy="-2" rx="3" ry="1.8" fill="#E2E8F0" />
+          <circle cx="-6" cy="-2" r="1.2" fill="#09090B" />
+          <circle cx="6" cy="-2" r="1.2" fill="#09090B" />
+          {/* Light stubble */}
+          <path d="M -10 8 Q 0 18 10 8" stroke="#334155" strokeWidth="1.2" strokeDasharray="1 2" fill="none" />
+          <line x1="-5" y1="11" x2="5" y2="11" stroke="#09090B" strokeWidth="1.6" />
+        </g>
+      );
+
+    case "face_nervous_junior_worker":
+      return (
+        <g className="face-nervous-junior-worker">
+          <path d="M -16 -11 Q 0 -24 16 -11" stroke="#09090B" strokeWidth="3.5" fill="none" />
+          <path d="M -10 -9 Q -6 -12 -2 -8" stroke="#0F172A" strokeWidth="1.4" fill="none" />
+          <path d="M 2 -8 Q 6 -12 10 -9" stroke="#0F172A" strokeWidth="1.4" fill="none" />
+          {/* Wide shocked eyes */}
+          <circle cx="-6" cy="-2" r="3.8" fill="#F8FAFC" />
+          <circle cx="6" cy="-2" r="3.8" fill="#F8FAFC" />
+          <circle cx="-6" cy="-2" r="1.3" fill="#09090B" />
+          <circle cx="6" cy="-2" r="1.3" fill="#09090B" />
+          <ellipse cx="0" cy="12" rx="3.5" ry="4.5" fill="#09090B" />
+        </g>
+      );
+
+    case "face_kind_middle_aged_mother":
+      return (
+        <g className="face-kind-middle-aged-mother">
+          <circle cx="-15" cy="3" r="7" fill="#334155" />
+          <path d="M -16 -12 Q 0 -24 16 -12" stroke="#1E293B" strokeWidth="4" fill="none" />
+          {/* Slightly squinted gentle eyes */}
+          <path d="M -9 -2 Q -6 -4 -3 -2" stroke="#09090B" strokeWidth="1.8" fill="none" strokeLinecap="round" />
+          <path d="M 3 -2 Q 6 -4 9 -2" stroke="#09090B" strokeWidth="1.8" fill="none" strokeLinecap="round" />
+          <path d="M -5 10 Q 0 14 5 10" stroke="#0F172A" strokeWidth="1.5" fill="none" strokeLinecap="round" />
+        </g>
+      );
+
+    case "face_toothless_grandma_calm":
+      return (
+        <g className="face-toothless-grandma-calm">
+          <circle cx="-15" cy="2" r="6.5" fill="#E2E8F0" />
+          <path d="M -16 -12 Q 0 -24 16 -12" stroke="#E2E8F0" strokeWidth="4" fill="none" />
+          <ellipse cx="-6" cy="-2" rx="2.6" ry="1.8" fill="#E2E8F0" />
+          <ellipse cx="6" cy="-2" rx="2.6" ry="1.8" fill="#E2E8F0" />
+          <circle cx="-6" cy="-2" r="1.1" fill="#09090B" />
+          <circle cx="6" cy="-2" r="1.1" fill="#09090B" />
+          <path d="M -10 4 Q -6 7 -3 5" stroke="#475569" strokeWidth="0.9" fill="none" />
+          <path d="M 10 4 Q 6 7 3 5" stroke="#475569" strokeWidth="0.9" fill="none" />
+          <path d="M -4 11 Q 0 14 4 11" stroke="#0F172A" strokeWidth="1.4" fill="none" />
         </g>
       );
 

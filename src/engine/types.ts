@@ -26,7 +26,10 @@ export type ThemeId =
   | "modern_indoor"
   | "vehicle_interior"
   | "urban_night_market"
-  | "thatched_house_interior";
+  | "thatched_house_interior"
+  | "theme_old_saigon_canal_alley"
+  | "theme_abandoned_saigon_house_interior"
+  | "theme_vietnamese_temple_interior";
 
 export type SkyPresetId =
   | "blood_moon"
@@ -90,7 +93,12 @@ export type StructureId =
   | "structure_wooden_stool_hanging_bulb"
   | "structure_white_sheet_furniture"
   | "structure_mechanic_repair_stall"
-  | "structure_two_story_abandoned_alley_house";
+  | "structure_two_story_abandoned_alley_house"
+  | "structure_office_desk_files"
+  | "structure_metal_filing_cabinet"
+  | "structure_locked_storage_locker"
+  | "structure_clean_columbarium_wall"
+  | "structure_utility_pole_transformer";
 
 export type DetailId =
   | "detail_black_crow"
@@ -141,7 +149,21 @@ export type DetailId =
   | "detail_faceless_hair_ghost"
   | "detail_ghost_aura_cold_mist"
   | "detail_ghost_aura_blood_curse"
-  | "detail_ghost_aura_void_vortex";
+  | "detail_ghost_aura_void_vortex"
+  | "detail_coal_stove_alley"
+  | "detail_vegetable_basket"
+  | "detail_beer_table_glasses"
+  | "detail_alley_street_lamp"
+  | "detail_warm_lit_frosted_window"
+  | "detail_glass_wiping_condensation"
+  | "detail_wrinkled_ghost_hands_altar"
+  | "detail_two_bw_altar_photos"
+  | "detail_columbarium_nameplate"
+  | "detail_open_krama_cloth"
+  | "detail_tiny_3watt_bulb"
+  | "detail_dust_motes_cobwebs"
+  | "detail_wall_calendar_2017"
+  | "detail_landline_phone_base";
 
 export type CharacterBaseId =
   | "male_adult"
@@ -177,7 +199,16 @@ export type CostumeId =
   | "outfit_neighbor_floral_blouse" // Áo kiểu hoa nhí phụ nữ xóm lao động & quần lụa đen
   | "outfit_electrician_uniform"     // Đồng phục nhân viên điện lực (áo bảo hộ tay dài, quần tây tối màu)
   | "outfit_office_blouse_trousers"  // Trang phục nữ nhân viên văn phòng / kế toán (sơ mi cổ bẻ & quần âu)
-  | "outfit_mechanic_workwear";      // Đồ lao động thợ sửa xe dính nhớt xắn tay áo cao & quần kaki tối màu
+  | "outfit_mechanic_workwear"       // Đồ lao động thợ sửa xe dính nhớt xắn tay áo cao & quần kaki tối màu
+  | "outfit_faded_dark_ba_ba"        // Áo bà ba nâu xám bạc màu (bà Hạnh)
+  | "outfit_90s_worker_shirt"        // Áo sơ mi thập niên 90 & quần kaki (anh Quân)
+  | "outfit_dusty_laborer_clothes"   // Trang phục công nhân bám bụi & dép lê
+  | "outfit_delivery_shipper_jacket" // Áo khoác gió người giao hàng
+  | "outfit_electrician_coverall"    // Đồ bảo hộ kỹ thuật điện lực liền thân
+  | "outfit_electrician_vest_polo"   // Áo thun kèm áo gile kỹ thuật phản quang
+  | "outfit_countryside_floral_ba_ba"// Áo bà ba hoa nhí xanh rêu (mẹ Khôi)
+  | "outfit_faded_purple_ba_ba"      // Áo bà ba tím than sờn màu (bà cụ 1)
+  | "outfit_plaid_elder_blouse";     // Áo vải kẻ ô nâu nhạt (bà cụ 2)
 
 export type CharacterFaceId =
   | "face_calm"
@@ -203,7 +234,17 @@ export type CharacterFaceId =
   | "face_gossip_neighbor"     // Khuôn mặt người hàng xóm thương cảm tóc búi thấp
   | "face_young_woman_braids"  // Khuôn mặt cô gái trẻ tóc bện đuôi sam (1983)
   | "face_kind_young_mother"   // Khuôn mặt người phụ nữ trẻ hiền hậu (1983)
-  | "face_hair_draped_faceless"; // Đầu trống không mặt mũi, tóc đen dài xõa rũ che kín
+  | "face_hair_draped_faceless" // Đầu trống không mặt mũi, tóc đen dài xõa rũ che kín
+  | "face_office_woman_calm"    // Mặt nữ nhân viên văn phòng kín đáo
+  | "face_kind_mechanic_man"    // Mặt chú thợ sửa xe trầm buồn
+  | "face_haggard_elder_mother" // Mặt người mẹ già gầy khắc khổ chờ con
+  | "face_stubborn_young_man"   // Mặt nam thanh niên bướng bỉnh năm 1998
+  | "face_sunburned_stranger"   // Mặt người đàn ông da đen sạm lầm lì
+  | "face_confused_young_courier" // Mặt thanh niên giao hàng ngơ ngác
+  | "face_weathered_technician" // Mặt thợ kỹ thuật rắn rỏi hoài nghi
+  | "face_nervous_junior_worker"// Mặt thợ phụ trẻ xanh xao bàng hoàng
+  | "face_kind_middle_aged_mother" // Mặt mẹ quê hiền từ hơi mờ mắt
+  | "face_toothless_grandma_calm"; // Mặt cụ bà móm mém hiền từ
 
 export type FacialActionId =
   | "none"
@@ -284,7 +325,14 @@ export type HeldItemId =
   | "item_krama_bundle"         // Gói tro cốt bọc khăn rằn buộc nút chết
   | "item_electric_meter"       // Công tơ điện cơ tháo rời
   | "item_delivery_parcel"      // Gói hàng giao chuyển phát
-  | "item_landline_phone";      // Ống nghe điện thoại bàn cổ điển
+  | "item_landline_phone"       // Ống nghe điện thoại bàn cổ điển
+  | "item_electric_meter_notebook" // Sổ ghi chỉ số điện dày bìa nhàu kèm bút bi
+  | "item_hand_drawn_map"       // Hai tờ bản đồ hẻm vẽ tay
+  | "item_pencil_note_sheet"    // Tờ giấy nháp tính nhẩm & bút chì gỗ
+  | "item_folded_paper_fan"     // Quạt giấy xếp cầm tay
+  | "item_insulated_pliers"     // Kìm điện cách điện cầm tay
+  | "item_beer_glass"           // Ly bia đá vỉa hè cầm tay
+  | "item_ceramic_ash_urn_held"; // Hũ gốm nhỏ đựng tro cốt (cầm tay)
 
 export type ShoulderItemId =
   | "none"
@@ -294,7 +342,8 @@ export type ShoulderItemId =
   | "shoulder_sack"                // Bao tải gai cũ kỹ vác trĩu một bên vai
   | "shoulder_firewood_bundle"     // Bó củi khô khẳng khiu buộc lạt mây vác vai
   | "shoulder_towel"               // Khăn vải cũ vắt vai
-  | "shoulder_crossbody_bag";      // Túi vải đeo chéo vai đựng sổ ghi điện, bút và đèn pin
+  | "shoulder_crossbody_bag"       // Túi vải đeo chéo vai đựng sổ ghi điện, bút và đèn pin
+  | "shoulder_old_duffel_bag";     // Túi vải bạt hành lý cũ đeo vai
 
 export type HeadItemId =
   | "none"
@@ -303,7 +352,8 @@ export type HeadItemId =
   | "head_straw_hat"               // Mũ cói rách vành che nắng gió ma mị
   | "head_talisman_mask"           // Lá bùa vàng trấn yểm dán rủ trước trán che kín mặt
   | "head_basket"                  // Thúng / Mẹt tre đội thăng bằng trên đỉnh đầu
-  | "head_safety_helmet";          // Mũ bảo hộ ngành điện nhựa cứng có vành trước
+  | "head_safety_helmet"           // Mũ bảo hộ ngành điện nhựa cứng có vành trước
+  | "head_motorbike_helmet";       // Mũ bảo hiểm nửa đầu phổ thông
 
 export type LegItemId =
   | "none"
@@ -541,7 +591,10 @@ export type TabletopPropId =
   | "prop_green_oil_bottle"
   | "prop_memorial_stone_plaque"
   | "prop_electric_meter_notebook"
-  | "prop_power_cutoff_report";
+  | "prop_power_cutoff_report"
+  | "prop_calendar_calculation_sheet"
+  | "prop_hand_drawn_alley_map"
+  | "prop_meter_dial_closeup";
 
 export interface TabletopPropConfig {
   id: string;

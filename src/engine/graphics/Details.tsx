@@ -64,6 +64,20 @@ export const DetailRenderer: React.FC<DetailRendererProps> = ({
       {id === "detail_ghost_aura_cold_mist" && <GhostAuraColdMist />}
       {id === "detail_ghost_aura_blood_curse" && <GhostAuraBloodCurse />}
       {id === "detail_ghost_aura_void_vortex" && <GhostAuraVoidVortex />}
+      {id === "detail_coal_stove_alley" && <CoalStoveAlley />}
+      {id === "detail_vegetable_basket" && <VegetableBasket />}
+      {id === "detail_beer_table_glasses" && <BeerTableGlasses />}
+      {id === "detail_alley_street_lamp" && <AlleyStreetLamp />}
+      {id === "detail_warm_lit_frosted_window" && <WarmLitFrostedWindow />}
+      {id === "detail_glass_wiping_condensation" && <GlassWipingCondensation />}
+      {id === "detail_wrinkled_ghost_hands_altar" && <WrinkledGhostHandsAltar />}
+      {id === "detail_two_bw_altar_photos" && <TwoBwAltarPhotos />}
+      {id === "detail_columbarium_nameplate" && <ColumbariumNameplate />}
+      {id === "detail_open_krama_cloth" && <OpenKramaCloth />}
+      {id === "detail_tiny_3watt_bulb" && <Tiny3WattBulb />}
+      {id === "detail_dust_motes_cobwebs" && <DustMotesCobwebs />}
+      {id === "detail_wall_calendar_2017" && <WallCalendar2017 />}
+      {id === "detail_landline_phone_base" && <LandlinePhoneBase />}
 
       {showAnchor && (
         <g className="detail-debug-anchor" pointerEvents="none">
@@ -2530,6 +2544,271 @@ const GhostAuraVoidVortex: React.FC = () => {
           strokeDasharray="10 14"
         />
       </g>
+    </g>
+  );
+};
+
+/**
+ * 50. COAL STOVE ALLEY (Bếp than tổ ong nhỏ đầu hẻm)
+ */
+const CoalStoveAlley: React.FC = () => {
+  return (
+    <g className="detail-coal-stove-alley">
+      <ellipse cx="0" cy="-1" rx="26" ry="4" fill="#000000" opacity="0.6" />
+      <rect x="-18" y="-38" width="36" height="38" rx="3" fill="#18181B" stroke="#334155" strokeWidth="1.5" />
+      <rect x="-20" y="-41" width="40" height="5" rx="2" fill="#09090B" stroke="#475569" strokeWidth="1" />
+      <rect x="-8" y="-12" width="16" height="7" rx="2" fill="#450A0A" stroke="#09090B" strokeWidth="1" />
+      <ellipse cx="0" cy="-8.5" rx="5" ry="2.5" fill="#F97316" className="anim-flicker-ember" opacity="0.85" />
+      <path d="M -3 -45 Q -12 -65 -2 -85 Q 8 -105 -4 -125" fill="none" stroke="#94A3B8" strokeWidth="2.5" opacity="0.28" filter="url(#ghost-blur)" className="anim-smoke-rise" />
+      <path d="M 5 -44 Q 14 -68 3 -90" fill="none" stroke="#CBD5E1" strokeWidth="1.8" opacity="0.22" filter="url(#ghost-blur)" />
+    </g>
+  );
+};
+
+/**
+ * 51. VEGETABLE BASKET (Rổ tre đựng rau xanh)
+ */
+const VegetableBasket: React.FC = () => {
+  return (
+    <g className="detail-vegetable-basket">
+      <ellipse cx="0" cy="-1" rx="28" ry="4" fill="#000000" opacity="0.55" />
+      <ellipse cx="-8" cy="-22" rx="14" ry="8" fill="#14532D" />
+      <ellipse cx="8" cy="-23" rx="13" ry="8" fill="#166534" />
+      <ellipse cx="0" cy="-26" rx="12" ry="7" fill="#15803D" opacity="0.85" />
+      <path d="M -28 -2 Q -20 -6 -14 -1" stroke="#166534" strokeWidth="2.2" fill="none" />
+      <path d="M 18 -1 Q 26 -5 34 -1" stroke="#14532D" strokeWidth="2" fill="none" />
+      <path d="M -24 -20 L 24 -20 L 18 0 L -18 0 Z" fill="#292018" stroke="#47382B" strokeWidth="1.5" />
+      <line x1="-22" y1="-13" x2="22" y2="-13" stroke="#1A140F" strokeWidth="1.2" />
+      <line x1="-20" y1="-6" x2="20" y2="-6" stroke="#1A140F" strokeWidth="1.2" />
+    </g>
+  );
+};
+
+/**
+ * 52. BEER TABLE & GLASSES (Bàn nhựa nhậu thấp & ly bia đầu hẻm)
+ */
+const BeerTableGlasses: React.FC = () => {
+  return (
+    <g className="detail-beer-table-glasses">
+      <ellipse cx="0" cy="-1" rx="48" ry="5" fill="#000000" opacity="0.55" />
+      <rect x="-34" y="-36" width="5" height="36" fill="#0F172A" />
+      <rect x="29" y="-36" width="5" height="36" fill="#0F172A" />
+      <rect x="-40" y="-42" width="80" height="7" rx="2" fill="#1E293B" stroke="#334155" strokeWidth="1.2" />
+      {[-20, 4].map((gx, i) => (
+        <g key={i} transform={`translate(${gx}, -42)`}>
+          <polygon points="-5,0 5,0 6,-16 -6,-16" fill="#F59E0B" opacity="0.72" stroke="#94A3B8" strokeWidth="1" />
+          <rect x="-3" y="-13" width="4" height="4" fill="#F8FAFC" opacity="0.75" />
+        </g>
+      ))}
+      <g transform="translate(24, -42)">
+        <rect x="-4" y="-18" width="8" height="18" rx="2" fill="#14532D" stroke="#052E16" strokeWidth="1" />
+        <rect x="-2" y="-26" width="4" height="9" fill="#14532D" />
+      </g>
+      <ellipse cx="-6" cy="-43" rx="8" ry="2" fill="#CBD5E1" opacity="0.7" />
+    </g>
+  );
+};
+
+/**
+ * 53. ALLEY STREET LAMP (Đèn đường cột sắt đầu/cuối hẻm)
+ */
+const AlleyStreetLamp: React.FC = () => {
+  return (
+    <g className="detail-alley-street-lamp">
+      <rect x="-4" y="-320" width="8" height="320" fill="#11131A" stroke="#272D38" strokeWidth="1.2" />
+      <path d="M 0 -320 Q 28 -342 54 -326" fill="none" stroke="#181B24" strokeWidth="5" strokeLinecap="round" />
+      <path d="M 42 -328 L 66 -328 L 60 -336 L 48 -336 Z" fill="#090A0D" stroke="#334155" strokeWidth="1" />
+      <circle cx="54" cy="-325" r="5" fill="#FEF08A" opacity="0.85" className="anim-flicker-ember" />
+      <polygon points="54,-322 10,-60 110,-60" fill="#FEF08A" opacity="0.1" style={{ mixBlendMode: "screen" }} />
+    </g>
+  );
+};
+
+/**
+ * 54. WARM LIT FROSTED WINDOW (Ô cửa kính mờ phát ánh đèn vàng ấm & mép rèm khẽ động)
+ */
+const WarmLitFrostedWindow: React.FC = () => {
+  return (
+    <g className="detail-warm-lit-frosted-window">
+      <rect x="-44" y="-110" width="88" height="110" fill="#090A0E" stroke="#27272A" strokeWidth="3" />
+      <rect x="-38" y="-104" width="76" height="98" fill="#F59E0B" opacity="0.62" />
+      <rect x="-38" y="-104" width="76" height="98" fill="#FEF3C7" opacity="0.25" className="anim-pulse-slow" />
+      <path d="M -38 -104 L -12 -104 Q -4 -55 -16 -6 L -38 -6 Z" fill="#18181B" opacity="0.72">
+        <animateTransform attributeName="transform" type="skewX" values="0; 2.5; 0; -1.5; 0" dur="5s" repeatCount="indefinite" />
+      </path>
+      <line x1="0" y1="-104" x2="0" y2="-6" stroke="#090A0E" strokeWidth="2.5" />
+      <line x1="-38" y1="-55" x2="38" y2="-55" stroke="#090A0E" strokeWidth="2.5" />
+    </g>
+  );
+};
+
+/**
+ * 55. GLASS WIPING CONDENSATION (Vết hơi nước & vòng lau tròn trên mặt kính công tơ)
+ */
+const GlassWipingCondensation: React.FC = () => {
+  return (
+    <g className="detail-glass-wiping-condensation">
+      <circle cx="0" cy="-24" r="24" fill="#94A3B8" opacity="0.12" />
+      <path d="M -14 -24 A 14 14 0 1 1 8 -11" fill="none" stroke="#E2E8F0" strokeWidth="1.6" opacity="0.6" strokeDasharray="18 6" />
+      <path d="M -8 -28 A 10 10 0 1 0 10 -20" fill="none" stroke="#CBD5E1" strokeWidth="1.2" opacity="0.5" />
+      {[
+        [-16, -12],
+        [-12, -36],
+        [15, -34],
+        [18, -15],
+        [2, -42],
+      ].map(([dx, dy], i) => (
+        <circle key={i} cx={dx} cy={dy} r="1.4" fill="#E2E8F0" opacity="0.7" />
+      ))}
+    </g>
+  );
+};
+
+/**
+ * 56. WRINKLED GHOST HANDS ON ALTAR (Đôi bàn tay gầy nhăn đặt lên bàn thờ)
+ */
+const WrinkledGhostHandsAltar: React.FC = () => {
+  return (
+    <g className="detail-wrinkled-ghost-hands-altar" opacity="0.82">
+      <animateTransform attributeName="transform" type="translate" values="0,0; 0,-1.5; 0,0" dur="3.5s" repeatCount="indefinite" />
+      <g transform="translate(-26, 0)">
+        <path d="M -16 6 Q -12 -10 -4 -14 L 8 -12 L 10 2 Z" fill="#94A3B8" opacity="0.65" stroke="#1E293B" strokeWidth="1" />
+        <path d="M -6 -13 L -8 -24 M -1 -14 L -1 -27 M 4 -13 L 6 -25 M 8 -11 L 12 -20" stroke="#CBD5E1" strokeWidth="2.2" strokeLinecap="round" opacity="0.7" />
+        <path d="M -8 -5 Q 0 -7 4 -3" stroke="#334155" strokeWidth="0.9" fill="none" />
+      </g>
+      <g transform="translate(26, 0) scale(-1, 1)">
+        <path d="M -16 6 Q -12 -10 -4 -14 L 8 -12 L 10 2 Z" fill="#94A3B8" opacity="0.65" stroke="#1E293B" strokeWidth="1" />
+        <path d="M -6 -13 L -8 -24 M -1 -14 L -1 -27 M 4 -13 L 6 -25 M 8 -11 L 12 -20" stroke="#CBD5E1" strokeWidth="2.2" strokeLinecap="round" opacity="0.7" />
+        <path d="M -8 -5 Q 0 -7 4 -3" stroke="#334155" strokeWidth="0.9" fill="none" />
+      </g>
+    </g>
+  );
+};
+
+/**
+ * 57. TWO B&W ALTAR PHOTOS (Hai khung ảnh thờ đen trắng đặt cạnh nhau)
+ */
+const TwoBwAltarPhotos: React.FC = () => {
+  return (
+    <g className="detail-two-bw-altar-photos">
+      {[-16, 16].map((px, idx) => (
+        <g key={idx} transform={`translate(${px}, 0)`}>
+          <rect x="-12" y="-34" width="24" height="34" rx="1.5" fill="#18181B" stroke="#475569" strokeWidth="1.5" />
+          <rect x="-9" y="-31" width="18" height="28" fill="#64748B" opacity="0.55" />
+          <circle cx="0" cy="-21" r="4.5" fill="#0F172A" />
+          <path d="M -7 -5 Q -6 -14 0 -14 Q 6 -14 7 -5 Z" fill="#0F172A" />
+        </g>
+      ))}
+    </g>
+  );
+};
+
+/**
+ * 58. COLUMBARIUM NAMEPLATE (Tấm bảng tên nhỏ trung tính gắn ngăn tro cốt)
+ */
+const ColumbariumNameplate: React.FC = () => {
+  return (
+    <g className="detail-columbarium-nameplate">
+      {[-20, 20].map((nx, idx) => (
+        <g key={idx} transform={`translate(${nx}, 0)`}>
+          <rect x="-16" y="-12" width="32" height="12" rx="1.5" fill="#64748B" stroke="#1E293B" strokeWidth="1.2" />
+          <line x1="-10" y1="-7" x2="10" y2="-7" stroke="#E2E8F0" strokeWidth="1.2" opacity="0.7" />
+          <line x1="-7" y1="-4" x2="7" y2="-4" stroke="#CBD5E1" strokeWidth="1" opacity="0.5" />
+        </g>
+      ))}
+    </g>
+  );
+};
+
+/**
+ * 59. OPEN KRAMA CLOTH (Tấm khăn rằn đã gỡ nút rũ xuống mặt bàn)
+ */
+const OpenKramaCloth: React.FC = () => {
+  return (
+    <g className="detail-open-krama-cloth">
+      <path d="M -32 0 Q -24 -8 -8 -6 Q 10 -4 26 -7 L 34 6 Q 12 10 -10 8 Q -24 9 -32 0 Z" fill="#1E293B" stroke="#09090B" strokeWidth="1.2" />
+      <line x1="-26" y1="-1" x2="28" y2="-1" stroke="#94A3B8" strokeWidth="1" opacity="0.45" />
+      <line x1="-20" y1="3" x2="24" y2="3" stroke="#94A3B8" strokeWidth="1" opacity="0.4" />
+      <line x1="-14" y1="-6" x2="-12" y2="8" stroke="#CBD5E1" strokeWidth="1" opacity="0.35" />
+      <line x1="0" y1="-5" x2="2" y2="8" stroke="#CBD5E1" strokeWidth="1" opacity="0.35" />
+      <line x1="14" y1="-6" x2="16" y2="7" stroke="#CBD5E1" strokeWidth="1" opacity="0.35" />
+    </g>
+  );
+};
+
+/**
+ * 60. TINY 3-WATT BULB (Bóng đèn tròn nhỏ 3 oát ánh vàng yếu)
+ */
+const Tiny3WattBulb: React.FC = () => {
+  return (
+    <g className="detail-tiny-3watt-bulb">
+      <line x1="0" y1="-60" x2="0" y2="-16" stroke="#09090B" strokeWidth="1.8" />
+      <rect x="-3" y="-17" width="6" height="5" fill="#334155" />
+      <circle cx="0" cy="-7" r="18" fill="#FDE68A" opacity="0.16" filter="url(#ghost-blur)" />
+      <circle cx="0" cy="-7" r="6" fill="#FDE047" opacity="0.88" />
+      <circle cx="0" cy="-7" r="2.2" fill="#FEF9C3" />
+    </g>
+  );
+};
+
+/**
+ * 61. DUST MOTES & COBWEBS (Mạng nhện góc phòng & hạt bụi lơ lửng)
+ */
+const DustMotesCobwebs: React.FC = () => {
+  return (
+    <g className="detail-dust-motes-cobwebs" pointerEvents="none">
+      <g stroke="#94A3B8" strokeWidth="0.9" opacity="0.38" fill="none">
+        <path d="M -55 -95 L 0 -95 M -55 -95 L -55 -40 M -55 -95 L -10 -50 M -55 -95 L -28 -42 M -55 -95 L -8 -74" />
+        <path d="M -40 -95 Q -42 -78 -55 -78" />
+        <path d="M -25 -95 Q -28 -64 -55 -62" />
+        <path d="M -12 -95 Q -16 -50 -55 -46" />
+      </g>
+      {[
+        [-24, -45, 1.5],
+        [8, -68, 1.2],
+        [26, -32, 1.8],
+        [-10, -22, 1.1],
+        [18, -54, 1.3],
+      ].map(([cx, cy, r], i) => (
+        <circle key={i} cx={cx} cy={cy} r={r} fill="#E2E8F0" opacity="0.45" className="anim-pulse-slow" />
+      ))}
+    </g>
+  );
+};
+
+/**
+ * 62. WALL CALENDAR 2017 (Tờ lịch treo tường năm 2017)
+ */
+const WallCalendar2017: React.FC = () => {
+  return (
+    <g className="detail-wall-calendar-2017">
+      <rect x="-22" y="-56" width="44" height="56" rx="1.5" fill="#E2E8F0" stroke="#1E293B" strokeWidth="1.5" />
+      <rect x="-22" y="-56" width="44" height="14" fill="#991B1B" />
+      <text x="0" y="-46" textAnchor="middle" fontSize="8" fontWeight="bold" fill="#FEF2F2" fontFamily="monospace">
+        2017
+      </text>
+      <text x="0" y="-22" textAnchor="middle" fontSize="14" fontWeight="bold" fill="#0F172A" fontFamily="sans-serif">
+        28 30
+      </text>
+      <text x="0" y="-9" textAnchor="middle" fontSize="7.5" fill="#475569" fontFamily="monospace">
+        T2 - T5
+      </text>
+    </g>
+  );
+};
+
+/**
+ * 63. LANDLINE PHONE BASE (Máy điện thoại bàn cố định kiểu cũ)
+ */
+const LandlinePhoneBase: React.FC = () => {
+  return (
+    <g className="detail-landline-phone-base">
+      <path d="M -18 -4 Q -26 2 -18 6 Q -28 10 -20 14" fill="none" stroke="#475569" strokeWidth="1.5" />
+      <polygon points="-20,0 20,0 16,-16 -16,-16" fill="#94A3B8" stroke="#1E293B" strokeWidth="1.4" />
+      {[-6, 0, 6].map((kx) =>
+        [-11, -7, -3].map((ky) => <circle key={`${kx}-${ky}`} cx={kx} cy={ky} r="1.2" fill="#1E293B" />)
+      )}
+      <path d="M -22 -17 Q 0 -22 22 -17 L 20 -12 L 10 -12 L 8 -15 L -8 -15 L -10 -12 L -20 -12 Z" fill="#CBD5E1" stroke="#1E293B" strokeWidth="1.3" />
     </g>
   );
 };

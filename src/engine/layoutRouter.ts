@@ -113,6 +113,9 @@ const VALID_THEMES: ThemeId[] = [
   "vehicle_interior",
   "urban_night_market",
   "thatched_house_interior",
+  "theme_old_saigon_canal_alley",
+  "theme_abandoned_saigon_house_interior",
+  "theme_vietnamese_temple_interior",
 ];
 const VALID_SKY_PRESETS: SkyPresetId[] = [
   "blood_moon",
@@ -186,6 +189,11 @@ const VALID_STRUCTURES: StructureId[] = [
   "structure_white_sheet_furniture",
   "structure_mechanic_repair_stall",
   "structure_two_story_abandoned_alley_house",
+  "structure_office_desk_files",
+  "structure_metal_filing_cabinet",
+  "structure_locked_storage_locker",
+  "structure_clean_columbarium_wall",
+  "structure_utility_pole_transformer",
 ];
 const VALID_BASES: CharacterBaseId[] = [
   "male_adult",
@@ -222,6 +230,15 @@ const VALID_COSTUMES: CostumeId[] = [
   "outfit_electrician_uniform",
   "outfit_office_blouse_trousers",
   "outfit_mechanic_workwear",
+  "outfit_faded_dark_ba_ba",
+  "outfit_90s_worker_shirt",
+  "outfit_dusty_laborer_clothes",
+  "outfit_delivery_shipper_jacket",
+  "outfit_electrician_coverall",
+  "outfit_electrician_vest_polo",
+  "outfit_countryside_floral_ba_ba",
+  "outfit_faded_purple_ba_ba",
+  "outfit_plaid_elder_blouse",
 ];
 const VALID_FACES: CharacterFaceId[] = [
   "face_calm",
@@ -248,6 +265,16 @@ const VALID_FACES: CharacterFaceId[] = [
   "face_young_woman_braids",
   "face_kind_young_mother",
   "face_hair_draped_faceless",
+  "face_office_woman_calm",
+  "face_kind_mechanic_man",
+  "face_haggard_elder_mother",
+  "face_stubborn_young_man",
+  "face_sunburned_stranger",
+  "face_confused_young_courier",
+  "face_weathered_technician",
+  "face_nervous_junior_worker",
+  "face_kind_middle_aged_mother",
+  "face_toothless_grandma_calm",
 ];
 export const VALID_FACIAL_ACTIONS: FacialActionId[] = [
   "none",
@@ -329,6 +356,13 @@ const VALID_HELD_ITEMS: HeldItemId[] = [
   "item_electric_meter",
   "item_delivery_parcel",
   "item_landline_phone",
+  "item_electric_meter_notebook",
+  "item_hand_drawn_map",
+  "item_pencil_note_sheet",
+  "item_folded_paper_fan",
+  "item_insulated_pliers",
+  "item_beer_glass",
+  "item_ceramic_ash_urn_held",
 ];
 export const VALID_SHOULDER_ITEMS: ShoulderItemId[] = [
   "none",
@@ -339,6 +373,7 @@ export const VALID_SHOULDER_ITEMS: ShoulderItemId[] = [
   "shoulder_firewood_bundle",
   "shoulder_towel",
   "shoulder_crossbody_bag",
+  "shoulder_old_duffel_bag",
 ];
 export const VALID_HEAD_ITEMS: HeadItemId[] = [
   "none",
@@ -348,6 +383,7 @@ export const VALID_HEAD_ITEMS: HeadItemId[] = [
   "head_talisman_mask",
   "head_basket",
   "head_safety_helmet",
+  "head_motorbike_helmet",
 ];
 export const VALID_LEG_ITEMS: LegItemId[] = [
   "none",
@@ -408,6 +444,20 @@ const VALID_DETAILS: DetailId[] = [
   "detail_ghost_aura_cold_mist",
   "detail_ghost_aura_blood_curse",
   "detail_ghost_aura_void_vortex",
+  "detail_coal_stove_alley",
+  "detail_vegetable_basket",
+  "detail_beer_table_glasses",
+  "detail_alley_street_lamp",
+  "detail_warm_lit_frosted_window",
+  "detail_glass_wiping_condensation",
+  "detail_wrinkled_ghost_hands_altar",
+  "detail_two_bw_altar_photos",
+  "detail_columbarium_nameplate",
+  "detail_open_krama_cloth",
+  "detail_tiny_3watt_bulb",
+  "detail_dust_motes_cobwebs",
+  "detail_wall_calendar_2017",
+  "detail_landline_phone_base",
 ];
 const VALID_FACINGS: FacingDirection[] = ["left", "right"];
 const VALID_SLOTS: SlotId[] = [
@@ -512,6 +562,9 @@ export const VALID_TABLETOP_PROPS: TabletopPropId[] = [
   "prop_memorial_stone_plaque",
   "prop_electric_meter_notebook",
   "prop_power_cutoff_report",
+  "prop_calendar_calculation_sheet",
+  "prop_hand_drawn_alley_map",
+  "prop_meter_dial_closeup",
 ];
 
 export const VALID_AMBIENT_SOUNDS: AmbientSoundId[] = [

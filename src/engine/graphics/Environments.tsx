@@ -19,6 +19,8 @@ export const SkyLayer: React.FC<{
   const isDaytime = isClearDay || isSunset || isDawn;
   const isVehicle = theme === "vehicle_interior";
   const isThatched = theme === "thatched_house_interior";
+  const isAbandonedSaigonHouse = theme === "theme_abandoned_saigon_house_interior";
+  const isTempleInterior = theme === "theme_vietnamese_temple_interior";
   const isIndoor =
     theme === "modern_indoor" ||
     (!theme && (skyPreset === "flickering_fluorescent" || skyPreset === "dim_indoor_night"));
@@ -76,6 +78,10 @@ export const SkyLayer: React.FC<{
         <VehicleCabinCeilingLayer isFluorescent={isFluorescent} />
       ) : isThatched ? (
         <ThatchedRoofCeilingLayer skyPreset={skyPreset} />
+      ) : isAbandonedSaigonHouse ? (
+        <AbandonedSaigonHouseCeilingLayer />
+      ) : isTempleInterior ? (
+        <VietnameseTempleCeilingLayer />
       ) : isIndoor ? (
         <IndoorCeilingLayer isFluorescent={isFluorescent} />
       ) : (
@@ -645,6 +651,12 @@ export const BackgroundLayer: React.FC<{ theme: ThemeId; skyPreset: SkyPresetId 
       {/* THEME: THATCHED HOUSE vs. MODERN INDOOR vs. VEHICLE INTERIOR vs. URBAN NIGHT MARKET */}
       {theme === "thatched_house_interior" ? (
         <ThatchedHouseInteriorBackground skyPreset={skyPreset} />
+      ) : theme === "theme_old_saigon_canal_alley" ? (
+        <OldSaigonCanalAlleyBackground skyPreset={skyPreset} />
+      ) : theme === "theme_abandoned_saigon_house_interior" ? (
+        <AbandonedSaigonHouseInteriorBackground skyPreset={skyPreset} />
+      ) : theme === "theme_vietnamese_temple_interior" ? (
+        <VietnameseTempleInteriorBackground skyPreset={skyPreset} />
       ) : theme === "modern_indoor" ? (
         <IndoorCorridorBackground skyPreset={skyPreset} />
       ) : theme === "vehicle_interior" ? (
@@ -1575,6 +1587,18 @@ export const MainGroundLayer: React.FC<{ theme?: ThemeId }> = ({ theme }) => {
     return <ThatchedHouseGroundLayer />;
   }
 
+  if (theme === "theme_old_saigon_canal_alley") {
+    return <OldSaigonCanalAlleyGroundLayer />;
+  }
+
+  if (theme === "theme_abandoned_saigon_house_interior") {
+    return <AbandonedSaigonHouseGroundLayer />;
+  }
+
+  if (theme === "theme_vietnamese_temple_interior") {
+    return <VietnameseTempleGroundLayer />;
+  }
+
   if (theme === "vehicle_interior") {
     return <VehicleFloorLayer />;
   }
@@ -1678,6 +1702,12 @@ export const ForegroundLayer: React.FC<{
       {/* Foreground Framing Elements */}
       {theme === "thatched_house_interior" ? (
         <ThatchedHouseForegroundFraming />
+      ) : theme === "theme_old_saigon_canal_alley" ? (
+        <OldSaigonCanalAlleyForegroundFraming />
+      ) : theme === "theme_abandoned_saigon_house_interior" ? (
+        <AbandonedSaigonHouseForegroundFraming />
+      ) : theme === "theme_vietnamese_temple_interior" ? (
+        <VietnameseTempleForegroundFraming />
       ) : isVehicle ? (
         <g className="vehicle-foreground-framing">
           {/* Vertical Yellow Stanchion Poles with red STOP buttons spanning from ceiling rail (175) to floor (800) */}
@@ -1805,6 +1835,270 @@ const ThatchedHouseForegroundFraming: React.FC = () => {
       {/* 2. Soft Vignette Shadows at lateral edges (does not block room when camera zooms) */}
       <rect x="0" y="0" width="80" height={CANVAS_HEIGHT} fill="url(#left-shadow-vignette)" opacity="0.6" />
       <rect x={CANVAS_WIDTH - 80} y="0" width="80" height={CANVAS_HEIGHT} fill="url(#right-shadow-vignette)" opacity="0.6" />
+    </g>
+  );
+};
+
+// ============================================================================
+// THEME: OLD SAIGON CANAL ALLEY (Con hẻm cũ nghèo ven kênh Quận 8 - 2017)
+// ============================================================================
+
+const OldSaigonCanalAlleyBackground: React.FC<{ skyPreset: SkyPresetId }> = ({ skyPreset }) => {
+  const isDay = skyPreset === "clear_day" || skyPreset === "golden_sunset" || skyPreset === "morning_dawn";
+  const farSil = isDay ? "#1E2430" : "#0A0C12";
+  const midSil = isDay ? "#151922" : "#06070B";
+  const railColor = isDay ? "#272C38" : "#0D1017";
+  return (
+    <g className="saigon-canal-alley-bg">
+      {/* Far bank & low-rise tin/tile-roofed shophouses along District 8 canal */}
+      <path
+        d="M -400 800 L -400 540 L -180 540 L -120 480 L 40 480 L 80 520 L 240 520 L 280 460 L 480 460 L 520 510 L 680 510 L 720 470 L 920 470 L 960 530 L 1160 530 L 1210 465 L 1430 465 L 1480 515 L 1660 515 L 1710 475 L 1940 475 L 2000 530 L 2320 530 L 2320 800 Z"
+        fill={farSil}
+        opacity="0.85"
+      />
+      {/* Corrugated tin roof eaves & dim unlit windows (no neon) */}
+      {[
+        { x: 100, y: 535, w: 40, h: 28 },
+        { x: 320, y: 485, w: 32, h: 36 },
+        { x: 760, y: 495, w: 38, h: 30 },
+        { x: 1260, y: 490, w: 36, h: 34 },
+        { x: 1750, y: 500, w: 34, h: 30 },
+      ].map((win, idx) => (
+        <rect key={idx} x={win.x} y={win.y} width={win.w} height={win.h} fill="#040507" stroke="#1F2430" strokeWidth="1.5" opacity="0.85" />
+      ))}
+
+      {/* Canal dark railing in background (Y = 710..800) */}
+      <g opacity="0.8">
+        <line x1="-400" y1="715" x2="2320" y2="715" stroke={railColor} strokeWidth="5" />
+        <line x1="-400" y1="745" x2="2320" y2="745" stroke={railColor} strokeWidth="3" />
+        {Array.from({ length: 28 }).map((_, i) => (
+          <rect key={i} x={-350 + i * 95} y="712" width="7" height="88" fill={railColor} />
+        ))}
+      </g>
+
+      {/* Midground narrow alley brick/plaster side walls */}
+      <rect x="-400" y="340" width="520" height="460" fill={midSil} />
+      <rect x="1800" y="360" width="520" height="440" fill={midSil} />
+      {/* Utility poles silhouette in mid-distance */}
+      <rect x="210" y="140" width="14" height="660" fill={midSil} />
+      <rect x="1690" y="155" width="14" height="645" fill={midSil} />
+      {/* Crossbars */}
+      <rect x="182" y="175" width="70" height="7" fill={midSil} />
+      <rect x="1662" y="190" width="70" height="7" fill={midSil} />
+
+      {/* Tangled Saigon overhead electric wires */}
+      <path d="M -400 190 Q -80 265 215 178 Q 950 320 1695 193 Q 2020 260 2320 185" fill="none" stroke="#07080C" strokeWidth="2.5" opacity="0.9" />
+      <path d="M -400 215 Q -60 295 215 182 Q 960 355 1695 198 Q 2040 285 2320 210" fill="none" stroke="#07080C" strokeWidth="2" opacity="0.8" />
+      <path d="M -400 165 Q 0 235 215 175 Q 920 275 1695 190 Q 1980 240 2320 170" fill="none" stroke="#0A0C12" strokeWidth="1.5" opacity="0.7" />
+      {/* Looped telecom wire bundle */}
+      <circle cx="222" cy="210" r="18" fill="none" stroke="#06070A" strokeWidth="2.5" />
+      <circle cx="1697" cy="222" r="16" fill="none" stroke="#06070A" strokeWidth="2.5" />
+    </g>
+  );
+};
+
+const OldSaigonCanalAlleyGroundLayer: React.FC = () => {
+  return (
+    <g className="saigon-canal-alley-ground">
+      {/* Cracked damp cement alley slab */}
+      <rect x="-400" y={GROUND_Y} width={CANVAS_WIDTH + 800} height={CANVAS_HEIGHT - GROUND_Y + 400} fill="#0B0C10" />
+      <line x1="-400" y1={GROUND_Y} x2={CANVAS_WIDTH + 400} y2={GROUND_Y} stroke="#272A34" strokeWidth="2.5" />
+      {/* Cement expansion joints & cracks */}
+      {[-120, 260, 620, 980, 1340, 1710, 2050].map((x, idx) => (
+        <path
+          key={idx}
+          d={`M ${x} ${GROUND_Y} L ${x - 8} ${GROUND_Y + 45} L ${x + 5} ${GROUND_Y + 110} L ${x - 10} ${GROUND_Y + 260}`}
+          fill="none"
+          stroke="#171922"
+          strokeWidth="2"
+        />
+      ))}
+      {/* Damp puddle & drainage grate hints */}
+      <ellipse cx="480" cy={GROUND_Y + 55} rx="120" ry="14" fill="#141824" opacity="0.75" />
+      <ellipse cx="1420" cy={GROUND_Y + 75} rx="150" ry="16" fill="#141824" opacity="0.65" />
+      <rect x="880" y={GROUND_Y + 18} width="90" height="20" fill="#050608" stroke="#1E222D" strokeWidth="1.5" />
+    </g>
+  );
+};
+
+const OldSaigonCanalAlleyForegroundFraming: React.FC = () => {
+  return (
+    <g className="saigon-canal-alley-fg" pointerEvents="none">
+      {/* Overhead dangling cables in top corners */}
+      <path d="M -20 35 Q 240 105 460 18" fill="none" stroke="#040507" strokeWidth="4" />
+      <path d="M 1480 15 Q 1700 110 1940 40" fill="none" stroke="#040507" strokeWidth="3.5" />
+      <rect x="0" y="0" width="90" height={CANVAS_HEIGHT} fill="url(#left-shadow-vignette)" opacity="0.65" />
+      <rect x={CANVAS_WIDTH - 90} y="0" width="90" height={CANVAS_HEIGHT} fill="url(#right-shadow-vignette)" opacity="0.65" />
+    </g>
+  );
+};
+
+// ============================================================================
+// THEME: ABANDONED SAIGON HOUSE INTERIOR (Nhà phố 1 trệt 1 lầu bỏ hoang)
+// ============================================================================
+
+const AbandonedSaigonHouseCeilingLayer: React.FC = () => {
+  return (
+    <g className="abandoned-saigon-house-ceiling">
+      <rect x="-400" y="-200" width={CANVAS_WIDTH + 800} height="320" fill="#07080B" />
+      {/* Exposed concrete ceiling beam */}
+      <rect x="-400" y="95" width={CANVAS_WIDTH + 800} height="34" fill="#0D0F14" />
+      <line x1="-400" y1="129" x2={CANVAS_WIDTH + 400} y2="129" stroke="#1D202A" strokeWidth="2" />
+      {/* Damp water stain patches on ceiling */}
+      <ellipse cx="460" cy="70" rx="180" ry="38" fill="#13171D" opacity="0.7" />
+      <ellipse cx="1440" cy="82" rx="150" ry="30" fill="#12161B" opacity="0.65" />
+    </g>
+  );
+};
+
+const AbandonedSaigonHouseInteriorBackground: React.FC<{ skyPreset: SkyPresetId }> = ({ skyPreset }) => {
+  const isDay = skyPreset === "clear_day" || skyPreset === "golden_sunset" || skyPreset === "morning_dawn";
+  const wallBase = isDay ? "#1E2229" : "#0D0F14";
+  const doorGlow = isDay ? "rgba(226, 232, 240, 0.25)" : "rgba(148, 163, 184, 0.14)";
+  return (
+    <g className="abandoned-saigon-house-bg">
+      {/* Main plastered brick wall */}
+      <rect x="-400" y="129" width={CANVAS_WIDTH + 800} height={GROUND_Y - 129} fill={wallBase} />
+      {/* Peeling limewash & damp moss blotches */}
+      <path d="M 120 620 Q 220 550 360 610 Q 440 690 380 800 L 80 800 Z" fill="#0A0E0C" opacity="0.65" />
+      <path d="M 1420 580 Q 1560 520 1720 600 L 1780 800 L 1380 800 Z" fill="#0A0E0C" opacity="0.6" />
+      <ellipse cx="560" cy="340" rx="95" ry="120" fill="#090B0E" opacity="0.5" />
+      <ellipse cx="1280" cy="400" rx="110" ry="90" fill="#090B0E" opacity="0.45" />
+
+      {/* Front frosted glass door / alley window frame letting dim light seep in */}
+      <g transform="translate(830, 320)">
+        <rect x="0" y="0" width="260" height="480" fill="#06070A" stroke="#222631" strokeWidth="6" />
+        {/* Frosted glass panes */}
+        <rect x="14" y="14" width="110" height="220" fill={doorGlow} stroke="#1B1F29" strokeWidth="3" />
+        <rect x="136" y="14" width="110" height="220" fill={doorGlow} stroke="#1B1F29" strokeWidth="3" />
+        {/* Lower solid wood/iron door panels */}
+        <rect x="14" y="246" width="110" height="224" fill="#090A0E" stroke="#1B1F29" strokeWidth="2" />
+        <rect x="136" y="246" width="110" height="224" fill="#090A0E" stroke="#1B1F29" strokeWidth="2" />
+        {/* Diagonal faint light spill on floor */}
+        <polygon points="14,480 246,480 340,620 -80,620" fill={doorGlow} opacity="0.35" style={{ mixBlendMode: "screen" }} />
+      </g>
+
+      {/* Exposed electrical conduit & peeling wall baseboard */}
+      <rect x="-400" y={GROUND_Y - 18} width={CANVAS_WIDTH + 800} height="18" fill="#08090C" />
+    </g>
+  );
+};
+
+const AbandonedSaigonHouseGroundLayer: React.FC = () => {
+  return (
+    <g className="abandoned-saigon-house-ground">
+      {/* Old Saigon patterned cement tile floor (gạch bông) covered in gray dust */}
+      <rect x="-400" y={GROUND_Y} width={CANVAS_WIDTH + 800} height={CANVAS_HEIGHT - GROUND_Y + 400} fill="#0F1116" />
+      <line x1="-400" y1={GROUND_Y} x2={CANVAS_WIDTH + 400} y2={GROUND_Y} stroke="#262A36" strokeWidth="2.5" />
+      {/* Orthogonal tile grid */}
+      {Array.from({ length: 24 }).map((_, i) => (
+        <line
+          key={i}
+          x1={-320 + i * 110}
+          y1={GROUND_Y}
+          x2={-320 + i * 110}
+          y2={GROUND_Y + 280}
+          stroke="#191C24"
+          strokeWidth="1.5"
+        />
+      ))}
+      <line x1="-400" y1={GROUND_Y + 48} x2={CANVAS_WIDTH + 400} y2={GROUND_Y + 48} stroke="#191C24" strokeWidth="1.5" />
+      <line x1="-400" y1={GROUND_Y + 110} x2={CANVAS_WIDTH + 400} y2={GROUND_Y + 110} stroke="#191C24" strokeWidth="1.5" />
+      {/* Gray dust drifts */}
+      <ellipse cx="380" cy={GROUND_Y + 40} rx="220" ry="22" fill="#334155" opacity="0.16" />
+      <ellipse cx="1480" cy={GROUND_Y + 60} rx="260" ry="26" fill="#334155" opacity="0.15" />
+    </g>
+  );
+};
+
+const AbandonedSaigonHouseForegroundFraming: React.FC = () => {
+  return (
+    <g className="abandoned-saigon-house-fg" pointerEvents="none">
+      <rect x="0" y="0" width="90" height={CANVAS_HEIGHT} fill="url(#left-shadow-vignette)" opacity="0.7" />
+      <rect x={CANVAS_WIDTH - 90} y="0" width="90" height={CANVAS_HEIGHT} fill="url(#right-shadow-vignette)" opacity="0.7" />
+    </g>
+  );
+};
+
+// ============================================================================
+// THEME: VIETNAMESE TEMPLE INTERIOR (Không gian gian gửi tro cốt chùa Việt Nam)
+// ============================================================================
+
+const VietnameseTempleCeilingLayer: React.FC = () => {
+  return (
+    <g className="vietnamese-temple-ceiling">
+      <rect x="-400" y="-200" width={CANVAS_WIDTH + 800} height="330" fill="#120B07" />
+      {/* Traditional dark timber roof beams (kèo gỗ chùa cổ) */}
+      <rect x="-400" y="105" width={CANVAS_WIDTH + 800} height="28" fill="#1C110A" />
+      <line x1="-400" y1="133" x2={CANVAS_WIDTH + 400} y2="133" stroke="#3B2516" strokeWidth="2" />
+      {[-100, 320, 740, 1180, 1600, 2020].map((bx, i) => (
+        <rect key={i} x={bx} y="-20" width="26" height="130" fill="#170E08" />
+      ))}
+    </g>
+  );
+};
+
+const VietnameseTempleInteriorBackground: React.FC<{ skyPreset: SkyPresetId }> = ({ skyPreset }) => {
+  const isWarm = skyPreset === "clear_day" || skyPreset === "golden_sunset" || skyPreset === "morning_dawn";
+  return (
+    <g className="vietnamese-temple-bg">
+      {/* Warm aged plaster temple wall */}
+      <rect x="-400" y="133" width={CANVAS_WIDTH + 800} height={GROUND_Y - 133} fill={isWarm ? "#241912" : "#140E0A"} />
+      {/* Dark brown wooden temple pillars */}
+      {[180, 620, 1300, 1740].map((px, idx) => (
+        <g key={idx}>
+          <rect x={px - 24} y="133" width="48" height={GROUND_Y - 133} fill="#1A100A" />
+          <rect x={px - 24} y="133" width="8" height={GROUND_Y - 133} fill="#2B1B11" opacity="0.65" />
+          {/* Stone pillar base */}
+          <rect x={px - 32} y={GROUND_Y - 26} width="64" height="26" rx="3" fill="#2A2420" />
+        </g>
+      ))}
+      {/* Diagonal peaceful morning sunbeams slanting across temple hall */}
+      <polygon
+        points="240,133 480,133 1180,800 840,800"
+        fill="#FDE68A"
+        opacity={isWarm ? 0.08 : 0.03}
+        style={{ mixBlendMode: "screen", pointerEvents: "none" }}
+      />
+      <polygon
+        points="1380,133 1560,133 1920,540 1920,800 1720,800"
+        fill="#FDE68A"
+        opacity={isWarm ? 0.06 : 0.025}
+        style={{ mixBlendMode: "screen", pointerEvents: "none" }}
+      />
+    </g>
+  );
+};
+
+const VietnameseTempleGroundLayer: React.FC = () => {
+  return (
+    <g className="vietnamese-temple-ground">
+      {/* Quiet terracotta / ceramic temple floor (gạch tàu) */}
+      <rect x="-400" y={GROUND_Y} width={CANVAS_WIDTH + 800} height={CANVAS_HEIGHT - GROUND_Y + 400} fill="#1A100B" />
+      <line x1="-400" y1={GROUND_Y} x2={CANVAS_WIDTH + 400} y2={GROUND_Y} stroke="#42291B" strokeWidth="2.5" />
+      {Array.from({ length: 22 }).map((_, i) => (
+        <line
+          key={i}
+          x1={-320 + i * 120}
+          y1={GROUND_Y}
+          x2={-320 + i * 120}
+          y2={GROUND_Y + 280}
+          stroke="#2A1A12"
+          strokeWidth="1.5"
+        />
+      ))}
+      <line x1="-400" y1={GROUND_Y + 55} x2={CANVAS_WIDTH + 400} y2={GROUND_Y + 55} stroke="#2A1A12" strokeWidth="1.5" />
+      {/* Warm sunlight reflection on floor */}
+      <ellipse cx="1010" cy={GROUND_Y + 42} rx="220" ry="18" fill="#FDE68A" opacity="0.06" />
+    </g>
+  );
+};
+
+const VietnameseTempleForegroundFraming: React.FC = () => {
+  return (
+    <g className="vietnamese-temple-fg" pointerEvents="none">
+      <rect x="0" y="0" width="75" height={CANVAS_HEIGHT} fill="url(#left-shadow-vignette)" opacity="0.55" />
+      <rect x={CANVAS_WIDTH - 75} y="0" width="75" height={CANVAS_HEIGHT} fill="url(#right-shadow-vignette)" opacity="0.55" />
     </g>
   );
 };

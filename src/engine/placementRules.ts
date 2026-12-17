@@ -282,6 +282,31 @@ export const STRUCTURE_RULES: Record<StructureId, StructureRule> = {
     allowedSlots: ALL_GROUND_SLOT_IDS,
     reason: "Mặt tiền căn nhà phố hẻm 1 trệt 1 lầu bỏ hoang lâu năm, tường vôi loang lổ mảng rêu mốc, cửa kính mờ kéo rèm kín, ban công tầng 1 trống rỗng, neo mặt đất Y=800px.",
   },
+  structure_office_desk_files: {
+    name: "Bàn làm việc hành chính điện lực kèm ghế",
+    allowedSlots: ALL_GROUND_SLOT_IDS,
+    reason: "Bàn gỗ/kim loại văn phòng đơn giản mặt phẳng ở độ cao Y=-75px bày chồng sổ giao tuyến cũ và giấy bản đồ vẽ tay, kèm ghế tựa văn phòng, neo Ground Y=800px.",
+  },
+  structure_metal_filing_cabinet: {
+    name: "Tủ sắt đứng đựng hồ sơ lưu trữ",
+    allowedSlots: ALL_GROUND_SLOT_IDS,
+    reason: "Tủ sắt hồ sơ cao 4 ngăn kéo dọc có tay cầm và nhãn dán năm (2009), một ngăn kéo hé nhẹ lộ tập biên bản cũ, neo Ground Y=800px.",
+  },
+  structure_locked_storage_locker: {
+    name: "Ngăn tủ kho vật tư khóa hai ổ",
+    allowedSlots: ALL_GROUND_SLOT_IDS,
+    reason: "Kệ/tủ sắt lưới kho điện lực có cánh cửa chốt hai ổ khóa móc lớn, neo Ground Y=800px.",
+  },
+  structure_clean_columbarium_wall: {
+    name: "Tường hộc gửi tro cốt chùa trung tính",
+    allowedSlots: ALL_GROUND_SLOT_IDS,
+    reason: "Bức tường chia nhiều ô vuông lưu tro cốt đồng đều trung tính, làm nổi bật hai ngăn nằm sát cạnh nhau ở tầm mắt, neo Ground Y=800px.",
+  },
+  structure_utility_pole_transformer: {
+    name: "Cột điện bê tông & trạm biến áp đầu hẻm",
+    allowedSlots: ALL_GROUND_SLOT_IDS,
+    reason: "Trụ điện bê tông cao gắn hộp trạm biến áp kim loại và bó dây cáp điện vươn ngang qua hẻm, neo Ground Y=800px.",
+  },
 };
 
 export interface DetailRule {
@@ -536,6 +561,76 @@ export const DETAIL_RULES: Record<DetailId, DetailRule> = {
     allowedSlots: ALL_SLOT_IDS,
     reason: "Vòng xoáy bóng tối thẳm sâu kèm các đốm tro tàn ma mị bẻ cong không gian xung quanh thực thể bí ẩn tại mọi vị trí.",
   },
+  detail_coal_stove_alley: {
+    name: "Bếp than tổ ong nhỏ đầu hẻm",
+    allowedSlots: ALL_GROUND_SLOT_IDS,
+    reason: "Chiếc bếp lò than tổ ong thấp đặt trên nền xi măng đầu hẻm (Y=800px) với khe gió ánh đỏ hồng và làn khói mỏng.",
+  },
+  detail_vegetable_basket: {
+    name: "Rổ tre đựng rau xanh",
+    allowedSlots: ALL_GROUND_SLOT_IDS,
+    reason: "Chiếc rổ tre tròn đầy cọng rau xanh sẫm đặt sát mặt đất trước cửa nhà hẻm (Y=800px).",
+  },
+  detail_beer_table_glasses: {
+    name: "Bàn nhựa nhậu thấp & ly bia đầu hẻm",
+    allowedSlots: ALL_GROUND_SLOT_IDS,
+    reason: "Bàn nhựa vuông thấp kiểu vỉa hè Sài Gòn cùng 2 ly bia đá, chai bia cũ và đĩa mồi nhỏ đặt trên mặt đất (Y=800px).",
+  },
+  detail_alley_street_lamp: {
+    name: "Đèn đường cột sắt đầu/cuối hẻm",
+    allowedSlots: ALL_SLOT_IDS,
+    reason: "Cần đèn đường công cộng cũ nhô ra từ tường/cột cao, hỗ trợ Ground Slots (cột đứng) và Air Slots (đầu đèn).",
+  },
+  detail_warm_lit_frosted_window: {
+    name: "Ô cửa kính mờ phát ánh đèn vàng ấm & mép rèm khẽ động",
+    allowedSlots: ALL_SLOT_IDS,
+    reason: "Khung cửa sổ kính mờ phát ánh vàng hổ phách ấm áp giữa bóng tối cúp điện toàn hẻm, hỗ trợ mọi Ground & Air Slots.",
+  },
+  detail_glass_wiping_condensation: {
+    name: "Vết hơi nước & vòng lau tròn trên mặt kính công tơ",
+    allowedSlots: ALL_SLOT_IDS,
+    reason: "Cụm các vệt nước đọng dạng vòng xoắn tròn trên mặt kính công tơ, đặt thấp hơn vai người lớn hoặc khớp vị trí hộp công tơ.",
+  },
+  detail_wrinkled_ghost_hands_altar: {
+    name: "Đôi bàn tay gầy nhăn đặt lên bàn thờ",
+    allowedSlots: ALL_GROUND_SLOT_IDS,
+    reason: "Cặp bàn tay người già gầy guộc đặt nhẹ lên mặt gỗ bàn thờ (hỗ trợ offsetY âm) hoặc mặt đất Y=800px.",
+  },
+  detail_two_bw_altar_photos: {
+    name: "Hai khung ảnh thờ đen trắng đặt cạnh nhau",
+    allowedSlots: ALL_GROUND_SLOT_IDS,
+    reason: "Hai tấm khung di ảnh cổ đen trắng đặt sát nhau trên mặt bàn thờ (hỗ trợ offsetY âm) hoặc mặt đất Y=800px.",
+  },
+  detail_columbarium_nameplate: {
+    name: "Tấm bảng tên nhỏ trung tính gắn ngăn tro cốt",
+    allowedSlots: ALL_SLOT_IDS,
+    reason: "Tấm bảng tên nhỏ hình chữ nhật màu đá/mica xám nhạt gắn trước hộc lưu tro cốt, hỗ trợ mọi slot và offsetY.",
+  },
+  detail_open_krama_cloth: {
+    name: "Tấm khăn rằn đã gỡ nút rũ xuống mặt bàn",
+    allowedSlots: ALL_GROUND_SLOT_IDS,
+    reason: "Chiếc khăn rằn caro cũ bung mở mềm mại nằm cạnh hũ tro cốt trên bàn thờ (hỗ trợ offsetY âm) hoặc mặt đất Y=800px.",
+  },
+  detail_tiny_3watt_bulb: {
+    name: "Bóng đèn tròn nhỏ 3 oát ánh vàng yếu",
+    allowedSlots: ALL_SLOT_IDS,
+    reason: "Bóng đèn sợi đốt nhỏ xíu tỏa ánh sáng vàng dịu rất yếu chỉ đủ soi mờ cạnh di ảnh, hỗ trợ mọi slot.",
+  },
+  detail_dust_motes_cobwebs: {
+    name: "Mạng nhện góc phòng & hạt bụi lơ lửng",
+    allowedSlots: ALL_SLOT_IDS,
+    reason: "Mạng nhện mỏng giăng góc trần/vách cùng các hạt bụi li ti trôi chậm trong luồng sáng mờ, hỗ trợ mọi slot.",
+  },
+  detail_wall_calendar_2017: {
+    name: "Tờ lịch treo tường năm 2017",
+    allowedSlots: ALL_SLOT_IDS,
+    reason: "Tờ lịch giấy treo trên tường phòng trọ hiển thị dãy số ngày 28, 30, 31 của các tháng năm 2017, hỗ trợ mọi slot.",
+  },
+  detail_landline_phone_base: {
+    name: "Máy điện thoại bàn cố định kiểu cũ",
+    allowedSlots: ALL_GROUND_SLOT_IDS,
+    reason: "Đế máy điện thoại bàn bấm nút màu ngà/xám cũ kỹ đặt trên mặt bàn gỗ (hỗ trợ offsetY âm -75) hoặc mặt đất Y=800px.",
+  },
 };
 
 const AIR_POSES: CharacterPoseId[] = ["pose_floating", "pose_hanging"];
@@ -562,6 +657,7 @@ export function supportsVerticalOffset(
           "hospital_operating_bed",
           "structure_hospital_ward_bed",
           "structure_wooden_chair",
+          "structure_office_desk_files",
         ].includes(interact_with)
     );
   }
