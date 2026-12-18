@@ -55,6 +55,10 @@ import {
   setProjectNamedCharacters,
 } from "../engine/characterPresets";
 import {
+  saveRaccordFilesToDisk,
+  resetRaccordFilesOnDisk,
+} from "../engine/raccordStorage";
+import {
   Sparkles,
   Key,
   Play,
@@ -454,6 +458,27 @@ export const AiDirectorModal: React.FC<AiDirectorModalProps> = ({
     a.click();
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
+  };
+
+  // Tự động lưu 2 file JSON rắc-co vào thư mục riêng raccord_exports/ (fallback tải trình duyệt nếu chạy static)
+  const autoSaveRaccordToFolder = async (
+    envs?: NamedEnvironmentPreset[],
+    chars?: NamedCharacterPreset[]
+  ) => {
+    const validEnvs = envs && envs.length > 0 ? envs : undefined;
+    const validChars = chars && chars.length > 0 ? chars : undefined;
+    if (!validEnvs && !validChars) return null;
+
+    const res = await saveRaccordFilesToDisk(validEnvs, validChars);
+    if (!res.ok) {
+      if (validEnvs) downloadJsonFile("limbo_raccord_environments.json", validEnvs);
+      if (validChars) {
+        setTimeout(() => {
+          downloadJsonFile("limbo_raccord_characters.json", validChars);
+        }, 150);
+      }
+    }
+    return res;
   };
 
   // EXPORT 1: Diễn viên (Tab 2)
@@ -965,9 +990,10 @@ export const AiDirectorModal: React.FC<AiDirectorModalProps> = ({
     }
 
     setProjectRaccordResult(directResult);
+    void autoSaveRaccordToFolder(directResult.environments, directResult.characters);
     const draftCount = directResult.sceneDrafts?.length || 0;
     setPreProdNotice(
-      `✅ Đã nhận diện JSON hợp lệ từ Gemini Web (${directResult.characters?.length || 0} diễn viên, ${directResult.environments?.length || 0} bối cảnh${draftCount > 0 ? `, ${draftCount} phân cảnh` : ""}). Nhấn "Áp Dụng Làm Dự Án Mới" bên dưới để hoàn tất!`
+      `✅ Đã nhận diện JSON hợp lệ từ Gemini Web (${directResult.characters?.length || 0} diễn viên, ${directResult.environments?.length || 0} bối cảnh${draftCount > 0 ? `, ${draftCount} phân cảnh` : ""}) và tự động lưu vào thư mục raccord_exports/. Nhấn "Áp Dụng Làm Dự Án Mới" bên dưới để hoàn tất!`
     );
   };
 
@@ -993,9 +1019,10 @@ export const AiDirectorModal: React.FC<AiDirectorModalProps> = ({
     if (directResult) {
       setErrorMessage(null);
       setProjectRaccordResult(directResult);
+      void autoSaveRaccordToFolder(directResult.environments, directResult.characters);
       const draftCount = directResult.sceneDrafts?.length || 0;
       setPreProdNotice(
-        `✅ Đã nhận diện JSON hợp lệ từ Gemini Web (${directResult.characters?.length || 0} diễn viên, ${directResult.environments?.length || 0} bối cảnh${draftCount > 0 ? `, ${draftCount} phân cảnh` : ""})! Bạn có thể nhấn nút "Áp Dụng Làm Dự Án Mới" bên dưới.`
+        `✅ Đã nhận diện JSON hợp lệ từ Gemini Web (${directResult.characters?.length || 0} diễn viên, ${directResult.environments?.length || 0} bối cảnh${draftCount > 0 ? `, ${draftCount} phân cảnh` : ""}) và tự động lưu vào thư mục raccord_exports/! Bạn có thể nhấn nút "Áp Dụng Làm Dự Án Mới" bên dưới.`
       );
       return;
     }
@@ -1014,6 +1041,10 @@ export const AiDirectorModal: React.FC<AiDirectorModalProps> = ({
         setErrorMessage(result.error || "Không thể phân tích bảng bóc tách.");
       } else {
         setProjectRaccordResult(result);
+        void autoSaveRaccordToFolder(result.environments, result.characters);
+        setPreProdNotice(
+          `✅ Đã tạo xong rắc-co Bước 0 (${result.characters?.length || 0} diễn viên, ${result.environments?.length || 0} bối cảnh) và tự động lưu 2 file JSON vào thư mục raccord_exports/.`
+        );
       }
     } catch (err: any) {
       setErrorMessage(`Lỗi phân tích bảng bóc tách: ${err.message}`);
@@ -1044,8 +1075,10 @@ export const AiDirectorModal: React.FC<AiDirectorModalProps> = ({
       setSceneCount(drafts.length);
     }
 
+    void autoSaveRaccordToFolder(envs, chars);
+
     setPreProdNotice(
-      `🎉 Đã thiết lập thành công Dự Án Mới! Đã lưu ${chars.length} diễn viên, ${envs.length} bối cảnh${drafts.length > 0 ? ` và ${drafts.length} phân cảnh khởi tạo` : ""} (${projectRaccordResult.culturalTheme}). Toàn bộ bối cảnh không liên quan đã được dọn sạch!`
+      `🎉 Đã thiết lập thành công Dự Án Mới! Đã lưu ${chars.length} diễn viên, ${envs.length} bối cảnh${drafts.length > 0 ? ` và ${drafts.length} phân cảnh khởi tạo` : ""} (${projectRaccordResult.culturalTheme}) và tự động xuất 2 file JSON vào thư mục raccord_exports/.`
     );
 
     // Switch to description_film after 1.5s
@@ -1072,8 +1105,10 @@ export const AiDirectorModal: React.FC<AiDirectorModalProps> = ({
     }
     setNamedCharacters(updatedChars);
 
+    void autoSaveRaccordToFolder(updatedEnvs, updatedChars);
+
     setPreProdNotice(
-      `✅ Đã bổ sung ${chars.length} diễn viên và ${envs.length} bối cảnh vào thư viện hiện có!`
+      `✅ Đã bổ sung ${chars.length} diễn viên và ${envs.length} bối cảnh vào thư viện hiện có, đồng thời cập nhật 2 file JSON trong thư mục raccord_exports/!`
     );
   };
 
@@ -1086,6 +1121,7 @@ export const AiDirectorModal: React.FC<AiDirectorModalProps> = ({
 
     const freshEnvs = resetStoredNamedEnvironments();
     const freshChars = resetStoredNamedCharacters();
+    void resetRaccordFilesOnDisk("all");
     setNamedEnvironments(freshEnvs);
     setNamedCharacters(freshChars);
     setRawStoryInput("");
@@ -2882,6 +2918,7 @@ export const AiDirectorModal: React.FC<AiDirectorModalProps> = ({
                         onClick={() => {
                           if (window.confirm("Xóa toàn bộ bối cảnh trong dự án này để bắt đầu danh sách bối cảnh mới hoàn toàn?")) {
                             const fresh = resetStoredNamedEnvironments();
+                            void resetRaccordFilesOnDisk("environments");
                             setNamedEnvironments(fresh);
                           }
                         }}
@@ -3135,6 +3172,7 @@ export const AiDirectorModal: React.FC<AiDirectorModalProps> = ({
                         onClick={() => {
                           if (window.confirm("Xóa toàn bộ diễn viên trong dự án này để bắt đầu dàn nhân vật mới hoàn toàn?")) {
                             const fresh = resetStoredNamedCharacters();
+                            void resetRaccordFilesOnDisk("characters");
                             setNamedCharacters(fresh);
                           }
                         }}
