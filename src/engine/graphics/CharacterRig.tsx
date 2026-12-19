@@ -143,6 +143,56 @@ function resolveHandSockets(
       right: rightRaised ? { x: 28, y: -130, rot: 0 } : { x: 18, y: -80, rot: -10 },
     };
   }
+  if (pose === "pose_pointing") {
+    return {
+      left: { x: -19, y: -96, rot: 0 },
+      right: { x: 96, y: -178, rot: 85 },
+    };
+  }
+  if (pose === "pose_covering_face") {
+    return {
+      left: { x: -8, y: -216, rot: -15 },
+      right: { x: 14, y: -216, rot: 15 },
+    };
+  }
+  if (pose === "pose_praying") {
+    return {
+      left: { x: 24, y: -162, rot: -10 },
+      right: { x: 28, y: -162, rot: -10 },
+    };
+  }
+  if (pose === "pose_beckoning") {
+    return {
+      left: { x: -19, y: -96, rot: 0 },
+      right: { x: 54, y: -192, rot: -20 },
+    };
+  }
+  if (pose === "pose_kneeling") {
+    const hasItem = Boolean(heldItem && heldItem !== "none");
+    return {
+      left: hasItem && heldHand === "left" ? { x: 32, y: -140, rot: 0 } : { x: 18, y: -148, rot: -10 },
+      right: hasItem && heldHand === "right" ? { x: 36, y: -140, rot: 0 } : { x: 24, y: -148, rot: -10 },
+    };
+  }
+  if (pose === "pose_running") {
+    return {
+      left: { x: -48, y: -124, rot: -28 },
+      right: { x: 52, y: -136, rot: 25 },
+    };
+  }
+  if (pose === "pose_crouching") {
+    const hasItem = Boolean(heldItem && heldItem !== "none");
+    return {
+      left: hasItem && heldHand === "left" ? { x: 32, y: -120, rot: 0 } : { x: 10, y: -108, rot: 0 },
+      right: hasItem && heldHand === "right" ? { x: 36, y: -120, rot: 0 } : { x: 22, y: -108, rot: 0 },
+    };
+  }
+  if (pose === "pose_limping") {
+    return {
+      left: { x: -30, y: -94, rot: -8 },
+      right: { x: 34, y: -106, rot: 12 },
+    };
+  }
 
   const hasItem = Boolean(heldItem && heldItem !== "none");
   const isChild = base === "creepy_child";
@@ -393,6 +443,17 @@ export const CharacterRig: React.FC<CharacterRigProps> = ({
   if (pose === "pose_hanging") poseClass = "rig-hanging";
   if (pose === "pose_sitting") poseClass = "rig-sitting";
   if (pose === "pose_sitting_twisted_legs" || (pose as string) === "pose_twisted_legs_floating") poseClass = "rig-twisted-legs";
+  if (pose === "pose_running") poseClass = "rig-running";
+  if (pose === "pose_limping") poseClass = "rig-limping";
+  if (pose === "pose_kneeling") poseClass = "rig-kneeling";
+  if (pose === "pose_crouching") poseClass = "rig-crouching";
+
+  const upperBodyYOffset = pose === "pose_kneeling" ? 44 : pose === "pose_crouching" ? 48 : 0;
+  const upperBodyTilt = pose === "pose_kneeling" ? 5 : pose === "pose_crouching" ? 8 : pose === "pose_limping" ? 4 : 0;
+  const upperBodyTransform =
+    upperBodyYOffset !== 0 || upperBodyTilt !== 0
+      ? `translate(0, ${upperBodyYOffset}) rotate(${upperBodyTilt}, 0, -90)`
+      : undefined;
 
   return (
     <g
@@ -420,6 +481,22 @@ export const CharacterRig: React.FC<CharacterRigProps> = ({
         </g>
       )}
 
+      {/* 1. LOWER BODY & LEGS (Underneath / Integrated with Outfit) */}
+      <g className="rig-lower-body">
+        {isGhost ? (
+          <GhostTail palette={palette} />
+        ) : (
+          <LowerBodyOutfit
+            costume={activeCostume}
+            base={base}
+            pose={pose}
+            palette={palette}
+            appearance={appearance}
+          />
+        )}
+      </g>
+
+      <g transform={upperBodyTransform}>
       {/* Hunched Back / Hump behind torso for Elder */}
       {isElder && (
         <g className="rig-elder-hump">
@@ -443,21 +520,6 @@ export const CharacterRig: React.FC<CharacterRigProps> = ({
           />
         </g>
       )}
-
-      {/* 1. LOWER BODY & LEGS (Underneath / Integrated with Outfit) */}
-      <g className="rig-lower-body">
-        {isGhost ? (
-          <GhostTail palette={palette} />
-        ) : (
-          <LowerBodyOutfit
-            costume={activeCostume}
-            base={base}
-            pose={pose}
-            palette={palette}
-            appearance={appearance}
-          />
-        )}
-      </g>
 
       {/* 2. TORSO & OUTFIT COLLECTION */}
       <g className="rig-torso-costume">
@@ -691,6 +753,7 @@ export const CharacterRig: React.FC<CharacterRigProps> = ({
           <FaceRig face={face} facialAction={facialAction} />
         </g>
       )}
+      </g>
 
       {/* DEBUG SOCKETS & GIZMO OVERLAY */}
       {showSockets && (
@@ -1030,6 +1093,122 @@ const LowerBodyOutfit: React.FC<{
   const isSittingTwisted =
     pose === "pose_sitting_twisted_legs" ||
     (pose as string) === "pose_twisted_legs_floating";
+
+  // New Leg Poses: Kneeling, Crouching, Running, Limping
+  if (pose === "pose_kneeling") {
+    return (
+      <g className="rig-kneeling-legs">
+        {/* Back leg thigh -> knee on ground -> folded shin */}
+        <path
+          d="M 4 -48 L 16 -6 L 4 -4 L -4 -44 Z"
+          fill={palette.pantsSecondary}
+          stroke={appearance.outline}
+          strokeWidth="0.9"
+        />
+        <path
+          d="M 16 -6 L -14 -4 L -14 -11 L 10 -12 Z"
+          fill={palette.pantsSecondary}
+          stroke={appearance.outline}
+          strokeWidth="0.9"
+        />
+        {/* Front leg thigh -> knee on ground -> folded shin */}
+        <path
+          d="M -10 -48 L 6 -4 L -6 -2 L -18 -44 Z"
+          fill={palette.pantsPrimary}
+          stroke={appearance.outline}
+          strokeWidth="1"
+        />
+        <path
+          d="M 6 -4 L -26 -2 L -26 -10 L 0 -10 Z"
+          fill={palette.pantsPrimary}
+          stroke={appearance.outline}
+          strokeWidth="1"
+        />
+        <ellipse cx="-28" cy="-4" rx="5" ry="3.5" fill="#181512" />
+      </g>
+    );
+  }
+
+  if (pose === "pose_crouching") {
+    return (
+      <g className="rig-crouching-legs">
+        {/* Back leg bent sharply */}
+        <path
+          d="M 0 -46 L 28 -58 L 24 -44 L -2 -36 Z"
+          fill={palette.pantsSecondary}
+          stroke={appearance.outline}
+          strokeWidth="0.9"
+        />
+        <path
+          d="M 28 -58 L 24 -4 L 14 -4 L 18 -48 Z"
+          fill={palette.pantsSecondary}
+          stroke={appearance.outline}
+          strokeWidth="0.9"
+        />
+        <ellipse cx="22" cy="-2" rx="7" ry="3" fill="#11131A" />
+        {/* Front leg bent sharply */}
+        <path
+          d="M -14 -46 L 22 -60 L 18 -44 L -14 -32 Z"
+          fill={palette.pantsPrimary}
+          stroke={appearance.outline}
+          strokeWidth="1"
+        />
+        <path
+          d="M 22 -60 L 16 -4 L 5 -4 L 12 -48 Z"
+          fill={palette.pantsPrimary}
+          stroke={appearance.outline}
+          strokeWidth="1"
+        />
+        <ellipse cx="14" cy="-2" rx="8" ry="3.5" fill="#181512" />
+      </g>
+    );
+  }
+
+  if (pose === "pose_running") {
+    return (
+      <g className="anim-male-walk">
+        {/* Back leg pushing off behind */}
+        <path
+          d="M -6 -92 L -28 -52 L -52 -12 L -40 -6 L -18 -48 L 4 -90 Z"
+          fill={palette.pantsSecondary}
+          stroke={appearance.outline}
+          strokeWidth="0.9"
+        />
+        <ellipse cx="-48" cy="-8" rx="8" ry="3.5" fill="#11131A" />
+        {/* Front leg striding forward */}
+        <path
+          d="M -4 -92 L 32 -52 L 42 -6 L 29 -4 L 20 -48 L -14 -90 Z"
+          fill={palette.pantsPrimary}
+          stroke={appearance.outline}
+          strokeWidth="1"
+        />
+        <ellipse cx="38" cy="-4" rx="8.5" ry="3.5" fill="#181512" />
+      </g>
+    );
+  }
+
+  if (pose === "pose_limping") {
+    return (
+      <g className="rig-limping-legs">
+        {/* Dragged twisted back leg */}
+        <path
+          d="M -8 -90 L -24 -40 L -46 -4 L -35 -2 L -16 -38 L 0 -90 Z"
+          fill={palette.pantsSecondary}
+          stroke={appearance.outline}
+          strokeWidth="0.9"
+        />
+        <ellipse cx="-42" cy="-2" rx="7.5" ry="3" fill="#11131A" />
+        {/* Front planted weight-bearing leg */}
+        <path
+          d="M 2 -90 L 14 -44 L 16 -4 L 5 -4 L 4 -44 L -6 -90 Z"
+          fill={palette.pantsPrimary}
+          stroke={appearance.outline}
+          strokeWidth="1"
+        />
+        <ellipse cx="14" cy="-2" rx="8" ry="3.5" fill="#181512" />
+      </g>
+    );
+  }
 
   // Deformed Twisted Legs Floating Horror Pose override
   if (isSittingTwisted) {
@@ -1766,6 +1945,193 @@ const ArmsRig: React.FC<{
         <path d="M 25 -185 C 50 -175, 75 -180, 90 -193 C 86 -198, 68 -190, 45 -190 C 35 -190, 26 -188, 22 -185 Z" fill={sleeveShadowColor} />
         <circle cx={handSockets.left.x} cy={handSockets.left.y} r="4.5" fill={handColor} />
         <circle cx={handSockets.right.x} cy={handSockets.right.y} r="4.5" fill={handShadowColor} />
+        <AttachedProp socket={activeSocket} itemId={heldItem} />
+      </g>
+    );
+  }
+
+  // 8b. Hand Action Poses: Pointing, Covering Face, Praying, Beckoning
+  if (pose === "pose_pointing") {
+    return (
+      <g className="anim-arms-pointing">
+        {/* Back arm resting */}
+        <path
+          d="M -24 -185 C -27 -150, -25 -125, -21 -99 L -15 -99 C -19 -125, -20 -150, -17 -185 Z"
+          fill={sleeveShadowColor}
+        />
+        <circle cx={handSockets.left.x} cy={handSockets.left.y} r="4.5" fill={handShadowColor} />
+        {/* Front arm extended straight pointing forward */}
+        <path
+          d="M 18 -186 L 90 -182 L 90 -173 L 18 -176 Z"
+          fill={sleeveColor}
+          stroke={appearance.outline}
+          strokeWidth="0.9"
+        />
+        {/* Hand & sharp pointing index finger */}
+        <circle cx="92" cy="-178" r="5" fill={handColor} />
+        <polygon points="94,-181 114,-179 94,-175" fill={handColor} stroke={appearance.outline} strokeWidth="0.6" />
+        <AttachedProp socket={activeSocket} itemId={heldItem} />
+      </g>
+    );
+  }
+
+  if (pose === "pose_covering_face") {
+    return (
+      <g className="anim-arms-covering">
+        {/* Back arm raised to face */}
+        <path
+          d="M -22 -184 L -32 -204 L -10 -218 L -4 -212 L -22 -200 L -14 -184 Z"
+          fill={sleeveShadowColor}
+          stroke={appearance.outline}
+          strokeWidth="0.8"
+        />
+        <ellipse cx={handSockets.left.x} cy={handSockets.left.y} rx="5" ry="6.5" fill={handShadowColor} />
+        {/* Front arm raised to cover face */}
+        <path
+          d="M 22 -184 L 34 -202 L 16 -218 L 10 -212 L 24 -198 L 14 -184 Z"
+          fill={sleeveColor}
+          stroke={appearance.outline}
+          strokeWidth="0.9"
+        />
+        <ellipse cx={handSockets.right.x} cy={handSockets.right.y} rx="5.5" ry="7" fill={handColor} />
+        <AttachedProp socket={activeSocket} itemId={heldItem} />
+      </g>
+    );
+  }
+
+  if (pose === "pose_praying") {
+    return (
+      <g className="anim-arms-praying">
+        {/* Back arm bent forward to chest */}
+        <path
+          d="M -18 -184 L -4 -148 L 24 -160 L 22 -168 L 0 -158 L -10 -184 Z"
+          fill={sleeveShadowColor}
+          stroke={appearance.outline}
+          strokeWidth="0.8"
+        />
+        {/* Front arm bent forward to meet hands */}
+        <path
+          d="M 18 -184 L 8 -148 L 28 -160 L 26 -168 L 12 -158 L 24 -184 Z"
+          fill={sleeveColor}
+          stroke={appearance.outline}
+          strokeWidth="0.9"
+        />
+        {/* Clasped praying palms */}
+        <polygon
+          points="24,-158 31,-174 34,-159"
+          fill={handColor}
+          stroke={appearance.outline}
+          strokeWidth="0.8"
+        />
+        <AttachedProp socket={activeSocket} itemId={heldItem} />
+      </g>
+    );
+  }
+
+  if (pose === "pose_beckoning") {
+    return (
+      <g>
+        {/* Back arm resting */}
+        <path
+          d="M -24 -185 C -27 -150, -25 -125, -21 -99 L -15 -99 C -19 -125, -20 -150, -17 -185 Z"
+          fill={sleeveShadowColor}
+        />
+        <circle cx={handSockets.left.x} cy={handSockets.left.y} r="4.5" fill={handShadowColor} />
+        {/* Front arm raised bent with beckoning claw fingers */}
+        <g className="anim-arms-beckoning">
+          <path
+            d="M 18 -184 L 46 -170 L 54 -192 L 47 -194 L 40 -178 L 22 -188 Z"
+            fill={sleeveColor}
+            stroke={appearance.outline}
+            strokeWidth="0.9"
+          />
+          <circle cx={handSockets.right.x} cy={handSockets.right.y} r="5" fill={handColor} />
+          <path d="M 52 -196 Q 46 -204 42 -199" stroke={handColor} strokeWidth="2.2" fill="none" strokeLinecap="round" />
+          <path d="M 56 -194 Q 50 -203 46 -197" stroke={handColor} strokeWidth="2" fill="none" strokeLinecap="round" />
+        </g>
+        <AttachedProp socket={activeSocket} itemId={heldItem} />
+      </g>
+    );
+  }
+
+  // 8c. Leg-Pose Matching Arms: Kneeling, Running, Crouching, Limping
+  if (pose === "pose_kneeling") {
+    return (
+      <g className="anim-arms-praying">
+        <path
+          d="M -18 -184 L -4 -144 L 18 -148 L 16 -155 L 0 -152 L -10 -184 Z"
+          fill={sleeveShadowColor}
+        />
+        <path
+          d="M 18 -184 L 10 -144 L 26 -148 L 24 -155 L 14 -152 L 24 -184 Z"
+          fill={sleeveColor}
+          stroke={appearance.outline}
+          strokeWidth="0.9"
+        />
+        <circle cx={handSockets.left.x} cy={handSockets.left.y} r="4.5" fill={handShadowColor} />
+        <circle cx={handSockets.right.x} cy={handSockets.right.y} r="4.8" fill={handColor} />
+        <AttachedProp socket={activeSocket} itemId={heldItem} />
+      </g>
+    );
+  }
+
+  if (pose === "pose_running") {
+    return (
+      <g className="anim-arms-walk">
+        {/* Back arm swinging behind */}
+        <path
+          d="M -20 -184 L -40 -148 L -50 -126 L -43 -123 L -33 -145 L -14 -182 Z"
+          fill={sleeveShadowColor}
+        />
+        <circle cx={handSockets.left.x} cy={handSockets.left.y} r="4.5" fill={handShadowColor} />
+        {/* Front arm pumping forward */}
+        <path
+          d="M 18 -184 L 38 -146 L 54 -136 L 50 -129 L 32 -140 L 12 -180 Z"
+          fill={sleeveColor}
+          stroke={appearance.outline}
+          strokeWidth="0.9"
+        />
+        <circle cx={handSockets.right.x} cy={handSockets.right.y} r="4.8" fill={handColor} />
+        <AttachedProp socket={activeSocket} itemId={heldItem} />
+      </g>
+    );
+  }
+
+  if (pose === "pose_crouching") {
+    return (
+      <g>
+        <path
+          d="M -20 -184 L -10 -138 L 10 -108 L 15 -112 L -3 -140 L -12 -184 Z"
+          fill={sleeveShadowColor}
+        />
+        <circle cx={handSockets.left.x} cy={handSockets.left.y} r="4.5" fill={handShadowColor} />
+        <path
+          d="M 20 -184 L 28 -138 L 22 -108 L 16 -110 L 21 -138 L 12 -184 Z"
+          fill={sleeveColor}
+          stroke={appearance.outline}
+          strokeWidth="0.9"
+        />
+        <circle cx={handSockets.right.x} cy={handSockets.right.y} r="4.8" fill={handColor} />
+        <AttachedProp socket={activeSocket} itemId={heldItem} />
+      </g>
+    );
+  }
+
+  if (pose === "pose_limping") {
+    return (
+      <g>
+        <path
+          d="M -24 -184 C -28 -150, -32 -120, -30 -94 L -23 -94 C -25 -120, -22 -150, -18 -184 Z"
+          fill={sleeveShadowColor}
+        />
+        <circle cx={handSockets.left.x} cy={handSockets.left.y} r="4.5" fill={handShadowColor} />
+        <path
+          d="M 22 -184 C 28 -152, 34 -126, 36 -106 L 29 -106 C 28 -126, 22 -152, 16 -184 Z"
+          fill={sleeveColor}
+          stroke={appearance.outline}
+          strokeWidth="0.9"
+        />
+        <circle cx={handSockets.right.x} cy={handSockets.right.y} r="4.8" fill={handColor} />
         <AttachedProp socket={activeSocket} itemId={heldItem} />
       </g>
     );

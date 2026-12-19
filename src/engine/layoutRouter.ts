@@ -210,6 +210,14 @@ const VALID_POSES: CharacterPoseId[] = [
   "pose_hanging",
   "pose_holding",
   "pose_lying_down",
+  "pose_pointing",
+  "pose_covering_face",
+  "pose_praying",
+  "pose_beckoning",
+  "pose_kneeling",
+  "pose_running",
+  "pose_crouching",
+  "pose_limping",
 ];
 const VALID_HELD_ITEMS: HeldItemId[] = [
   "none",
@@ -270,6 +278,12 @@ export const VALID_CAMERA_SHOTS: CameraShotType[] = [
   "close_up",
   "extreme_close_up",
   "dutch_tilt",
+  "dutch_tilt_right",
+  "low_angle",
+  "high_angle",
+  "ground_level",
+  "overhead_sky",
+  "two_shot",
 ];
 
 export const VALID_CAMERA_MOTIONS: CameraMotionType[] = [
@@ -281,6 +295,7 @@ export const VALID_CAMERA_MOTIONS: CameraMotionType[] = [
   "push_in",
   "pull_out",
   "follow_actor",
+  "dutch_roll",
 ];
 
 export const VALID_CAMERA_SHAKES: CameraShakeIntensity[] = [

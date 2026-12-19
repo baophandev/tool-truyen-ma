@@ -3,8 +3,9 @@
 ## 1. NGUYÊN TẮC BẮT BUỘC KHI THÊM HOẶC CHỈNH SỬA ASSET
 Mỗi khi thêm mới hoặc chỉnh sửa bất kỳ asset nào (Công trình, Đạo cụ cảnh, Khung cơ thể nhân vật, Trang phục, Khuôn mặt, Tư thế, Đồ vật cầm tay), **BẮT BUỘC PHẢI THỰC HIỆN CẬP NHẬT ĐỒNG THỜI VÀO CÁC TỆP SAU**:
 
-1. **`GEMINI_DIRECTOR_ASSETS.md`** *(BẮT BUỘC)*:
-   - Cập nhật tài liệu này với đầy đủ: ID chuẩn, Tên tiếng Việt, Vai trò ngữ nghĩa, Slot cho phép và JSON mẫu để LLM Director bên ngoài đọc hiểu và sinh kịch bản đúng 100%.
+1. **`gemini_assets/GEMINI_DIRECTOR_ASSETS_EXTENDED.md`** *(BẮT BUỘC — cùng thư mục với `gemini_assets/GEMINI_DIRECTOR_ASSETS.md`)*:
+   - Mọi asset mới hoặc chỉnh sửa bổ sung từ nay ghi vào **`gemini_assets/GEMINI_DIRECTOR_ASSETS_EXTENDED.md`** (để tránh làm phình tệp gốc `gemini_assets/GEMINI_DIRECTOR_ASSETS.md`).
+   - Ghi đầy đủ: ID chuẩn, Tên tiếng Việt, Vai trò ngữ nghĩa, Slot cho phép và JSON mẫu để LLM Director bên ngoài đọc hiểu và sinh kịch bản đúng 100%.
 2. **`src/engine/types.ts`**: Khai báo Union Type / Enum tương ứng.
 3. **`src/engine/graphics/`**: Dựng hình bằng procedural SVG JSX thuần code (100% pure code, không dùng ảnh PNG/JPG ngoài).
 4. **`src/engine/placementRules.ts`**: Định nghĩa quy tắc vùng cho phép (`allowedSlots`) và lý do ngữ nghĩa.

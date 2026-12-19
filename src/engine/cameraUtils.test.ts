@@ -53,6 +53,10 @@ export function runCameraUnitTests() {
   assert(CAMERA_SHOT_PRESETS.close_up.defaultZoom > 2.5, "Close-up zoom is >= 2.5x");
   assert(CAMERA_SHOT_PRESETS.extreme_close_up.defaultZoom > 4.0, "Extreme close-up zoom is >= 4.0x");
   assert(CAMERA_SHOT_PRESETS.dutch_tilt.defaultDutch < 0, "Dutch tilt has negative canted angle");
+  assert(CAMERA_SHOT_PRESETS.dutch_tilt_right.defaultDutch > 0, "Dutch tilt right has positive canted angle");
+  assert(CAMERA_SHOT_PRESETS.low_angle.yOffset > CAMERA_SHOT_PRESETS.high_angle.yOffset, "Low angle targets lower than high angle");
+  assert(CAMERA_SHOT_PRESETS.ground_level.yOffset > -60, "Ground level focuses near ground line");
+  assert(CAMERA_SHOT_PRESETS.overhead_sky.yOffset < -350, "Overhead sky focuses high in sky");
 
   // 2. Clamping Bounds Safety
   console.log("\n[Test Suite 2: Clamping Calculations]");

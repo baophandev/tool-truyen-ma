@@ -299,7 +299,7 @@ Nhiệm vụ của bạn là nhận câu chuyện, kịch bản hoặc yêu cầ
 - Actor Facing (BẮT BUỘC có trên mỗi actor):
   * "facing": "left" | "right" (hướng mặt quay sang trái hoặc sang phải)
 - Actor Poses (Tư thế & Quy định vùng):
-  * "pose_standing", "pose_sitting", "pose_sitting_twisted_legs", "pose_holding", "pose_shivering", "pose_walking", "pose_crawling", "pose_reaching" -> BẮT BUỘC ở 5 Ground Slots (offsetY = 0)
+  * "pose_standing", "pose_sitting", "pose_sitting_twisted_legs", "pose_holding", "pose_pointing" (chỉ tay), "pose_covering_face" (ôm mặt kinh hãi), "pose_praying" (chắp tay vái lạy), "pose_beckoning" (vẫy tay gọi hồn), "pose_kneeling" (quỳ gối), "pose_running" (chạy trốn), "pose_crouching" (ngồi xổm nấp), "pose_limping" (khập khiễng lê chân), "pose_shivering", "pose_walking", "pose_crawling", "pose_reaching" -> BẮT BUỘC ở 5 Ground Slots (offsetY = 0)
   * "pose_floating", "pose_hanging" -> BẮT BUỘC ở 3 Air Slots ("air_left" | "air_center" | "air_right")
   * Lưu ý đặc biệt cho bối cảnh xe buýt / ghế ngồi:
     - "pose_sitting": Nhân vật ngồi ngay ngắn trên ghế / sàn xe (ví dụ Lan ngồi ghế).
@@ -310,19 +310,25 @@ Nhiệm vụ của bạn là nhận câu chuyện, kịch bản hoặc yêu cầ
 - Chuyển động A -> B (motion tweening):
   * NẾU NHÂN VẬT ĐỨNG YÊN KHÔNG DI CHUYỂN: BỎ HẲN trường "motion" (TUYỆT ĐỐI KHÔNG để null hay {}).
   * CHỈ KHI nhân vật thực sự di chuyển từ điểm A sang điểm B mới thêm:
-    "motion": { "targetSlot": SlotId, "targetOffsetX": number, "targetOffsetY": 0, "startTimeSec": number, "endTimeSec": number, "easing": "linear"|"ease_in_out"|"ease_in"|"ease_out", "autoFaceTarget": true, "movingPose": "pose_walking"|"pose_floating"|"pose_crawling"|"pose_reaching" }
+    "motion": { "targetSlot": SlotId, "targetOffsetX": number, "targetOffsetY": 0, "startTimeSec": number, "endTimeSec": number, "easing": "linear"|"ease_in_out"|"ease_in"|"ease_out", "autoFaceTarget": true, "movingPose": "pose_walking"|"pose_running"|"pose_limping"|"pose_floating"|"pose_crawling"|"pose_reaching" }
 
 3. QUY TẮC ĐẠO DIỄN GÓC MÁY ĐIỆN ẢNH (CINEMATIC CAMERA SYSTEM - BẮT BUỘC ĐẠO DIỄN SỬ DỤNG LINH HOẠT):
 Mỗi phân cảnh BẮT BUỘC có khối "camera" để điều phối góc nhìn điện ảnh, TUYỆT ĐỐI KHÔNG để toàn bộ các cảnh đều là "wide" đơn điệu! Khai thác triệt để độ phân giải vector vô hạn của SVG (không vỡ hạt khi zoom):
-- "shot" (7 Cỡ cảnh chuẩn):
+- "shot" (13 Cỡ cảnh & Góc quay chuẩn):
   * "extreme_wide": Đại cảnh (0.88x) - Cảnh mở màn hoặc kết thúc mênh mông, nhân vật lọt thỏm cô độc giữa không gian hiểm ác, cánh đồng ma trăng máu.
   * "wide": Toàn cảnh (1.0x) - Thiết lập không gian sân khấu 1920x1080, thấy rõ tất cả các công trình và nhân vật.
   * "medium_wide": Trung toàn cảnh (1.45x) - Từ đầu gối lên, nhân vật tương tác với công trình (đứng trước mộ, bàn mổ, bồn tắm, quầy lễ tân).
-  * "medium": Trung cảnh (1.9x) - Từ thắt lưng lên, nhấn mạnh hành động rút kiếm gỗ đào, thắp đèn, soi đèn pin, cầm dao mổ, rung chuông.
+  * "medium": Trung cảnh (1.9x) - Từ thắt lưng lên, nhấn mạnh hành động rút kiếm gỗ đào, thắp đèn, soi đèn pin, cầm dao mổ, rung chuông, chỉ tay, chắp tay vái.
   * "close_up": Cận cảnh (2.85x) - Từ ngực lên đầu! BẮT BUỘC khi biểu cảm kinh hoàng ("face_scared", "face_screaming_gasp", "face_bleeding_eyes", "face_creepy_smile").
   * "extreme_close_up": Đặc tả (4.3x) - Phóng đại tối đa vào tròng mắt rỉ máu, nụ cười xé toạc, mũi dao mổ, bùa dán trán cương thi.
-  * "dutch_tilt": Góc nghiêng ma mị (1.6x, dutch_angle: -6 đến -10 độ) - Tà khí xâm lấn, điên loạn, bất an, bóp méo không gian thực tại.
-- "target_actor_id": Khóa mục tiêu vào ID nhân vật chính (ví dụ "actor_1", "ghost_oan_hon"). KHI DÙNG "medium", "close_up", "extreme_close_up", "dutch_tilt" BẮT BUỘC ĐIỀN TRƯỜNG NÀY ĐỂ CAMERA TỰ ĐỘNG CĂN TẦM MẶT VÀ BÁM THEO NHÂN VẬT (TRACKING SHOT)!
+  * "dutch_tilt": Góc nghiêng ma mị trái (1.6x, dutch_angle: -7.5°) - Tà khí xâm lấn, điên loạn, bất an, bóp méo không gian thực tại.
+  * "dutch_tilt_right": Góc nghiêng ma mị phải (1.7x, dutch_angle: +8.5°) - Đảo chiều góc nghiêng giữa các cú cắt gây mất phương hướng.
+  * "low_angle": Góc hất từ dưới lên (1.75x) - Đặt máy thấp hất lên, khiến bóng ma/quái vật cao lớn đe dọa.
+  * "high_angle": Góc từ trên cao xuống (1.35x) - Nhìn từ trên cao (như camera an ninh), khiến nạn nhân nhỏ bé bị rình rập.
+  * "ground_level": Góc sát mặt đất (2.2x) - Sát trục đất Y=800, đặc tả bò lết, quỳ gối, bước chân chạy trốn.
+  * "overhead_sky": Góc ngước lên bầu trời (1.25x) - Hướng lên trăng máu, giá treo cổ, ngọn cây, ma bay trên không.
+  * "two_shot": Góc đối đầu 2 nhân vật (1.35x) - Trung toàn cảnh cân đối quay 2 nhân vật đối mặt hoặc rình rập nhau.
+- "target_actor_id": Khóa mục tiêu vào ID nhân vật chính (ví dụ "actor_1", "ghost_oan_hon"). KHI DÙNG "medium", "close_up", "extreme_close_up", "dutch_tilt", "dutch_tilt_right", "low_angle", "high_angle", "ground_level" BẮT BUỘC ĐIỀN TRƯỜNG NÀY ĐỂ CAMERA TỰ ĐỘNG CĂN TẦM MẶT VÀ BÁM THEO NHÂN VẬT (TRACKING SHOT)!
 - "target_slot": Neo khung nhìn vào một slot ("center", "mid_left", "mid_right", "far_left", "far_right") nếu không khóa theo actor.
 - "shake": Hiệu ứng rung giật ống kính:
   * "none": Mặc định (bình thường, ổn định, không rung). QUY TẮC BẮT BUỘC: Mặc định luôn là "none" để khung hình sắc nét, tĩnh tại. TUYỆT ĐỐI KHÔNG tự tiện thêm shake vào các cảnh thông thường nếu người dùng không yêu cầu.
@@ -330,7 +336,7 @@ Mỗi phân cảnh BẮT BUỘC có khối "camera" để điều phối góc nh
   * "creepy_tremor": Run rẩy rùng mình khi có tà khí lạnh hoặc chấn động nhẹ.
   * "heavy_jumpscare": Giật nảy dữ dội (CHỈ DÙNG khi người dùng có mô tả động đất, sụp đổ, nổ tung, hoặc quỷ dữ vồ giật mình).
 - "motion" (Chuyển động máy quay sinh động - tùy chọn):
-  * "type": "push_in" (zoom từ từ tiến sát vào mặt đối tượng - tăng hồi hộp nghẹt thở) | "pull_out" (zoom lùi xa để lộ bóng ma sau lưng) | "pan_left" | "pan_right" | "follow_actor" (bám theo bước chân nhân vật).
+  * "type": "push_in" (zoom từ từ tiến sát vào mặt đối tượng - tăng hồi hộp nghẹt thở) | "pull_out" (zoom lùi xa để lộ bóng ma sau lưng) | "pan_left" | "pan_right" | "tilt_up" | "tilt_down" | "follow_actor" (bám theo bước chân nhân vật) | "dutch_roll" (xoay nghiêng ống kính dần).
   * "endZoom": Hệ số zoom đích (ví dụ 3.2 khi push_in từ medium vào close_up).
   * "startTimeSec", "endTimeSec": Thời gian bắt đầu và kết thúc (ví dụ 0.5 đến duration - 0.5).
   * "easing": "ease_in_out" | "linear" | "ease_in" | "ease_out".
@@ -339,7 +345,7 @@ Mỗi phân cảnh BẮT BUỘC có khối "camera" để điều phối góc nh
   * Mỗi phần tử trong "keyframes" gồm:
     - "startTimeSec": Mốc giây bắt đầu góc máy đó (mốc đầu tiên BẮT BUỘC là 0, các mốc sau tăng dần trong khoảng 0 đến duration_sec - 1).
     - "transition": "cut" (cắt máy dứt khoát - tạo nhịp dựng phim điện ảnh, cực hợp chuyển sang cận mặt/bóng ma/shot-reverse-shot) | "smooth" (máy quay lướt/zoom mượt từ góc trước sang góc này, kèm "transitionDurationSec": 0.8 - 1.5 và "easing": "ease_in_out").
-    - "shot": Cỡ cảnh cho nhịp này ("extreme_wide" | "wide" | "medium_wide" | "medium" | "close_up" | "extreme_close_up" | "dutch_tilt").
+    - "shot": Cỡ cảnh cho nhịp này ("extreme_wide" | "wide" | "medium_wide" | "medium" | "close_up" | "extreme_close_up" | "dutch_tilt" | "dutch_tilt_right" | "low_angle" | "high_angle" | "ground_level" | "overhead_sky" | "two_shot").
     - "target_actor_id" hoặc "target_slot": Đổi đối tượng bám theo từng nhịp (vd nhịp 1 toàn cảnh, nhịp 2 cắt sang "actor_1", nhịp 3 cắt sang "actor_2" hoặc cận mặt "actor_1").
     - "shake": Mặc định "none" (chỉ bật nếu có động đất/sụp đổ/jumpscare).
     - "motion": (tùy chọn) chuyển động nhẹ ngay trong đoạn góc máy đó (vd "push_in" chậm rãi ở nhịp cuối).
@@ -723,7 +729,7 @@ ${userInstruction}
 Hãy điều chỉnh cảnh trên dựa theo yêu cầu của người dùng, giữ nguyên scene_id hoặc cập nhật hợp lý.
 Đảm bảo tuân thủ 100% quy tắc vị trí neo, theme, structures, actors, handheld items và motion A -> B.
 LƯU Ý VỀ GÓC MÁY (CAMERA): Nếu người dùng yêu cầu thay đổi góc máy (ví dụ đa góc máy, cận cảnh, đặc tả, góc nghiêng, rung giật jumpscare, zoom vào đối tượng...), hãy cập nhật hoặc bổ sung khối "camera" chuẩn xác:
-- "shot": "extreme_wide" | "wide" | "medium_wide" | "medium" | "close_up" | "extreme_close_up" | "dutch_tilt"
+- "shot": "extreme_wide" | "wide" | "medium_wide" | "medium" | "close_up" | "extreme_close_up" | "dutch_tilt" | "dutch_tilt_right" | "low_angle" | "high_angle" | "ground_level" | "overhead_sky" | "two_shot"
 - "target_actor_id": khóa vào id nhân vật nếu là góc cận/trung
 - "shake": "none" | "subtle_handheld" | "creepy_tremor" | "heavy_jumpscare"
 - "motion": "push_in" | "pull_out" | "follow_actor"...
@@ -1011,7 +1017,7 @@ ${castSummary}
    - "base": "male_adult" | "female_adult" | "elder_hunched" | "brute_hulking" | "skeletal_emaciated" | "ghost_wraith" | "creepy_child" | "jiangshi_corpse" | "demon_shadow"
    - "costume": "outfit_tattered_tunic" | "outfit_flowing_ao_dai" | "outfit_shrouded_cloak" | "outfit_mandarin_court" | "outfit_monk_cassock" | "outfit_shredded_burial" | "outfit_ancient_armor" | "outfit_child_pajamas" | "outfit_doctor_coat" | "outfit_patient_gown" | "outfit_modern_casual" | "outfit_traditional_ba_ba" | "outfit_funeral_white"
    - "face": "face_calm" | "face_scared" | "face_creepy_smile" | "face_bleeding_eyes" | "face_old_wrinkled" | "face_rage_furious" | "face_pale_corpse" | "face_weeping_ghost" | "face_sewn_mouth" | "face_haggard_gaunt" | "face_faceless" | "face_glowing_hollow" | "face_talisman_covered" | "face_headless"
-   - "pose": "pose_standing" | "pose_sitting" | "pose_sitting_twisted_legs" | "pose_holding" | "pose_shivering" | "pose_walking" | "pose_crawling" | "pose_reaching" (ở ground slots) | "pose_floating" | "pose_hanging" (ở air slots)
+   - "pose": "pose_standing" | "pose_sitting" | "pose_sitting_twisted_legs" | "pose_holding" | "pose_pointing" | "pose_covering_face" | "pose_praying" | "pose_beckoning" | "pose_kneeling" | "pose_running" | "pose_crouching" | "pose_limping" | "pose_shivering" | "pose_walking" | "pose_crawling" | "pose_reaching" (ở ground slots) | "pose_floating" | "pose_hanging" (ở air slots)
    - "slot": "far_left" | "mid_left" | "center" | "mid_right" | "far_right" (hoặc "air_left" | "air_center" | "air_right")
    - "offsetX": 0, "offsetY": 0 (nếu tiếp đất thì offsetY bắt buộc bằng 0)
    - "heldItem": "none" | "item_storm_lantern" | "item_paper_lantern" | "item_soul_candle" | "item_peach_wood_sword" | "item_yellow_talisman" | "item_rusty_sickle" | "item_ritual_bell" | "item_tattered_doll" | "item_tattered_umbrella" | "item_flashlight" | "item_scalpel" | "item_smartphone" | "item_severed_head" | "item_mysterious_note" | "item_offering_toys" | "item_areca_palm_fan" | "item_fresh_ginger" | "item_oil_lamp"

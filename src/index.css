@@ -179,6 +179,81 @@
   animation: rig-lie-breath 4.5s ease-in-out infinite;
 }
 
+/* 4i. Running Panicked Sprint */
+@keyframes rig-run-cycle {
+  0%, 100% { transform: translateY(0px) rotate(6deg); }
+  25% { transform: translateY(-7px) rotate(8deg); }
+  50% { transform: translateY(0px) rotate(5deg); }
+  75% { transform: translateY(-6px) rotate(7.5deg); }
+}
+
+.rig-running {
+  animation: rig-run-cycle 0.55s ease-in-out infinite;
+}
+
+/* 4j. Limping Dragged Step */
+@keyframes rig-limp-cadence {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  30% { transform: translateY(-3px) rotate(-3.5deg); }
+  55% { transform: translateY(4px) rotate(4.5deg); }
+  80% { transform: translateY(1px) rotate(1.5deg); }
+}
+
+.rig-limping {
+  animation: rig-limp-cadence 1.8s ease-in-out infinite;
+}
+
+/* 4k. Kneeling & Crouching Subtle Tremble */
+@keyframes rig-kneel-breath {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-1.5px); }
+}
+
+.rig-kneeling,
+.rig-crouching {
+  animation: rig-kneel-breath 3.2s ease-in-out infinite;
+}
+
+/* 4l. Hand/Arm Pose Animations */
+@keyframes arms-beckoning-curl {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(-5deg) translateX(-2px); }
+}
+
+.anim-arms-beckoning {
+  transform-origin: 20px -180px;
+  animation: arms-beckoning-curl 1.8s ease-in-out infinite;
+}
+
+@keyframes arms-covering-tremble {
+  0%, 100% { transform: translate(0, 0); }
+  25% { transform: translate(-1px, 0.5px); }
+  50% { transform: translate(1px, -0.5px); }
+  75% { transform: translate(-0.8px, -0.5px); }
+}
+
+.anim-arms-covering {
+  animation: arms-covering-tremble 0.28s linear infinite;
+}
+
+@keyframes arms-praying-bow {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(2px); }
+}
+
+.anim-arms-praying {
+  animation: arms-praying-bow 2.6s ease-in-out infinite;
+}
+
+@keyframes arms-pointing-pulse {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(3px); }
+}
+
+.anim-arms-pointing {
+  animation: arms-pointing-pulse 1.6s ease-in-out infinite;
+}
+
 /* Door Shiver / Shake on Ghost Knocking */
 @keyframes door-subtle-shake {
   0%, 100% { transform: translate(0, 0) rotate(0deg); }

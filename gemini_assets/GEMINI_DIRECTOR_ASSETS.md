@@ -212,7 +212,7 @@ Giúp nhân vật sống động, không bị đơ cứng như ảnh tĩnh mà l
 | `"terrified_scream"` | Há to đớp khí gào thét | Xương hàm mở rộng tối đa, run rẩy bần bật như đang thét lên không ra tiếng trong ác mộng. |
 | `"talking_jaw"` | Cử động môi nói / thì thào | Môi khép mở tự nhiên chu kỳ 0.6s, mô phỏng nhân vật đang đọc lời thoại hoặc niệm chú. |
 
-### 5.5. 11 Tư Thế Động Tác (Poses) & Quy Định Vùng Đứng Bắt Buộc
+### 5.5. 19 Tư Thế Động Tác (Poses: Cơ thể, Tay & Chân) & Quy Định Vùng Đứng Bắt Buộc
 
 | Pose ID | Tên Tư Thế | Loại Vùng | Quy Định Vị Trí Slot Bắt Buộc | Mô Tả Ngữ Nghĩa & Đặc Điểm Hình Học |
 | :--- | :--- | :--- | :--- | :--- |
@@ -220,6 +220,14 @@ Giúp nhân vật sống động, không bị đơ cứng như ảnh tĩnh mà l
 | `pose_sitting` | Ngồi ghế / sàn xe | Ground | Chỉ được đặt ở 5 Ground Slots (Y=800) | Ngồi ngay ngắn trên ghế xe buýt (`bus_interior`), ghế bàn ăn (`dining_table_chairs`), đùi gập ngang ra trước, cẳng chân buông xuống sàn, bàn chân tiếp đất phẳng phiu. Hai tay đặt trên đùi hoặc cầm điện thoại/đèn soi sáng. |
 | `pose_sitting_twisted_legs` | Ngồi chân xoay ngược lơ lửng | Ground | Chỉ được đặt ở 5 Ground Slots (Y=800) | **Tư thế dị dạng kinh dị rùng rợn:** Thân trên ngồi trên ghế, nhưng khớp hông và đầu gối bị vặn xoắn 180° ngược ra sau lưng. Hai cẳng chân chìa ra phía sau, bàn chân bẻ ngược và **lơ lửng cách mặt sàn vài phân** (không chạm đất), bên dưới có bóng tà khí hư ảo. Dành riêng cho hành khách quỷ quyệt trên xe buýt đêm. |
 | `pose_holding` | Cầm / Giơ đồ vật soi đường | Ground | Chỉ được đặt ở 5 Ground Slots (Y=800) | Tay giơ cao đèn bão, kiếm gỗ đào hoặc bùa vàng soi rọi về phía trước. |
+| `pose_pointing` | Chỉ tay phía trước *(Động tác tay)* | Ground | Chỉ được đặt ở 5 Ground Slots (Y=800) | Chân đứng vững, cánh tay trước giơ thẳng chỉ trỏ đầy cảnh báo, buộc tội hoặc chỉ hướng bóng ma đang ẩn nấp. |
+| `pose_covering_face` | Ôm mặt / Che mắt kinh hãi *(Động tác tay)* | Ground | Chỉ được đặt ở 5 Ground Slots (Y=800) | Hai tay đưa lên che mặt hoặc bịt miệng run rẩy trong cơn hoảng loạn tột độ khi chứng kiến cảnh tượng kinh hoàng. |
+| `pose_praying` | Chắp tay vái lạy / Cầu khẩn *(Động tác tay)* | Ground | Chỉ được đặt ở 5 Ground Slots (Y=800) | Hai tay chắp trước ngực khấn vái cô hồn, miếu hoang hoặc cầu xin tha mạng. |
+| `pose_beckoning` | Vẫy tay gọi hồn *(Động tác tay)* | Ground | Chỉ được đặt ở 5 Ground Slots (Y=800) | Một tay giơ lên ngoắc gọi chậm rãi đầy ma mị, thường dùng cho oan hồn hoặc kẻ dẫn dụ nạn nhân vào bẫy. |
+| `pose_kneeling` | Quỳ gối sụp lạy *(Động tác chân)* | Ground | Chỉ được đặt ở 5 Ground Slots (Y=800) | Hai gối quỳ sát mặt đất Y=800, thân hạ thấp, tay chắp trước ngực — cực hợp cảnh van xin, khấn bái trước mộ cổ hoặc gục ngã tuyệt vọng. |
+| `pose_running` | Chạy trốn hoảng loạn *(Động tác chân)* | Ground | Chỉ được đặt ở 5 Ground Slots (Y=800) | Chân sải bước rộng, thân đổ về trước, tay đánh mạnh — chuyên dùng cho nhân vật bỏ chạy bán sống bán chết (rất hợp làm `movingPose`). |
+| `pose_crouching` | Ngồi xổm / Thu mình nấp *(Động tác chân)* | Ground | Chỉ được đặt ở 5 Ground Slots (Y=800) | Hai gối gập sát ngực, người thu thấp nấp sau bụi cây, bàn thờ hoặc góc tường để trốn tránh truy sát. |
+| `pose_limping` | Bước khập khiễng / Kéo lê chân *(Động tác chân)* | Ground | Chỉ được đặt ở 5 Ground Slots (Y=800) | Một chân trụ, chân sau kéo lê dị dạng với nhịp bước chao đảo — hợp người bị thương nặng, xác sống hoặc kẻ bị ma nhập. |
 | `pose_shivering` | Run rẩy co ro sợ hãi | Ground | Chỉ được đặt ở 5 Ground Slots (Y=800) | Đầu gối run rẩy lập cập, hai tay ôm ngực co ro trước tà khí. |
 | `pose_walking` | Bước đi chậm rãi | Ground | Chỉ được đặt ở 5 Ground Slots (Y=800) | Chân sải bước luân phiên, tay đánh nhịp chậm rãi trong sương mù. |
 | `pose_crawling` | Bò trườn sát mặt đất (Góc nhìn ngang) | Ground | Chỉ được đặt ở 5 Ground Slots (Y=800) | **Góc nhìn ngang 2D chân thực:** Toàn bộ thân mình hạ rạp sát mặt đất (chiều cao chỉ ~60-70px), sống lưng uốn cong nằm ngang, một tay chống đất chịu lực, một tay vươn dài móng vuốt cào trên mặt sàn về phía trước, chân sau duỗi lê lết trên mặt đất, đầu hơi ngẩng nhìn trừng trừng về phía trước. Rất ấn tượng khi bò trườn dọc lối đi xe buýt (`bus_interior`) hoặc mặt cỏ bãi tha ma. |
@@ -327,7 +335,7 @@ export interface DirectorSceneScript {
     costume?: "outfit_tattered_tunic" | "outfit_flowing_ao_dai" | "outfit_shrouded_cloak" | "outfit_mandarin_court" | "outfit_monk_cassock" | "outfit_shredded_burial" | "outfit_ancient_armor" | "outfit_child_pajamas" | "outfit_doctor_coat" | "outfit_patient_gown" | "outfit_modern_casual" | "outfit_traditional_ba_ba" | "outfit_funeral_white";
     face: "face_calm" | "face_scared" | "face_screaming_gasp" | "face_creepy_smile" | "face_bleeding_eyes" | "face_old_wrinkled" | "face_rage_furious" | "face_pale_corpse" | "face_weeping_ghost" | "face_sewn_mouth" | "face_haggard_gaunt" | "face_faceless" | "face_glowing_hollow" | "face_talisman_covered" | "face_headless";
     facialAction?: "none" | "blink_natural" | "blink_nervous" | "darting_eyes" | "crying_tears" | "bleeding_tears" | "creepy_laugh" | "terrified_scream" | "talking_jaw";
-    pose: "pose_standing" | "pose_sitting" | "pose_sitting_twisted_legs" | "pose_holding" | "pose_shivering" | "pose_walking" | "pose_floating" | "pose_crawling" | "pose_reaching" | "pose_hanging" | "pose_lying_down";
+    pose: "pose_standing" | "pose_sitting" | "pose_sitting_twisted_legs" | "pose_holding" | "pose_pointing" | "pose_covering_face" | "pose_praying" | "pose_beckoning" | "pose_kneeling" | "pose_running" | "pose_crouching" | "pose_limping" | "pose_shivering" | "pose_walking" | "pose_floating" | "pose_crawling" | "pose_reaching" | "pose_hanging" | "pose_lying_down";
     facing: "left" | "right";
     slot: "far_left" | "mid_left" | "center" | "mid_right" | "far_right" | "air_left" | "air_center" | "air_right";
     offsetX?: number;
@@ -344,7 +352,7 @@ export interface DirectorSceneScript {
       endTimeSec?: number;
       easing?: "linear" | "ease_in_out" | "ease_in" | "ease_out";
       autoFaceTarget?: boolean;
-      movingPose?: "pose_standing" | "pose_sitting" | "pose_sitting_twisted_legs" | "pose_holding" | "pose_shivering" | "pose_walking" | "pose_floating" | "pose_crawling" | "pose_reaching" | "pose_hanging" | "pose_lying_down";
+      movingPose?: "pose_standing" | "pose_sitting" | "pose_sitting_twisted_legs" | "pose_holding" | "pose_pointing" | "pose_covering_face" | "pose_praying" | "pose_beckoning" | "pose_kneeling" | "pose_running" | "pose_crouching" | "pose_limping" | "pose_shivering" | "pose_walking" | "pose_floating" | "pose_crawling" | "pose_reaching" | "pose_hanging" | "pose_lying_down";
     };
   }>;
   details?: Array<{
@@ -785,7 +793,7 @@ export interface DirectorSceneScript {
 
 Hệ thống cho phép đạo diễn chuyển đổi linh hoạt giữa các cỡ cảnh và hiệu ứng ống kính để tăng tối đa cảm xúc rùng rợn, khai thác triệt để độ phân giải vector vô hạn của SVG (không bao giờ vỡ hạt khi zoom).
 
-### 9.1. 7 Cỡ Cảnh Chuẩn (`camera.shot`)
+### 9.1. 13 Cỡ Cảnh & Góc Quay Chuẩn (`camera.shot`)
 | Shot ID | Tên Tiếng Việt | Zoom Mặc Định | Mô Tả & Tác Dụng Ngữ Nghĩa |
 | :--- | :--- | :--- | :--- |
 | `extreme_wide` | Đại cảnh | `0.88x` | Bao quát mênh mông, nhân vật lọt thỏm cô độc giữa không gian hiểm ác |
@@ -794,7 +802,13 @@ Hệ thống cho phép đạo diễn chuyển đổi linh hoạt giữa các c�
 | `medium` | Trung cảnh | `1.9x` | Từ thắt lưng lên đầu, nhấn mạnh vào hành động tay, bùa chú, vũ khí |
 | `close_up` | Cận cảnh | `2.85x` | Từ ngực lên đầu, thấy rõ biểu cảm kinh hãi, mắt chớp, miệng há hốc |
 | `extreme_close_up` | Đặc tả | `4.3x` | Phóng đại tối đa vào tròng mắt rỉ máu, nụ cười quái đản, mũi dao găm |
-| `dutch_tilt` | Góc nghiêng ma mị | `1.6x` (Góc: `-7.5°`) | Camera nghiêng tạo cảm giác điên loạn, bất an, tà khí bóp méo thực tại |
+| `dutch_tilt` | Góc nghiêng ma mị trái | `1.6x` (Góc: `-7.5°`) | Camera nghiêng trái tạo cảm giác điên loạn, bất an, tà khí bóp méo thực tại |
+| `dutch_tilt_right` | Góc nghiêng ma mị phải | `1.7x` (Góc: `+8.5°`) | Camera nghiêng phải, đảo chiều góc nghiêng giữa các cú cắt gây mất phương hướng |
+| `low_angle` | Góc hất từ dưới lên | `1.75x` (Góc: `+2.5°`) | Đặt máy thấp hất lên (`yOffset: -95`), làm bóng ma hoặc quái vật trông cao lớn áp đảo |
+| `high_angle` | Góc từ trên cao xuống | `1.35x` (Góc: `-3.0°`) | Nhìn từ trên cao xuống (`yOffset: -220`), khiến nạn nhân trông nhỏ bé, bị rình rập |
+| `ground_level` | Góc sát mặt đất | `2.2x` (`yOffset: -35`) | Đặt máy sát trục đất Y=800px, đặc tả bước chân chạy trốn, bò lết hoặc quỳ gối |
+| `overhead_sky` | Góc ngước lên bầu trời | `1.25x` (`yOffset: -420`) | Hướng ống kính lên cao bắt trọn trăng máu, giá treo cổ, ngọn cây và hồn ma bay |
+| `two_shot` | Góc đối đầu 2 nhân vật | `1.35x` (`yOffset: -145`) | Trung toàn cảnh cân đối để quay hai nhân vật đối mặt hoặc rình rập nhau |
 
 ### 9.2. Khóa Tiêu Điểm Thông Minh (`target_actor_id` & `target_slot`)
 - `target_actor_id`: Điền ID của nhân vật (ví dụ `"actor_lan"`). Camera tự động căn góc tầm mặt nhân vật. Nếu nhân vật đang di chuyển A → B, camera sẽ **tự động bám theo nhân vật theo thời gian thực (Tracking Shot)**!
@@ -816,6 +830,7 @@ Hệ thống cho phép đạo diễn chuyển đổi linh hoạt giữa các c�
   - `"pan_left"` / `"pan_right"`: Lia máy sang trái/phải.
   - `"tilt_up"` / `"tilt_down"`: Lia máy lên trời/xuống đất.
   - `"follow_actor"`: Camera bám theo bước chân nhân vật di chuyển.
+  - `"dutch_roll"`: Máy quay xoay nghiêng dần (dùng `endDutchAngle`), tạo cảm giác thực tại bị vặn xoắn.
 - `endZoom`: Hệ số zoom đích.
 - `startTimeSec`, `endTimeSec`: Thời điểm bắt đầu và kết thúc chuyển động.
 - `easing`: `"ease_in_out"` | `"linear"` | `"ease_in"` | `"ease_out"`.

@@ -134,7 +134,17 @@ export type CharacterPoseId =
   | "pose_reaching"
   | "pose_hanging"
   | "pose_holding"
-  | "pose_lying_down";
+  | "pose_lying_down"
+  // Động tác tay (Hand / Arm Poses)
+  | "pose_pointing"
+  | "pose_covering_face"
+  | "pose_praying"
+  | "pose_beckoning"
+  // Động tác chân (Leg Poses)
+  | "pose_kneeling"
+  | "pose_running"
+  | "pose_crouching"
+  | "pose_limping";
 
 export type HeldItemId =
   | "none"
@@ -258,7 +268,13 @@ export type CameraShotType =
   | "medium"           // Trung cảnh (từ thắt lưng lên, hành động vũ khí/bùa chú)
   | "close_up"         // Cận cảnh (từ ngực lên mặt, biểu cảm rùng rợn)
   | "extreme_close_up" // Đặc tả (chỉ thấy đôi mắt rỉ máu, nụ cười quái dị)
-  | "dutch_tilt";      // Góc nghiêng ma mị (tâm lý bất an, tà khí)
+  | "dutch_tilt"       // Góc nghiêng ma mị trái (-7.5°, tâm lý bất an, tà khí)
+  | "dutch_tilt_right" // Góc nghiêng ma mị phải (+8.5°, đảo chiều gây chóng mặt tâm lý)
+  | "low_angle"        // Góc hất từ dưới lên (tạo cảm giác thế lực/quái vật cao lớn đe dọa)
+  | "high_angle"       // Góc nhìn từ trên cao xuống (nhân vật nhỏ bé, bị rình rập)
+  | "ground_level"     // Góc sát mặt đất (đặc tả bò lết, quỳ gối, bước chân Y=800)
+  | "overhead_sky"     // Góc ngước lên bầu trời (trăng máu, giá treo cổ, ma bay)
+  | "two_shot";        // Góc đối đầu 2 nhân vật (trung toàn cảnh bắt trọn 2 phe)
 
 export type CameraMotionType =
   | "static"           // Máy quay cố định
@@ -268,7 +284,8 @@ export type CameraMotionType =
   | "tilt_down"        // Lia từ trời xuống đất
   | "push_in"          // Zoom từ từ vào đối tượng (Dolly In)
   | "pull_out"         // Zoom từ từ lùi ra xa (Dolly Out)
-  | "follow_actor";    // Bám theo nhân vật di chuyển
+  | "follow_actor"     // Bám theo nhân vật di chuyển
+  | "dutch_roll";      // Xoay nghiêng ống kính dần (vặn xoắn tâm lý)
 
 export type CameraShakeIntensity = "none" | "subtle_handheld" | "creepy_tremor" | "heavy_jumpscare";
 

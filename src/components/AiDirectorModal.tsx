@@ -519,8 +519,28 @@ export const AiDirectorModal: React.FC<AiDirectorModalProps> = ({
     }
   };
 
+  const saveRaccordFilesToRepo = async (payload: {
+    culturalTheme?: string;
+    summary?: string;
+    characters: NamedCharacterPreset[];
+    environments: NamedEnvironmentPreset[];
+  }): Promise<string[] | null> => {
+    try {
+      const res = await fetch("/api/save-racco", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      if (!res.ok) return null;
+      const data = await res.json();
+      return Array.isArray(data?.files) ? data.files : null;
+    } catch {
+      return null;
+    }
+  };
+
   // Apply clean project raccord (isolated project mode)
-  const handleApplyCleanProjectRaccord = () => {
+  const handleApplyCleanProjectRaccord = async () => {
     if (!projectRaccordResult) return;
     const chars = projectRaccordResult.characters || [];
     const envs = projectRaccordResult.environments || [];
@@ -536,8 +556,19 @@ export const AiDirectorModal: React.FC<AiDirectorModalProps> = ({
       setNamedCharacters(chars);
     }
 
+    const savedFiles = await saveRaccordFilesToRepo({
+      culturalTheme: projectRaccordResult.culturalTheme,
+      summary: projectRaccordResult.summary,
+      characters: chars,
+      environments: envs,
+    });
+
+    const repoSaveNote = savedFiles
+      ? ` Đã tự động lưu 2 file rắc-co vào repo: ${savedFiles.join(" & ")}.`
+      : "";
+
     setPreProdNotice(
-      `🎉 Đã thiết lập thành công Dự Án Mới! Đã lưu ${chars.length} diễn viên và ${envs.length} bối cảnh chuẩn văn hóa (${projectRaccordResult.culturalTheme}). Toàn bộ bối cảnh không liên quan đã được dọn sạch!`
+      `🎉 Đã thiết lập thành công Dự Án Mới! Đã lưu ${chars.length} diễn viên và ${envs.length} bối cảnh chuẩn văn hóa (${projectRaccordResult.culturalTheme}). Toàn bộ bối cảnh không liên quan đã được dọn sạch!${repoSaveNote}`
     );
 
     // Switch to description_film after 1.5s
@@ -547,7 +578,7 @@ export const AiDirectorModal: React.FC<AiDirectorModalProps> = ({
   };
 
   // Append to existing library
-  const handleAppendToExistingLibrary = () => {
+  const handleAppendToExistingLibrary = async () => {
     if (!projectRaccordResult) return;
     const chars = projectRaccordResult.characters || [];
     const envs = projectRaccordResult.environments || [];
@@ -564,8 +595,19 @@ export const AiDirectorModal: React.FC<AiDirectorModalProps> = ({
     }
     setNamedCharacters(updatedChars);
 
+    const savedFiles = await saveRaccordFilesToRepo({
+      culturalTheme: projectRaccordResult.culturalTheme,
+      summary: projectRaccordResult.summary,
+      characters: updatedChars,
+      environments: updatedEnvs,
+    });
+
+    const repoSaveNote = savedFiles
+      ? ` Đã tự động lưu 2 file rắc-co vào repo: ${savedFiles.join(" & ")}.`
+      : "";
+
     setPreProdNotice(
-      `✅ Đã bổ sung ${chars.length} diễn viên và ${envs.length} bối cảnh vào thư viện hiện có!`
+      `✅ Đã bổ sung ${chars.length} diễn viên và ${envs.length} bối cảnh vào thư viện hiện có!${repoSaveNote}`
     );
   };
 
@@ -1894,7 +1936,13 @@ export const AiDirectorModal: React.FC<AiDirectorModalProps> = ({
                               <option value="medium">🎥 Trung cảnh (Medium 1.9x)</option>
                               <option value="close_up">🎥 Cận cảnh (Close-Up 2.85x)</option>
                               <option value="extreme_close_up">🎥 Đặc tả (Extreme Close-Up 4.3x)</option>
-                              <option value="dutch_tilt">🎥 Góc nghiêng ma mị (Dutch -7.5°)</option>
+                              <option value="dutch_tilt">🎥 Góc nghiêng ma mị trái (Dutch -7.5°)</option>
+                              <option value="dutch_tilt_right">🎥 Góc nghiêng ma mị phải (Dutch +8.5°)</option>
+                              <option value="low_angle">🎥 Góc hất từ dưới lên (Low Angle)</option>
+                              <option value="high_angle">🎥 Góc từ trên cao xuống (High Angle)</option>
+                              <option value="ground_level">🎥 Góc sát mặt đất (Ground Level)</option>
+                              <option value="overhead_sky">🎥 Góc ngước lên bầu trời (Overhead Sky)</option>
+                              <option value="two_shot">🎥 Góc đối đầu 2 nhân vật (Two-Shot)</option>
                             </select>
                           </div>
 
@@ -2499,7 +2547,13 @@ export const AiDirectorModal: React.FC<AiDirectorModalProps> = ({
                     <option value="medium">🎥 Trung cảnh (Medium 1.9x)</option>
                     <option value="close_up">🎥 Cận cảnh (Close-Up 2.85x)</option>
                     <option value="extreme_close_up">🎥 Đặc tả (Extreme Close-Up 4.3x)</option>
-                    <option value="dutch_tilt">🎥 Góc nghiêng ma mị (Dutch -7.5°)</option>
+                    <option value="dutch_tilt">🎥 Góc nghiêng ma mị trái (Dutch -7.5°)</option>
+                    <option value="dutch_tilt_right">🎥 Góc nghiêng ma mị phải (Dutch +8.5°)</option>
+                    <option value="low_angle">🎥 Góc hất từ dưới lên (Low Angle)</option>
+                    <option value="high_angle">🎥 Góc từ trên cao xuống (High Angle)</option>
+                    <option value="ground_level">🎥 Góc sát mặt đất (Ground Level)</option>
+                    <option value="overhead_sky">🎥 Góc ngước lên bầu trời (Overhead Sky)</option>
+                    <option value="two_shot">🎥 Góc đối đầu 2 nhân vật (Two-Shot)</option>
                   </select>
                 </div>
               </div>

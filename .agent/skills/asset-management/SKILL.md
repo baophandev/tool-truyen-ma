@@ -1,19 +1,19 @@
 ---
 name: asset-management
-description: Quy chuẩn quản lý, phát triển và cập nhật asset đồ họa 2D thuần code (Limbo Horror Engine). BẮT BUỘC cập nhật đồng thời GEMINI_DIRECTOR_ASSETS.md, types.ts, placementRules.ts, layoutRouter.ts, EditorView.tsx và asset_manifest.json mỗi khi thêm mới bất kỳ asset nào.
+description: Quy chuẩn quản lý, phát triển và cập nhật asset đồ họa 2D thuần code (Limbo Horror Engine). BẮT BUỘC cập nhật đồng thời gemini_assets/GEMINI_DIRECTOR_ASSETS_EXTENDED.md (cùng thư mục với gemini_assets/GEMINI_DIRECTOR_ASSETS.md), types.ts, placementRules.ts, layoutRouter.ts, EditorView.tsx và asset_manifest.json mỗi khi thêm mới bất kỳ asset nào.
 ---
 
 # SKILL: QUY TRÌNH PHÁT TRIỂN & CẬP NHẬT ASSET 2D THUẦN CODE
 > **Dự án:** 2D Procedural Graphics & Layout Engine (Limbo / Badland Horror Minimalist)  
-> **Nguyên tắc bất biến:** Mọi asset thêm mới đều phải được mô tả chi tiết vào file **`GEMINI_DIRECTOR_ASSETS.md`** để mô hình LLM Director đọc hiểu chính xác và điều khiển kịch bản 100% hợp lệ.
+> **Nguyên tắc bất biến:** Mọi asset thêm mới đều phải được mô tả chi tiết vào tệp **`gemini_assets/GEMINI_DIRECTOR_ASSETS_EXTENDED.md`** (để giữ tệp gốc `gemini_assets/GEMINI_DIRECTOR_ASSETS.md` gọn nhẹ) để mô hình LLM Director đọc hiểu chính xác và điều khiển kịch bản 100% hợp lệ.
 
 ---
 
 ## 1. NGUYÊN TẮC VÀNG (THE GOLDEN RULE)
 
 > [!IMPORTANT]
-> **BẮT BUỘC CẬP NHẬT `GEMINI_DIRECTOR_ASSETS.md` MỖI KHI THÊM ASSET MỚI**  
-> Khi tạo mới hoặc sửa đổi bất kỳ asset nào (Công trình, Đạo cụ cảnh, Khung cơ thể nhân vật, Trang phục, Khuôn mặt, Tư thế động tác, Đồ vật cầm tay), bạn **BẮT BUỘC** phải ghi chép ngay vào file `GEMINI_DIRECTOR_ASSETS.md`.  
+> **BẮT BUỘC CẬP NHẬT `gemini_assets/GEMINI_DIRECTOR_ASSETS_EXTENDED.md` MỖI KHI THÊM ASSET MỚI**  
+> Khi tạo mới hoặc sửa đổi bất kỳ asset nào (Công trình, Đạo cụ cảnh, Khung cơ thể nhân vật, Trang phục, Khuôn mặt, Tư thế động tác, Đồ vật cầm tay, Góc quay), bạn **BẮT BUỘC** phải ghi chép ngay vào file `gemini_assets/GEMINI_DIRECTOR_ASSETS_EXTENDED.md` (cùng thư mục với `gemini_assets/GEMINI_DIRECTOR_ASSETS.md`).  
 > Nếu không cập nhật file này, LLM AI bên ngoài sẽ không biết asset tồn tại, sinh ID giả định hoặc sinh sai vị trí neo dẫn tới kịch bản bị bộ Validator từ chối.
 
 ---
@@ -33,7 +33,7 @@ Khi thêm bất kỳ asset nào vào Engine, bắt buộc phải hoàn thành tu
       │
 [5. EditorView] ─────► Thêm UI chọn (<option> / nút bấm) trong Studio
       │
-[6. GEMINI_DIRECTOR_ASSETS.md] ◄── [BẮT BUỘC] Mô tả ngữ nghĩa, ID, Slot cho LLM
+[6. gemini_assets/GEMINI_DIRECTOR_ASSETS_EXTENDED.md] ◄── [BẮT BUỘC] Mô tả ngữ nghĩa, ID, Slot cho LLM
       │
 [7. asset_manifest.json] ───────► Cập nhật từ điển JSON cho máy
 ```
@@ -55,7 +55,7 @@ Khi thêm bất kỳ asset nào vào Engine, bắt buộc phải hoàn thành tu
    - Cập nhật hàm `validateDirectorScript` và logic sao chép trong `normalized` để script chứa asset mới không bị validator loại bỏ.
 5. **`src/components/EditorView.tsx`**:
    - Thêm `<option>` vào các dropdown tương ứng trong tab Nhân Vật, Công Trình hoặc Chi Tiết để người dùng có thể chọn và kéo thả trực tiếp trên giao diện Studio.
-6. **`GEMINI_DIRECTOR_ASSETS.md` (Trọng tâm của Skill)**:
+6. **`gemini_assets/GEMINI_DIRECTOR_ASSETS_EXTENDED.md` (Trọng tâm của Skill)**:
    - Thêm bảng hoặc mục mô tả rõ:
      - `Asset ID`: Tên định danh chính xác bằng tiếng Anh viết thường (snake_case).
      - `Tên tiếng Việt`: Tên hiển thị dễ hiểu.
@@ -88,5 +88,5 @@ Sau khi hoàn tất cả 7 bước trên, bắt buộc phải:
    npm run build
    ```
    Đảm bảo lệnh biên dịch TypeScript và Vite kết thúc với mã `exit code 0` (zero error).
-2. Kiểm tra `GEMINI_DIRECTOR_ASSETS.md` đã có đầy đủ thông tin asset mới, không bị sót ID nào.
+2. Kiểm tra `gemini_assets/GEMINI_DIRECTOR_ASSETS_EXTENDED.md` đã có đầy đủ thông tin asset mới, không bị sót ID nào.
 

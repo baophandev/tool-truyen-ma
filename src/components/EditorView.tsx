@@ -1119,6 +1119,14 @@ export const EditorView: React.FC<EditorViewProps> = ({
                         <option value="pose_sitting">Ngồi ghế / sàn xe (pose_sitting)</option>
                         <option value="pose_sitting_twisted_legs">Ngồi chân xoay ngược lơ lửng (pose_sitting_twisted_legs)</option>
                         <option value="pose_holding">Cầm / Giơ đồ vật phía trước (pose_holding)</option>
+                        <option value="pose_pointing">Chỉ tay phía trước (pose_pointing)</option>
+                        <option value="pose_covering_face">Ôm mặt / Che mắt kinh hãi (pose_covering_face)</option>
+                        <option value="pose_praying">Chắp tay vái lạy / Cầu khẩn (pose_praying)</option>
+                        <option value="pose_beckoning">Vẫy tay gọi hồn ma mị (pose_beckoning)</option>
+                        <option value="pose_kneeling">Quỳ gối sụp lạy (pose_kneeling)</option>
+                        <option value="pose_running">Chạy trốn hoảng loạn (pose_running)</option>
+                        <option value="pose_crouching">Ngồi xổm / Thu mình nấp (pose_crouching)</option>
+                        <option value="pose_limping">Bước khập khiễng / Kéo lê chân (pose_limping)</option>
                         <option value="pose_shivering">Run rẩy co ro (pose_shivering)</option>
                         <option value="pose_walking">Bước đi chậm rãi (pose_walking)</option>
                         <option value="pose_floating">Bay lơ lửng dập dềnh (pose_floating)</option>
@@ -1670,9 +1678,17 @@ export const EditorView: React.FC<EditorViewProps> = ({
                                   ) : (
                                     <>
                                       <option value="pose_walking">Bước đi (pose_walking)</option>
+                                      <option value="pose_running">Chạy trốn (pose_running)</option>
+                                      <option value="pose_limping">Khập khiễng / Lê chân (pose_limping)</option>
+                                      <option value="pose_kneeling">Quỳ gối (pose_kneeling)</option>
+                                      <option value="pose_crouching">Thu mình nấp (pose_crouching)</option>
                                       <option value="pose_sitting">Ngồi (pose_sitting)</option>
                                       <option value="pose_sitting_twisted_legs">Ngồi chân xoay ngược lơ lửng (pose_sitting_twisted_legs)</option>
                                       <option value="pose_holding">Cầm đồ vật giơ trước (pose_holding)</option>
+                                      <option value="pose_pointing">Chỉ tay phía trước (pose_pointing)</option>
+                                      <option value="pose_covering_face">Ôm mặt kinh hãi (pose_covering_face)</option>
+                                      <option value="pose_praying">Chắp tay vái lạy (pose_praying)</option>
+                                      <option value="pose_beckoning">Vẫy tay gọi hồn (pose_beckoning)</option>
                                       <option value="pose_crawling">Bò trườn (pose_crawling)</option>
                                       <option value="pose_reaching">Vươn vuốt tiến tới (pose_reaching)</option>
                                       <option value="pose_shivering">Run rẩy tiến bước (pose_shivering)</option>
@@ -2762,6 +2778,7 @@ export const EditorView: React.FC<EditorViewProps> = ({
                       <option value="tilt_up">Lia Ngước Lên Trời (Tilt Up)</option>
                       <option value="tilt_down">Lia Chúc Xuống Đất (Tilt Down)</option>
                       <option value="follow_actor">Bám Theo Nhân Vật Di Chuyển</option>
+                      <option value="dutch_roll">Xoay Nghiêng Ống Kính Dần (Dutch Roll)</option>
                     </select>
                   </div>
 

@@ -87,11 +87,53 @@ export const CAMERA_SHOT_PRESETS: Record<CameraShotType, CameraShotPresetInfo> =
     defaultDutch: 0,
   },
   dutch_tilt: {
-    name: "Góc nghiêng ma mị (Dutch Angle)",
-    description: "Ống kính nghiêng tạo cảm giác điên loạn, bất an, tà khí bóp méo không gian",
+    name: "Góc nghiêng ma mị trái (Dutch Left)",
+    description: "Ống kính nghiêng trái tạo cảm giác điên loạn, bất an, tà khí bóp méo không gian",
     defaultZoom: 1.6,
     yOffset: -140,
     defaultDutch: -7.5,
+  },
+  dutch_tilt_right: {
+    name: "Góc nghiêng ma mị phải (Dutch Right)",
+    description: "Ống kính nghiêng phải (+8.5°), đảo chiều góc nghiêng giữa các cú cắt gây mất phương hướng",
+    defaultZoom: 1.7,
+    yOffset: -150,
+    defaultDutch: 8.5,
+  },
+  low_angle: {
+    name: "Góc hất từ dưới lên (Low Angle)",
+    description: "Đặt máy thấp hất lên, khiến bóng ma hoặc kẻ thủ ác trông cao lớn, áp đảo kinh hoàng",
+    defaultZoom: 1.75,
+    yOffset: -95,
+    defaultDutch: 2.5,
+  },
+  high_angle: {
+    name: "Góc từ trên cao xuống (High Angle)",
+    description: "Nhìn từ trên cao (như camera an ninh hoặc ngọn cây), khiến nạn nhân nhỏ bé, bị rình rập",
+    defaultZoom: 1.35,
+    yOffset: -220,
+    defaultDutch: -3.0,
+  },
+  ground_level: {
+    name: "Góc sát mặt đất (Ground Level)",
+    description: "Ống kính đặt sát mặt đất Y=800px, đặc tả bước chân chạy trốn, bò lết hoặc quỳ gối",
+    defaultZoom: 2.2,
+    yOffset: -35,
+    defaultDutch: 0,
+  },
+  overhead_sky: {
+    name: "Góc ngước lên bầu trời (Overhead Sky)",
+    description: "Hướng ống kính lên cao bắt trọn trăng máu, giá treo cổ, ngọn cây và hồn ma bay lượn",
+    defaultZoom: 1.25,
+    yOffset: -420,
+    defaultDutch: 0,
+  },
+  two_shot: {
+    name: "Góc đối đầu 2 nhân vật (Two-Shot)",
+    description: "Trung toàn cảnh cân đối để quay hai nhân vật đối mặt hoặc rình rập nhau",
+    defaultZoom: 1.35,
+    yOffset: -145,
+    defaultDutch: 0,
   },
 };
 
@@ -207,8 +249,16 @@ export function resolveTargetPoint(
     };
   }
 
-  // 3. Fallback: If close-up/medium shot but no target specified, lock to first actor
-  if ((shot === "close_up" || shot === "extreme_close_up" || shot === "medium") && actors.length > 0) {
+  // 3. Fallback: If close-up/medium/angle shot but no target specified, lock to first actor
+  if (
+    (shot === "close_up" ||
+      shot === "extreme_close_up" ||
+      shot === "medium" ||
+      shot === "low_angle" ||
+      shot === "high_angle" ||
+      shot === "ground_level") &&
+    actors.length > 0
+  ) {
     const firstActor = actors[0];
     const evaluated = evaluateActorAtTime(firstActor, currentTimeSec, durationSec);
     return {
@@ -369,9 +419,17 @@ function evaluateSingleShot(
         }
         break;
       }
+      case "dutch_roll": {
+        const targetDutch = motion.endDutchAngle ?? (baseDutch === 0 ? -10 : -baseDutch);
+        currentDutch = baseDutch + (targetDutch - baseDutch) * easedProgress;
+        if (endZoom !== undefined) {
+          currentZoom = baseZoom + (endZoom - baseZoom) * easedProgress;
+        }
+        break;
+      }
     }
 
-    if (endDutch !== baseDutch) {
+    if (motion.type !== "dutch_roll" && endDutch !== baseDutch) {
       currentDutch = baseDutch + (endDutch - baseDutch) * easedProgress;
     }
   }

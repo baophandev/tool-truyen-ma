@@ -781,6 +781,46 @@
         "id": "pose_holding",
         "type": "ground",
         "desc": "Giơ tay cầm đồ vật ra phía trước (soi đèn, giơ bùa, thủ kiếm)"
+      },
+      {
+        "id": "pose_pointing",
+        "type": "ground",
+        "desc": "Động tác tay: Giơ thẳng tay chỉ trỏ cảnh báo hoặc buộc tội về phía trước"
+      },
+      {
+        "id": "pose_covering_face",
+        "type": "ground",
+        "desc": "Động tác tay: Hai tay đưa lên ôm mặt, che mắt kinh hãi tột độ"
+      },
+      {
+        "id": "pose_praying",
+        "type": "ground",
+        "desc": "Động tác tay: Hai tay chắp trước ngực vái lạy, khấn cầu ma quỷ hoặc thần linh"
+      },
+      {
+        "id": "pose_beckoning",
+        "type": "ground",
+        "desc": "Động tác tay: Một tay giơ lên ngoắc gọi chậm rãi đầy ma mị dụ dỗ"
+      },
+      {
+        "id": "pose_kneeling",
+        "type": "ground",
+        "desc": "Động tác chân: Hai gối quỳ sát mặt đất Y=800, thân hạ thấp van xin hoặc sụp lạy"
+      },
+      {
+        "id": "pose_running",
+        "type": "ground",
+        "desc": "Động tác chân: Chân sải bước rộng, thân đổ về trước chạy trốn hoảng loạn (rất hợp movingPose)"
+      },
+      {
+        "id": "pose_crouching",
+        "type": "ground",
+        "desc": "Động tác chân: Ngồi xổm thu mình gập gối sát ngực để ẩn nấp"
+      },
+      {
+        "id": "pose_limping",
+        "type": "ground",
+        "desc": "Động tác chân: Bước khập khiễng, một chân kéo lê dị dạng vì bị thương hoặc ma nhập"
       }
     ],
     "held_items": [
@@ -935,7 +975,13 @@
       { "id": "medium", "name": "Trung cảnh", "default_zoom": 1.9, "desc": "Từ thắt lưng lên, nhấn mạnh cử chỉ tay và vũ khí" },
       { "id": "close_up", "name": "Cận cảnh", "default_zoom": 2.85, "desc": "Từ ngực lên đầu, thấy rõ biểu cảm khuôn mặt kinh hoàng" },
       { "id": "extreme_close_up", "name": "Đặc tả", "default_zoom": 4.3, "desc": "Tập trung tối đa vào đôi mắt rỉ máu hoặc nụ cười quái dị" },
-      { "id": "dutch_tilt", "name": "Góc nghiêng ma mị", "default_zoom": 1.6, "default_dutch": -7.5, "desc": "Góc quay nghiêng tạo cảm giác điên loạn, tà khí" }
+      { "id": "dutch_tilt", "name": "Góc nghiêng ma mị trái", "default_zoom": 1.6, "default_dutch": -7.5, "desc": "Góc quay nghiêng trái tạo cảm giác điên loạn, tà khí" },
+      { "id": "dutch_tilt_right", "name": "Góc nghiêng ma mị phải", "default_zoom": 1.7, "default_dutch": 8.5, "desc": "Góc quay nghiêng phải đảo chiều gây mất phương hướng" },
+      { "id": "low_angle", "name": "Góc hất từ dưới lên", "default_zoom": 1.75, "default_dutch": 2.5, "desc": "Đặt máy thấp hất lên làm bóng ma cao lớn đe dọa" },
+      { "id": "high_angle", "name": "Góc từ trên cao xuống", "default_zoom": 1.35, "default_dutch": -3.0, "desc": "Nhìn từ trên cao xuống khiến nạn nhân nhỏ bé, bị rình rập" },
+      { "id": "ground_level", "name": "Góc sát mặt đất", "default_zoom": 2.2, "desc": "Đặt máy sát trục đất Y=800px đặc tả bò lết, quỳ gối, bước chân" },
+      { "id": "overhead_sky", "name": "Góc ngước lên bầu trời", "default_zoom": 1.25, "desc": "Hướng ống kính lên cao bắt trọn trăng máu, giá treo cổ, ma bay" },
+      { "id": "two_shot", "name": "Góc đối đầu 2 nhân vật", "default_zoom": 1.35, "desc": "Trung toàn cảnh cân đối quay hai nhân vật đối mặt hoặc rình rập" }
     ],
     "motion_types": [
       "static",
@@ -945,7 +991,8 @@
       "tilt_down",
       "push_in",
       "pull_out",
-      "follow_actor"
+      "follow_actor",
+      "dutch_roll"
     ],
     "shake_intensities": [
       "none",
