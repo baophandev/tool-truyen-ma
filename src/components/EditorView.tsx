@@ -118,7 +118,7 @@ interface EditorViewProps {
   scene: DirectorSceneScript;
   onChangeScene: (updated: DirectorSceneScript) => void;
   onResetScene: () => void;
-  onOpenAiDirector?: (mode?: "description_film" | "environments_manager" | "re_direct_scene" | "full_film" | "append_scene") => void;
+  onOpenAiDirector?: (mode?: "pre_production" | "description_film" | "environments_manager" | "re_direct_scene" | "full_film" | "append_scene") => void;
   onDisableAllShake?: () => void;
   showVignette?: boolean;
   onToggleVignette?: () => void;
@@ -4523,7 +4523,7 @@ export const EditorView: React.FC<EditorViewProps> = ({
                 />
               </div>
 
-              {/* AI Direct Description Action & Environment Library */}
+              {/* JSON Import Shortcut */}
               <div className="mt-2 bg-gradient-to-br from-purple-950/40 via-red-950/30 to-black border border-purple-800/60 rounded-xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-lg shadow-purple-950/20">
                 <div className="flex items-start gap-3">
                   <div className="w-9 h-9 rounded-xl bg-purple-900/60 border border-purple-500/40 flex items-center justify-center shrink-0 mt-0.5">
@@ -4532,14 +4532,14 @@ export const EditorView: React.FC<EditorViewProps> = ({
                   <div>
                     <div className="flex items-center gap-2">
                       <h4 className="text-xs font-bold text-white">
-                        Cỗ Máy Tạo Video 2D Theo Mô Tả Trực Tiếp (Gemini)
+                        Nạp Kịch Bản & Rắc-co Bằng JSON
                       </h4>
                       <span className="text-[10px] bg-purple-900/80 text-purple-200 border border-purple-700/60 px-1.5 py-0.2 rounded font-mono">
-                        Khóa Bối Cảnh
+                        Bước 0 & Bước 1
                       </span>
                     </div>
                     <p className="text-[11px] text-neutral-400 mt-1">
-                      Mô tả trực tiếp nhân vật làm gì trong scene (vd: "Cho lữ khách cầm đèn bão chạy hoảng loạn từ trái sang phải, bóng ma bay phía sau") để AI bố trí ngay!
+                      Nạp file JSON Rắc-co (Bước 0) hoặc file JSON Cảnh Quay (Bước 1) để tạo nhanh toàn bộ phim.
                     </p>
                   </div>
                 </div>
@@ -4547,20 +4547,20 @@ export const EditorView: React.FC<EditorViewProps> = ({
                 <div className="flex flex-wrap items-center gap-2 shrink-0">
                   <button
                     type="button"
-                    onClick={() => onOpenAiDirector?.("environments_manager")}
+                    onClick={() => onOpenAiDirector?.("pre_production")}
                     className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-neutral-900 hover:bg-neutral-800 text-neutral-200 text-xs font-semibold border border-neutral-700 transition-all"
                   >
                     <Compass className="w-3.5 h-3.5 text-amber-300" />
-                    <span>Thư Viện Bối Cảnh</span>
+                    <span>Bước 0: JSON Rắc-co</span>
                   </button>
 
                   <button
                     type="button"
-                    onClick={() => onOpenAiDirector?.("re_direct_scene")}
+                    onClick={() => onOpenAiDirector?.("description_film")}
                     className="flex items-center gap-2 px-3.5 py-2 rounded-lg bg-gradient-to-r from-purple-700 via-pink-700 to-red-700 hover:from-purple-600 hover:via-pink-600 hover:to-red-600 text-white text-xs font-bold shadow-md shadow-purple-950/50 border border-purple-400/40 transition-all hover:scale-[1.02] active:scale-[0.98]"
                   >
-                    <Sparkles className="w-4 h-4 text-amber-300 animate-pulse" />
-                    <span>✨ AI Bố Trí Cảnh Này</span>
+                    <Sparkles className="w-4 h-4 text-amber-300" />
+                    <span>📥 Bước 1: JSON Cảnh Quay</span>
                   </button>
                 </div>
               </div>
