@@ -3,6 +3,10 @@ import type { DirectorSceneScript, ThemeId, SkyPresetId, CharacterBaseId, Costum
 import { DEFAULT_HORROR_SCENES } from "./engine/defaultScenes";
 import { resetStoredNamedEnvironments } from "./engine/environmentPresets";
 import { resetStoredNamedCharacters } from "./engine/characterPresets";
+import {
+  DEFAULT_TTS_VOICE,
+  getCachedVoiceEntry,
+} from "./engine/ttsService";
 import { PlayerView } from "./components/PlayerView";
 import { EditorView } from "./components/EditorView";
 import { ExporterView } from "./components/ExporterView";
@@ -109,8 +113,46 @@ export function App() {
   const [scenes, setScenes] = useState<DirectorSceneScript[]>(DEFAULT_HORROR_SCENES);
   const [currentSceneIndex, setCurrentSceneIndex] = useState<number>(0);
   const [showGizmo, setShowGizmo] = useState<boolean>(false);
+  const [showVignette, setShowVignette] = useState<boolean>(() => {
+    try {
+      const saved = localStorage.getItem("limbo_show_vignette");
+      return saved !== null ? saved === "true" : true;
+    } catch {
+      return true;
+    }
+  });
   const [isAiModalOpen, setIsAiModalOpen] = useState<boolean>(false);
   const [aiModalMode, setAiModalMode] = useState<AiModalMode>("description_film");
+  const [ttsStatus, setTtsStatus] = useState<{
+    state: "idle" | "dubbing" | "ready" | "error";
+    message: string;
+  }>({ state: "idle", message: "" });
+
+  useEffect(() => {
+    const cachedCount = scenes.filter((sc) =>
+      Boolean(getCachedVoiceEntry(sc, DEFAULT_TTS_VOICE))
+    ).length;
+    if (cachedCount > 0) {
+      setTtsStatus({
+        state: "ready",
+        message: `Đã nạp audio (${cachedCount}/${scenes.length} cảnh)`,
+      });
+    } else {
+      setTtsStatus({ state: "idle", message: "" });
+    }
+  }, [scenes]);
+
+  const handleToggleVignette = () => {
+    setShowVignette((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem("limbo_show_vignette", String(next));
+      } catch {
+        // safe catch
+      }
+      return next;
+    });
+  };
 
   const safeSceneIndex = Math.min(currentSceneIndex, Math.max(0, scenes.length - 1));
   const currentScene = scenes[safeSceneIndex] || scenes[0];
@@ -251,6 +293,7 @@ export function App() {
 
     resetStoredNamedEnvironments();
     resetStoredNamedCharacters();
+    void fetch("/api/delete-racco", { method: "POST" }).catch(() => {});
     const freshScene = createTemplateScene(1);
     setScenes([freshScene]);
     setCurrentSceneIndex(0);
@@ -477,7 +520,11 @@ export function App() {
             onSelectScene={(idx) => setCurrentSceneIndex(idx)}
             showGizmo={showGizmo}
             onToggleGizmo={() => setShowGizmo(!showGizmo)}
+            showVignette={showVignette}
+            onToggleVignette={handleToggleVignette}
             onDisableAllShake={handleDisableAllShake}
+            ttsStatus={ttsStatus}
+            onUpdateScenes={(nextScenes) => setScenes(nextScenes)}
           />
         )}
 

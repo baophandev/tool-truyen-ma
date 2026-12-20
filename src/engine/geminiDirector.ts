@@ -1326,6 +1326,212 @@ export interface ProjectRaccordResult {
  * and automatically assembles (ghép) dedicated NamedCharacterPresets and NamedEnvironmentPresets
  * strictly conforming to cultural/epoch consistency and valid engine assets.
  */
+function tryParseRaccordJsonLocally(rawText: string): ProjectRaccordResult | null {
+  try {
+    let jsonStr = rawText.trim();
+    const fenceMatch = jsonStr.match(/```(?:json)?\s*([\s\S]*?)```/i);
+    if (fenceMatch) jsonStr = fenceMatch[1].trim();
+    if (!jsonStr.startsWith("{") && !jsonStr.startsWith("[")) return null;
+
+    const parsed = JSON.parse(jsonStr);
+    const obj = Array.isArray(parsed) ? { environments: [], characters: parsed } : parsed;
+    const rawChars = Array.isArray(obj.characters)
+      ? obj.characters
+      : Array.isArray(obj.actors)
+      ? obj.actors
+      : [];
+    const rawEnvs = Array.isArray(obj.environments) ? obj.environments : [];
+
+    if (rawChars.length === 0 && rawEnvs.length === 0) return null;
+
+    const characters: NamedCharacterPreset[] = rawChars.map((c: any, idx: number) => ({
+      id: c.id || `char_${idx + 1}`,
+      name: c.name || c.id || `Nhân vật ${idx + 1}`,
+      description: c.description || "",
+      base: c.base || "male_adult",
+      costume: c.costume || "outfit_modern_casual",
+      face: c.face || "face_calm",
+      defaultHeldItem: c.defaultHeldItem || c.heldItem || "none",
+      defaultHeldHand: c.defaultHeldHand || c.heldHand || "right",
+      scale: typeof c.scale === "number" ? c.scale : 1,
+    }));
+
+    const environments: NamedEnvironmentPreset[] = rawEnvs.map((e: any, idx: number) => ({
+      id: e.id || `env_${idx + 1}`,
+      name: e.name || e.id || `Bối cảnh ${idx + 1}`,
+      description: e.description || "",
+      theme: e.theme || "theme_seaport_container_yard",
+      lighting: e.lighting || {
+        sky_preset: "foggy_night",
+        fog_density: 0.55,
+        thunder_flash: false,
+        weather: "heavy_rain",
+      },
+      environment_items: Array.isArray(e.environment_items) ? e.environment_items : [],
+      details: Array.isArray(e.details) ? e.details : [],
+    }));
+
+    return {
+      success: true,
+      culturalTheme: obj.culturalTheme || "Kinh dị / Điều tra",
+      summary:
+        obj.summary ||
+        `Đã đọc trực tiếp JSON: ${characters.length} nhân vật và ${environments.length} bối cảnh.`,
+      characters,
+      environments,
+      rawText,
+    };
+  } catch {
+    return null;
+  }
+}
+
+function buildOfflineRaccordFromText(rawText: string): ProjectRaccordResult {
+  const lower = rawText.toLowerCase();
+  const lines = rawText
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter((l) => l.length > 2);
+
+  const characters: NamedCharacterPreset[] = [];
+  const environments: NamedEnvironmentPreset[] = [];
+
+  const isPort =
+    lower.includes("cảng") ||
+    lower.includes("container") ||
+    lower.includes("chòi") ||
+    lower.includes("bãi bảy") ||
+    lower.includes("hải quan") ||
+    lower.includes("cầu vượt");
+
+  for (const line of lines) {
+    const l = line.toLowerCase();
+    if (/^(nhân vật|diễn viên|char|ông|bà|anh|chị|minh|bền|tài xế|cán bộ|thanh tra)/i.test(line) || l.includes("áo ") || l.includes("mặc ")) {
+      if (characters.length < 8) {
+        const idx = characters.length + 1;
+        const cleanName = line.replace(/^[-*•\d.)\s]+/, "").slice(0, 48);
+        characters.push({
+          id: `char_${idx}`,
+          name: cleanName,
+          description: line,
+          base: l.includes("già") || l.includes("ông bền") || l.includes("lão")
+            ? "elder_hunched"
+            : l.includes("nữ") || l.includes("cô") || l.includes("bà")
+            ? "female_adult"
+            : l.includes("trẻ em") || l.includes("bé")
+            ? "creepy_child"
+            : "male_adult",
+          costume: l.includes("hải quan")
+            ? "outfit_senior_customs_suit"
+            : l.includes("thanh tra")
+            ? "outfit_dark_inspector_coat"
+            : l.includes("phản quang")
+            ? "outfit_reflective_vest_rain_gear"
+            : l.includes("công nhân")
+            ? "outfit_port_blue_uniform"
+            : l.includes("áo mưa xanh")
+            ? "outfit_torn_blue_raincoat"
+            : l.includes("măng-tô") || l.includes("áo mưa dài")
+            ? "outfit_dark_long_raincoat"
+            : isPort
+            ? "outfit_port_guard_windbreaker"
+            : "outfit_modern_casual",
+          face: l.includes("kính")
+            ? "face_senior_official_glasses"
+            : l.includes("thanh tra")
+            ? "face_stern_bureaucratic"
+            : l.includes("sợ") || l.includes("lo")
+            ? "face_nervous_young_officer"
+            : isPort
+            ? "face_weary_investigator"
+            : "face_calm",
+          defaultHeldItem: l.includes("đèn pin")
+            ? "item_flashlight"
+            : l.includes("bộ đàm")
+            ? "item_walkie_talkie"
+            : l.includes("ô ") || l.includes("dù")
+            ? "item_black_umbrella"
+            : l.includes("bút")
+            ? "item_steel_pen"
+            : "none",
+          defaultHeldHand: "right",
+          scale: 1,
+        });
+      }
+    } else if (/^(bối cảnh|cảnh|địa điểm|chòi|bãi|khoang|đường|cầu|văn phòng|phòng)/i.test(line)) {
+      if (environments.length < 6) {
+        const idx = environments.length + 1;
+        const cleanName = line.replace(/^[-*•\d.)\s]+/, "").slice(0, 48);
+        environments.push({
+          id: `env_${idx}`,
+          name: cleanName,
+          description: line,
+          theme: l.includes("chòi")
+            ? "theme_port_guard_shack"
+            : l.includes("trong container") || l.includes("khoang")
+            ? "theme_container_interior"
+            : l.includes("kênh")
+            ? "theme_seaport_canal_road"
+            : l.includes("cầu vượt")
+            ? "theme_overpass_highway_night"
+            : l.includes("phế liệu")
+            ? "theme_scrapyard_industrial"
+            : isPort
+            ? "theme_seaport_container_yard"
+            : "modern_indoor",
+          lighting: {
+            sky_preset: l.includes("chòi") || l.includes("khoang") ? "dim_indoor_night" : "stormy_dark",
+            fog_density: 0.45,
+            thunder_flash: false,
+            weather: l.includes("chòi") || l.includes("khoang") ? "none" : "heavy_rain",
+          },
+          environment_items: [],
+          details: [],
+        });
+      }
+    }
+  }
+
+  if (characters.length === 0) {
+    characters.push({
+      id: "char_main",
+      name: "Nhân vật chính",
+      description: rawText.slice(0, 120),
+      base: "male_adult",
+      costume: isPort ? "outfit_port_guard_windbreaker" : "outfit_modern_casual",
+      face: isPort ? "face_weary_investigator" : "face_calm",
+      defaultHeldItem: "none",
+      defaultHeldHand: "right",
+      scale: 1,
+    });
+  }
+  if (environments.length === 0) {
+    environments.push({
+      id: "env_main",
+      name: isPort ? "Bãi container cảng biển đêm mưa" : "Bối cảnh chính",
+      description: rawText.slice(0, 120),
+      theme: isPort ? "theme_seaport_container_yard" : "abandoned_village",
+      lighting: {
+        sky_preset: "foggy_night",
+        fog_density: 0.55,
+        thunder_flash: false,
+        weather: "heavy_rain",
+      },
+      environment_items: [],
+      details: [],
+    });
+  }
+
+  return {
+    success: true,
+    culturalTheme: isPort ? "Trinh thám / Kinh dị cảng biển" : "Kinh dị dân gian",
+    summary: `Đã phân tích cục bộ (không cần API Key): ${characters.length} nhân vật và ${environments.length} bối cảnh.`,
+    characters,
+    environments,
+    rawText,
+  };
+}
+
 export async function generateProjectRaccordFromBreakdown(
   breakdownText: string,
   options: {
@@ -1333,22 +1539,26 @@ export async function generateProjectRaccordFromBreakdown(
     model?: string;
   } = {}
 ): Promise<ProjectRaccordResult> {
-  const apiKey = (options.apiKey || getStoredApiKey()).trim();
-  const model = options.model || getStoredModel() || DEFAULT_GEMINI_MODEL;
-
-  if (!apiKey) {
-    return {
-      success: false,
-      error: "Chưa có Gemini API Key. Vui lòng cấu hình API Key để tiếp tục.",
-    };
-  }
-
   const rawCleaned = breakdownText.trim();
   if (!rawCleaned) {
     return {
       success: false,
       error: "Vui lòng nhập nội dung bảng bóc tách thực thể kịch bản.",
     };
+  }
+
+  // 1. If user pasted JSON directly, parse locally without requiring Gemini API Key
+  const localJsonResult = tryParseRaccordJsonLocally(rawCleaned);
+  if (localJsonResult) {
+    return localJsonResult;
+  }
+
+  const apiKey = (options.apiKey || getStoredApiKey()).trim();
+  const model = options.model || getStoredModel() || DEFAULT_GEMINI_MODEL;
+
+  // 2. If no Gemini API Key is configured, use local offline breakdown instead of blocking with an error
+  if (!apiKey) {
+    return buildOfflineRaccordFromText(rawCleaned);
   }
 
   const userPrompt = `BẠN LÀ GIÁM ĐỐC NGHỆ THUẬT & THIẾT KẾ BỐI CẢNH (PRODUCTION DESIGNER & CASTING DIRECTOR) CHO PHIM HOẠT HÌNH 2D LIMBO ENGINE.

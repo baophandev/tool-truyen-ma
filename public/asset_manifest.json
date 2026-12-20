@@ -46,7 +46,14 @@
         "name": "Khu chợ đêm & Đường phố đô thị",
         "desc": "Con phố đô thị sầm uất u tối về đêm với dãy nhà cao tầng mờ ảo, đèn neon rực rỡ chớp nháy, dây điện chằng chịt, lều bạt chợ đêm bày bán cổ vật, mặt đường nhựa ướt sũng bóng nước và hơi nước bốc lên từ nắp cống ngầm",
         "sky_options": ["foggy_night", "stormy_dark", "blood_moon", "dim_indoor_night"]
-      }
+      },
+      { "id": "theme_port_guard_shack", "name": "Không gian trong chòi trực mái tôn cảng biển", "desc": "Nội thất chòi bảo vệ hẹp dưới 12m², vách tôn gỉ, trần tôn dốc lộ xà gồ sắt, ánh sáng màn hình CCTV xanh xám", "sky_options": ["dim_indoor_night", "flickering_fluorescent"] },
+      { "id": "theme_seaport_container_yard", "name": "Bãi container cảng biển đêm mưa", "desc": "Bãi cảng ngoài trời, mặt sân bê tông kẻ vạch sơn trắng ướt phản đèn vàng, xa xa có cần cẩu giàn", "sky_options": ["stormy_dark", "foggy_night"] },
+      { "id": "theme_container_interior", "name": "Bên trong khoang container thép tối", "desc": "Khoang thép hộp hẹp ngột ngạt sâu >12m, vách tôn sóng, sàn ván gỗ mục ẩm", "sky_options": ["dim_indoor_night"] },
+      { "id": "theme_seaport_canal_road", "name": "Đường công vụ ven kênh cảng đêm mưa", "desc": "Đường nhựa vắng ven kênh nước đen loang dầu, cột điện xiêu vẹo, rào tôn công nghiệp", "sky_options": ["foggy_night", "stormy_dark"] },
+      { "id": "theme_overpass_highway_night", "name": "Gầm cầu vượt đại lộ cảng đêm mưa", "desc": "Đại lộ bên dưới cầu vượt bê tông khổng lồ, con kè tối sâu, ánh đèn đường chập chờn", "sky_options": ["stormy_dark", "foggy_night"] },
+      { "id": "theme_scrapyard_industrial", "name": "Bãi phế liệu sắt thép ngoại ô", "desc": "Bãi phế liệu ngổn ngang thép vụn, cẩu gỉ sét mờ ảo, sắc thái hồ sơ cũ kèm tia hàn cam", "sky_options": ["foggy_night", "dim_indoor_night"] },
+      { "id": "theme_customs_office_interior", "name": "Không gian văn phòng cố vấn hải quan cấp cao", "desc": "Gian phòng làm việc hành chính ốp gỗ sẫm, cửa sổ cao rèm sáo ánh sáng vàng dịu", "sky_options": ["dim_indoor_night"] }
     ],
     "sky_presets": [
       {
@@ -453,7 +460,30 @@
         "width": 130,
         "height": 260,
         "anchor": "bottom-center"
-      }
+      },
+      { "id": "structure_guard_desk_monitors", "name": "Bàn trực gỗ & dãy màn hình giám sát CCTV cũ", "allowed_slots": ["mid_left", "center", "mid_right"], "anchor": "bottom-center" },
+      { "id": "structure_shack_iron_door_locker", "name": "Cửa sắt chòi trực & tủ sắt hồ sơ khóa", "allowed_slots": ["far_left", "mid_left", "center", "mid_right", "far_right"], "anchor": "bottom-center" },
+      { "id": "structure_shack_window_blue_curtain", "name": "Cửa sổ kính chòi trực kèm rèm vải xanh dày", "allowed_slots": ["far_left", "mid_left", "mid_right", "far_right"], "anchor": "bottom-center" },
+      { "id": "structure_container_stack_wall", "name": "Chồng container rỉ sét 4-5 tầng", "allowed_slots": ["far_left", "center", "far_right"], "anchor": "bottom-center" },
+      { "id": "structure_shipping_container_bn8402", "name": "Thùng container thép xanh xám BN 8402", "allowed_slots": ["mid_left", "center", "mid_right"], "anchor": "bottom-center" },
+      { "id": "structure_barbed_wire_fence_gate", "name": "Hàng rào thép gai & cổng phụ hàn xích khóa", "allowed_slots": ["far_left", "mid_left", "center", "mid_right", "far_right"], "anchor": "bottom-center" },
+      { "id": "structure_container_heavy_doors", "name": "Cửa sắt đôi khoang container nhìn từ bên trong", "allowed_slots": ["far_left", "center", "far_right"], "anchor": "bottom-center" },
+      { "id": "structure_container_back_wall_tarp", "name": "Vách trong container, bạt đen rách & mũi tên phấn", "allowed_slots": ["mid_left", "center", "mid_right"], "anchor": "bottom-center" },
+      { "id": "structure_official_office_desk", "name": "Bàn làm việc gỗ lớn cố vấn hải quan", "allowed_slots": ["mid_left", "center", "mid_right"], "anchor": "bottom-center" },
+      { "id": "structure_metal_filing_cabinet", "name": "Tủ sắt tài liệu hải quan cao", "allowed_slots": ["far_left", "mid_left", "center", "mid_right", "far_right"], "anchor": "bottom-center" },
+      { "id": "structure_office_swivel_chair", "name": "Ghế xoay văn phòng cũ", "allowed_slots": ["far_left", "mid_left", "center", "mid_right", "far_right"], "anchor": "bottom-center" },
+      { "id": "structure_tilted_tin_fence", "name": "Hàng rào tôn công nghiệp xiêu vẹo", "allowed_slots": ["far_left", "mid_left", "center", "mid_right", "far_right"], "anchor": "bottom-center" },
+      { "id": "structure_old_motorbike", "name": "Xe máy cũ bật đèn pha vàng đục", "allowed_slots": ["far_left", "mid_left", "center", "mid_right", "far_right"], "anchor": "bottom-center" },
+      { "id": "structure_overpass_pillar_crashed_truck", "name": "Trụ bê tông cầu vượt & xe tải trắng bẹp dúm", "allowed_slots": ["mid_left", "center", "mid_right"], "anchor": "bottom-center" },
+      { "id": "structure_dumped_sand_truck", "name": "Xe ben chở cát móp đầu bật đèn pha", "allowed_slots": ["far_left", "mid_left", "center", "mid_right", "far_right"], "anchor": "bottom-center" },
+      { "id": "structure_iron_bridge_railing_alley", "name": "Lan can cầu sắt & hẻm tối chân kè", "allowed_slots": ["far_left", "mid_left", "center", "mid_right", "far_right"], "anchor": "bottom-center" },
+      { "id": "structure_port_iron_gate_padlock", "name": "Cổng sắt lớn Bãi Bảy treo ổ khóa đồng", "allowed_slots": ["mid_left", "center", "mid_right"], "anchor": "bottom-center" },
+      { "id": "structure_scrapyard_container_welding", "name": "Thùng container xanh xám bị cắt bốn góc", "allowed_slots": ["mid_left", "center", "mid_right"], "anchor": "bottom-center" },
+      { "id": "structure_guard_shack_exterior", "name": "Mặt ngoài chòi trực mái tôn cảng biển có hiên nhỏ", "allowed_slots": ["far_left", "mid_left", "center", "mid_right", "far_right"], "anchor": "bottom-center" },
+      { "id": "structure_dark_sedan_car", "name": "Xe ô tô con tối màu bí ẩn đỗ ven đường", "allowed_slots": ["far_left", "mid_left", "center", "mid_right", "far_right"], "anchor": "bottom-center" },
+      { "id": "structure_ambulance_van", "name": "Xe cứu thương đỗ xa dưới cầu vượt", "allowed_slots": ["far_left", "mid_left", "center", "mid_right", "far_right"], "anchor": "bottom-center" },
+      { "id": "structure_forklift_silhouette", "name": "Xe nâng hàng công nghiệp tối màu", "allowed_slots": ["far_left", "mid_left", "center", "mid_right", "far_right"], "anchor": "bottom-center" },
+      { "id": "table_shack_wooden_desk", "name": "Góc mặt bàn gỗ cũ chòi trực Bãi Bảy", "allowed_slots": ["center"], "anchor": "bottom-center" }
     ]
   },
   "layout_slots": {
@@ -600,7 +630,18 @@
         "id": "outfit_funeral_white",
         "name": "Trang phục tang lễ trắng xô gai & dải khăn tang",
         "desc": "Áo tang trắng xô gai truyền thống thắt dây lưng gai, quần lụa đen và dải khăn tang trắng quấn ngang trán có hai vạt rủ sau gáy"
-      }
+      },
+      { "id": "outfit_port_guard_windbreaker", "name": "Áo gió trực bãi đêm & quần tối màu" },
+      { "id": "outfit_torn_blue_raincoat", "name": "Áo mưa xanh rách một vạt" },
+      { "id": "outfit_dark_long_raincoat", "name": "Áo mưa dài sẫm màu kiểu măng-tô" },
+      { "id": "outfit_senior_customs_suit", "name": "Trang phục công vụ cấp cao cố vấn hải quan" },
+      { "id": "outfit_grey_tshirt_work_pants", "name": "Áo thun xám & quần lao động lái xe ben" },
+      { "id": "outfit_reflective_vest_rain_gear", "name": "Áo gile phản quang đội kỹ thuật hiện trường" },
+      { "id": "outfit_mototaxi_jacket_raincoat", "name": "Áo khoác/áo mưa sờn bác xe ôm đêm" },
+      { "id": "outfit_port_blue_uniform", "name": "Đồng phục công nhân cảng xanh dương" },
+      { "id": "outfit_dark_inspector_coat", "name": "Âu phục/áo khoác tối màu cán bộ thanh tra" },
+      { "id": "outfit_police_rain_uniform", "name": "Đồng phục áo mưa chỉ huy tổ khám nghiệm" },
+      { "id": "outfit_young_customs_shirt", "name": "Áo sơ mi công vụ điều tra viên hải quan (Hồi tưởng)" }
     ],
     "faces": [
       {
@@ -677,7 +718,22 @@
         "id": "face_headless",
         "name": "Không đầu / Cổ đứt lìa (Headless Severed Neck)",
         "semantic": "Vắng mặt hoàn toàn phần đầu, cuống cổ chém đứt nham nhở lộ đốt sống cổ trắng xám, máu tươi và máu đông rỉ giọt xuống vạt áo kèm làn khói oán khí bốc lên nghi ngút"
-      }
+      },
+      { "id": "face_weary_investigator", "name": "Gương mặt trầm tĩnh, sắc bén & thiếu ngủ" },
+      { "id": "face_senior_official_glasses", "name": "Gương mặt trung niên đeo kính gọng mảnh" },
+      { "id": "face_hollow_deadpan", "name": "Gương mặt thô ráp, ánh mắt rỗng không" },
+      { "id": "face_nervous_young_officer", "name": "Gương mặt thanh niên trẻ lo lắng, cảnh giác" },
+      { "id": "face_weathered_middle_aged", "name": "Gương mặt trung niên dãi nắng gió" },
+      { "id": "face_tired_worker", "name": "Gương mặt công nhân ca đêm mệt mỏi" },
+      { "id": "face_stern_bureaucratic", "name": "Gương mặt thanh tra lạnh lùng nghiêm nghị" },
+      { "id": "face_obscured_shadow", "name": "Gương mặt khuất bóng đen dưới vành ô" },
+      { "id": "face_stern_commander", "name": "Gương mặt chỉ huy trung niên rắn rỏi, nghiêm nghị" },
+      { "id": "face_shocked_wide", "name": "Sửng sốt trợn tròn mắt" },
+      { "id": "face_suspicious_squint", "name": "Nheo mắt nghi ngờ / Dò xét" },
+      { "id": "face_smirk_sinister", "name": "Cười nhếch mép nham hiểm" },
+      { "id": "face_grief_sorrow", "name": "Đau khổ / Sầu bi thẫn thờ" },
+      { "id": "face_terrified_sweat", "name": "Kinh hãi toát mồ hôi lạnh" },
+      { "id": "face_whispering_secret", "name": "Thì thầm bí mật / Căng thẳng" }
     ],
     "facial_actions": [
       {
@@ -802,6 +858,12 @@
         "type": "ground",
         "desc": "Động tác tay: Một tay giơ lên ngoắc gọi chậm rãi đầy ma mị dụ dỗ"
       },
+      { "id": "pose_arms_crossed", "type": "ground", "desc": "Động tác tay: Khoanh tay trước ngực đầy uy quyền, cảnh giác" },
+      { "id": "pose_hand_on_chin", "type": "ground", "desc": "Động tác tay: Chống cằm suy tư / điều tra phá án" },
+      { "id": "pose_hands_in_pockets", "type": "ground", "desc": "Động tác tay: Đút hai tay vào túi áo/quần trầm tư bí ẩn" },
+      { "id": "pose_defensive_push", "type": "ground", "desc": "Động tác tay: Giơ hai tay chắn phía trước tự vệ hoặc đẩy lùi" },
+      { "id": "pose_phone_to_ear", "type": "ground", "desc": "Động tác tay: Áp tay gần tai nghe điện thoại / bộ đàm" },
+      { "id": "pose_clutching_chest", "type": "ground", "desc": "Động tác tay: Một tay ôm chặt trước ngực hoảng hốt hoặc đau đớn" },
       {
         "id": "pose_kneeling",
         "type": "ground",
@@ -842,7 +904,38 @@
       { "id": "item_offering_toys", "name": "Nải chuối và đồ chơi đất nung cúng cô hồn" },
       { "id": "item_areca_palm_fan", "name": "Quạt mo cau" },
       { "id": "item_fresh_ginger", "name": "Lát gừng tươi" },
-      { "id": "item_oil_lamp", "name": "Đèn dầu hột vịt cầm tay" }
+      { "id": "item_oil_lamp", "name": "Đèn dầu hột vịt cầm tay" },
+      { "id": "item_steel_pen", "name": "Bút sắt cầm tay" },
+      { "id": "item_thermos_flask", "name": "Bình giữ nhiệt trà gừng" },
+      { "id": "item_black_umbrella", "name": "Ô đen bản rộng sờn quai gỗ cong" },
+      { "id": "item_brass_lighter", "name": "Bật lửa đồng cũ lóe lửa vàng" },
+      { "id": "item_vintage_camera", "name": "Máy ảnh cơ cũ không kết nối mạng" },
+      { "id": "item_bolt_cutters", "name": "Kìm cắt sắt nhỏ" },
+      { "id": "item_walkie_talkie", "name": "Bộ đàm cầm tay" },
+      { "id": "item_wrapped_tin_box", "name": "Hộp thiếc quấn ba lớp vải dầu nâu" },
+      { "id": "item_box_cutter", "name": "Dao rọc giấy" },
+      { "id": "item_brown_ledger_book", "name": "Cuốn sổ cái bìa cứng nâu khâu chỉ sáp" },
+      { "id": "item_brass_key_bunch", "name": "Chùm 3 chìa khóa đồng buộc chỉ đỏ" },
+      { "id": "item_four_stamp_permit", "name": "Tờ lệnh miễn kiểm 4 con dấu" },
+      { "id": "item_cargo_stub_note", "name": "Cuống phiếu 8402 / Mẩu lịch bàn mực xanh" },
+      { "id": "item_cracked_phone_evidence", "name": "Điện thoại vỡ kính dính bùn hiện cuộc gọi 18s" },
+      { "id": "item_eyeglasses_cleaning_cloth", "name": "Cặp kính gọng mảnh & miếng vải lụa xám" },
+      { "id": "item_blue_wax_pencil", "name": "Bút chì sáp xanh biển nhạt" },
+      { "id": "item_lit_cigarette", "name": "Điếu thuốc lá đang cháy" },
+      { "id": "item_motorbike_key_bunch", "name": "Chùm chìa khóa xe máy" },
+      { "id": "item_dossier_folder", "name": "Tập hồ sơ kẹp mật / biên bản" },
+      { "id": "item_cut_grey_seal", "name": "Sợi dây chì niêm phong xám đứt" }
+    ],
+    "shoulder_items": [
+      { "id": "shoulder_waterproof_crossbody_bag", "name": "Túi vải chống thấm đeo chéo ngực" }
+    ],
+    "head_items": [
+      { "id": "head_old_helmet", "name": "Mũ bảo hiểm cũ tối màu" },
+      { "id": "head_yellow_hardhat", "name": "Mũ bảo hộ công nhân cảng màu vàng" },
+      { "id": "head_police_cap", "name": "Mũ kê-pi công vụ / chỉ huy khám nghiệm" }
+    ],
+    "leg_items": [
+      { "id": "leg_rubber_rain_boots", "name": "Ủng cao su đi mưa cảng biển" }
     ]
   },
   "details": [
@@ -950,7 +1043,39 @@
       "semantic_role": "Cụm lá tròn phình cuống xốp bồng bềnh trên mặt nước, điểm xuyết chùm hoa tím nhạt u ám và rễ ngầm chìm dưới nước",
       "allowed_slots": ["far_left", "mid_left", "center", "mid_right", "far_right"],
       "anchor": "bottom-center"
-    }
+    },
+    { "id": "detail_port_floodlight_pole", "name": "Cột đèn cao áp vàng đục cảng biển", "anchor": "bottom-center" },
+    { "id": "detail_rain_puddle_concrete", "name": "Vũng nước mưa loang trên bê tông vạch trắng", "anchor": "bottom-center" },
+    { "id": "detail_oil_tracks_ground", "name": "Hai vệt dầu mỡ đen trên nền bê tông", "anchor": "bottom-center" },
+    { "id": "detail_concrete_dry_rectangle", "name": "Hình chữ nhật bê tông khô ráo giữa nền ướt", "anchor": "bottom-center" },
+    { "id": "detail_broken_grey_seal", "name": "Mảnh dây chì xám và sáp đỏ vụn rơi nền", "anchor": "bottom-center" },
+    { "id": "detail_corrugated_wood_floor", "name": "Sàn gỗ mục & vòng cung bụi sạch trong container", "anchor": "bottom-center" },
+    { "id": "detail_wrapped_tin_box", "name": "Hộp thiếc quấn vải dầu đặt sát góc vách", "anchor": "bottom-center" },
+    { "id": "detail_desk_iron_lamp", "name": "Đèn bàn chụp sắt rọi vàng ấm", "anchor": "bottom-center" },
+    { "id": "detail_thermos_ginger_tea", "name": "Bình giữ nhiệt trà gừng đặt bàn trực", "anchor": "bottom-center" },
+    { "id": "detail_hanging_keys", "name": "Chùm chìa khóa xe treo trên đinh tường", "anchor": "bottom-center" },
+    { "id": "detail_police_yellow_tape", "name": "Dải băng phản quang màu vàng giăng ngang", "anchor": "bottom-center" },
+    { "id": "detail_shattered_glass_debris", "name": "Mảnh kính chắn gió vỡ vụn trên nhựa đường", "anchor": "bottom-center" },
+    { "id": "detail_emergency_siren_glow", "name": "Quầng đèn chớp xanh đỏ xe cứu thương/cảnh sát", "anchor": "bottom-center" },
+    { "id": "detail_welding_spark_torch", "name": "Ngọn lửa hàn cắt kim loại & chùm tia lửa", "anchor": "bottom-center" },
+    { "id": "detail_npc_silhouette_standing", "name": "Bóng người NPC đứng nền", "anchor": "bottom-center" },
+    { "id": "detail_npc_silhouette_walking", "name": "Bóng người NPC bước đi nền", "anchor": "bottom-center" },
+    { "id": "detail_npc_crowd_group", "name": "Nhóm bóng người NPC đám đông nền", "anchor": "bottom-center" },
+    { "id": "detail_ambulance_stretcher_team", "name": "Bóng nhóm nhân viên y tế khiêng cáng cứu thương", "anchor": "bottom-center" },
+    { "id": "prop_cargo_stub_8402", "name": "Cuống phiếu 8402 ẩm mưa", "anchor": "bottom-center" },
+    { "id": "prop_thermos_ginger_tea", "name": "Bình giữ nhiệt trà gừng để bàn", "anchor": "bottom-center" },
+    { "id": "prop_opened_tin_box", "name": "Vỏ hộp thiếc mở nắp & vải dầu nâu rạch rời", "anchor": "bottom-center" },
+    { "id": "prop_brown_ledger_open", "name": "Cuốn sổ cái nâu mở trang gạch đỏ", "anchor": "bottom-center" },
+    { "id": "prop_brass_keys_mx14", "name": "Chùm 3 chìa khóa đồng & thẻ MX Tủ 14", "anchor": "bottom-center" },
+    { "id": "prop_four_stamp_permit_doc", "name": "Tờ lệnh miễn kiểm 4 con dấu dưới đèn", "anchor": "bottom-center" },
+    { "id": "prop_torn_calendar_note", "name": "Mẩu giấy lịch bàn nét chữ ông Bền", "anchor": "bottom-center" },
+    { "id": "prop_paperweight_blocks", "name": "Hai khối chặn giấy kim loại", "anchor": "bottom-center" },
+    { "id": "prop_desk_lamp_iron", "name": "Chụp đèn bàn sắt rọi nghiêng", "anchor": "bottom-center" },
+    { "id": "prop_utility_knife_tray", "name": "Khay đựng dao rọc giấy & bút sắt", "anchor": "bottom-center" },
+    { "id": "prop_night_shift_log", "name": "Bảng lịch ca trực & tờ biên bản bỏ trống", "anchor": "bottom-center" },
+    { "id": "prop_scrapped_container_photo", "name": "Trang hồ sơ máy tính đính kèm ảnh tiêu hủy", "anchor": "bottom-center" },
+    { "id": "prop_cctv_monitor_bai7", "name": "Màn hình CCTV số 3 ô C9", "anchor": "bottom-center" },
+    { "id": "prop_bent_finger_cracked_watch", "name": "Bàn tay ngón út cong & đồng hồ nứt chéo", "anchor": "bottom-center" }
   ],
   "actor_motion_schema": {
     "description": "Cơ chế chuyển động keyframe từ Điểm A (slot/offsetX/offsetY) sang Điểm B (targetSlot/targetOffsetX/targetOffsetY) theo thời gian cảnh",

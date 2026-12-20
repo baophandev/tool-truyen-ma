@@ -40,6 +40,7 @@ interface SceneRendererProps {
   script: DirectorSceneScript;
   showGizmo?: boolean;
   showSubtitles?: boolean;
+  showVignette?: boolean;
   currentTime?: number;
   selectedEntity?: SelectedEntity;
   activeActorId?: string | null;
@@ -78,6 +79,7 @@ export const SceneRenderer: React.FC<SceneRendererProps> = ({
   script,
   showGizmo = false,
   showSubtitles = true,
+  showVignette = true,
   currentTime,
   selectedEntity,
   activeActorId = null,
@@ -744,6 +746,9 @@ export const SceneRenderer: React.FC<SceneRendererProps> = ({
                     opacity={actor.opacity !== undefined ? actor.opacity : 1}
                     heldItem={actor.heldItem}
                     heldHand={actor.heldHand}
+                    shoulderItem={actor.shoulderItem}
+                    headItem={actor.headItem}
+                    legItem={actor.legItem}
                     showSockets={showGizmo || isSelected || isBeingDragged}
                   />
 
@@ -805,6 +810,9 @@ export const SceneRenderer: React.FC<SceneRendererProps> = ({
                       opacity={isSelected || isDraggingB ? 0.36 : 0.18}
                       heldItem={actor.heldItem}
                       heldHand={actor.heldHand}
+                      shoulderItem={actor.shoulderItem}
+                      headItem={actor.headItem}
+                      legItem={actor.legItem}
                       showSockets={false}
                     />
 
@@ -933,6 +941,7 @@ export const SceneRenderer: React.FC<SceneRendererProps> = ({
             fogDensity={lighting.fog_density}
             skyPreset={lighting.sky_preset}
             theme={theme}
+            showVignette={showVignette}
           />
         </g>
 

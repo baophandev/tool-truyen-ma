@@ -12,6 +12,9 @@ import type {
   FacingDirection,
   HeldHand,
   HeldItemId,
+  ShoulderItemId,
+  HeadItemId,
+  LegItemId,
   StructureId,
   ThemeId,
   SkyPresetId,
@@ -93,6 +96,13 @@ const VALID_THEMES: ThemeId[] = [
   "modern_indoor",
   "vehicle_interior",
   "urban_night_market",
+  "theme_port_guard_shack",
+  "theme_seaport_container_yard",
+  "theme_container_interior",
+  "theme_seaport_canal_road",
+  "theme_overpass_highway_night",
+  "theme_scrapyard_industrial",
+  "theme_customs_office_interior",
 ];
 const VALID_SKY_PRESETS: SkyPresetId[] = [
   "blood_moon",
@@ -142,6 +152,29 @@ const VALID_STRUCTURES: StructureId[] = [
   "structure_wooden_bed",
   "structure_small_wooden_table",
   "structure_wooden_window",
+  "structure_guard_desk_monitors",
+  "structure_shack_iron_door_locker",
+  "structure_shack_window_blue_curtain",
+  "structure_container_stack_wall",
+  "structure_shipping_container_bn8402",
+  "structure_barbed_wire_fence_gate",
+  "structure_container_heavy_doors",
+  "structure_container_back_wall_tarp",
+  "structure_official_office_desk",
+  "structure_metal_filing_cabinet",
+  "structure_office_swivel_chair",
+  "structure_tilted_tin_fence",
+  "structure_old_motorbike",
+  "structure_overpass_pillar_crashed_truck",
+  "structure_dumped_sand_truck",
+  "structure_iron_bridge_railing_alley",
+  "structure_port_iron_gate_padlock",
+  "structure_scrapyard_container_welding",
+  "structure_guard_shack_exterior",
+  "structure_dark_sedan_car",
+  "structure_ambulance_van",
+  "structure_forklift_silhouette",
+  "table_shack_wooden_desk",
 ];
 const VALID_BASES: CharacterBaseId[] = [
   "male_adult",
@@ -168,6 +201,17 @@ const VALID_COSTUMES: CostumeId[] = [
   "outfit_modern_casual",
   "outfit_traditional_ba_ba",
   "outfit_funeral_white",
+  "outfit_port_guard_windbreaker",
+  "outfit_torn_blue_raincoat",
+  "outfit_dark_long_raincoat",
+  "outfit_senior_customs_suit",
+  "outfit_grey_tshirt_work_pants",
+  "outfit_reflective_vest_rain_gear",
+  "outfit_mototaxi_jacket_raincoat",
+  "outfit_port_blue_uniform",
+  "outfit_dark_inspector_coat",
+  "outfit_police_rain_uniform",
+  "outfit_young_customs_shirt",
 ];
 const VALID_FACES: CharacterFaceId[] = [
   "face_calm",
@@ -185,6 +229,21 @@ const VALID_FACES: CharacterFaceId[] = [
   "face_sewn_mouth",
   "face_haggard_gaunt",
   "face_headless",
+  "face_weary_investigator",
+  "face_senior_official_glasses",
+  "face_hollow_deadpan",
+  "face_nervous_young_officer",
+  "face_weathered_middle_aged",
+  "face_tired_worker",
+  "face_stern_bureaucratic",
+  "face_obscured_shadow",
+  "face_stern_commander",
+  "face_shocked_wide",
+  "face_suspicious_squint",
+  "face_smirk_sinister",
+  "face_grief_sorrow",
+  "face_terrified_sweat",
+  "face_whispering_secret",
 ];
 export const VALID_FACIAL_ACTIONS: FacialActionId[] = [
   "none",
@@ -214,6 +273,12 @@ const VALID_POSES: CharacterPoseId[] = [
   "pose_covering_face",
   "pose_praying",
   "pose_beckoning",
+  "pose_arms_crossed",
+  "pose_hand_on_chin",
+  "pose_hands_in_pockets",
+  "pose_defensive_push",
+  "pose_phone_to_ear",
+  "pose_clutching_chest",
   "pose_kneeling",
   "pose_running",
   "pose_crouching",
@@ -239,7 +304,30 @@ const VALID_HELD_ITEMS: HeldItemId[] = [
   "item_areca_palm_fan",
   "item_fresh_ginger",
   "item_oil_lamp",
+  "item_steel_pen",
+  "item_thermos_flask",
+  "item_black_umbrella",
+  "item_brass_lighter",
+  "item_vintage_camera",
+  "item_bolt_cutters",
+  "item_walkie_talkie",
+  "item_wrapped_tin_box",
+  "item_box_cutter",
+  "item_brown_ledger_book",
+  "item_brass_key_bunch",
+  "item_four_stamp_permit",
+  "item_cargo_stub_note",
+  "item_cracked_phone_evidence",
+  "item_eyeglasses_cleaning_cloth",
+  "item_blue_wax_pencil",
+  "item_lit_cigarette",
+  "item_motorbike_key_bunch",
+  "item_dossier_folder",
+  "item_cut_grey_seal",
 ];
+const VALID_SHOULDER_ITEMS: ShoulderItemId[] = ["none", "shoulder_waterproof_crossbody_bag"];
+const VALID_HEAD_ITEMS: HeadItemId[] = ["none", "head_old_helmet", "head_yellow_hardhat", "head_police_cap"];
+const VALID_LEG_ITEMS: LegItemId[] = ["none", "leg_rubber_rain_boots"];
 const VALID_HELD_HANDS: HeldHand[] = ["right", "left"];
 const VALID_DETAILS: DetailId[] = [
   "detail_black_crow",
@@ -257,6 +345,38 @@ const VALID_DETAILS: DetailId[] = [
   "detail_oil_lamp",
   "detail_vintage_radio",
   "detail_water_hyacinth",
+  "detail_port_floodlight_pole",
+  "detail_rain_puddle_concrete",
+  "detail_oil_tracks_ground",
+  "detail_concrete_dry_rectangle",
+  "detail_broken_grey_seal",
+  "detail_corrugated_wood_floor",
+  "detail_wrapped_tin_box",
+  "detail_desk_iron_lamp",
+  "detail_thermos_ginger_tea",
+  "detail_hanging_keys",
+  "detail_police_yellow_tape",
+  "detail_shattered_glass_debris",
+  "detail_emergency_siren_glow",
+  "detail_welding_spark_torch",
+  "detail_npc_silhouette_standing",
+  "detail_npc_silhouette_walking",
+  "detail_npc_crowd_group",
+  "detail_ambulance_stretcher_team",
+  "prop_cargo_stub_8402",
+  "prop_thermos_ginger_tea",
+  "prop_opened_tin_box",
+  "prop_brown_ledger_open",
+  "prop_brass_keys_mx14",
+  "prop_four_stamp_permit_doc",
+  "prop_torn_calendar_note",
+  "prop_paperweight_blocks",
+  "prop_desk_lamp_iron",
+  "prop_utility_knife_tray",
+  "prop_night_shift_log",
+  "prop_scrapped_container_photo",
+  "prop_cctv_monitor_bai7",
+  "prop_bent_finger_cracked_watch",
 ];
 const VALID_FACINGS: FacingDirection[] = ["left", "right"];
 const VALID_SLOTS: SlotId[] = [
@@ -442,6 +562,15 @@ export function validateDirectorScript(script: any): { valid: boolean; errors: s
     }
     const heldItem: HeldItemId = VALID_HELD_ITEMS.includes(rawHeldItem) ? rawHeldItem : "none";
     const heldHand: HeldHand = VALID_HELD_HANDS.includes(actor.heldHand) ? actor.heldHand : "right";
+    const shoulderItem: ShoulderItemId | undefined = VALID_SHOULDER_ITEMS.includes(actor.shoulderItem)
+      ? actor.shoulderItem
+      : undefined;
+    const headItem: HeadItemId | undefined = VALID_HEAD_ITEMS.includes(actor.headItem)
+      ? actor.headItem
+      : undefined;
+    const legItem: LegItemId | undefined = VALID_LEG_ITEMS.includes(actor.legItem)
+      ? actor.legItem
+      : undefined;
 
     // Motion healing: drop motion if null, false, empty object, or invalid
     let motion: DirectorSceneScript["actors"][0]["motion"] = undefined;
@@ -524,28 +653,12 @@ export function validateDirectorScript(script: any): { valid: boolean; errors: s
       opacity,
       heldItem,
       heldHand,
+      ...(shoulderItem ? { shoulderItem } : {}),
+      ...(headItem ? { headItem } : {}),
+      ...(legItem ? { legItem } : {}),
       ...(motion ? { motion } : {}),
     });
   });
-
-  // Guarantee at least 1 actor exists
-  if (actors.length === 0) {
-    actors.push({
-      id: "actor_main",
-      base: "male_adult",
-      costume: "outfit_tattered_tunic",
-      face: "face_scared",
-      pose: "pose_standing",
-      facing: "right",
-      slot: "center",
-      offsetX: 0,
-      offsetY: 0,
-      scale: 1,
-      opacity: 1,
-      heldItem: "none",
-      heldHand: "right",
-    });
-  }
 
   // 6. Details with Self-Healing
   const details: NonNullable<DirectorSceneScript["details"]> = [];

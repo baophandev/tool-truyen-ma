@@ -1,0 +1,682 @@
+{
+  "culturalTheme": "Kinh dị điều tra hiện đại / Cảng biển & Công nghiệp đêm mưa (Port & Industrial Noir Horror - Việt Nam đương đại)",
+  "summary": "Câu chuyện xoay quanh Trần Khải Minh (cựu điều tra viên hải quan bị đẩy xuống trực Bãi Bảy) lần theo container thép BN 8402 vốn đã bị tiêu hủy hơn 2 năm trước, cái chết bất thường của tài xế già Hồ Văn Bền và dấu vết của người thầy cũ Phạm Đỉnh. Toàn bộ 10 nhân vật đều là người sống (không có ma/thực thể siêu nhiên xác nhận, riêng bóng người áo mưa ô đen tạo không khí rình rập tâm lý), dùng 10 tổ hợp (costume, face) độc nhất từ Extended Pack. Bối cảnh chia 12 phân khu tách biệt (bao gồm chòi trực, cận cảnh mặt bàn tang vật, hiên chòi, cổng sắt, ô C9, khoang container 12m, đường ven kênh, ngã rẽ xe sedan bí ẩn, hiện trường tai nạn cầu vượt, lan can hẻm tối, hồi tưởng văn phòng cố vấn 3 năm trước và ảnh bãi phế liệu hàn cắt 2 năm trước). Lưu ý rắc-co đèn huỳnh quang chòi trực tắt từ cảnh Minh ra bãi, container BN 8402 biến mất để lại ô bê tông khô ráo lúc 03:25 sáng, và trang phục hồi tưởng của Minh 3 năm trước.",
+  "updatedAt": "2026-12-20T14:55:38.070Z",
+  "environments": [
+    {
+      "id": "env_choi_truc_bai_bay",
+      "name": "Bên trong chòi trực mái tôn Bãi Bảy",
+      "description": "Không gian hẹp dưới 12m² ban đêm mưa ngoài cửa kính, phân khu rõ cửa sắt chốt đôi và tủ sắt (far_left), ghế xoay cũ cho Minh ngồi (mid_left, facing right, tương thích pose_sitting), bàn trực và 3 màn hình CCTV (center, đặt đèn bàn và bình trà tại offsetY -75) cùng cửa sổ rèm vải xanh dày (far_right). Lưu ý rắc-co ánh sáng: cảnh đầu ca trực bật detail_flickering_ceiling_lamp (flickering_fluorescent); từ lúc Minh tắt đèn trần chuẩn bị ra bãi trở đi, ẩn đèn trần và giữ dim_indoor_night chỉ còn ánh đèn bàn chụp sắt / màn hình CRT. Khi rời chòi gấp (đi cầu vượt), lấy detail_hanging_keys trên tường cạnh cửa sắt.",
+      "theme": "theme_port_guard_shack",
+      "lighting": {
+        "sky_preset": "dim_indoor_night",
+        "fog_density": 0.25,
+        "thunder_flash": false,
+        "weather": "none"
+      },
+      "environment_items": [
+        {
+          "asset_id": "structure_shack_iron_door_locker",
+          "slot": "far_left",
+          "scale": 1
+        },
+        {
+          "asset_id": "structure_office_swivel_chair",
+          "slot": "mid_left",
+          "scale": 0.95,
+          "facing": "right"
+        },
+        {
+          "asset_id": "structure_guard_desk_monitors",
+          "slot": "center",
+          "scale": 1
+        },
+        {
+          "asset_id": "structure_shack_window_blue_curtain",
+          "slot": "far_right",
+          "scale": 1
+        }
+      ],
+      "details": [
+        {
+          "id": "det_shack_lamp",
+          "asset_id": "detail_desk_iron_lamp",
+          "slot": "center",
+          "offsetX": 60,
+          "offsetY": -75,
+          "scale": 0.95,
+          "zIndex": 2
+        },
+        {
+          "id": "det_shack_thermos",
+          "asset_id": "detail_thermos_ginger_tea",
+          "slot": "center",
+          "offsetX": -65,
+          "offsetY": -75,
+          "scale": 0.9,
+          "zIndex": 2
+        },
+        {
+          "id": "det_shack_keys",
+          "asset_id": "detail_hanging_keys",
+          "slot": "far_left",
+          "offsetX": 90,
+          "offsetY": -190,
+          "scale": 0.9,
+          "zIndex": 2
+        },
+        {
+          "id": "det_shack_ceiling",
+          "asset_id": "detail_flickering_ceiling_lamp",
+          "slot": "air_center",
+          "offsetX": 0,
+          "offsetY": 0,
+          "scale": 1,
+          "zIndex": 3
+        }
+      ]
+    },
+    {
+      "id": "env_can_canh_ban_truc_tang_vat",
+      "name": "Cận cảnh mặt bàn gỗ chòi trực (Soi tang vật)",
+      "description": "Góc nhìn từ trên cao chéo xuống bề mặt bàn gỗ table_shack_wooden_desk rọi đèn vàng ấm để đặc tả hồ sơ và vật chứng. Mặc định bố trí đèn bàn, lịch ca trực/biên bản, bình trà, khay dao rọc giấy và cặp chặn giấy. Đạo diễn thay/thêm tang vật theo từng nhịp: prop_cctv_monitor_bai7 (xem camera số 3 mất tín hiệu 6 phút & lặp vòng 3p15s), prop_scrapped_container_photo (hồ sơ tiêu hủy trên máy tính), prop_cargo_stub_8402 (cuống phiếu ẩm mưa mặt sau viết Đừng gọi trực ban), prop_opened_tin_box (vỏ hộp thiếc và vải dầu rạch rời), prop_brown_ledger_open (sổ cái khâu chỉ sáp gạch chéo đỏ), prop_brass_keys_mx14 (3 chìa khóa đồng thẻ MX - TỦ 14), prop_four_stamp_permit_doc (tờ lệnh 4 con dấu hắt xéo hiện PĐ-08 //), prop_torn_calendar_note (mảnh giấy lịch chữ ông Bền).",
+      "theme": "theme_port_guard_shack",
+      "lighting": {
+        "sky_preset": "dim_indoor_night",
+        "fog_density": 0.1,
+        "thunder_flash": false,
+        "weather": "none"
+      },
+      "environment_items": [
+        {
+          "asset_id": "table_shack_wooden_desk",
+          "slot": "center",
+          "scale": 1
+        }
+      ],
+      "details": [
+        {
+          "id": "det_tb_lamp",
+          "asset_id": "prop_desk_lamp_iron",
+          "slot": "center",
+          "offsetX": -280,
+          "offsetY": -120,
+          "scale": 1,
+          "zIndex": 3
+        },
+        {
+          "id": "det_tb_log",
+          "asset_id": "prop_night_shift_log",
+          "slot": "center",
+          "offsetX": -140,
+          "offsetY": 0,
+          "scale": 1,
+          "zIndex": 1
+        },
+        {
+          "id": "det_tb_thermos",
+          "asset_id": "prop_thermos_ginger_tea",
+          "slot": "center",
+          "offsetX": 250,
+          "offsetY": -80,
+          "scale": 1,
+          "zIndex": 2
+        },
+        {
+          "id": "det_tb_knife",
+          "asset_id": "prop_utility_knife_tray",
+          "slot": "center",
+          "offsetX": 220,
+          "offsetY": 60,
+          "scale": 0.95,
+          "zIndex": 2
+        },
+        {
+          "id": "det_tb_weights",
+          "asset_id": "prop_paperweight_blocks",
+          "slot": "center",
+          "offsetX": 0,
+          "offsetY": 0,
+          "scale": 1,
+          "zIndex": 2
+        }
+      ]
+    },
+    {
+      "id": "env_hien_choi_truc_ngoai",
+      "name": "Mặt ngoài hiên chòi trực Bãi Bảy",
+      "description": "Ngoại cảnh chòi bảo vệ vách tôn gỉ trong đêm mưa dai dẳng (dùng cho hồi tưởng 01:05 sáng ông Bền gõ cửa sắt trao bình trà và các nhịp Minh mở/khóa cửa ra vào bãi). Nguồn sáng định hướng từ cột đèn cao áp vàng đục tại center và ánh đèn bàn lọt qua rèm cửa xanh.",
+      "theme": "theme_seaport_container_yard",
+      "lighting": {
+        "sky_preset": "foggy_night",
+        "fog_density": 0.55,
+        "thunder_flash": false,
+        "weather": "heavy_rain"
+      },
+      "environment_items": [
+        {
+          "asset_id": "structure_guard_shack_exterior",
+          "slot": "mid_left",
+          "scale": 1
+        },
+        {
+          "asset_id": "structure_container_stack_wall",
+          "slot": "far_right",
+          "scale": 0.95
+        }
+      ],
+      "details": [
+        {
+          "id": "det_ext_light",
+          "asset_id": "detail_port_floodlight_pole",
+          "slot": "center",
+          "offsetX": 0,
+          "offsetY": 0,
+          "scale": 1,
+          "zIndex": 1
+        },
+        {
+          "id": "det_ext_puddle",
+          "asset_id": "detail_rain_puddle_concrete",
+          "slot": "mid_right",
+          "offsetX": 0,
+          "offsetY": 0,
+          "scale": 1,
+          "zIndex": 0
+        }
+      ]
+    },
+    {
+      "id": "env_bai_bay_cong_sat",
+      "name": "Cổng sắt chính Bãi Bảy",
+      "description": "Điểm dừng xe máy lúc 03:25 sáng khi Minh quay lại kiểm tra thấy ổ khóa đồng vẫn treo nguyên vẹn không dấu cạy phá. Phân khu gồm xe máy cũ bật đèn pha vàng (far_left), cổng sắt lớn treo khóa đồng (center) và bức tường container phía trong (far_right) cùng cột đèn cao áp.",
+      "theme": "theme_seaport_container_yard",
+      "lighting": {
+        "sky_preset": "stormy_dark",
+        "fog_density": 0.5,
+        "thunder_flash": false,
+        "weather": "heavy_rain"
+      },
+      "environment_items": [
+        {
+          "asset_id": "structure_old_motorbike",
+          "slot": "far_left",
+          "scale": 1,
+          "facing": "right"
+        },
+        {
+          "asset_id": "structure_port_iron_gate_padlock",
+          "slot": "center",
+          "scale": 1
+        },
+        {
+          "asset_id": "structure_container_stack_wall",
+          "slot": "far_right",
+          "scale": 0.9
+        }
+      ],
+      "details": [
+        {
+          "id": "det_gate_light",
+          "asset_id": "detail_port_floodlight_pole",
+          "slot": "mid_right",
+          "offsetX": 0,
+          "offsetY": 0,
+          "scale": 1,
+          "zIndex": 1
+        },
+        {
+          "id": "det_gate_puddle",
+          "asset_id": "detail_rain_puddle_concrete",
+          "slot": "mid_left",
+          "offsetX": 0,
+          "offsetY": 0,
+          "scale": 1,
+          "zIndex": 0
+        }
+      ]
+    },
+    {
+      "id": "env_bai_bay_container_o_c9",
+      "name": "Sân bê tông ô C9 — Bãi Bảy",
+      "description": "Hiện trường trọng tâm ngoài trời đêm mưa. Phân khu 3 lớp rộng: chồng container 4-5 tầng tạo lối hẹp (far_left), container thép xanh xám BN 8402 (center) và hàng rào thép gai cổng phụ hàn xích khóa ở góc mù camera (far_right, nơi bóng người áo mưa ô đen đứng ven trụ đèn và phát tiếng bật lửa đồng). Đèn cao áp vàng đục (mid_left) chiếu xéo làm nổi viền bóng đen; trên sân có camera số 3 (air_left), hai vệt dầu đen kéo về cổng phụ và mảnh chì xám dính sáp đỏ sau khi cắt chì (ẩn detail_broken_grey_seal trước lúc Minh cắt). Lưu ý rắc-co 03:25 sáng: gỡ structure_shipping_container_bn8402 và thay bằng detail_concrete_dry_rectangle tại center; ở cảnh kết 03:30+ chớp nhẹ đèn cao áp.",
+      "theme": "theme_seaport_container_yard",
+      "lighting": {
+        "sky_preset": "stormy_dark",
+        "fog_density": 0.6,
+        "thunder_flash": false,
+        "weather": "heavy_rain"
+      },
+      "environment_items": [
+        {
+          "asset_id": "structure_container_stack_wall",
+          "slot": "far_left",
+          "scale": 1
+        },
+        {
+          "asset_id": "structure_shipping_container_bn8402",
+          "slot": "center",
+          "scale": 1
+        },
+        {
+          "asset_id": "structure_barbed_wire_fence_gate",
+          "slot": "far_right",
+          "scale": 1
+        }
+      ],
+      "details": [
+        {
+          "id": "det_c9_light",
+          "asset_id": "detail_port_floodlight_pole",
+          "slot": "mid_left",
+          "offsetX": 0,
+          "offsetY": 0,
+          "scale": 1,
+          "zIndex": 1
+        },
+        {
+          "id": "det_c9_cam",
+          "asset_id": "detail_surveillance_camera",
+          "slot": "air_left",
+          "offsetX": 0,
+          "offsetY": 0,
+          "scale": 1,
+          "zIndex": 3
+        },
+        {
+          "id": "det_c9_puddle",
+          "asset_id": "detail_rain_puddle_concrete",
+          "slot": "mid_left",
+          "offsetX": 90,
+          "offsetY": 0,
+          "scale": 1,
+          "zIndex": 0
+        },
+        {
+          "id": "det_c9_oil",
+          "asset_id": "detail_oil_tracks_ground",
+          "slot": "mid_right",
+          "offsetX": 0,
+          "offsetY": 0,
+          "scale": 1,
+          "zIndex": 0
+        },
+        {
+          "id": "det_c9_seal",
+          "asset_id": "detail_broken_grey_seal",
+          "slot": "center",
+          "offsetX": -120,
+          "offsetY": 0,
+          "scale": 1,
+          "zIndex": 1
+        }
+      ]
+    },
+    {
+      "id": "env_khoang_container_bn8402",
+      "name": "Bên trong khoang container thép BN 8402",
+      "description": "Không gian kín ngột ngạt dài hơn 12m, vách tôn sóng, sàn gỗ mục phủ bụi xám. Cửa sắt đôi mở hé ở far_left hắt khe sáng vàng đục làm nguồn sáng định hướng (khi gió đập sập cửa, chuyển khung hình tối sầm chỉ còn tia nón đèn pin). Vách sâu nhất có bạt đen rách và mũi tên phấn trắng xóa vội đặt tại mid_right (đúng allowed_slots), tạo hành lang di chuyển dài từ cửa tới hộp thiếc quấn 3 lớp vải dầu detail_wrapped_tin_box (ẩn chi tiết hộp thiếc này sau khi Minh nhấc lên tay).",
+      "theme": "theme_container_interior",
+      "lighting": {
+        "sky_preset": "dim_indoor_night",
+        "fog_density": 0.4,
+        "thunder_flash": false,
+        "weather": "none"
+      },
+      "environment_items": [
+        {
+          "asset_id": "structure_container_heavy_doors",
+          "slot": "far_left",
+          "scale": 1
+        },
+        {
+          "asset_id": "structure_container_back_wall_tarp",
+          "slot": "mid_right",
+          "scale": 1
+        }
+      ],
+      "details": [
+        {
+          "id": "det_in_floor",
+          "asset_id": "detail_corrugated_wood_floor",
+          "slot": "center",
+          "offsetX": 0,
+          "offsetY": 0,
+          "scale": 1.1,
+          "zIndex": 0
+        },
+        {
+          "id": "det_in_box",
+          "asset_id": "detail_wrapped_tin_box",
+          "slot": "mid_right",
+          "offsetX": -60,
+          "offsetY": 0,
+          "scale": 1,
+          "zIndex": 2
+        }
+      ]
+    },
+    {
+      "id": "env_duong_ven_kenh_cang",
+      "name": "Đường công vụ ven kênh cảng đêm mưa",
+      "description": "Đường nhựa vắng loang dầu lúc gần 3 giờ sáng khi Minh phóng xe máy ra cầu vượt và rảo bước rời đi trong sương sớm ở cảnh kết. Gồm hàng rào tôn công nghiệp xiêu vẹo (far_left), xe máy cũ bật đèn pha vàng (mid_left), hàng rào thép gai xa (far_right) và cột đèn cao áp rọi sáng. Lưu ý rắc-co cảnh kết cuối truyện: đổi weather sang haunted_mist (fog_density 0.72), ẩn xe máy để Minh đi bộ mang túi vải đeo chéo về hướng ga tàu phía bắc.",
+      "theme": "theme_seaport_canal_road",
+      "lighting": {
+        "sky_preset": "foggy_night",
+        "fog_density": 0.65,
+        "thunder_flash": false,
+        "weather": "heavy_rain"
+      },
+      "environment_items": [
+        {
+          "asset_id": "structure_tilted_tin_fence",
+          "slot": "far_left",
+          "scale": 1
+        },
+        {
+          "asset_id": "structure_old_motorbike",
+          "slot": "mid_left",
+          "scale": 1,
+          "facing": "right"
+        },
+        {
+          "asset_id": "structure_barbed_wire_fence_gate",
+          "slot": "far_right",
+          "scale": 0.95
+        }
+      ],
+      "details": [
+        {
+          "id": "det_road_light",
+          "asset_id": "detail_port_floodlight_pole",
+          "slot": "mid_right",
+          "offsetX": 0,
+          "offsetY": 0,
+          "scale": 1,
+          "zIndex": 1
+        },
+        {
+          "id": "det_road_puddle",
+          "asset_id": "detail_rain_puddle_concrete",
+          "slot": "center",
+          "offsetX": 0,
+          "offsetY": 0,
+          "scale": 1,
+          "zIndex": 0
+        }
+      ]
+    },
+    {
+      "id": "env_nga_re_bai_bay_xe_bi_an",
+      "name": "Ngã rẽ Bãi Bảy — Xe ô tô tối màu dừng trong mưa",
+      "description": "Phân khu cắt cảnh ngắn khi Minh nín thở trong bóng tối chòi trực nghe tiếng máy gầm trầm, cửa xe đóng đục và tiếng lốp xe nghiến đá sỏi xa dần (đèn pha vàng của xe sedan quét qua khe rèm xanh). Độc lập với cảnh xe máy của Minh để tránh nhầm lẫn rắc-co phương tiện.",
+      "theme": "theme_seaport_canal_road",
+      "lighting": {
+        "sky_preset": "stormy_dark",
+        "fog_density": 0.65,
+        "thunder_flash": false,
+        "weather": "heavy_rain"
+      },
+      "environment_items": [
+        {
+          "asset_id": "structure_tilted_tin_fence",
+          "slot": "far_left",
+          "scale": 0.95
+        },
+        {
+          "asset_id": "structure_dark_sedan_car",
+          "slot": "center",
+          "scale": 1
+        },
+        {
+          "asset_id": "structure_barbed_wire_fence_gate",
+          "slot": "far_right",
+          "scale": 1
+        }
+      ],
+      "details": [
+        {
+          "id": "det_sedan_light",
+          "asset_id": "detail_port_floodlight_pole",
+          "slot": "mid_left",
+          "offsetX": 0,
+          "offsetY": 0,
+          "scale": 0.95,
+          "zIndex": 1
+        },
+        {
+          "id": "det_sedan_puddle",
+          "asset_id": "detail_rain_puddle_concrete",
+          "slot": "mid_right",
+          "offsetX": 0,
+          "offsetY": 0,
+          "scale": 1,
+          "zIndex": 0
+        }
+      ]
+    },
+    {
+      "id": "env_cau_vuot_tai_nan",
+      "name": "Hiện trường tai nạn dưới gầm cầu vượt đường cảng",
+      "description": "Phân khu 3 cụm rõ nét không chồng lấp: xe ben chở cát móp đầu bật đèn pha sáng quắc (far_left, nơi gã tài xế ngồi xổm và chỉ huy khám nghiệm đứng), trụ bê tông khổng lồ cùng xe tải trắng bẹp dúm (center, kèm dải băng vàng và mảnh kính vụn) và xe cứu thương mờ xa (far_right, scale 0.75). Nhóm y tế khiêng cáng đứng ở mid_right, đám đông bác xe ôm/công nhân đứng ở mid_left. Ánh đèn chớp xanh đỏ xe cứu thương kết hợp đèn cao áp tạo tương phản mạnh.",
+      "theme": "theme_overpass_highway_night",
+      "lighting": {
+        "sky_preset": "stormy_dark",
+        "fog_density": 0.58,
+        "thunder_flash": false,
+        "weather": "heavy_rain"
+      },
+      "environment_items": [
+        {
+          "asset_id": "structure_dumped_sand_truck",
+          "slot": "far_left",
+          "scale": 0.95
+        },
+        {
+          "asset_id": "structure_overpass_pillar_crashed_truck",
+          "slot": "center",
+          "scale": 1
+        },
+        {
+          "asset_id": "structure_ambulance_van",
+          "slot": "far_right",
+          "scale": 0.75
+        }
+      ],
+      "details": [
+        {
+          "id": "det_ov_tape",
+          "asset_id": "detail_police_yellow_tape",
+          "slot": "center",
+          "offsetX": -80,
+          "offsetY": 0,
+          "scale": 1.05,
+          "zIndex": 2
+        },
+        {
+          "id": "det_ov_glass",
+          "asset_id": "detail_shattered_glass_debris",
+          "slot": "center",
+          "offsetX": 60,
+          "offsetY": 0,
+          "scale": 1,
+          "zIndex": 1
+        },
+        {
+          "id": "det_ov_siren",
+          "asset_id": "detail_emergency_siren_glow",
+          "slot": "air_right",
+          "offsetX": 0,
+          "offsetY": 0,
+          "scale": 1.2,
+          "zIndex": 3
+        },
+        {
+          "id": "det_ov_stretcher",
+          "asset_id": "detail_ambulance_stretcher_team",
+          "slot": "mid_right",
+          "offsetX": 0,
+          "offsetY": 0,
+          "scale": 0.92,
+          "zIndex": 1
+        },
+        {
+          "id": "det_ov_crowd",
+          "asset_id": "detail_npc_crowd_group",
+          "slot": "mid_left",
+          "offsetX": -60,
+          "offsetY": 0,
+          "scale": 0.95,
+          "zIndex": 1
+        },
+        {
+          "id": "det_ov_light",
+          "asset_id": "detail_port_floodlight_pole",
+          "slot": "mid_left",
+          "offsetX": 90,
+          "offsetY": 0,
+          "scale": 1,
+          "zIndex": 1
+        }
+      ]
+    },
+    {
+      "id": "env_lan_can_cau_hem_toi",
+      "name": "Bên kia lan can cầu sắt & hẻm tối chân kè",
+      "description": "Điểm cắt góc đối diện (reverse-shot) cách hiện trường tai nạn 50m, nơi bóng người áo mưa che ô đen đứng bất động dưới ánh đèn đường chập chờn rồi lóe bật lửa vàng 1 giây trước khi lẩn xuống hẻm tối. Để khoảng trống thoáng quanh mid_right cho silhouette người áo mưa nổi bật tuyệt đối; quầng đèn xanh đỏ mờ hắt lại từ air_left.",
+      "theme": "theme_overpass_highway_night",
+      "lighting": {
+        "sky_preset": "foggy_night",
+        "fog_density": 0.65,
+        "thunder_flash": false,
+        "weather": "heavy_rain"
+      },
+      "environment_items": [
+        {
+          "asset_id": "structure_tilted_tin_fence",
+          "slot": "far_left",
+          "scale": 0.95
+        },
+        {
+          "asset_id": "structure_iron_bridge_railing_alley",
+          "slot": "mid_right",
+          "scale": 1
+        }
+      ],
+      "details": [
+        {
+          "id": "det_rail_light",
+          "asset_id": "detail_port_floodlight_pole",
+          "slot": "center",
+          "offsetX": -120,
+          "offsetY": 0,
+          "scale": 1,
+          "zIndex": 1
+        },
+        {
+          "id": "det_rail_siren",
+          "asset_id": "detail_emergency_siren_glow",
+          "slot": "air_left",
+          "offsetX": 0,
+          "offsetY": 0,
+          "scale": 0.9,
+          "zIndex": 3
+        },
+        {
+          "id": "det_rail_puddle",
+          "asset_id": "detail_rain_puddle_concrete",
+          "slot": "mid_left",
+          "offsetX": 0,
+          "offsetY": 0,
+          "scale": 1,
+          "zIndex": 0
+        }
+      ]
+    },
+    {
+      "id": "env_bai_phe_lieu_tieu_huy",
+      "name": "Bãi phế liệu ngoại ô (Ảnh hồ sơ tiêu hủy BN 8402)",
+      "description": "Khung ảnh đính kèm trong hồ sơ tra cứu trên máy tính chòi trực (mốc 2 năm 4 tháng 17 ngày trước): xác thùng thép xanh xám bị lửa hàn xanh trắng cắt phăng bốn góc kèm chùm tia lửa cam bắn tung tóe.",
+      "theme": "theme_scrapyard_industrial",
+      "lighting": {
+        "sky_preset": "dim_indoor_night",
+        "fog_density": 0.45,
+        "thunder_flash": false,
+        "weather": "none"
+      },
+      "environment_items": [
+        {
+          "asset_id": "structure_scrapyard_container_welding",
+          "slot": "center",
+          "scale": 1
+        },
+        {
+          "asset_id": "structure_container_stack_wall",
+          "slot": "far_right",
+          "scale": 0.85
+        }
+      ],
+      "details": [
+        {
+          "id": "det_scrap_torch",
+          "asset_id": "detail_welding_spark_torch",
+          "slot": "mid_left",
+          "offsetX": 110,
+          "offsetY": -50,
+          "scale": 1,
+          "zIndex": 2
+        },
+        {
+          "id": "det_scrap_light",
+          "asset_id": "detail_port_floodlight_pole",
+          "slot": "far_left",
+          "offsetX": 0,
+          "offsetY": 0,
+          "scale": 0.95,
+          "zIndex": 1
+        }
+      ]
+    },
+    {
+      "id": "env_van_phong_co_van_pham_dinh",
+      "name": "Văn phòng Cố vấn hải quan Phạm Đỉnh (Hồi tưởng 3 năm trước)",
+      "description": "Gian phòng hành chính ốp gỗ sẫm rèm sáo vàng dịu, hoàn toàn không có đèn bệnh viện hay biển EXIT. Gồm tủ hồ sơ sắt 4 ngăn nơi thanh tra ập vào kiểm tra (far_left), bàn gỗ lớn đặt dự thảo tờ khai và bộ tách trà sen (center, đặt đèn bàn tại offsetY -75) cùng ghế xoay văn phòng (mid_right, facing left cho ông Đỉnh ngồi). Có đủ khoảng trống phía mid_left cho Minh trình hồ sơ hoặc cán bộ thanh tra đối diện.",
+      "theme": "theme_customs_office_interior",
+      "lighting": {
+        "sky_preset": "dim_indoor_night",
+        "fog_density": 0.15,
+        "thunder_flash": false,
+        "weather": "none"
+      },
+      "environment_items": [
+        {
+          "asset_id": "structure_metal_filing_cabinet",
+          "slot": "far_left",
+          "scale": 1
+        },
+        {
+          "asset_id": "structure_official_office_desk",
+          "slot": "center",
+          "scale": 1
+        },
+        {
+          "asset_id": "structure_office_swivel_chair",
+          "slot": "mid_right",
+          "scale": 1,
+          "facing": "left"
+        }
+      ],
+      "details": [
+        {
+          "id": "det_off_lamp",
+          "asset_id": "detail_desk_iron_lamp",
+          "slot": "center",
+          "offsetX": 90,
+          "offsetY": -75,
+          "scale": 0.95,
+          "zIndex": 2
+        }
+      ]
+    }
+  ]
+}

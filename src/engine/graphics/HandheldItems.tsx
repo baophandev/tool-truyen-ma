@@ -28,6 +28,26 @@ export const HELD_ITEM_CATALOG: HeldItemMeta[] = [
   { id: "item_areca_palm_fan", name: "Quạt mo cau", desc: "Chiếc quạt mo cau quê nhà khô sạm, phe phẩy trong đêm hè oi bức" },
   { id: "item_fresh_ginger", name: "Lát gừng tươi", desc: "Lát gừng vàng tươi tỏa hơi ấm giữ khí chống lại tà khí ban đêm" },
   { id: "item_oil_lamp", name: "Đèn dầu hột vịt cầm tay", desc: "Đèn dầu hột vịt thủy tinh thon eo cầm tay, ngọn lửa vàng cam leo lét soi tỏ bóng đêm" },
+  { id: "item_steel_pen", name: "Bút sắt cầm tay", desc: "Bút bi vỏ kim loại sáng mảnh bóng thép" },
+  { id: "item_thermos_flask", name: "Bình giữ nhiệt trà gừng", desc: "Bình giữ nhiệt trụ tối màu tỏa hơi ấm nhạt" },
+  { id: "item_black_umbrella", name: "Ô đen bản rộng sờn quai gỗ cong", desc: "Ô hiện đại tán rộng đen đặc cán gỗ cong" },
+  { id: "item_brass_lighter", name: "Bật lửa đồng cũ lóe lửa vàng", desc: "Bật lửa nắp gập vỏ đồng thau xỉn màu" },
+  { id: "item_vintage_camera", name: "Máy ảnh cơ cũ không kết nối mạng", desc: "Máy ảnh phim cơ hộp đen bạc ống kính tròn" },
+  { id: "item_bolt_cutters", name: "Kìm cắt sắt nhỏ", desc: "Kìm cắt dây chì/cáp thép cán cao su tối màu" },
+  { id: "item_walkie_talkie", name: "Bộ đàm cầm tay", desc: "Bộ đàm cảng màu đen có ăng-ten và đèn báo đỏ" },
+  { id: "item_wrapped_tin_box", name: "Hộp thiếc quấn ba lớp vải dầu nâu", desc: "Hộp thiếc dày quấn 3 lớp vải dầu nâu buộc dây dù" },
+  { id: "item_box_cutter", name: "Dao rọc giấy", desc: "Dao rọc giấy văn phòng lưỡi thép mảnh" },
+  { id: "item_brown_ledger_book", name: "Cuốn sổ cái bìa cứng nâu khâu chỉ sáp", desc: "Sổ cái bìa cứng nâu sẫm gáy khâu chỉ sáp đen" },
+  { id: "item_brass_key_bunch", name: "Chùm 3 chìa khóa đồng buộc chỉ đỏ", desc: "Chùm 3 chìa khóa đồng xâu chỉ đỏ & thẻ MX - TỦ 14" },
+  { id: "item_four_stamp_permit", name: "Tờ lệnh miễn kiểm 4 con dấu", desc: "Tờ giấy trắng ngà gấp tư đóng 4 ô vuông dấu" },
+  { id: "item_cargo_stub_note", name: "Cuống phiếu 8402 / Mẩu lịch bàn mực xanh", desc: "Mảnh giấy cuống phiếu ẩm mưa mực tím 8402" },
+  { id: "item_cracked_phone_evidence", name: "Điện thoại vỡ kính dính bùn hiện cuộc gọi 18s", desc: "Điện thoại cũ nứt màn hình dính bùn hiện 02:28 (18s)" },
+  { id: "item_eyeglasses_cleaning_cloth", name: "Cặp kính gọng mảnh & miếng vải lụa xám", desc: "Kính gọng kim loại mảnh kèm vải lụa xám" },
+  { id: "item_blue_wax_pencil", name: "Bút chì sáp xanh biển nhạt", desc: "Bút chì sáp vỏ gỗ ngắn màu xanh biển nhạt" },
+  { id: "item_lit_cigarette", name: "Điếu thuốc lá đang cháy", desc: "Điếu thuốc trắng lập lòe than đỏ cam và vệt khói" },
+  { id: "item_motorbike_key_bunch", name: "Chùm chìa khóa xe máy", desc: "Chùm chìa khóa xe gắn móc nhựa cũ" },
+  { id: "item_dossier_folder", name: "Tập hồ sơ kẹp mật / biên bản", desc: "Cặp bìa kẹp hồ sơ niêm phong hải quan" },
+  { id: "item_cut_grey_seal", name: "Sợi dây chì niêm phong xám đứt", desc: "Vòng dây chì niêm phong xám đục đã bấm đứt" },
 ];
 
 interface HandheldItemRendererProps {
@@ -744,6 +764,162 @@ function renderHeldItemSvg(itemId: Exclude<HeldItemId, "none">) {
             strokeLinecap="round"
             opacity="0.65"
           />
+        </g>
+      );
+    case "item_steel_pen":
+      return (
+        <g transform="rotate(-35)">
+          <rect x="-2" y="-22" width="4" height="28" rx="1" fill="#CBD5E1" stroke="#475569" strokeWidth="0.8" />
+          <polygon points="-2,6 2,6 0,12" fill="#94A3B8" />
+        </g>
+      );
+    case "item_thermos_flask":
+      return (
+        <g>
+          <rect x="-8" y="-12" width="16" height="32" rx="3" fill="#1E293B" stroke="#475569" strokeWidth="1.2" />
+          <rect x="-7" y="-18" width="14" height="6" rx="1" fill="#64748B" />
+          <path d="M 0 -24 Q 3 -31 0 -38" fill="none" stroke="#E2E8F0" strokeWidth="1.2" opacity="0.45" />
+        </g>
+      );
+    case "item_black_umbrella":
+      return (
+        <g>
+          <path d="M 0 -46 L 0 8 C 0 13, 6 13, 6 8" fill="none" stroke="#78350F" strokeWidth="2.5" />
+          <path d="M -38 -24 Q 0 -54 38 -24 Q 18 -29 0 -24 Q -18 -29 -38 -24 Z" fill="#09090B" stroke="#27272A" strokeWidth="1.2" />
+        </g>
+      );
+    case "item_brass_lighter":
+      return (
+        <g>
+          <rect x="-6" y="-8" width="12" height="16" rx="2" fill="#B45309" stroke="#D4AF37" strokeWidth="1" />
+          <path d="M 0 -10 C 3 -15, 2 -21, 0 -24 C -2 -21, -3 -15, 0 -10 Z" fill="#FACC15" className="anim-flicker-ember" />
+          <circle cx="0" cy="-16" r="14" fill="#FACC15" opacity="0.22" />
+        </g>
+      );
+    case "item_vintage_camera":
+      return (
+        <g>
+          <rect x="-15" y="-10" width="30" height="18" rx="2" fill="#0F172A" stroke="#CBD5E1" strokeWidth="1.2" />
+          <circle cx="0" cy="-1" r="7" fill="#1E293B" stroke="#94A3B8" strokeWidth="1.5" />
+          <circle cx="0" cy="-1" r="3" fill="#020617" />
+        </g>
+      );
+    case "item_bolt_cutters":
+      return (
+        <g transform="rotate(20)">
+          <rect x="-5" y="-4" width="4" height="24" rx="1.5" fill="#1E293B" />
+          <rect x="2" y="-4" width="4" height="24" rx="1.5" fill="#1E293B" />
+          <polygon points="-6,-4 -1,-18 1,-18 6,-4" fill="#64748B" />
+        </g>
+      );
+    case "item_walkie_talkie":
+      return (
+        <g>
+          <rect x="-7" y="-16" width="14" height="28" rx="2" fill="#0F172A" stroke="#334155" strokeWidth="1.2" />
+          <line x1="-4" y1="-16" x2="-4" y2="-32" stroke="#1E293B" strokeWidth="2.5" />
+          <circle cx="3" cy="-12" r="2" fill="#EF4444" className="anim-flicker-fast" />
+        </g>
+      );
+    case "item_wrapped_tin_box":
+      return (
+        <g>
+          <rect x="-16" y="-12" width="32" height="22" rx="2" fill="#78350F" stroke="#451A03" strokeWidth="1.5" />
+          <line x1="-16" y1="-1" x2="16" y2="-1" stroke="#D6D3D1" strokeWidth="1.5" />
+          <line x1="0" y1="-12" x2="0" y2="10" stroke="#D6D3D1" strokeWidth="1.5" />
+        </g>
+      );
+    case "item_box_cutter":
+      return (
+        <g transform="rotate(-30)">
+          <rect x="-3" y="-10" width="6" height="20" rx="1" fill="#F59E0B" stroke="#78350F" strokeWidth="1" />
+          <polygon points="-2,-10 2,-10 2,-19 -2,-16" fill="#E2E8F0" />
+        </g>
+      );
+    case "item_brown_ledger_book":
+      return (
+        <g>
+          <rect x="-14" y="-18" width="28" height="34" rx="2" fill="#451A03" stroke="#78350F" strokeWidth="1.5" />
+          <line x1="-10" y1="-18" x2="-10" y2="16" stroke="#0A0A0C" strokeWidth="2" />
+          <rect x="-6" y="-12" width="16" height="6" fill="#FEF3C7" opacity="0.8" />
+        </g>
+      );
+    case "item_brass_key_bunch":
+      return (
+        <g>
+          <circle cx="0" cy="-2" r="5" fill="none" stroke="#DC2626" strokeWidth="1.8" />
+          <line x1="-2" y1="3" x2="-5" y2="16" stroke="#D4AF37" strokeWidth="2" />
+          <line x1="0" y1="3" x2="0" y2="18" stroke="#D4AF37" strokeWidth="2" />
+          <line x1="2" y1="3" x2="5" y2="15" stroke="#B45309" strokeWidth="2" />
+        </g>
+      );
+    case "item_four_stamp_permit":
+      return (
+        <g>
+          <rect x="-12" y="-16" width="24" height="30" fill="#F8FAFC" stroke="#94A3B8" strokeWidth="1" />
+          <rect x="-9" y="5" width="4" height="4" fill="#2563EB" />
+          <rect x="-3" y="5" width="4" height="4" fill="#7C3AED" />
+          <rect x="3" y="5" width="4" height="4" fill="#0F172A" />
+        </g>
+      );
+    case "item_cargo_stub_note":
+      return (
+        <g transform="rotate(-10)">
+          <rect x="-10" y="-7" width="20" height="14" fill="#E2E8F0" stroke="#94A3B8" strokeWidth="1" />
+          <line x1="-6" y1="-1" x2="6" y2="-1" stroke="#6D28D9" strokeWidth="1.5" />
+        </g>
+      );
+    case "item_cracked_phone_evidence":
+      return (
+        <g>
+          <rect x="-7" y="-13" width="14" height="24" rx="2" fill="#0F172A" stroke="#64748B" strokeWidth="1.2" />
+          <rect x="-5" y="-10" width="10" height="18" fill="#38BDF8" opacity="0.55" />
+          <line x1="-5" y1="-8" x2="4" y2="3" stroke="#0F172A" strokeWidth="1" />
+        </g>
+      );
+    case "item_eyeglasses_cleaning_cloth":
+      return (
+        <g>
+          <circle cx="-6" cy="-4" r="5" fill="none" stroke="#CBD5E1" strokeWidth="1.2" />
+          <circle cx="6" cy="-4" r="5" fill="none" stroke="#CBD5E1" strokeWidth="1.2" />
+          <line x1="-1" y1="-4" x2="1" y2="-4" stroke="#CBD5E1" strokeWidth="1.2" />
+          <polygon points="-8,2 10,4 6,16 -10,12" fill="#94A3B8" opacity="0.8" />
+        </g>
+      );
+    case "item_blue_wax_pencil":
+      return (
+        <g transform="rotate(-35)">
+          <rect x="-2.5" y="-16" width="5" height="22" fill="#38BDF8" stroke="#0284C7" strokeWidth="0.8" />
+          <polygon points="-2.5,6 2.5,6 0,11" fill="#0284C7" />
+        </g>
+      );
+    case "item_lit_cigarette":
+      return (
+        <g transform="rotate(-15)">
+          <rect x="0" y="-2" width="16" height="3" fill="#F8FAFC" />
+          <rect x="14" y="-2" width="3" height="3" fill="#EF4444" />
+          <path d="M 16 -4 Q 19 -14 14 -24" fill="none" stroke="#CBD5E1" strokeWidth="1.2" opacity="0.5" />
+        </g>
+      );
+    case "item_motorbike_key_bunch":
+      return (
+        <g>
+          <circle cx="0" cy="-2" r="4" fill="none" stroke="#94A3B8" strokeWidth="1.5" />
+          <rect x="-3" y="2" width="6" height="10" rx="1" fill="#1E293B" />
+          <line x1="0" y1="12" x2="0" y2="20" stroke="#CBD5E1" strokeWidth="2" />
+        </g>
+      );
+    case "item_dossier_folder":
+      return (
+        <g>
+          <rect x="-14" y="-16" width="28" height="34" rx="2" fill="#92400E" stroke="#451A03" strokeWidth="1.2" />
+          <rect x="-10" y="-10" width="20" height="8" fill="#FEF3C7" opacity="0.7" />
+        </g>
+      );
+    case "item_cut_grey_seal":
+      return (
+        <g>
+          <path d="M -8 -6 Q 0 -14 8 -4" fill="none" stroke="#94A3B8" strokeWidth="2" strokeDasharray="6,3" />
+          <circle cx="2" cy="2" r="2.5" fill="#991B1B" />
         </g>
       );
   }

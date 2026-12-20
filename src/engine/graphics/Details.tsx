@@ -30,6 +30,38 @@ export const DetailRenderer: React.FC<DetailRendererProps> = ({
       {id === "detail_oil_lamp" && <OilLamp />}
       {id === "detail_vintage_radio" && <VintageRadio />}
       {id === "detail_water_hyacinth" && <WaterHyacinthClump />}
+      {id === "detail_port_floodlight_pole" && <PortFloodlightPole />}
+      {id === "detail_rain_puddle_concrete" && <RainPuddleConcrete />}
+      {id === "detail_oil_tracks_ground" && <OilTracksGround />}
+      {id === "detail_concrete_dry_rectangle" && <ConcreteDryRectangle />}
+      {id === "detail_broken_grey_seal" && <BrokenGreySealDetail />}
+      {id === "detail_corrugated_wood_floor" && <CorrugatedWoodFloorDetail />}
+      {id === "detail_wrapped_tin_box" && <WrappedTinBoxDetail />}
+      {id === "detail_desk_iron_lamp" && <DeskIronLampDetail />}
+      {id === "detail_thermos_ginger_tea" && <ThermosGingerTeaDetail />}
+      {id === "detail_hanging_keys" && <HangingKeysDetail />}
+      {id === "detail_police_yellow_tape" && <PoliceYellowTape />}
+      {id === "detail_shattered_glass_debris" && <ShatteredGlassDebris />}
+      {id === "detail_emergency_siren_glow" && <EmergencySirenGlow />}
+      {id === "detail_welding_spark_torch" && <WeldingSparkTorch />}
+      {id === "detail_npc_silhouette_standing" && <NpcSilhouetteStanding />}
+      {id === "detail_npc_silhouette_walking" && <NpcSilhouetteWalking />}
+      {id === "detail_npc_crowd_group" && <NpcCrowdGroup />}
+      {id === "detail_ambulance_stretcher_team" && <AmbulanceStretcherTeam />}
+      {id === "prop_cargo_stub_8402" && <PropCargoStub8402 />}
+      {id === "prop_thermos_ginger_tea" && <PropThermosGingerTea />}
+      {id === "prop_opened_tin_box" && <PropOpenedTinBox />}
+      {id === "prop_brown_ledger_open" && <PropBrownLedgerOpen />}
+      {id === "prop_brass_keys_mx14" && <PropBrassKeysMx14 />}
+      {id === "prop_four_stamp_permit_doc" && <PropFourStampPermitDoc />}
+      {id === "prop_torn_calendar_note" && <PropTornCalendarNote />}
+      {id === "prop_paperweight_blocks" && <PropPaperweightBlocks />}
+      {id === "prop_desk_lamp_iron" && <PropDeskLampIron />}
+      {id === "prop_utility_knife_tray" && <PropUtilityKnifeTray />}
+      {id === "prop_night_shift_log" && <PropNightShiftLog />}
+      {id === "prop_scrapped_container_photo" && <PropScrappedContainerPhoto />}
+      {id === "prop_cctv_monitor_bai7" && <PropCctvMonitorBai7 />}
+      {id === "prop_bent_finger_cracked_watch" && <PropBentFingerCrackedWatch />}
 
       {showAnchor && (
         <g className="detail-debug-anchor" pointerEvents="none">
@@ -794,4 +826,314 @@ const WaterHyacinthClump: React.FC = () => {
     </g>
   );
 };
+
+/* ============================================================================
+ * PORT / INDUSTRIAL DETAILS & TABLETOP PROPS (30 NEW ASSETS)
+ * ============================================================================ */
+
+const PortFloodlightPole: React.FC = () => (
+  <g>
+    <rect x="-5" y="-360" width="10" height="360" fill="#0F172A" />
+    <polygon points="-22,-360 22,-360 14,-342 -14,-342" fill="#1E293B" />
+    <circle cx="0" cy="-346" r="6" fill="#FDE047" />
+    <polygon points="-10,-342 10,-342 140,0 -140,0" fill="#FACC15" opacity="0.14" pointerEvents="none" />
+  </g>
+);
+
+const RainPuddleConcrete: React.FC = () => (
+  <g>
+    <ellipse cx="0" cy="0" rx="110" ry="14" fill="#0B1120" stroke="#334155" strokeWidth="1.2" opacity="0.85" />
+    <ellipse cx="0" cy="0" rx="45" ry="6" fill="none" stroke="#FDE047" strokeWidth="1" opacity="0.45" />
+    <ellipse cx="0" cy="0" rx="22" ry="3" fill="none" stroke="#E2E8F0" strokeWidth="1" opacity="0.55" />
+  </g>
+);
+
+const OilTracksGround: React.FC = () => (
+  <g>
+    <path d="M -160 -2 Q -40 4 160 -3" fill="none" stroke="#050507" strokeWidth="7" opacity="0.9" />
+    <path d="M -160 8 Q -40 14 160 7" fill="none" stroke="#050507" strokeWidth="7" opacity="0.9" />
+  </g>
+);
+
+const ConcreteDryRectangle: React.FC = () => (
+  <g>
+    <polygon points="-250,-8 250,-8 270,18 -270,18" fill="#64748B" stroke="#94A3B8" strokeWidth="1.5" opacity="0.72" />
+  </g>
+);
+
+const BrokenGreySealDetail: React.FC = () => (
+  <g>
+    <path d="M -18 -3 Q -4 -12 12 -4" fill="none" stroke="#94A3B8" strokeWidth="2.5" strokeDasharray="10,4" />
+    <circle cx="-10" cy="2" r="2.5" fill="#991B1B" />
+    <circle cx="8" cy="3" r="2" fill="#DC2626" />
+  </g>
+);
+
+const CorrugatedWoodFloorDetail: React.FC = () => (
+  <g>
+    <rect x="-140" y="-8" width="280" height="16" fill="#1C1917" stroke="#292524" strokeWidth="1" />
+    <path d="M -40 2 A 45 10 0 0 1 40 2" fill="none" stroke="#A8A29E" strokeWidth="3" opacity="0.45" />
+  </g>
+);
+
+const WrappedTinBoxDetail: React.FC = () => (
+  <g>
+    <rect x="-24" y="-18" width="48" height="18" rx="2" fill="#451A03" stroke="#78350F" strokeWidth="1.5" />
+    <line x1="-24" y1="-9" x2="24" y2="-9" stroke="#D6D3D1" strokeWidth="1.5" />
+    <line x1="0" y1="-18" x2="0" y2="0" stroke="#D6D3D1" strokeWidth="1.5" />
+  </g>
+);
+
+const DeskIronLampDetail: React.FC = () => (
+  <g>
+    <ellipse cx="0" cy="-2" rx="14" ry="4" fill="#0F172A" />
+    <path d="M 0 -2 L -8 -36 L 10 -46" fill="none" stroke="#334155" strokeWidth="3" />
+    <polygon points="4,-50 22,-42 18,-32 0,-40" fill="#1E293B" />
+    <polygon points="10,-36 55,0 -15,0" fill="#FDE047" opacity="0.22" pointerEvents="none" />
+  </g>
+);
+
+const ThermosGingerTeaDetail: React.FC = () => (
+  <g>
+    <rect x="-8" y="-32" width="16" height="32" rx="2" fill="#1E293B" stroke="#475569" strokeWidth="1" />
+    <rect x="-7" y="-38" width="14" height="6" rx="1" fill="#64748B" />
+    <path d="M -2 -44 Q 2 -52 -1 -60" fill="none" stroke="#E2E8F0" strokeWidth="1.5" opacity="0.4" />
+  </g>
+);
+
+const HangingKeysDetail: React.FC = () => (
+  <g>
+    <circle cx="0" cy="-20" r="2.5" fill="#94A3B8" />
+    <circle cx="0" cy="-14" r="5" fill="none" stroke="#D4AF37" strokeWidth="1.5" />
+    <line x1="-2" y1="-9" x2="-4" y2="4" stroke="#D4AF37" strokeWidth="2" />
+    <line x1="2" y1="-9" x2="5" y2="3" stroke="#D4AF37" strokeWidth="2" />
+  </g>
+);
+
+const PoliceYellowTape: React.FC = () => (
+  <g>
+    <rect x="-260" y="-42" width="520" height="8" fill="#FACC15" />
+    <g stroke="#0A0A0C" strokeWidth="4">
+      {Array.from({ length: 12 }).map((_, i) => (
+        <line key={i} x1={-240 + i * 44} y1="-42" x2={-230 + i * 44} y2="-34" />
+      ))}
+    </g>
+  </g>
+);
+
+const ShatteredGlassDebris: React.FC = () => (
+  <g fill="#E2E8F0" opacity="0.75">
+    <polygon points="-24,0 -18,-5 -12,1" />
+    <polygon points="-6,2 2,-4 8,3" />
+    <polygon points="14,-1 22,-5 28,2" />
+    <polygon points="-38,3 -32,-2 -28,4" />
+  </g>
+);
+
+const EmergencySirenGlow: React.FC = () => (
+  <g pointerEvents="none">
+    <ellipse cx="-80" cy="-60" rx="160" ry="90" fill="#DC2626" opacity="0.16" />
+    <ellipse cx="80" cy="-60" rx="160" ry="90" fill="#2563EB" opacity="0.16" />
+  </g>
+);
+
+const WeldingSparkTorch: React.FC = () => (
+  <g>
+    <circle cx="0" cy="-24" r="14" fill="#F97316" opacity="0.45" />
+    <circle cx="0" cy="-24" r="6" fill="#E0F2FE" />
+    <g stroke="#FACC15" strokeWidth="2" strokeLinecap="round">
+      <line x1="0" y1="-24" x2="-28" y2="-48" />
+      <line x1="0" y1="-24" x2="26" y2="-52" />
+      <line x1="0" y1="-24" x2="-34" y2="-8" />
+      <line x1="0" y1="-24" x2="32" y2="-10" />
+    </g>
+  </g>
+);
+
+const NpcSilhouetteStanding: React.FC = () => (
+  <g fill="#0A0A0C" opacity="0.9">
+    <circle cx="0" cy="-165" r="14" />
+    <path d="M -18 -148 L 18 -148 L 14 -70 L -14 -70 Z" />
+    <rect x="-12" y="-70" width="9" height="70" />
+    <rect x="3" y="-70" width="9" height="70" />
+  </g>
+);
+
+const NpcSilhouetteWalking: React.FC = () => (
+  <g fill="#0A0A0C" opacity="0.88">
+    <circle cx="2" cy="-165" r="14" />
+    <path d="M -16 -148 L 18 -148 L 12 -70 L -14 -70 Z" />
+    <polygon points="-10,-70 -2,-70 -18,0 -26,0" />
+    <polygon points="4,-70 12,-70 26,0 18,0" />
+  </g>
+);
+
+const NpcCrowdGroup: React.FC = () => (
+  <g fill="#0A0A0C" opacity="0.85">
+    <g transform="translate(-45, 0) scale(0.92)"><NpcSilhouetteStanding /></g>
+    <g transform="translate(0, 0)"><NpcSilhouetteStanding /></g>
+    <g transform="translate(48, 0) scale(0.95)"><NpcSilhouetteWalking /></g>
+  </g>
+);
+
+const AmbulanceStretcherTeam: React.FC = () => (
+  <g fill="#0A0A0C" opacity="0.9">
+    {/* Rear medic */}
+    <g transform="translate(-62, 0)"><NpcSilhouetteWalking /></g>
+    {/* Covered stretcher */}
+    <rect x="-42" y="-76" width="84" height="12" rx="3" fill="#1E293B" />
+    <path d="M -36 -76 Q 0 -92 36 -76 Z" fill="#334155" />
+    <line x1="-26" y1="-64" x2="-26" y2="0" stroke="#475569" strokeWidth="3" />
+    <line x1="26" y1="-64" x2="26" y2="0" stroke="#475569" strokeWidth="3" />
+    {/* Front medic */}
+    <g transform="translate(62, 0)"><NpcSilhouetteWalking /></g>
+  </g>
+);
+
+/* Tabletop Props */
+const PropCargoStub8402: React.FC = () => (
+  <g>
+    <rect x="-42" y="-26" width="84" height="52" rx="2" fill="#E2E8F0" stroke="#94A3B8" strokeWidth="1.5" />
+    <text x="0" y="-4" textAnchor="middle" fill="#6D28D9" fontSize="14" fontWeight="bold" fontFamily="monospace" opacity="0.75">8402</text>
+    <line x1="-30" y1="12" x2="30" y2="12" stroke="#1D4ED8" strokeWidth="1.5" opacity="0.65" />
+  </g>
+);
+
+const PropThermosGingerTea: React.FC = () => (
+  <g>
+    <ellipse cx="0" cy="0" rx="22" ry="8" fill="#1E293B" />
+    <rect x="-20" y="-75" width="40" height="75" rx="4" fill="#334155" stroke="#64748B" strokeWidth="1.5" />
+    <rect x="-18" y="-92" width="36" height="17" rx="3" fill="#94A3B8" />
+  </g>
+);
+
+const PropOpenedTinBox: React.FC = () => (
+  <g>
+    <rect x="-52" y="-34" width="104" height="68" rx="4" fill="#475569" stroke="#94A3B8" strokeWidth="2" />
+    <rect x="-44" y="-26" width="88" height="52" fill="#0F172A" />
+    <rect x="-56" y="-58" width="112" height="24" rx="3" fill="#64748B" stroke="#CBD5E1" strokeWidth="1.5" />
+    <path d="M -68 20 Q -40 44 10 38 Q 52 46 72 24" fill="none" stroke="#78350F" strokeWidth="8" opacity="0.85" />
+  </g>
+);
+
+const PropBrownLedgerOpen: React.FC = () => (
+  <g>
+    <rect x="-90" y="-58" width="180" height="116" rx="3" fill="#451A03" stroke="#78350F" strokeWidth="2" />
+    <rect x="-82" y="-50" width="78" height="100" fill="#FEF3C7" />
+    <rect x="4" y="-50" width="78" height="100" fill="#FEF3C7" />
+    <line x1="0" y1="-58" x2="0" y2="58" stroke="#1C1917" strokeWidth="3" />
+    <line x1="14" y1="-32" x2="70" y2="28" stroke="#DC2626" strokeWidth="3" />
+  </g>
+);
+
+const PropBrassKeysMx14: React.FC = () => (
+  <g>
+    <circle cx="-18" cy="0" r="14" fill="none" stroke="#DC2626" strokeWidth="3" />
+    <rect x="-6" y="-4" width="44" height="7" rx="2" fill="#D4AF37" />
+    <rect x="-8" y="6" width="38" height="7" rx="2" fill="#B45309" />
+    <ellipse cx="-44" cy="4" rx="18" ry="10" fill="#94A3B8" stroke="#475569" strokeWidth="1.5" />
+    <text x="-44" y="7" textAnchor="middle" fill="#0F172A" fontSize="6.5" fontWeight="bold" fontFamily="monospace">MX-14</text>
+  </g>
+);
+
+const PropFourStampPermitDoc: React.FC = () => (
+  <g>
+    <rect x="-72" y="-92" width="144" height="184" fill="#F8FAFC" stroke="#94A3B8" strokeWidth="1.5" />
+    <line x1="0" y1="-92" x2="0" y2="92" stroke="#CBD5E1" strokeWidth="1" strokeDasharray="4,4" />
+    <line x1="-72" y1="0" x2="72" y2="0" stroke="#CBD5E1" strokeWidth="1" strokeDasharray="4,4" />
+    {/* 4 stamps */}
+    <rect x="-56" y="42" width="22" height="22" fill="none" stroke="#2563EB" strokeWidth="2" />
+    <rect x="-24" y="42" width="22" height="22" fill="none" stroke="#7C3AED" strokeWidth="2" />
+    <rect x="8" y="42" width="22" height="22" fill="none" stroke="#0F172A" strokeWidth="2" />
+    <rect x="40" y="42" width="22" height="22" fill="none" stroke="#64748B" strokeWidth="2" />
+    <text x="51" y="57" textAnchor="middle" fill="#64748B" fontSize="8" fontWeight="bold">407</text>
+    <text x="-20" y="24" fill="#38BDF8" fontSize="11" fontWeight="bold" opacity="0.65">PĐ-08 //</text>
+  </g>
+);
+
+const PropTornCalendarNote: React.FC = () => (
+  <g>
+    <polygon points="-48,-36 42,-36 48,30 -44,36" fill="#FEF9C3" stroke="#CA8A04" strokeWidth="1" />
+    <line x1="-32" y1="-16" x2="26" y2="-14" stroke="#1D4ED8" strokeWidth="1.8" />
+    <line x1="-30" y1="-2" x2="20" y2="0" stroke="#1D4ED8" strokeWidth="1.8" />
+    <line x1="-28" y1="14" x2="40" y2="24" stroke="#1D4ED8" strokeWidth="2.2" />
+  </g>
+);
+
+const PropPaperweightBlocks: React.FC = () => (
+  <g>
+    <rect x="-64" y="-12" width="42" height="18" rx="2" fill="#1E293B" stroke="#475569" strokeWidth="1.5" />
+    <rect x="22" y="-12" width="42" height="18" rx="2" fill="#1E293B" stroke="#475569" strokeWidth="1.5" />
+  </g>
+);
+
+const PropDeskLampIron: React.FC = () => (
+  <g>
+    <ellipse cx="-30" cy="0" rx="24" ry="8" fill="#0F172A" />
+    <path d="M -30 0 L -42 -68 L 8 -82" fill="none" stroke="#334155" strokeWidth="5" />
+    <polygon points="-4,-90 36,-72 28,-54 -12,-72" fill="#1E293B" stroke="#475569" strokeWidth="1.5" />
+    <polygon points="8,-64 110,40 -40,40" fill="#FDE047" opacity="0.2" pointerEvents="none" />
+  </g>
+);
+
+const PropUtilityKnifeTray: React.FC = () => (
+  <g>
+    <rect x="-56" y="-22" width="112" height="44" rx="4" fill="#1E293B" stroke="#475569" strokeWidth="1.5" />
+    <rect x="-42" y="-10" width="52" height="10" rx="2" fill="#F59E0B" />
+    <polygon points="10,-8 26,-8 18,-2 10,-2" fill="#E2E8F0" />
+    <rect x="-38" y="8" width="76" height="5" rx="2" fill="#CBD5E1" />
+  </g>
+);
+
+const PropNightShiftLog: React.FC = () => (
+  <g>
+    <rect x="-56" y="-72" width="112" height="144" rx="3" fill="#334155" />
+    <rect x="-46" y="-60" width="92" height="122" fill="#F8FAFC" />
+    <rect x="-18" y="-76" width="36" height="12" rx="2" fill="#94A3B8" />
+  </g>
+);
+
+const PropScrappedContainerPhoto: React.FC = () => (
+  <g>
+    <rect x="-105" y="-72" width="210" height="144" rx="4" fill="#0F172A" stroke="#475569" strokeWidth="3" />
+    <rect x="-95" y="-62" width="190" height="124" fill="#1E293B" />
+    <rect x="-80" y="-44" width="110" height="12" fill="#64748B" opacity="0.7" />
+    <rect x="-80" y="-20" width="160" height="68" fill="#0B0F17" />
+    <circle cx="15" cy="14" r="14" fill="#F97316" opacity="0.85" />
+  </g>
+);
+
+const PropCctvMonitorBai7: React.FC = () => (
+  <g>
+    <rect x="-100" y="-78" width="200" height="156" rx="6" fill="#0A0C10" stroke="#334155" strokeWidth="3" />
+    <rect x="-88" y="-66" width="176" height="124" fill="#1E293B" />
+    <rect x="-55" y="-18" width="110" height="46" fill="#0F172A" />
+    <text x="-76" y="-46" fill="#94A3B8" fontSize="12" fontFamily="monospace">CAM-03 // C9</text>
+  </g>
+);
+
+const PropBentFingerCrackedWatch: React.FC = () => (
+  <g>
+    {/* Aged weathered forearm & wrist */}
+    <path d="M -220 55 L -95 36 L -95 -36 L -220 -25 Z" fill="#8C7769" stroke="#0A0B0F" strokeWidth="2.5" />
+    {/* Worn leather watch strap & round dial with diagonal crack */}
+    <rect x="-112" y="-42" width="32" height="84" rx="4" fill="#1C1917" stroke="#09090B" strokeWidth="2" />
+    <circle cx="-96" cy="0" r="28" fill="#0F172A" stroke="#94A3B8" strokeWidth="3" />
+    <circle cx="-96" cy="0" r="23" fill="#CBD5E1" opacity="0.85" />
+    <line x1="-96" y1="0" x2="-96" y2="-15" stroke="#0F172A" strokeWidth="2.5" />
+    <line x1="-96" y1="0" x2="-82" y2="6" stroke="#0F172A" strokeWidth="2" />
+    {/* Prominent diagonal glass crack */}
+    <path d="M -114 -16 L -96 -2 L -78 16" fill="none" stroke="#E2E8F0" strokeWidth="2.6" />
+    <path d="M -96 -2 L -84 -10" fill="none" stroke="#E2E8F0" strokeWidth="1.5" />
+    {/* Palm & weathered fingers */}
+    <path d="M -80 -36 C -30 -44, 30 -40, 75 -28 L 82 26 C 35 38, -25 42, -80 34 Z" fill="#968072" stroke="#0A0B0F" strokeWidth="2.2" />
+    {/* Thumb, index, middle, ring fingers */}
+    <path d="M -25 -38 C 0 -64, 48 -68, 72 -52 C 74 -40, 40 -36, -5 -30 Z" fill="#8C7769" stroke="#0A0B0F" strokeWidth="2" />
+    <path d="M 70 -28 L 155 -24 C 166 -22, 166 -8, 155 -7 L 74 -10 Z" fill="#968072" stroke="#0A0B0F" strokeWidth="2" />
+    <path d="M 75 -8 L 165 -2 C 176 0, 176 14, 164 15 L 74 10 Z" fill="#8C7769" stroke="#0A0B0F" strokeWidth="2" />
+    <path d="M 72 10 L 145 18 C 156 20, 155 33, 144 33 L 68 25 Z" fill="#856F64" stroke="#0A0B0F" strokeWidth="2" />
+    {/* Distinctively bent/curled pinky finger */}
+    <path d="M 55 24 C 95 28, 112 46, 86 58 C 66 64, 40 50, 32 34 Z" fill="#7A655A" stroke="#0A0B0F" strokeWidth="2.2" />
+  </g>
+);
 

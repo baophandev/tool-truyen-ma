@@ -177,6 +177,121 @@ export const STRUCTURE_RULES: Record<StructureId, StructureRule> = {
     allowedSlots: ["far_left", "mid_left", "mid_right", "far_right"],
     reason: "Cửa sổ gỗ ván nông thôn neo trên trục sàn Y=800px nhưng khung cửa treo tầm cao Y=-260px đến Y=-120px, đặt dọc các vách phòng bên trái hoặc bên phải (far_left, mid_left, mid_right, far_right).",
   },
+  structure_guard_desk_monitors: {
+    name: "Bàn trực gỗ & dãy màn hình giám sát CCTV cũ",
+    allowedSlots: ["mid_left", "center", "mid_right"],
+    reason: "Bàn trực chòi bảo vệ đặt tại khu vực trung tâm chòi (mid_left, center, mid_right) tiếp đất Y=800px.",
+  },
+  structure_shack_iron_door_locker: {
+    name: "Cửa sắt chòi trực & tủ sắt hồ sơ khóa",
+    allowedSlots: ALL_GROUND_SLOT_IDS,
+    reason: "Cửa sắt chòi trực và tủ hồ sơ gắn dọc vách chòi tại mọi slot mặt đất Y=800px.",
+  },
+  structure_shack_window_blue_curtain: {
+    name: "Cửa sổ kính chòi trực kèm rèm vải xanh dày",
+    allowedSlots: ["far_left", "mid_left", "mid_right", "far_right"],
+    reason: "Cửa sổ kính rèm xanh đặt dọc vách trái/phải của chòi trực.",
+  },
+  structure_container_stack_wall: {
+    name: "Chồng container rỉ sét 4-5 tầng",
+    allowedSlots: ["far_left", "center", "far_right"],
+    reason: "Bức tường container cao 4-5 tầng đặt ở rìa hoặc hậu cảnh trung tâm tạo khối áp đảo.",
+  },
+  structure_shipping_container_bn8402: {
+    name: "Thùng container thép xanh xám BN 8402",
+    allowedSlots: ["mid_left", "center", "mid_right"],
+    reason: "Container 12m BN 8402 đặt tại vùng trung tâm ô C9 (mid_left, center, mid_right).",
+  },
+  structure_barbed_wire_fence_gate: {
+    name: "Hàng rào thép gai & cổng phụ hàn xích khóa",
+    allowedSlots: ALL_GROUND_SLOT_IDS,
+    reason: "Hàng rào thép gai và cổng phụ đặt tại mọi vị trí tiếp đất Y=800px dọc ranh giới bãi cảng.",
+  },
+  structure_container_heavy_doors: {
+    name: "Cửa sắt đôi khoang container nhìn từ bên trong",
+    allowedSlots: ["far_left", "center", "far_right"],
+    reason: "Cửa thép đôi khoang container đặt ở rìa hoặc trung tâm khung hình nhìn ra ngoài.",
+  },
+  structure_container_back_wall_tarp: {
+    name: "Vách trong container, bạt đen rách & mũi tên phấn",
+    allowedSlots: ["mid_left", "center", "mid_right"],
+    reason: "Vách sâu nhất trong container đặt tại vùng giữa sân khấu.",
+  },
+  structure_official_office_desk: {
+    name: "Bàn làm việc gỗ lớn cố vấn hải quan",
+    allowedSlots: ["mid_left", "center", "mid_right"],
+    reason: "Bàn làm việc cố vấn hải quan đặt trang trọng tại vùng trung tâm phòng làm việc.",
+  },
+  structure_metal_filing_cabinet: {
+    name: "Tủ sắt tài liệu hải quan cao",
+    allowedSlots: ALL_GROUND_SLOT_IDS,
+    reason: "Tủ sắt tài liệu có thể đặt sát vách tại mọi vị trí tiếp đất Y=800px.",
+  },
+  structure_office_swivel_chair: {
+    name: "Ghế xoay văn phòng cũ",
+    allowedSlots: ALL_GROUND_SLOT_IDS,
+    reason: "Ghế xoay văn phòng đặt linh hoạt cạnh bàn làm việc trên trục mặt đất Y=800px.",
+  },
+  structure_tilted_tin_fence: {
+    name: "Hàng rào tôn công nghiệp xiêu vẹo",
+    allowedSlots: ALL_GROUND_SLOT_IDS,
+    reason: "Hàng rào tôn ven đường công vụ đặt tại mọi vị trí mặt đất Y=800px.",
+  },
+  structure_old_motorbike: {
+    name: "Xe máy cũ bật đèn pha vàng đục",
+    allowedSlots: ALL_GROUND_SLOT_IDS,
+    reason: "Xe máy cũ đỗ tại mọi vị trí mặt đường trên trục Ground Y=800px.",
+  },
+  structure_overpass_pillar_crashed_truck: {
+    name: "Trụ bê tông cầu vượt & xe tải trắng bẹp dúm",
+    allowedSlots: ["mid_left", "center", "mid_right"],
+    reason: "Hiện trường xe tải trắng đâm trụ cầu vượt đặt tại vùng trung tâm khung hình.",
+  },
+  structure_dumped_sand_truck: {
+    name: "Xe ben chở cát móp đầu bật đèn pha",
+    allowedSlots: ALL_GROUND_SLOT_IDS,
+    reason: "Xe ben hạng nặng đậu chếch làn đường tại mọi vị trí tiếp đất Y=800px.",
+  },
+  structure_iron_bridge_railing_alley: {
+    name: "Lan can cầu sắt & hẻm tối chân kè",
+    allowedSlots: ALL_GROUND_SLOT_IDS,
+    reason: "Lan can cầu sắt chạy dọc rìa đường tại mọi slot mặt đất Y=800px.",
+  },
+  structure_port_iron_gate_padlock: {
+    name: "Cổng sắt lớn Bãi Bảy treo ổ khóa đồng",
+    allowedSlots: ["mid_left", "center", "mid_right"],
+    reason: "Cổng sắt lớn Bãi Bảy đặt tại tâm điểm lối vào bãi container.",
+  },
+  structure_scrapyard_container_welding: {
+    name: "Thùng container xanh xám bị cắt bốn góc",
+    allowedSlots: ["mid_left", "center", "mid_right"],
+    reason: "Xác container cắt hàn tại bãi phế liệu đặt ở khu vực trung tâm.",
+  },
+  structure_guard_shack_exterior: {
+    name: "Mặt ngoài chòi trực mái tôn cảng biển có hiên nhỏ",
+    allowedSlots: ALL_GROUND_SLOT_IDS,
+    reason: "Mặt ngoài chòi trực mái tôn đặt tiếp đất Y=800px tại mọi vị trí trong bãi cảng.",
+  },
+  structure_dark_sedan_car: {
+    name: "Xe ô tô con tối màu bí ẩn đỗ ven đường",
+    allowedSlots: ALL_GROUND_SLOT_IDS,
+    reason: "Xe ô tô con tối màu đỗ ven đường công vụ tại mọi slot mặt đất Y=800px.",
+  },
+  structure_ambulance_van: {
+    name: "Xe cứu thương đỗ xa dưới cầu vượt",
+    allowedSlots: ALL_GROUND_SLOT_IDS,
+    reason: "Xe cứu thương đỗ ở trung/hậu cảnh hiện trường trên trục Ground Y=800px.",
+  },
+  structure_forklift_silhouette: {
+    name: "Xe nâng hàng công nghiệp tối màu",
+    allowedSlots: ALL_GROUND_SLOT_IDS,
+    reason: "Xe nâng kho cảng đặt tiếp đất Y=800px tại mọi vị trí trong bãi container.",
+  },
+  table_shack_wooden_desk: {
+    name: "Góc mặt bàn gỗ cũ chòi trực Bãi Bảy",
+    allowedSlots: ["center"],
+    reason: "Bề mặt bàn gỗ cận cảnh (TabletopSurface) đặt tại chính giữa khung hình để bày tang vật.",
+  },
 };
 
 export interface DetailRule {
@@ -260,6 +375,166 @@ export const DETAIL_RULES: Record<DetailId, DetailRule> = {
     name: "Bụi lục bình dày đặc trôi nổi",
     allowedSlots: ALL_GROUND_SLOT_IDS,
     reason: "Bụi lục bình trôi nổi bồng bềnh trên mặt nước kênh rạch trên trục Ground Y=800px (far_left -> far_right).",
+  },
+  detail_port_floodlight_pole: {
+    name: "Cột đèn cao áp vàng đục cảng biển",
+    allowedSlots: ALL_GROUND_SLOT_IDS,
+    reason: "Cột đèn cao áp công nghiệp đặt tiếp đất Y=800px tại mọi vị trí trong bãi cảng.",
+  },
+  detail_rain_puddle_concrete: {
+    name: "Vũng nước mưa loang trên bê tông vạch trắng",
+    allowedSlots: ALL_GROUND_SLOT_IDS,
+    reason: "Vũng nước mưa nằm sát mặt sân bê tông Y=800px.",
+  },
+  detail_oil_tracks_ground: {
+    name: "Hai vệt dầu mỡ đen trên nền bê tông",
+    allowedSlots: ALL_GROUND_SLOT_IDS,
+    reason: "Vệt dầu mỡ kéo dài trên mặt sân bê tông Y=800px.",
+  },
+  detail_concrete_dry_rectangle: {
+    name: "Hình chữ nhật bê tông khô ráo giữa nền ướt",
+    allowedSlots: ["mid_left", "center", "mid_right"],
+    reason: "Mảng bê tông khô hình chữ nhật ô C9 đặt tại vùng trung tâm mặt sân.",
+  },
+  detail_broken_grey_seal: {
+    name: "Mảnh dây chì xám và sáp đỏ vụn rơi nền",
+    allowedSlots: ALL_GROUND_SLOT_IDS,
+    reason: "Mảnh dây chì niêm phong rơi trên mặt đất Y=800px.",
+  },
+  detail_corrugated_wood_floor: {
+    name: "Sàn gỗ mục & vòng cung bụi sạch trong container",
+    allowedSlots: ["mid_left", "center", "mid_right"],
+    reason: "Mảng sàn gỗ mục trong khoang container đặt tại vùng giữa sân khấu.",
+  },
+  detail_wrapped_tin_box: {
+    name: "Hộp thiếc quấn vải dầu đặt sát góc vách",
+    allowedSlots: ALL_GROUND_SLOT_IDS,
+    reason: "Hộp thiếc đặt sát vách hoặc trên bàn tại mọi slot mặt đất.",
+  },
+  detail_desk_iron_lamp: {
+    name: "Đèn bàn chụp sắt rọi vàng ấm",
+    allowedSlots: ALL_SLOT_IDS,
+    reason: "Đèn bàn chụp sắt đặt trên mặt bàn (dùng offsetY âm) hoặc trên nền.",
+  },
+  detail_thermos_ginger_tea: {
+    name: "Bình giữ nhiệt trà gừng đặt bàn trực",
+    allowedSlots: ALL_SLOT_IDS,
+    reason: "Bình giữ nhiệt đặt trên bàn trực hoặc mặt đất.",
+  },
+  detail_hanging_keys: {
+    name: "Chùm chìa khóa xe treo trên đinh tường",
+    allowedSlots: ALL_SLOT_IDS,
+    reason: "Chùm chìa khóa treo tường có thể đặt ở mọi slot trên không hoặc cạnh vách.",
+  },
+  detail_police_yellow_tape: {
+    name: "Dải băng phản quang màu vàng giăng ngang",
+    allowedSlots: ALL_GROUND_SLOT_IDS,
+    reason: "Dải băng phong tỏa hiện trường căng ngang trục mặt đất Y=800px.",
+  },
+  detail_shattered_glass_debris: {
+    name: "Mảnh kính chắn gió vỡ vụn trên nhựa đường",
+    allowedSlots: ALL_GROUND_SLOT_IDS,
+    reason: "Mảnh kính vỡ vương vãi trên mặt đường nhựa Y=800px.",
+  },
+  detail_emergency_siren_glow: {
+    name: "Quầng đèn chớp xanh đỏ xe cứu thương/cảnh sát",
+    allowedSlots: ALL_SLOT_IDS,
+    reason: "Quầng ánh sáng chớp xanh đỏ phủ rộng trên toàn cảnh.",
+  },
+  detail_welding_spark_torch: {
+    name: "Ngọn lửa hàn cắt kim loại & chùm tia lửa",
+    allowedSlots: ALL_SLOT_IDS,
+    reason: "Tia lửa hàn cắt kim loại đặt tại vị trí cắt trên thùng container.",
+  },
+  detail_npc_silhouette_standing: {
+    name: "Bóng người NPC đứng nền",
+    allowedSlots: ALL_GROUND_SLOT_IDS,
+    reason: "Bóng người NPC đứng tĩnh đặt tiếp đất Y=800px.",
+  },
+  detail_npc_silhouette_walking: {
+    name: "Bóng người NPC bước đi nền",
+    allowedSlots: ALL_GROUND_SLOT_IDS,
+    reason: "Bóng người NPC bước đi đặt tiếp đất Y=800px.",
+  },
+  detail_npc_crowd_group: {
+    name: "Nhóm bóng người NPC đám đông nền",
+    allowedSlots: ALL_GROUND_SLOT_IDS,
+    reason: "Nhóm bóng người đám đông đứng nền tiếp đất Y=800px.",
+  },
+  detail_ambulance_stretcher_team: {
+    name: "Bóng nhóm nhân viên y tế khiêng cáng cứu thương",
+    allowedSlots: ALL_GROUND_SLOT_IDS,
+    reason: "Nhóm nhân viên y tế khiêng cáng tiếp đất Y=800px tại hiện trường tai nạn.",
+  },
+  prop_cargo_stub_8402: {
+    name: "Cuống phiếu 8402 ẩm mưa",
+    allowedSlots: ALL_SLOT_IDS,
+    reason: "Tang vật TabletopProp đặt linh hoạt trên mặt bàn cận cảnh.",
+  },
+  prop_thermos_ginger_tea: {
+    name: "Bình giữ nhiệt trà gừng để bàn",
+    allowedSlots: ALL_SLOT_IDS,
+    reason: "Tang vật TabletopProp đặt linh hoạt trên mặt bàn cận cảnh.",
+  },
+  prop_opened_tin_box: {
+    name: "Vỏ hộp thiếc mở nắp & vải dầu nâu rạch rời",
+    allowedSlots: ALL_SLOT_IDS,
+    reason: "Tang vật TabletopProp đặt linh hoạt trên mặt bàn cận cảnh.",
+  },
+  prop_brown_ledger_open: {
+    name: "Cuốn sổ cái nâu mở trang gạch đỏ",
+    allowedSlots: ALL_SLOT_IDS,
+    reason: "Tang vật TabletopProp đặt linh hoạt trên mặt bàn cận cảnh.",
+  },
+  prop_brass_keys_mx14: {
+    name: "Chùm 3 chìa khóa đồng & thẻ MX Tủ 14",
+    allowedSlots: ALL_SLOT_IDS,
+    reason: "Tang vật TabletopProp đặt linh hoạt trên mặt bàn cận cảnh.",
+  },
+  prop_four_stamp_permit_doc: {
+    name: "Tờ lệnh miễn kiểm 4 con dấu dưới đèn",
+    allowedSlots: ALL_SLOT_IDS,
+    reason: "Tang vật TabletopProp đặt linh hoạt trên mặt bàn cận cảnh.",
+  },
+  prop_torn_calendar_note: {
+    name: "Mẩu giấy lịch bàn nét chữ ông Bền",
+    allowedSlots: ALL_SLOT_IDS,
+    reason: "Tang vật TabletopProp đặt linh hoạt trên mặt bàn cận cảnh.",
+  },
+  prop_paperweight_blocks: {
+    name: "Hai khối chặn giấy kim loại",
+    allowedSlots: ALL_SLOT_IDS,
+    reason: "Tang vật TabletopProp đặt linh hoạt trên mặt bàn cận cảnh.",
+  },
+  prop_desk_lamp_iron: {
+    name: "Chụp đèn bàn sắt rọi nghiêng",
+    allowedSlots: ALL_SLOT_IDS,
+    reason: "Tang vật TabletopProp đặt linh hoạt trên mặt bàn cận cảnh.",
+  },
+  prop_utility_knife_tray: {
+    name: "Khay đựng dao rọc giấy & bút sắt",
+    allowedSlots: ALL_SLOT_IDS,
+    reason: "Tang vật TabletopProp đặt linh hoạt trên mặt bàn cận cảnh.",
+  },
+  prop_night_shift_log: {
+    name: "Bảng lịch ca trực & tờ biên bản bỏ trống",
+    allowedSlots: ALL_SLOT_IDS,
+    reason: "Tang vật TabletopProp đặt linh hoạt trên mặt bàn cận cảnh.",
+  },
+  prop_scrapped_container_photo: {
+    name: "Trang hồ sơ máy tính đính kèm ảnh tiêu hủy",
+    allowedSlots: ALL_SLOT_IDS,
+    reason: "Tang vật TabletopProp đặt linh hoạt trên mặt bàn cận cảnh.",
+  },
+  prop_cctv_monitor_bai7: {
+    name: "Màn hình CCTV số 3 ô C9",
+    allowedSlots: ALL_SLOT_IDS,
+    reason: "Tang vật TabletopProp đặt linh hoạt trên mặt bàn cận cảnh.",
+  },
+  prop_bent_finger_cracked_watch: {
+    name: "Bàn tay ngón út cong & đồng hồ nứt chéo",
+    allowedSlots: ALL_SLOT_IDS,
+    reason: "Cận cảnh đặc tả TabletopProp bàn tay ông Bền đặt bình trà gừng trên mặt bàn.",
   },
 };
 

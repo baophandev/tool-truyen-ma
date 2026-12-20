@@ -74,6 +74,35 @@ function saveRaccoPlugin(): Plugin {
           }
         })
       })
+
+      server.middlewares.use('/api/delete-racco', (req, res, next) => {
+        if (req.method !== 'POST' && req.method !== 'DELETE') {
+          return next()
+        }
+        try {
+          const raccoDir = path.resolve(process.cwd(), 'racco')
+          const actorsFile = path.join(raccoDir, 'rac_co_dien_vien.json')
+          const envsFile = path.join(raccoDir, 'rac_co_boi_canh.json')
+          const deleted: string[] = []
+
+          if (fs.existsSync(actorsFile)) {
+            fs.unlinkSync(actorsFile)
+            deleted.push('racco/rac_co_dien_vien.json')
+          }
+          if (fs.existsSync(envsFile)) {
+            fs.unlinkSync(envsFile)
+            deleted.push('racco/rac_co_boi_canh.json')
+          }
+
+          res.statusCode = 200
+          res.setHeader('Content-Type', 'application/json')
+          res.end(JSON.stringify({ ok: true, deleted }))
+        } catch (err: any) {
+          res.statusCode = 500
+          res.setHeader('Content-Type', 'application/json')
+          res.end(JSON.stringify({ ok: false, error: err?.message || 'Failed to delete racco files' }))
+        }
+      })
     },
   }
 }

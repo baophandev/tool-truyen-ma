@@ -51,6 +51,29 @@ export const StructureRenderer: React.FC<StructureProps> = ({
       {id === "structure_wooden_bed" && <WoodenBed />}
       {id === "structure_small_wooden_table" && <SmallWoodenTable />}
       {id === "structure_wooden_window" && <WoodenCountryWindow />}
+      {id === "structure_guard_desk_monitors" && <GuardDeskMonitors />}
+      {id === "structure_shack_iron_door_locker" && <ShackIronDoorLocker />}
+      {id === "structure_shack_window_blue_curtain" && <ShackWindowBlueCurtain />}
+      {id === "structure_container_stack_wall" && <ContainerStackWall />}
+      {id === "structure_shipping_container_bn8402" && <ShippingContainerBN8402 />}
+      {id === "structure_barbed_wire_fence_gate" && <BarbedWireFenceGate />}
+      {id === "structure_container_heavy_doors" && <ContainerHeavyDoors />}
+      {id === "structure_container_back_wall_tarp" && <ContainerBackWallTarp />}
+      {id === "structure_official_office_desk" && <OfficialOfficeDesk />}
+      {id === "structure_metal_filing_cabinet" && <MetalFilingCabinet />}
+      {id === "structure_office_swivel_chair" && <OfficeSwivelChair />}
+      {id === "structure_tilted_tin_fence" && <TiltedTinFence />}
+      {id === "structure_old_motorbike" && <OldMotorbike />}
+      {id === "structure_overpass_pillar_crashed_truck" && <OverpassPillarCrashedTruck />}
+      {id === "structure_dumped_sand_truck" && <DumpedSandTruck />}
+      {id === "structure_iron_bridge_railing_alley" && <IronBridgeRailingAlley />}
+      {id === "structure_port_iron_gate_padlock" && <PortIronGatePadlock />}
+      {id === "structure_scrapyard_container_welding" && <ScrapyardContainerWelding />}
+      {id === "structure_guard_shack_exterior" && <GuardShackExterior />}
+      {id === "structure_dark_sedan_car" && <DarkSedanCar />}
+      {id === "structure_ambulance_van" && <AmbulanceVan />}
+      {id === "structure_forklift_silhouette" && <ForkliftSilhouette />}
+      {id === "table_shack_wooden_desk" && <TableShackWoodenDesk />}
 
       {/* Debug anchor visualization */}
       {showAnchor && (
@@ -3727,3 +3750,410 @@ const WoodenCountryWindow: React.FC = () => {
     </g>
   );
 };
+
+/* ============================================================================
+ * PORT / INDUSTRIAL / OFFICE / TABLETOP STRUCTURES (19 NEW ASSETS)
+ * ============================================================================ */
+
+const GuardDeskMonitors: React.FC = () => (
+  <g>
+    {/* Desk legs & body (tabletop at Y=-75) */}
+    <rect x="-110" y="-75" width="220" height="10" rx="2" fill="#18120E" stroke="#334155" strokeWidth="1" />
+    <rect x="-102" y="-65" width="12" height="65" fill="#0A0A0C" />
+    <rect x="90" y="-65" width="12" height="65" fill="#0A0A0C" />
+    <rect x="36" y="-65" width="54" height="58" fill="#0D0F14" stroke="#1E293B" strokeWidth="1" />
+    {/* Shift calendar hanging off edge */}
+    <rect x="-106" y="-65" width="24" height="32" fill="#CBD5E1" opacity="0.85" />
+    <line x1="-102" y1="-56" x2="-86" y2="-56" stroke="#1E293B" strokeWidth="1.5" />
+    {/* Paper tray */}
+    <rect x="52" y="-85" width="34" height="10" fill="#1E293B" />
+    <rect x="56" y="-89" width="26" height="5" fill="#E2E8F0" opacity="0.7" />
+    {/* CCTV Monitors (3 CRT/LCD screens with pale cyan-grey glow) */}
+    <g>
+      <rect x="-86" y="-128" width="46" height="38" rx="2" fill="#0A0C10" stroke="#334155" strokeWidth="1.5" />
+      <rect x="-81" y="-123" width="36" height="26" fill="#64748B" opacity="0.45" />
+      <rect x="-68" y="-90" width="10" height="15" fill="#0A0A0C" />
+
+      <rect x="-32" y="-134" width="54" height="44" rx="2" fill="#0A0C10" stroke="#475569" strokeWidth="1.5" />
+      <rect x="-26" y="-128" width="42" height="30" fill="#94A3B8" opacity="0.55" />
+      <rect x="-10" y="-90" width="12" height="15" fill="#0A0A0C" />
+
+      <rect x="30" y="-126" width="42" height="36" rx="2" fill="#0A0C10" stroke="#334155" strokeWidth="1.5" />
+      <rect x="35" y="-121" width="32" height="24" fill="#475569" opacity="0.4" />
+      <rect x="46" y="-90" width="10" height="15" fill="#0A0A0C" />
+    </g>
+    {/* Ambient screen glow */}
+    <ellipse cx="-5" cy="-105" rx="95" ry="48" fill="#94A3B8" opacity="0.1" pointerEvents="none" />
+  </g>
+);
+
+const ShackIronDoorLocker: React.FC = () => (
+  <g>
+    {/* Corrugated tin wall backing */}
+    <rect x="-135" y="-270" width="270" height="270" fill="#0D1117" stroke="#1E293B" strokeWidth="1.5" />
+    {/* Rusty iron door */}
+    <rect x="-115" y="-245" width="105" height="245" fill="#141820" stroke="#334155" strokeWidth="2" />
+    <rect x="-105" y="-235" width="85" height="90" fill="#0B0E14" stroke="#1E293B" strokeWidth="1" />
+    {/* Top and bottom slide bolts */}
+    <rect x="-28" y="-210" width="24" height="6" fill="#64748B" />
+    <rect x="-28" y="-50" width="24" height="6" fill="#64748B" />
+    {/* Tall two-door steel locker */}
+    <rect x="18" y="-230" width="96" height="230" fill="#111620" stroke="#334155" strokeWidth="2" />
+    <line x1="66" y1="-230" x2="66" y2="0" stroke="#07090D" strokeWidth="2" />
+    {/* Padlock on locker */}
+    <circle cx="66" cy="-125" r="7" fill="#D4AF37" />
+    <rect x="61" y="-125" width="10" height="12" rx="1" fill="#92400E" />
+  </g>
+);
+
+const ShackWindowBlueCurtain: React.FC = () => (
+  <g>
+    {/* Window frame */}
+    <rect x="-100" y="-260" width="200" height="145" fill="#070B12" stroke="#334155" strokeWidth="4" />
+    {/* Rain-streaked glass & passing headlight beam */}
+    <polygon points="-96,-215 96,-180 96,-135 -96,-165" fill="#FDE047" opacity="0.16" />
+    <line x1="0" y1="-260" x2="0" y2="-115" stroke="#1E293B" strokeWidth="3" />
+    <line x1="-100" y1="-188" x2="100" y2="-188" stroke="#1E293B" strokeWidth="3" />
+    {/* Curtain rod */}
+    <line x1="-116" y1="-268" x2="116" y2="-268" stroke="#64748B" strokeWidth="4" />
+    {/* Thick blue curtain drawn partially */}
+    <path d="M -104 -268 L -28 -268 Q -22 -170 -36 -80 L -104 -80 Z" fill="#1E3A8A" opacity="0.92" />
+    <path d="M 48 -268 L 104 -268 L 104 -80 L 40 -80 Q 48 -170 48 -268 Z" fill="#1E3A8A" opacity="0.92" />
+  </g>
+);
+
+const ContainerStackWall: React.FC = () => (
+  <g>
+    {[0, 1, 2, 3].map((tier) => (
+      <g key={tier} transform={`translate(0, ${-tier * 115})`}>
+        <rect x="-195" y="-115" width="390" height="113" fill={tier % 2 === 0 ? "#0B0E14" : "#10151F"} stroke="#1E293B" strokeWidth="2" />
+        {Array.from({ length: 14 }).map((_, i) => (
+          <line key={i} x1={-175 + i * 26} y1="-110" x2={-175 + i * 26} y2="-6" stroke="#06080C" strokeWidth="3" />
+        ))}
+        {/* Corner castings */}
+        <rect x="-195" y="-115" width="14" height="14" fill="#334155" />
+        <rect x="181" y="-115" width="14" height="14" fill="#334155" />
+      </g>
+    ))}
+  </g>
+);
+
+const ShippingContainerBN8402: React.FC = () => (
+  <g>
+    {/* 12m blue-grey container silhouette */}
+    <rect x="-260" y="-165" width="520" height="165" fill="#1E293B" stroke="#0F172A" strokeWidth="3" />
+    {/* Corrugated ribs */}
+    {Array.from({ length: 18 }).map((_, i) => (
+      <line key={i} x1={-240 + i * 24} y1="-158" x2={-240 + i * 24} y2="-7" stroke="#0F172A" strokeWidth="4" opacity="0.7" />
+    ))}
+    {/* Double doors on right end */}
+    <rect x="180" y="-160" width="76" height="156" fill="#16202E" stroke="#0A0A0C" strokeWidth="2" />
+    <line x1="218" y1="-160" x2="218" y2="-4" stroke="#0A0A0C" strokeWidth="2.5" />
+    {/* Heavy locking bars */}
+    <line x1="204" y1="-158" x2="204" y2="-6" stroke="#475569" strokeWidth="3.5" />
+    <line x1="232" y1="-158" x2="232" y2="-6" stroke="#475569" strokeWidth="3.5" />
+    {/* Grey lead seal */}
+    <circle cx="218" cy="-78" r="4" fill="#94A3B8" />
+    {/* Stenciled BN 8402 */}
+    <text x="165" y="-128" textAnchor="end" fill="#E2E8F0" fontSize="22" fontWeight="bold" fontFamily="monospace" opacity="0.88">
+      BN 8402
+    </text>
+  </g>
+);
+
+const BarbedWireFenceGate: React.FC = () => (
+  <g>
+    {/* Fence posts */}
+    {[-180, -60, 60, 180].map((x, idx) => (
+      <rect key={idx} x={x - 4} y="-220" width="8" height="220" fill="#0F172A" />
+    ))}
+    {/* Mesh lines */}
+    <g stroke="#334155" strokeWidth="1.2" opacity="0.65">
+      {Array.from({ length: 12 }).map((_, i) => (
+        <line key={i} x1="-180" y1={-15 - i * 16} x2="180" y2={-15 - i * 16} />
+      ))}
+    </g>
+    {/* Barbed wire coils on top */}
+    <path d="M -190 -225 Q -160 -248 -130 -225 Q -100 -248 -70 -225 Q -40 -248 -10 -225 Q 20 -248 50 -225 Q 80 -248 110 -225 Q 140 -248 170 -225 Q 185 -238 195 -225" fill="none" stroke="#64748B" strokeWidth="2" />
+    {/* Side gate wrapped with welded chain */}
+    <rect x="-55" y="-185" width="110" height="185" fill="none" stroke="#1E293B" strokeWidth="4" />
+    <line x1="-15" y1="-110" x2="15" y2="-95" stroke="#94A3B8" strokeWidth="5" strokeDasharray="4,2" />
+  </g>
+);
+
+const ContainerHeavyDoors: React.FC = () => (
+  <g>
+    {/* Outside dim amber rain slit */}
+    <rect x="-24" y="-260" width="48" height="260" fill="#FDE047" opacity="0.16" />
+    {/* Left & Right heavy steel doors */}
+    <rect x="-150" y="-265" width="128" height="265" fill="#0D1117" stroke="#334155" strokeWidth="3" />
+    <rect x="22" y="-265" width="128" height="265" fill="#0D1117" stroke="#334155" strokeWidth="3" />
+    {/* Rusty locking rods */}
+    <line x1="-42" y1="-260" x2="-42" y2="0" stroke="#475569" strokeWidth="5" />
+    <line x1="42" y1="-260" x2="42" y2="0" stroke="#475569" strokeWidth="5" />
+  </g>
+);
+
+const ContainerBackWallTarp: React.FC = () => (
+  <g>
+    {/* Corrugated back wall */}
+    <rect x="-170" y="-250" width="340" height="250" fill="#0B0E14" stroke="#1E293B" strokeWidth="2" />
+    {Array.from({ length: 12 }).map((_, i) => (
+      <line key={i} x1={-150 + i * 26} y1="-245" x2={-150 + i * 26} y2="-5" stroke="#141A24" strokeWidth="4" />
+    ))}
+    {/* Floor support beam */}
+    <rect x="-170" y="-16" width="340" height="16" fill="#18181B" />
+    {/* Torn black tarp draped in corner */}
+    <polygon points="35,-110 168,-140 168,0 10,0 55,-60" fill="#050507" stroke="#27272A" strokeWidth="1.5" />
+    {/* Half-erased white chalk arrow */}
+    <path d="M -95 -125 L -25 -125 M -42 -140 L -25 -125 L -42 -110" fill="none" stroke="#E2E8F0" strokeWidth="3" strokeDasharray="8,5" opacity="0.65" />
+  </g>
+);
+
+const OfficialOfficeDesk: React.FC = () => (
+  <g>
+    {/* Large mahogany/dark wood desk */}
+    <rect x="-140" y="-82" width="280" height="14" rx="2" fill="#1C120E" stroke="#3F2B21" strokeWidth="1.5" />
+    <rect x="-130" y="-68" width="68" height="68" fill="#120C09" stroke="#291D17" strokeWidth="1" />
+    <rect x="62" y="-68" width="68" height="68" fill="#120C09" stroke="#291D17" strokeWidth="1" />
+    <rect x="-62" y="-68" width="124" height="22" fill="#160F0B" />
+    {/* Draft permit stack & pen */}
+    <rect x="-75" y="-89" width="46" height="7" fill="#E2E8F0" opacity="0.85" />
+    <line x1="-22" y1="-84" x2="-6" y2="-88" stroke="#94A3B8" strokeWidth="2" />
+    {/* Lotus tea cup set */}
+    <rect x="42" y="-88" width="28" height="6" rx="2" fill="#CBD5E1" opacity="0.7" />
+    <path d="M 48 -98 L 62 -98 L 60 -88 L 50 -88 Z" fill="#E2E8F0" opacity="0.8" />
+  </g>
+);
+
+const MetalFilingCabinet: React.FC = () => (
+  <g>
+    <rect x="-46" y="-220" width="92" height="220" rx="2" fill="#1E293B" stroke="#475569" strokeWidth="2" />
+    {[0, 1, 2, 3].map((idx) => (
+      <g key={idx} transform={`translate(0, ${-210 + idx * 52})`}>
+        <rect x="-38" y="0" width="76" height="44" fill="#0F172A" stroke="#334155" strokeWidth="1" />
+        <rect x="-12" y="18" width="24" height="5" rx="1" fill="#94A3B8" />
+      </g>
+    ))}
+  </g>
+);
+
+const OfficeSwivelChair: React.FC = () => (
+  <g>
+    {/* 5-star caster base */}
+    <line x1="0" y1="-12" x2="-34" y2="-2" stroke="#334155" strokeWidth="5" />
+    <line x1="0" y1="-12" x2="34" y2="-2" stroke="#334155" strokeWidth="5" />
+    <line x1="0" y1="-55" x2="0" y2="-12" stroke="#475569" strokeWidth="7" />
+    <circle cx="-34" cy="-3" r="4" fill="#0A0A0C" />
+    <circle cx="34" cy="-3" r="4" fill="#0A0A0C" />
+    {/* Seat & backrest */}
+    <rect x="-36" y="-68" width="72" height="14" rx="4" fill="#18181B" stroke="#3F3F46" strokeWidth="1.5" />
+    <rect x="-32" y="-145" width="14" height="82" rx="4" fill="#18181B" stroke="#3F3F46" strokeWidth="1.5" />
+  </g>
+);
+
+const TiltedTinFence: React.FC = () => (
+  <g>
+    <g transform="skewX(-7)">
+      <rect x="-175" y="-175" width="110" height="175" fill="#11161E" stroke="#334155" strokeWidth="1.5" />
+      <rect x="-60" y="-182" width="115" height="182" fill="#0D1117" stroke="#334155" strokeWidth="1.5" />
+      <rect x="60" y="-170" width="115" height="170" fill="#141A24" stroke="#334155" strokeWidth="1.5" />
+    </g>
+  </g>
+);
+
+const OldMotorbike: React.FC = () => (
+  <g>
+    {/* Wheels */}
+    <circle cx="-54" cy="-26" r="26" fill="none" stroke="#0A0A0C" strokeWidth="9" />
+    <circle cx="-54" cy="-26" r="14" fill="none" stroke="#475569" strokeWidth="2" />
+    <circle cx="56" cy="-26" r="26" fill="none" stroke="#0A0A0C" strokeWidth="9" />
+    <circle cx="56" cy="-26" r="14" fill="none" stroke="#475569" strokeWidth="2" />
+    {/* Frame & seat */}
+    <path d="M -54 -26 L -20 -68 L 35 -68 L 56 -26 M 20 -68 L 36 -108 L 50 -112" fill="none" stroke="#1E293B" strokeWidth="7" />
+    <path d="M -42 -74 Q -8 -82 14 -72 L -36 -62 Z" fill="#0F172A" />
+    {/* Headlight cone */}
+    <polygon points="48,-96 290,-150 290,-20" fill="#FACC15" opacity="0.22" pointerEvents="none" />
+    <circle cx="48" cy="-96" r="6" fill="#FEF08A" />
+  </g>
+);
+
+const OverpassPillarCrashedTruck: React.FC = () => (
+  <g>
+    {/* Massive concrete pillar */}
+    <rect x="-135" y="-440" width="105" height="440" fill="#0D1119" stroke="#1E293B" strokeWidth="2" />
+    {/* Crashed white small truck */}
+    <g transform="translate(30, 0)">
+      <rect x="-45" y="-108" width="165" height="80" fill="#CBD5E1" stroke="#334155" strokeWidth="2" />
+      <path d="M -82 -28 L -82 -88 L -45 -102 L -45 -28 Z" fill="#94A3B8" stroke="#1E293B" strokeWidth="2" />
+      {/* Cracked windshield */}
+      <line x1="-76" y1="-80" x2="-58" y2="-62" stroke="#0F172A" strokeWidth="2" />
+      <line x1="-68" y1="-64" x2="-78" y2="-52" stroke="#0F172A" strokeWidth="1.5" />
+      <circle cx="-48" cy="-22" r="22" fill="#0A0A0C" />
+      <circle cx="84" cy="-22" r="22" fill="#0A0A0C" />
+    </g>
+  </g>
+);
+
+const DumpedSandTruck: React.FC = () => (
+  <g>
+    {/* Dump bed filled with sand */}
+    <polygon points="-175,-150 55,-150 45,-48 -175,-48" fill="#1E293B" stroke="#0F172A" strokeWidth="2" />
+    <path d="M -165 -150 Q -65 -186 42 -150 Z" fill="#78716C" />
+    {/* Cab */}
+    <path d="M 55 -135 L 125 -135 L 145 -82 L 145 -44 L 55 -44 Z" fill="#334155" stroke="#0F172A" strokeWidth="2" />
+    <rect x="78" y="-122" width="42" height="32" fill="#0F172A" />
+    {/* Wheels */}
+    <circle cx="-125" cy="-30" r="30" fill="#0A0A0C" />
+    <circle cx="-55" cy="-30" r="30" fill="#0A0A0C" />
+    <circle cx="105" cy="-30" r="30" fill="#0A0A0C" />
+    {/* Bright headlights */}
+    <polygon points="145,-68 420,-140 420,10" fill="#FEF08A" opacity="0.22" pointerEvents="none" />
+    <circle cx="145" cy="-68" r="7" fill="#FEF9C3" />
+  </g>
+);
+
+const IronBridgeRailingAlley: React.FC = () => (
+  <g>
+    {/* Dark alley drop behind */}
+    <polygon points="-220,0 220,0 220,260 -220,260" fill="#04060A" opacity="0.85" />
+    {/* Iron railing */}
+    <line x1="-220" y1="-98" x2="220" y2="-98" stroke="#334155" strokeWidth="6" />
+    <line x1="-220" y1="-54" x2="220" y2="-54" stroke="#1E293B" strokeWidth="4" />
+    {[-180, -90, 0, 90, 180].map((x, i) => (
+      <rect key={i} x={x - 5} y="-104" width="10" height="104" fill="#1E293B" />
+    ))}
+  </g>
+);
+
+const PortIronGatePadlock: React.FC = () => (
+  <g>
+    {/* Tall industrial vertical bar gates */}
+    <rect x="-175" y="-270" width="170" height="270" fill="none" stroke="#1E293B" strokeWidth="6" />
+    <rect x="5" y="-270" width="170" height="270" fill="none" stroke="#1E293B" strokeWidth="6" />
+    {Array.from({ length: 14 }).map((_, i) => (
+      <line key={i} x1={-155 + i * 24} y1="-270" x2={-155 + i * 24} y2="0" stroke="#0F172A" strokeWidth="5" />
+    ))}
+    {/* Intact brass padlock in center */}
+    <path d="M -10 -145 A 10 10 0 0 1 10 -145" fill="none" stroke="#CBD5E1" strokeWidth="4" />
+    <rect x="-13" y="-145" width="26" height="28" rx="3" fill="#D4AF37" stroke="#92400E" strokeWidth="1.5" />
+  </g>
+);
+
+const ScrapyardContainerWelding: React.FC = () => (
+  <g transform="rotate(-4)">
+    <rect x="-210" y="-155" width="420" height="155" fill="#1E293B" stroke="#0F172A" strokeWidth="3" />
+    {/* Torch-cut scorched corners */}
+    {[[-210, -155], [210, -155], [-210, 0], [210, 0]].map(([cx, cy], idx) => (
+      <g key={idx}>
+        <circle cx={cx} cy={cy} r="22" fill="#09090B" opacity="0.85" />
+        <circle cx={cx} cy={cy} r="7" fill="#F97316" opacity="0.8" />
+      </g>
+    ))}
+  </g>
+);
+
+const TableShackWoodenDesk: React.FC = () => (
+  <g>
+    {/* Overhead angled wooden desk tabletop surface for close-up prop inspection */}
+    <polygon points="-760,0 -620,-560 620,-560 760,0" fill="#231710" stroke="#3F2B21" strokeWidth="4" />
+    {/* Wood grain lines */}
+    <g stroke="#170E09" strokeWidth="2.5" opacity="0.65">
+      <line x1="-540" y1="-440" x2="540" y2="-440" />
+      <line x1="-600" y1="-310" x2="600" y2="-310" />
+      <line x1="-660" y1="-170" x2="660" y2="-170" />
+    </g>
+    {/* Warm iron lamp light cone */}
+    <ellipse cx="0" cy="-260" rx="460" ry="220" fill="#FACC15" opacity="0.11" pointerEvents="none" />
+  </g>
+);
+
+const GuardShackExterior: React.FC = () => (
+  <g>
+    {/* Corrugated tin shack body */}
+    <rect x="-155" y="-235" width="310" height="235" fill="#11161E" stroke="#334155" strokeWidth="2" />
+    {Array.from({ length: 12 }).map((_, i) => (
+      <line key={i} x1={-140 + i * 25} y1="-232" x2={-140 + i * 25} y2="-2" stroke="#090C11" strokeWidth="3" />
+    ))}
+    {/* Sloped tin roof & narrow iron awning */}
+    <polygon points="-175,-235 170,-265 175,-252 -175,-222" fill="#0A0D12" stroke="#475569" strokeWidth="1.5" />
+    <polygon points="-185,-200 -25,-200 -35,-188 -190,-188" fill="#0F172A" />
+    {/* Left bolted iron door */}
+    <rect x="-125" y="-195" width="84" height="195" fill="#141820" stroke="#334155" strokeWidth="2" />
+    <rect x="-58" y="-120" width="16" height="5" fill="#94A3B8" />
+    {/* Right window with blue curtain & dim warm desk light inside */}
+    <rect x="20" y="-185" width="105" height="82" fill="#1E1B14" stroke="#334155" strokeWidth="3" />
+    <rect x="24" y="-181" width="97" height="74" fill="#FACC15" opacity="0.18" />
+    <path d="M 24 -181 L 65 -181 L 58 -107 L 24 -107 Z" fill="#1E3A8A" opacity="0.88" />
+  </g>
+);
+
+const DarkSedanCar: React.FC = () => (
+  <g>
+    {/* Sleek dark sedan silhouette */}
+    <path
+      d="M -165 -26 L -155 -76 L -95 -84 L -48 -126 L 62 -126 L 112 -82 L 165 -72 L 172 -26 Z"
+      fill="#0B0D12"
+      stroke="#1E293B"
+      strokeWidth="2"
+    />
+    {/* Tinted windows */}
+    <polygon points="-84,-82 -44,-118 54,-118 98,-82" fill="#040508" stroke="#334155" strokeWidth="1.2" />
+    <line x1="12" y1="-118" x2="12" y2="-82" stroke="#1E293B" strokeWidth="3" />
+    {/* Wheels */}
+    <circle cx="-98" cy="-24" r="24" fill="#050507" stroke="#334155" strokeWidth="2" />
+    <circle cx="-98" cy="-24" r="11" fill="#1E293B" />
+    <circle cx="102" cy="-24" r="24" fill="#050507" stroke="#334155" strokeWidth="2" />
+    <circle cx="102" cy="-24" r="11" fill="#1E293B" />
+    {/* Misty amber headlights */}
+    <polygon points="168,-58 430,-115 430,10" fill="#FDE047" opacity="0.18" pointerEvents="none" />
+    <circle cx="166" cy="-58" r="5" fill="#FEF08A" />
+  </g>
+);
+
+const AmbulanceVan: React.FC = () => (
+  <g>
+    {/* Boxy misty pale-grey ambulance van */}
+    <path
+      d="M -165 -28 L -165 -148 L 88 -148 L 138 -96 L 162 -88 L 162 -28 Z"
+      fill="#94A3B8"
+      opacity="0.72"
+      stroke="#334155"
+      strokeWidth="2"
+    />
+    {/* Dark rear & cab windows */}
+    <rect x="-152" y="-128" width="58" height="44" fill="#0F172A" />
+    <polygon points="88,-136 128,-96 88,-96" fill="#0F172A" />
+    {/* Subtle red stripe */}
+    <rect x="-165" y="-72" width="327" height="8" fill="#991B1B" opacity="0.65" />
+    {/* Wheels */}
+    <circle cx="-102" cy="-26" r="26" fill="#0A0A0C" />
+    <circle cx="102" cy="-26" r="26" fill="#0A0A0C" />
+    {/* Roof red-blue siren bar */}
+    <rect x="35" y="-160" width="22" height="12" rx="2" fill="#DC2626" opacity="0.85" />
+    <rect x="57" y="-160" width="22" height="12" rx="2" fill="#2563EB" opacity="0.85" />
+    <circle cx="46" cy="-154" r="32" fill="#DC2626" opacity="0.15" pointerEvents="none" />
+    <circle cx="68" cy="-154" r="32" fill="#2563EB" opacity="0.15" pointerEvents="none" />
+  </g>
+);
+
+const ForkliftSilhouette: React.FC = () => (
+  <g>
+    {/* Counterweight & main chassis (~320px wide, ~280px high) */}
+    <path d="M -140 -26 L -140 -108 L -55 -114 L 40 -114 L 55 -26 Z" fill="#0D0E12" stroke="#1E293B" strokeWidth="2" />
+    {/* Overhead roll cage */}
+    <path d="M -95 -112 L -82 -215 L 28 -215 L 40 -114" fill="none" stroke="#0D0E12" strokeWidth="9" />
+    <line x1="-86" y1="-215" x2="32" y2="-215" stroke="#1E293B" strokeWidth="4" />
+    {/* Amber warning beacon on roof */}
+    <rect x="-68" y="-228" width="14" height="13" rx="3" fill="#D4AF37" />
+    <circle cx="-61" cy="-222" r="24" fill="#D4AF37" opacity="0.2" pointerEvents="none" />
+    {/* Vertical lift mast */}
+    <rect x="52" y="-275" width="16" height="260" fill="#0D0E12" stroke="#334155" strokeWidth="1.5" />
+    <rect x="70" y="-250" width="10" height="225" fill="#18181B" />
+    {/* Long steel forks */}
+    <path d="M 80 -115 L 80 -22 L 175 -22 L 175 -12 L 68 -12 L 68 -115 Z" fill="#334155" stroke="#0A0A0C" strokeWidth="1.5" />
+    {/* Wheels */}
+    <circle cx="-98" cy="-22" r="22" fill="#050507" stroke="#334155" strokeWidth="2" />
+    <circle cx="24" cy="-28" r="28" fill="#050507" stroke="#334155" strokeWidth="2" />
+  </g>
+);

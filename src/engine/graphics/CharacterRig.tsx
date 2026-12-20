@@ -8,6 +8,9 @@ import type {
   FacingDirection,
   HeldHand,
   HeldItemId,
+  ShoulderItemId,
+  HeadItemId,
+  LegItemId,
 } from "../types";
 import {
   COLOR_PALETTE,
@@ -167,6 +170,42 @@ function resolveHandSockets(
       right: { x: 54, y: -192, rot: -20 },
     };
   }
+  if (pose === "pose_arms_crossed") {
+    return {
+      left: { x: 16, y: -146, rot: 0 },
+      right: { x: -16, y: -146, rot: 0 },
+    };
+  }
+  if (pose === "pose_hand_on_chin") {
+    return {
+      left: { x: 10, y: -146, rot: 0 },
+      right: { x: 6, y: -214, rot: -15 },
+    };
+  }
+  if (pose === "pose_hands_in_pockets") {
+    return {
+      left: { x: -14, y: -102, rot: 0 },
+      right: { x: 14, y: -102, rot: 0 },
+    };
+  }
+  if (pose === "pose_defensive_push") {
+    return {
+      left: { x: 48, y: -172, rot: 0 },
+      right: { x: 58, y: -164, rot: 0 },
+    };
+  }
+  if (pose === "pose_phone_to_ear") {
+    return {
+      left: { x: -19, y: -96, rot: 0 },
+      right: { x: 18, y: -228, rot: -15 },
+    };
+  }
+  if (pose === "pose_clutching_chest") {
+    return {
+      left: { x: -18, y: -102, rot: 0 },
+      right: { x: 4, y: -162, rot: 0 },
+    };
+  }
   if (pose === "pose_kneeling") {
     const hasItem = Boolean(heldItem && heldItem !== "none");
     return {
@@ -221,6 +260,9 @@ interface CharacterRigProps {
   opacity?: number;
   heldItem?: HeldItemId;
   heldHand?: HeldHand;
+  shoulderItem?: ShoulderItemId;
+  headItem?: HeadItemId;
+  legItem?: LegItemId;
   showSockets?: boolean;
 }
 
@@ -350,6 +392,9 @@ export const CharacterRig: React.FC<CharacterRigProps> = ({
   opacity = 1,
   heldItem = "none",
   heldHand = "right",
+  shoulderItem = "none",
+  headItem = "none",
+  legItem = "none",
   showSockets = false,
 }) => {
   const activeCostume = costume || getDefaultCostumeForBase(base);
@@ -494,6 +539,14 @@ export const CharacterRig: React.FC<CharacterRigProps> = ({
             appearance={appearance}
           />
         )}
+        {legItem === "leg_rubber_rain_boots" && !isGhost && (
+          <g className="rig-leg-rain-boots">
+            <rect x="-17" y="-36" width="12" height="36" rx="2" fill="#09090B" stroke="#334155" strokeWidth="1" />
+            <rect x="5" y="-36" width="12" height="36" rx="2" fill="#09090B" stroke="#334155" strokeWidth="1" />
+            <line x1="-15" y1="-28" x2="-7" y2="-28" stroke="#475569" strokeWidth="1.2" />
+            <line x1="7" y1="-28" x2="15" y2="-28" stroke="#475569" strokeWidth="1.2" />
+          </g>
+        )}
       </g>
 
       <g transform={upperBodyTransform}>
@@ -537,6 +590,14 @@ export const CharacterRig: React.FC<CharacterRigProps> = ({
             <path d="M -16 -152 Q 0 -144 16 -152" stroke={appearance.outline} strokeWidth="1.8" fill="none" />
             <path d="M -14 -134 Q 0 -126 14 -134" stroke={appearance.outline} strokeWidth="1.8" fill="none" />
             <path d="M -12 -116 Q 0 -108 12 -116" stroke={appearance.outline} strokeWidth="1.8" fill="none" />
+          </g>
+        )}
+        {/* Modular Shoulder Item: Waterproof Crossbody Bag */}
+        {shoulderItem === "shoulder_waterproof_crossbody_bag" && (
+          <g className="rig-shoulder-crossbody-bag">
+            <line x1="-18" y1="-186" x2="20" y2="-112" stroke="#09090B" strokeWidth="4.5" />
+            <rect x="6" y="-128" width="22" height="18" rx="3" fill="#1E293B" stroke="#475569" strokeWidth="1.2" />
+            <line x1="8" y1="-120" x2="26" y2="-120" stroke="#64748B" strokeWidth="1.2" />
           </g>
         )}
       </g>
@@ -751,6 +812,29 @@ export const CharacterRig: React.FC<CharacterRigProps> = ({
           )}
 
           <FaceRig face={face} facialAction={facialAction} />
+
+          {/* Modular Headgear Items */}
+          {headItem === "head_old_helmet" && (
+            <g className="rig-head-old-helmet">
+              <path d="M -25 -6 C -25 -32, 25 -32, 25 -6 Z" fill="#1E293B" stroke="#475569" strokeWidth="1.4" />
+              <rect x="-26" y="-8" width="52" height="5" rx="2" fill="#0F172A" />
+              <path d="M -14 14 Q 0 25 14 14" fill="none" stroke="#334155" strokeWidth="2" />
+            </g>
+          )}
+          {headItem === "head_yellow_hardhat" && (
+            <g className="rig-head-yellow-hardhat">
+              <path d="M -24 -8 C -24 -34, 24 -34, 24 -8 Z" fill="#CA8A04" stroke="#713F12" strokeWidth="1.4" />
+              <rect x="-28" y="-10" width="56" height="5" rx="2" fill="#EAB308" stroke="#713F12" strokeWidth="1" />
+              <line x1="0" y1="-29" x2="0" y2="-10" stroke="#FEF08A" strokeWidth="2" opacity="0.6" />
+            </g>
+          )}
+          {headItem === "head_police_cap" && (
+            <g className="rig-head-police-cap">
+              <path d="M -23 -8 L -26 -24 Q 0 -30 26 -24 L 23 -8 Z" fill="#1B2E26" stroke="#334155" strokeWidth="1.3" />
+              <path d="M -22 -8 L 30 -6 Q 24 -2 10 -4 L -22 -6 Z" fill="#090D0B" />
+              <circle cx="0" cy="-18" r="3" fill="#D4AF37" opacity="0.8" />
+            </g>
+          )}
         </g>
       )}
       </g>
@@ -1046,6 +1130,118 @@ const TorsoOutfit: React.FC<{
           {/* Vertical fabric fold shadows */}
           <path d="M -10 -165 Q -8 -135 -11 -95" fill="none" stroke={palette.secondary} strokeWidth="1.3" opacity="0.65" />
           <path d="M 10 -165 Q 8 -135 11 -95" fill="none" stroke={palette.secondary} strokeWidth="1.3" opacity="0.65" />
+        </g>
+      );
+
+    case "outfit_port_guard_windbreaker":
+      return (
+        <g className="costume-port-guard-windbreaker">
+          <path d="M -23 -188 L 23 -188 L 21 -86 L -21 -86 Z" fill={palette.primary} stroke={palette.trim} strokeWidth="1.3" />
+          <path d="M -10 -188 L 0 -174 L 10 -188 Z" fill={palette.secondary} />
+          <line x1="0" y1="-174" x2="0" y2="-86" stroke={palette.accent} strokeWidth="1.2" />
+          <rect x="-17" y="-122" width="12" height="14" rx="1.5" fill={palette.secondary} stroke={palette.trim} strokeWidth="0.9" />
+          <rect x="5" y="-122" width="12" height="14" rx="1.5" fill={palette.secondary} stroke={palette.trim} strokeWidth="0.9" />
+        </g>
+      );
+
+    case "outfit_torn_blue_raincoat":
+      return (
+        <g className="costume-torn-blue-raincoat">
+          <path d="M -25 -188 L 25 -188 L 27 -78 L 12 -90 L 0 -76 L -14 -92 L -26 -74 Z" fill={palette.primary} stroke={palette.trim} strokeWidth="1.3" opacity="0.92" />
+          <line x1="0" y1="-186" x2="0" y2="-84" stroke={palette.secondary} strokeWidth="1.6" />
+        </g>
+      );
+
+    case "outfit_dark_long_raincoat":
+      return (
+        <g className="costume-dark-long-raincoat">
+          <path d="M -26 -190 L 26 -190 L 24 -38 L -24 -38 Z" fill={palette.primary} stroke={palette.trim} strokeWidth="1.4" />
+          <path d="M -12 -190 L 0 -168 L 12 -190" fill="none" stroke={palette.accent} strokeWidth="1.4" />
+          <line x1="0" y1="-168" x2="0" y2="-38" stroke={palette.secondary} strokeWidth="1.5" />
+        </g>
+      );
+
+    case "outfit_senior_customs_suit":
+      return (
+        <g className="costume-senior-customs-suit">
+          <path d="M -23 -188 L 23 -188 L 20 -88 L -20 -88 Z" fill={palette.primary} stroke={palette.trim} strokeWidth="1.2" />
+          <polygon points="-9,-188 0,-152 9,-188" fill="#E2E8F0" />
+          <line x1="0" y1="-182" x2="0" y2="-154" stroke="#1E293B" strokeWidth="2.5" />
+          <circle cx="11" cy="-164" r="2" fill={palette.trim} />
+        </g>
+      );
+
+    case "outfit_grey_tshirt_work_pants":
+      return (
+        <g className="costume-grey-tshirt-work-pants">
+          <path d="M -22 -186 L 22 -186 L 19 -92 L -19 -92 Z" fill={palette.primary} stroke={palette.trim} strokeWidth="1.2" />
+          <path d="M -8 -186 Q 0 -177 8 -186" fill="none" stroke={palette.secondary} strokeWidth="1.8" />
+        </g>
+      );
+
+    case "outfit_reflective_vest_rain_gear":
+      return (
+        <g className="costume-reflective-vest-rain-gear">
+          <path d="M -23 -188 L 23 -188 L 21 -88 L -21 -88 Z" fill={palette.secondary} />
+          <path d="M -20 -184 L 20 -184 L 19 -108 L -19 -108 Z" fill={palette.primary} opacity="0.9" />
+          <rect x="-20" y="-142" width="40" height="6" fill={palette.accent} opacity="0.92" />
+          <rect x="-20" y="-124" width="40" height="6" fill={palette.accent} opacity="0.92" />
+        </g>
+      );
+
+    case "outfit_mototaxi_jacket_raincoat":
+      return (
+        <g className="costume-mototaxi-jacket-raincoat">
+          <path d="M -24 -188 L 24 -188 L 22 -84 L -22 -84 Z" fill={palette.primary} stroke={palette.trim} strokeWidth="1.2" />
+          <line x1="-18" y1="-156" x2="18" y2="-156" stroke={palette.accent} strokeWidth="1.5" opacity="0.7" />
+        </g>
+      );
+
+    case "outfit_port_blue_uniform":
+      return (
+        <g className="costume-port-blue-uniform">
+          <path d="M -22 -188 L 22 -188 L 20 -88 L -20 -88 Z" fill={palette.primary} stroke={palette.trim} strokeWidth="1.2" />
+          <rect x="-19" y="-154" width="38" height="5" fill={palette.accent} opacity="0.8" />
+        </g>
+      );
+
+    case "outfit_dark_inspector_coat":
+      return (
+        <g className="costume-dark-inspector-coat">
+          <path d="M -23 -188 L 23 -188 L 21 -74 L -21 -74 Z" fill={palette.primary} stroke={palette.trim} strokeWidth="1.3" />
+          <polygon points="-8,-188 0,-158 8,-188" fill={palette.accent} />
+        </g>
+      );
+
+    case "outfit_police_rain_uniform":
+      return (
+        <g className="costume-police-rain-uniform">
+          <path d="M -24 -188 L 24 -188 L 22 -68 L -22 -68 Z" fill={palette.primary} stroke={palette.trim} strokeWidth="1.3" />
+          {/* Epaulettes */}
+          <rect x="-24" y="-190" width="11" height="4" rx="1" fill={palette.secondary} stroke={palette.trim} strokeWidth="0.8" />
+          <rect x="13" y="-190" width="11" height="4" rx="1" fill={palette.secondary} stroke={palette.trim} strokeWidth="0.8" />
+          {/* Waist belt & vertical placket */}
+          <line x1="0" y1="-186" x2="0" y2="-68" stroke={palette.secondary} strokeWidth="1.8" />
+          <rect x="-22" y="-122" width="44" height="5" fill="#090D0B" />
+        </g>
+      );
+
+    case "outfit_young_customs_shirt":
+      return (
+        <g className="costume-young-customs-shirt">
+          {/* Crisp dark charcoal/navy dress shirt */}
+          <path d="M -22 -188 L 22 -188 L 19 -90 L -19 -90 Z" fill={palette.primary} stroke={palette.trim} strokeWidth="1.2" />
+          {/* Folded collar */}
+          <polygon points="-10,-188 -2,-175 0,-188" fill={palette.secondary} stroke={palette.trim} strokeWidth="0.8" />
+          <polygon points="10,-188 2,-175 0,-188" fill={palette.secondary} stroke={palette.trim} strokeWidth="0.8" />
+          {/* Center button placket */}
+          <line x1="0" y1="-175" x2="0" y2="-95" stroke={palette.trim} strokeWidth="1.1" />
+          {[-164, -148, -132, -116].map((by, idx) => (
+            <circle key={idx} cx="0" cy={by} r="1.4" fill={palette.accent} opacity="0.85" />
+          ))}
+          {/* Square-buckle belt */}
+          <rect x="-19" y="-96" width="38" height="5.5" fill="#09090B" />
+          <rect x="-4" y="-97" width="8" height="7" fill="none" stroke="#94A3B8" strokeWidth="1.4" />
         </g>
       );
 
@@ -1660,10 +1856,14 @@ const LowerBodyOutfit: React.FC<{
   if (isWalking) {
     return (
       <g className="anim-male-walk">
-        <path d="M -12 -92 L -25 -45 L -35 -4 L -22 -4 L -14 -45 L -4 -92 Z" fill={palette.pantsPrimary} />
-        <path d="M 4 -92 L 18 -45 L 30 -4 L 18 -4 L 8 -45 L -2 -92 Z" fill={palette.pantsSecondary} />
-        <ellipse cx="-29" cy="-2" rx="8" ry="3.5" fill="#181512" />
-        <ellipse cx="24" cy="-2" rx="8" ry="3.5" fill="#181512" />
+        <g className="anim-walk-leg-back">
+          <path d="M -6 -92 L -10 -45 L -9 -4 L 3 -4 L 2 -45 L 4 -92 Z" fill={palette.pantsSecondary} stroke={appearance.outline} strokeWidth="0.9" />
+          <ellipse cx="-2" cy="-2" rx="7" ry="3.2" fill="#11131A" />
+        </g>
+        <g className="anim-walk-leg-front">
+          <path d="M -4 -92 L -2 -45 L -3 -4 L 9 -4 L 10 -45 L 6 -92 Z" fill={palette.pantsPrimary} stroke={appearance.outline} strokeWidth="0.9" />
+          <ellipse cx="4" cy="-2" rx="7.5" ry="3.5" fill="#181512" />
+        </g>
       </g>
     );
   }
@@ -1862,11 +2062,24 @@ const ArmsRig: React.FC<{
   if (pose === "pose_walking") {
     return (
       <g className="anim-arms-walk">
-        <path d="M -25 -185 C -35 -150, -45 -120, -50 -102 L -42 -100 C -37 -120, -28 -145, -20 -185 Z" fill={sleeveColor} />
-        <path d="M 25 -185 C 32 -150, 40 -120, 45 -104 L 38 -102 C 33 -120, 26 -145, 20 -185 Z" fill={sleeveShadowColor} />
-        <circle cx={handSockets.left.x} cy={handSockets.left.y} r="4.8" fill={handColor} />
-        <circle cx={handSockets.right.x} cy={handSockets.right.y} r="4.5" fill={handShadowColor} />
-        <AttachedProp socket={activeSocket} itemId={heldItem} />
+        <g className="anim-walk-arm-back">
+          <path d="M -25 -185 C -27 -150, -28 -120, -26 -102 L -18 -102 C -19 -120, -19 -145, -18 -185 Z" fill={sleeveShadowColor} stroke={appearance.outline} strokeWidth="0.8" />
+          <circle cx="-22" cy="-99" r="4.5" fill={handShadowColor} />
+          {heldHand === "left" && hasItem && (
+            <g transform="translate(-22, -99)">
+              <HandheldItemRenderer itemId={heldItem} />
+            </g>
+          )}
+        </g>
+        <g className="anim-walk-arm-front">
+          <path d="M 18 -185 C 20 -150, 21 -120, 19 -102 L 27 -102 C 28 -120, 28 -145, 25 -185 Z" fill={sleeveColor} stroke={appearance.outline} strokeWidth="0.9" />
+          <circle cx="23" cy="-99" r="4.8" fill={handColor} />
+          {heldHand !== "left" && hasItem && (
+            <g transform="translate(23, -99)">
+              <HandheldItemRenderer itemId={heldItem} />
+            </g>
+          )}
+        </g>
       </g>
     );
   }
@@ -2049,6 +2262,74 @@ const ArmsRig: React.FC<{
           <path d="M 52 -196 Q 46 -204 42 -199" stroke={handColor} strokeWidth="2.2" fill="none" strokeLinecap="round" />
           <path d="M 56 -194 Q 50 -203 46 -197" stroke={handColor} strokeWidth="2" fill="none" strokeLinecap="round" />
         </g>
+        <AttachedProp socket={activeSocket} itemId={heldItem} />
+      </g>
+    );
+  }
+
+  if (pose === "pose_arms_crossed") {
+    return (
+      <g className="anim-arms-crossed">
+        <path d="M -22 -184 L -22 -148 L 16 -144 L 16 -152 L -14 -154 L -14 -184 Z" fill={sleeveShadowColor} stroke={appearance.outline} strokeWidth="0.9" />
+        <path d="M 22 -184 L 22 -148 L -16 -144 L -16 -152 L 14 -154 L 14 -184 Z" fill={sleeveColor} stroke={appearance.outline} strokeWidth="0.9" />
+        <circle cx={handSockets.right.x} cy={handSockets.right.y} r="4.5" fill={handColor} />
+        <AttachedProp socket={activeSocket} itemId={heldItem} />
+      </g>
+    );
+  }
+
+  if (pose === "pose_hand_on_chin") {
+    return (
+      <g className="anim-arms-chin">
+        <path d="M -22 -184 L -20 -148 L 12 -146 L 12 -153 L -13 -154 L -14 -184 Z" fill={sleeveShadowColor} stroke={appearance.outline} strokeWidth="0.9" />
+        <path d="M 20 -184 L 30 -158 L 8 -212 L 2 -209 L 21 -162 L 12 -184 Z" fill={sleeveColor} stroke={appearance.outline} strokeWidth="0.9" />
+        <circle cx={handSockets.right.x} cy={handSockets.right.y} r="4.6" fill={handColor} />
+        <AttachedProp socket={activeSocket} itemId={heldItem} />
+      </g>
+    );
+  }
+
+  if (pose === "pose_hands_in_pockets") {
+    return (
+      <g className="anim-arms-pockets">
+        <path d="M -22 -185 C -26 -152, -24 -126, -15 -102 L -9 -104 C -16 -126, -17 -152, -14 -185 Z" fill={sleeveShadowColor} stroke={appearance.outline} strokeWidth="0.8" />
+        <path d="M 22 -185 C 26 -152, 24 -126, 15 -102 L 9 -104 C 16 -126, 17 -152, 14 -185 Z" fill={sleeveColor} stroke={appearance.outline} strokeWidth="0.9" />
+      </g>
+    );
+  }
+
+  if (pose === "pose_defensive_push") {
+    return (
+      <g className="anim-arms-defensive">
+        <path d="M -18 -184 L 16 -166 L 48 -172 L 46 -179 L 16 -174 L -11 -184 Z" fill={sleeveShadowColor} stroke={appearance.outline} strokeWidth="0.9" />
+        <circle cx={handSockets.left.x} cy={handSockets.left.y} r="4.5" fill={handShadowColor} />
+        <path d="M 18 -184 L 34 -162 L 58 -164 L 58 -172 L 36 -170 L 23 -186 Z" fill={sleeveColor} stroke={appearance.outline} strokeWidth="0.9" />
+        <circle cx={handSockets.right.x} cy={handSockets.right.y} r="4.8" fill={handColor} />
+        <path d="M 58 -174 L 62 -182 M 60 -168 L 64 -175" stroke={handColor} strokeWidth="2" strokeLinecap="round" />
+        <AttachedProp socket={activeSocket} itemId={heldItem} />
+      </g>
+    );
+  }
+
+  if (pose === "pose_phone_to_ear") {
+    return (
+      <g className="anim-arms-phone">
+        <path d="M -24 -185 C -27 -150, -25 -125, -21 -99 L -15 -99 C -19 -125, -20 -150, -17 -185 Z" fill={sleeveShadowColor} />
+        <circle cx={handSockets.left.x} cy={handSockets.left.y} r="4.5" fill={handShadowColor} />
+        <path d="M 20 -184 L 34 -174 L 20 -226 L 13 -224 L 25 -178 L 12 -184 Z" fill={sleeveColor} stroke={appearance.outline} strokeWidth="0.9" />
+        <circle cx={handSockets.right.x} cy={handSockets.right.y} r="4.8" fill={handColor} />
+        <AttachedProp socket={activeSocket} itemId={heldItem} />
+      </g>
+    );
+  }
+
+  if (pose === "pose_clutching_chest") {
+    return (
+      <g className="anim-arms-clutch">
+        <path d="M -22 -185 C -26 -150, -24 -125, -19 -102 L -13 -102 C -17 -125, -18 -150, -15 -185 Z" fill={sleeveShadowColor} />
+        <circle cx={handSockets.left.x} cy={handSockets.left.y} r="4.5" fill={handShadowColor} />
+        <path d="M 20 -184 L 26 -160 L 4 -158 L 4 -166 L 18 -166 L 13 -184 Z" fill={sleeveColor} stroke={appearance.outline} strokeWidth="0.9" />
+        <circle cx={handSockets.right.x} cy={handSockets.right.y} r="4.8" fill={handColor} />
         <AttachedProp socket={activeSocket} itemId={heldItem} />
       </g>
     );
@@ -2558,6 +2839,184 @@ const FaceRig: React.FC<{
 
     case "face_headless":
       return null;
+
+    case "face_weary_investigator":
+      return (
+        <g className="face-weary-investigator">
+          <line x1="-10" y1="-8" x2="-3" y2="-6.5" stroke="#0F172A" strokeWidth="1.6" />
+          <line x1="10" y1="-8" x2="3" y2="-6.5" stroke="#0F172A" strokeWidth="1.6" />
+          <circle cx="-6" cy="-4" r="2.2" fill="#0F172A" />
+          <circle cx="6" cy="-4" r="2.2" fill="#0F172A" />
+          <path d="M -9 0 Q -6 2 -3 0" fill="none" stroke="#475569" strokeWidth="1" />
+          <path d="M 3 0 Q 6 2 9 0" fill="none" stroke="#475569" strokeWidth="1" />
+          <line x1="-5" y1="11" x2="5" y2="11" stroke="#1E293B" strokeWidth="1.5" />
+          {renderFacialOverlay(facialAction)}
+        </g>
+      );
+
+    case "face_senior_official_glasses":
+      return (
+        <g className="face-senior-official-glasses">
+          <circle cx="-6.5" cy="-4" r="5" fill="none" stroke="#CBD5E1" strokeWidth="1.1" />
+          <circle cx="6.5" cy="-4" r="5" fill="none" stroke="#CBD5E1" strokeWidth="1.1" />
+          <line x1="-1.5" y1="-4" x2="1.5" y2="-4" stroke="#CBD5E1" strokeWidth="1.1" />
+          <circle cx="-6.5" cy="-4" r="1.8" fill="#0F172A" />
+          <circle cx="6.5" cy="-4" r="1.8" fill="#0F172A" />
+          <path d="M -5 10 Q 0 12 5 10" fill="none" stroke="#1E293B" strokeWidth="1.3" />
+          {renderFacialOverlay(facialAction)}
+        </g>
+      );
+
+    case "face_hollow_deadpan":
+      return (
+        <g className="face-hollow-deadpan">
+          <circle cx="-6.5" cy="-4" r="2.8" fill="#09090B" />
+          <circle cx="6.5" cy="-4" r="2.8" fill="#09090B" />
+          <line x1="-6" y1="11" x2="6" y2="11" stroke="#09090B" strokeWidth="1.8" />
+          {renderFacialOverlay(facialAction)}
+        </g>
+      );
+
+    case "face_nervous_young_officer":
+      return (
+        <g className="face-nervous-young-officer">
+          <line x1="-10" y1="-9" x2="-3" y2="-7" stroke="#0F172A" strokeWidth="1.3" />
+          <line x1="10" y1="-9" x2="3" y2="-7" stroke="#0F172A" strokeWidth="1.3" />
+          <circle cx="-5.5" cy="-4" r="2.3" fill="#0F172A" />
+          <circle cx="6.5" cy="-4" r="2.3" fill="#0F172A" />
+          <path d="M -4 11 Q 0 9.5 4 11" fill="none" stroke="#1E293B" strokeWidth="1.4" />
+          {renderFacialOverlay(facialAction)}
+        </g>
+      );
+
+    case "face_weathered_middle_aged":
+      return (
+        <g className="face-weathered-middle-aged">
+          <circle cx="-6" cy="-4" r="2.2" fill="#0F172A" />
+          <circle cx="6" cy="-4" r="2.2" fill="#0F172A" />
+          <path d="M -10 13 Q 0 18 10 13" fill="none" stroke="#334155" strokeWidth="1.5" strokeDasharray="2,2" />
+          <line x1="-5" y1="10" x2="5" y2="10" stroke="#1E293B" strokeWidth="1.4" />
+          {renderFacialOverlay(facialAction)}
+        </g>
+      );
+
+    case "face_tired_worker":
+      return (
+        <g className="face-tired-worker">
+          <line x1="-9" y1="-5" x2="-3" y2="-4" stroke="#0F172A" strokeWidth="1.5" />
+          <line x1="9" y1="-5" x2="3" y2="-4" stroke="#0F172A" strokeWidth="1.5" />
+          <circle cx="-6" cy="-3" r="2" fill="#0F172A" />
+          <circle cx="6" cy="-3" r="2" fill="#0F172A" />
+          <path d="M -4 12 Q 0 10 4 12" fill="none" stroke="#1E293B" strokeWidth="1.3" />
+          {renderFacialOverlay(facialAction)}
+        </g>
+      );
+
+    case "face_stern_bureaucratic":
+      return (
+        <g className="face-stern-bureaucratic">
+          <line x1="-10" y1="-7" x2="-3" y2="-6" stroke="#09090B" strokeWidth="2" />
+          <line x1="10" y1="-7" x2="3" y2="-6" stroke="#09090B" strokeWidth="2" />
+          <rect x="-8" y="-5" width="5" height="2.2" fill="#09090B" />
+          <rect x="3" y="-5" width="5" height="2.2" fill="#09090B" />
+          <line x1="-6" y1="11" x2="6" y2="11" stroke="#09090B" strokeWidth="1.8" />
+          {renderFacialOverlay(facialAction)}
+        </g>
+      );
+
+    case "face_obscured_shadow":
+      return (
+        <g className="face-obscured-shadow">
+          <circle cx="0" cy="0" r="22" fill="#050507" />
+        </g>
+      );
+
+    case "face_stern_commander":
+      return (
+        <g className="face-stern-commander">
+          <line x1="-11" y1="-8" x2="-3" y2="-5.5" stroke="#09090B" strokeWidth="2.2" />
+          <line x1="11" y1="-8" x2="3" y2="-5.5" stroke="#09090B" strokeWidth="2.2" />
+          <circle cx="-6" cy="-3.5" r="2.1" fill="#09090B" />
+          <circle cx="6" cy="-3.5" r="2.1" fill="#09090B" />
+          <line x1="-6" y1="11" x2="6" y2="11" stroke="#09090B" strokeWidth="1.7" />
+          {renderFacialOverlay(facialAction)}
+        </g>
+      );
+
+    case "face_shocked_wide":
+      return (
+        <g className="face-shocked-wide">
+          <path d="M -11 -11 Q -6 -15 -2 -11" fill="none" stroke="#0F172A" strokeWidth="1.5" />
+          <path d="M 2 -11 Q 6 -15 11 -11" fill="none" stroke="#0F172A" strokeWidth="1.5" />
+          <circle cx="-6.5" cy="-4" r="4.5" fill="#F8FAFC" stroke="#0F172A" strokeWidth="1.2" />
+          <circle cx="6.5" cy="-4" r="4.5" fill="#F8FAFC" stroke="#0F172A" strokeWidth="1.2" />
+          <circle cx="-6.5" cy="-4" r="1.4" fill="#09090B" />
+          <circle cx="6.5" cy="-4" r="1.4" fill="#09090B" />
+          <ellipse cx="0" cy="11.5" rx="4.2" ry="5" fill="#18080A" stroke="#0F172A" strokeWidth="1" />
+          {renderFacialOverlay(facialAction)}
+        </g>
+      );
+
+    case "face_suspicious_squint":
+      return (
+        <g className="face-suspicious-squint">
+          <line x1="-11" y1="-8" x2="-3" y2="-6" stroke="#0F172A" strokeWidth="1.6" />
+          <path d="M 2 -9 Q 7 -12 11 -9" fill="none" stroke="#0F172A" strokeWidth="1.6" />
+          <rect x="-9" y="-5" width="6" height="2" rx="1" fill="#09090B" />
+          <rect x="3" y="-5" width="6" height="2.4" rx="1" fill="#09090B" />
+          <line x1="-6" y1="11" x2="5" y2="10" stroke="#0F172A" strokeWidth="1.6" strokeLinecap="round" />
+          {renderFacialOverlay(facialAction)}
+        </g>
+      );
+
+    case "face_smirk_sinister":
+      return (
+        <g className="face-smirk-sinister">
+          <line x1="-10" y1="-8" x2="-3" y2="-6" stroke="#09090B" strokeWidth="1.6" />
+          <line x1="10" y1="-9" x2="3" y2="-6.5" stroke="#09090B" strokeWidth="1.6" />
+          <circle cx="-6" cy="-4" r="2.2" fill="#09090B" />
+          <circle cx="6" cy="-4" r="2.2" fill="#09090B" />
+          <path d="M -5 11 Q 3 12 9 7" fill="none" stroke="#09090B" strokeWidth="1.8" strokeLinecap="round" />
+          {renderFacialOverlay(facialAction)}
+        </g>
+      );
+
+    case "face_grief_sorrow":
+      return (
+        <g className="face-grief-sorrow">
+          <line x1="-11" y1="-5" x2="-3" y2="-9" stroke="#0F172A" strokeWidth="1.5" />
+          <line x1="11" y1="-5" x2="3" y2="-9" stroke="#0F172A" strokeWidth="1.5" />
+          <path d="M -9 -3 Q -6 -1 -3 -3" fill="none" stroke="#0F172A" strokeWidth="1.8" />
+          <path d="M 3 -3 Q 6 -1 9 -3" fill="none" stroke="#0F172A" strokeWidth="1.8" />
+          <path d="M -6 13 Q 0 9 6 13" fill="none" stroke="#1E293B" strokeWidth="1.5" strokeLinecap="round" />
+          {renderFacialOverlay(facialAction)}
+        </g>
+      );
+
+    case "face_terrified_sweat":
+      return (
+        <g className="face-terrified-sweat">
+          <circle cx="-6" cy="-4" r="4" fill="#F8FAFC" stroke="#0F172A" strokeWidth="1.2" />
+          <circle cx="6" cy="-4" r="4" fill="#F8FAFC" stroke="#0F172A" strokeWidth="1.2" />
+          <circle cx="-6" cy="-4" r="1.2" fill="#09090B" />
+          <circle cx="6" cy="-4" r="1.2" fill="#09090B" />
+          <path d="M 14 -8 C 16 -4, 16 -1, 14 0 C 12 -1, 12 -4, 14 -8 Z" fill="#38BDF8" opacity="0.85" />
+          <path d="M -6 11 Q -3 9 0 11 Q 3 13 6 11" fill="none" stroke="#0F172A" strokeWidth="1.5" />
+          {renderFacialOverlay(facialAction)}
+        </g>
+      );
+
+    case "face_whispering_secret":
+      return (
+        <g className="face-whispering-secret">
+          <line x1="-10" y1="-7" x2="-3" y2="-7" stroke="#0F172A" strokeWidth="1.4" />
+          <line x1="3" y1="-7" x2="10" y2="-7" stroke="#0F172A" strokeWidth="1.4" />
+          <circle cx="-4.5" cy="-4" r="2.2" fill="#09090B" />
+          <circle cx="7.5" cy="-4" r="2.2" fill="#09090B" />
+          <ellipse cx="2" cy="11" rx="2.8" ry="2.2" fill="#18080A" stroke="#0F172A" strokeWidth="1" />
+          {renderFacialOverlay(facialAction)}
+        </g>
+      );
 
     case "face_calm":
     default:

@@ -9,7 +9,14 @@ export type ThemeId =
   | "cursed_swamp"
   | "modern_indoor"
   | "vehicle_interior"
-  | "urban_night_market";
+  | "urban_night_market"
+  | "theme_port_guard_shack"
+  | "theme_seaport_container_yard"
+  | "theme_container_interior"
+  | "theme_seaport_canal_road"
+  | "theme_overpass_highway_night"
+  | "theme_scrapyard_industrial"
+  | "theme_customs_office_interior";
 
 export type SkyPresetId =
   | "blood_moon"
@@ -18,6 +25,9 @@ export type SkyPresetId =
   | "eclipse_abyss"
   | "flickering_fluorescent"
   | "dim_indoor_night";
+
+export type TabletopSurfaceId =
+  | "table_shack_wooden_desk";
 
 export type StructureId =
   | "creepy_banyan_tree"
@@ -49,7 +59,46 @@ export type StructureId =
   | "structure_wooden_chair"
   | "structure_wooden_bed"
   | "structure_small_wooden_table"
-  | "structure_wooden_window";
+  | "structure_wooden_window"
+  | "structure_guard_desk_monitors"
+  | "structure_shack_iron_door_locker"
+  | "structure_shack_window_blue_curtain"
+  | "structure_container_stack_wall"
+  | "structure_shipping_container_bn8402"
+  | "structure_barbed_wire_fence_gate"
+  | "structure_container_heavy_doors"
+  | "structure_container_back_wall_tarp"
+  | "structure_official_office_desk"
+  | "structure_metal_filing_cabinet"
+  | "structure_office_swivel_chair"
+  | "structure_tilted_tin_fence"
+  | "structure_old_motorbike"
+  | "structure_overpass_pillar_crashed_truck"
+  | "structure_dumped_sand_truck"
+  | "structure_iron_bridge_railing_alley"
+  | "structure_port_iron_gate_padlock"
+  | "structure_scrapyard_container_welding"
+  | "structure_guard_shack_exterior"
+  | "structure_dark_sedan_car"
+  | "structure_ambulance_van"
+  | "structure_forklift_silhouette"
+  | TabletopSurfaceId;
+
+export type TabletopPropId =
+  | "prop_cargo_stub_8402"
+  | "prop_thermos_ginger_tea"
+  | "prop_opened_tin_box"
+  | "prop_brown_ledger_open"
+  | "prop_brass_keys_mx14"
+  | "prop_four_stamp_permit_doc"
+  | "prop_torn_calendar_note"
+  | "prop_paperweight_blocks"
+  | "prop_desk_lamp_iron"
+  | "prop_utility_knife_tray"
+  | "prop_night_shift_log"
+  | "prop_scrapped_container_photo"
+  | "prop_cctv_monitor_bai7"
+  | "prop_bent_finger_cracked_watch";
 
 export type DetailId =
   | "detail_black_crow"
@@ -66,7 +115,26 @@ export type DetailId =
   | "detail_muddy_water_puddle"
   | "detail_oil_lamp"
   | "detail_vintage_radio"
-  | "detail_water_hyacinth";
+  | "detail_water_hyacinth"
+  | "detail_port_floodlight_pole"
+  | "detail_rain_puddle_concrete"
+  | "detail_oil_tracks_ground"
+  | "detail_concrete_dry_rectangle"
+  | "detail_broken_grey_seal"
+  | "detail_corrugated_wood_floor"
+  | "detail_wrapped_tin_box"
+  | "detail_desk_iron_lamp"
+  | "detail_thermos_ginger_tea"
+  | "detail_hanging_keys"
+  | "detail_police_yellow_tape"
+  | "detail_shattered_glass_debris"
+  | "detail_emergency_siren_glow"
+  | "detail_welding_spark_torch"
+  | "detail_npc_silhouette_standing"
+  | "detail_npc_silhouette_walking"
+  | "detail_npc_crowd_group"
+  | "detail_ambulance_stretcher_team"
+  | TabletopPropId;
 
 export type CharacterBaseId =
   | "male_adult"
@@ -92,7 +160,18 @@ export type CostumeId =
   | "outfit_patient_gown"       // Áo bệnh nhân sọc xanh lấm lem
   | "outfit_modern_casual"      // Trang phục thường ngày hiện đại (Hoodie / Áo khoác)
   | "outfit_traditional_ba_ba"  // Áo bà ba trắng truyền thống Nam Bộ & quần lụa đen
-  | "outfit_funeral_white";     // Trang phục tang lễ trắng xô gai & dải khăn tang trắng quấn đầu
+  | "outfit_funeral_white"     // Trang phục tang lễ trắng xô gai & dải khăn tang trắng quấn đầu
+  | "outfit_port_guard_windbreaker"
+  | "outfit_torn_blue_raincoat"
+  | "outfit_dark_long_raincoat"
+  | "outfit_senior_customs_suit"
+  | "outfit_grey_tshirt_work_pants"
+  | "outfit_reflective_vest_rain_gear"
+  | "outfit_mototaxi_jacket_raincoat"
+  | "outfit_port_blue_uniform"
+  | "outfit_dark_inspector_coat"
+  | "outfit_police_rain_uniform"
+  | "outfit_young_customs_shirt";
 
 export type CharacterFaceId =
   | "face_calm"
@@ -109,7 +188,22 @@ export type CharacterFaceId =
   | "face_weeping_ghost"
   | "face_sewn_mouth"
   | "face_haggard_gaunt"
-  | "face_headless";           // Không đầu / Cổ chém lìa vương máu (Headless Severed Neck)
+  | "face_headless"           // Không đầu / Cổ chém lìa vương máu (Headless Severed Neck)
+  | "face_weary_investigator"
+  | "face_senior_official_glasses"
+  | "face_hollow_deadpan"
+  | "face_nervous_young_officer"
+  | "face_weathered_middle_aged"
+  | "face_tired_worker"
+  | "face_stern_bureaucratic"
+  | "face_obscured_shadow"
+  | "face_stern_commander"
+  | "face_shocked_wide"
+  | "face_suspicious_squint"
+  | "face_smirk_sinister"
+  | "face_grief_sorrow"
+  | "face_terrified_sweat"
+  | "face_whispering_secret";
 
 export type FacialActionId =
   | "none"
@@ -140,6 +234,12 @@ export type CharacterPoseId =
   | "pose_covering_face"
   | "pose_praying"
   | "pose_beckoning"
+  | "pose_arms_crossed"
+  | "pose_hand_on_chin"
+  | "pose_hands_in_pockets"
+  | "pose_defensive_push"
+  | "pose_phone_to_ear"
+  | "pose_clutching_chest"
   // Động tác chân (Leg Poses)
   | "pose_kneeling"
   | "pose_running"
@@ -165,7 +265,41 @@ export type HeldItemId =
   | "item_offering_toys"      // Nải chuối & đồ chơi đất nung cúng cô hồn trên tàu lá chuối
   | "item_areca_palm_fan"     // Quạt mo cau miền quê phe phẩy đêm hè oi bức
   | "item_fresh_ginger"       // Lát gừng tươi giữ khí chống tà khí ban đêm
-  | "item_oil_lamp";          // Đèn dầu hột vịt cầm tay soi bóng đêm
+  | "item_oil_lamp"           // Đèn dầu hột vịt cầm tay soi bóng đêm
+  | "item_steel_pen"
+  | "item_thermos_flask"
+  | "item_black_umbrella"
+  | "item_brass_lighter"
+  | "item_vintage_camera"
+  | "item_bolt_cutters"
+  | "item_walkie_talkie"
+  | "item_wrapped_tin_box"
+  | "item_box_cutter"
+  | "item_brown_ledger_book"
+  | "item_brass_key_bunch"
+  | "item_four_stamp_permit"
+  | "item_cargo_stub_note"
+  | "item_cracked_phone_evidence"
+  | "item_eyeglasses_cleaning_cloth"
+  | "item_blue_wax_pencil"
+  | "item_lit_cigarette"
+  | "item_motorbike_key_bunch"
+  | "item_dossier_folder"
+  | "item_cut_grey_seal";
+
+export type ShoulderItemId =
+  | "none"
+  | "shoulder_waterproof_crossbody_bag";
+
+export type HeadItemId =
+  | "none"
+  | "head_old_helmet"
+  | "head_yellow_hardhat"
+  | "head_police_cap";
+
+export type LegItemId =
+  | "none"
+  | "leg_rubber_rain_boots";
 
 export type HeldHand = "right" | "left";
 
@@ -227,6 +361,9 @@ export interface ActorConfig {
   opacity?: number; // e.g. 0.0 - 1.0 for spectral ghost
   heldItem?: HeldItemId; // Modular handheld prop attached to Hand Socket
   heldHand?: HeldHand;   // "right" (front arm, default) or "left" (back arm)
+  shoulderItem?: ShoulderItemId; // Modular shoulder/torso accessory
+  headItem?: HeadItemId;         // Modular headgear accessory
+  legItem?: LegItemId;           // Modular footwear/legwear accessory
   motion?: ActorMotionConfig; // Optional A -> B keyframe movement
 }
 
@@ -332,16 +469,53 @@ export interface DirectorCameraConfig {
   keyframes?: CameraKeyframe[];       // Đa góc máy theo mốc thời gian trong cùng 1 phân cảnh (AI hoặc người dùng đạo diễn)
 }
 
+export type AmbientSoundId =
+  | "none"
+  | "amb_eerie_drone"
+  | "amb_night_wind"
+  | "amb_rain_heavy"
+  | "amb_fluorescent_hum"
+  | "amb_swamp_night";
+
+export type SoundEffectId =
+  | "sfx_thunder_crack"
+  | "sfx_heartbeat_fast"
+  | "sfx_door_creak"
+  | "sfx_footstep_wood"
+  | "sfx_ritual_bell"
+  | "sfx_knife_slash"
+  | "sfx_glass_shatter"
+  | "sfx_water_splash"
+  | "sfx_ghost_whisper"
+  | "sfx_scream_terror"
+  | "sfx_wooden_knock"
+  | "sfx_phone_buzz";
+
+export interface AudioSfxCue {
+  id: SoundEffectId;
+  atTimeSec: number;
+  durationSec?: number;
+  volume?: number;
+}
+
+export interface SceneAudioConfig {
+  ambience?: AmbientSoundId;
+  ambience_volume?: number;
+  sfx?: AudioSfxCue[];
+}
+
 export interface DirectorSceneScript {
   scene_id: string;
   title?: string;
   duration_sec?: number;
   theme: ThemeId;
+  weather?: WeatherEffectId;
   lighting: DirectorLightingConfig;
   camera?: DirectorCameraConfig;
   environment_items: EnvironmentItemConfig[];
   actors: ActorConfig[];
   details?: DetailItemConfig[];
+  audio?: SceneAudioConfig;
   dialogue?: string;
   subtitle_style?: SubtitleStyleId;
   subtitle_anim?: SubtitleAnimId;

@@ -1,0 +1,117 @@
+{
+  "culturalTheme": "Kinh dị điều tra hiện đại / Cảng biển & Công nghiệp đêm mưa (Port & Industrial Noir Horror - Việt Nam đương đại)",
+  "summary": "Câu chuyện xoay quanh Trần Khải Minh (cựu điều tra viên hải quan bị đẩy xuống trực Bãi Bảy) lần theo container thép BN 8402 vốn đã bị tiêu hủy hơn 2 năm trước, cái chết bất thường của tài xế già Hồ Văn Bền và dấu vết của người thầy cũ Phạm Đỉnh. Toàn bộ 10 nhân vật đều là người sống (không có ma/thực thể siêu nhiên xác nhận, riêng bóng người áo mưa ô đen tạo không khí rình rập tâm lý), dùng 10 tổ hợp (costume, face) độc nhất từ Extended Pack. Bối cảnh chia 12 phân khu tách biệt (bao gồm chòi trực, cận cảnh mặt bàn tang vật, hiên chòi, cổng sắt, ô C9, khoang container 12m, đường ven kênh, ngã rẽ xe sedan bí ẩn, hiện trường tai nạn cầu vượt, lan can hẻm tối, hồi tưởng văn phòng cố vấn 3 năm trước và ảnh bãi phế liệu hàn cắt 2 năm trước). Lưu ý rắc-co đèn huỳnh quang chòi trực tắt từ cảnh Minh ra bãi, container BN 8402 biến mất để lại ô bê tông khô ráo lúc 03:25 sáng, và trang phục hồi tưởng của Minh 3 năm trước.",
+  "updatedAt": "2026-12-20T14:55:38.070Z",
+  "characters": [
+    {
+      "id": "char_tran_khai_minh",
+      "name": "Trần Khải Minh",
+      "description": "Nam chính ngoài 30 tuổi, người sống (opacity 1.0), cựu điều tra viên tài chính & hải quan Cảng Nam nay bị đẩy xuống trực chòi Bãi Bảy. Hiện tại mặc áo gió trực đêm, đi ủng cao su đen; đeo túi vải chống thấm chéo ngực từ lúc thu tang vật rời chòi ra cầu vượt trở đi (ẩn trước cảnh thu gọn tang vật) và đội head_old_helmet khi chạy xe máy. Đạo cụ cầm tay xoay vòng theo tình tiết: item_steel_pen (đầu cảnh trực), item_flashlight, item_vintage_camera, item_bolt_cutters, item_cut_grey_seal, item_walkie_talkie, item_wrapped_tin_box (trong container), item_box_cutter, item_brown_ledger_book, item_brass_key_bunch, item_four_stamp_permit, item_cargo_stub_note (khi soi tang vật), item_smartphone (gọi ông Bền), item_motorbike_key_bunch (lúc rời chòi). Biến thể hồi tưởng 3 năm trước tại văn phòng cố vấn Phạm Đỉnh nên đổi sang outfit_young_customs_shirt (xem missingAssets) hoặc dùng tạm outfit_modern_casual để tránh rắc-co áo trực bãi.",
+      "base": "male_adult",
+      "costume": "outfit_port_guard_windbreaker",
+      "face": "face_weary_investigator",
+      "defaultHeldItem": "item_flashlight",
+      "defaultHeldHand": "right",
+      "scale": 1
+    },
+    {
+      "id": "char_ho_van_ben",
+      "name": "Ông Hồ Văn Bền",
+      "description": "Tài xế hợp đồng lớn tuổi (58 tuổi), người sống trong hồi tưởng 01:05 sáng (opacity 1.0, lưng hơi còng, đôi tay run nhẹ). Xuất hiện ở hiên chòi trực để trao bình trà gừng nóng item_thermos_flask và lén kẹp cuống phiếu item_cargo_stub_8402 (tử nạn dưới gầm cầu vượt ở hiện tại, thi thể phủ bạt nằm trong detail_ambulance_stretcher_team). Đặc điểm nhận diện rắc-co: ngón út bàn tay phải cong quặp vào trong do đứt cáp cẩu và cổ tay đeo đồng hồ nứt một đường chéo (xem prop_bent_finger_cracked_watch trong missingAssets).",
+      "base": "elder_hunched",
+      "costume": "outfit_torn_blue_raincoat",
+      "face": "face_old_wrinkled",
+      "defaultHeldItem": "item_thermos_flask",
+      "defaultHeldHand": "right",
+      "scale": 0.96
+    },
+    {
+      "id": "char_nguoi_ao_mua_o_den",
+      "name": "Bóng người áo mưa che ô đen",
+      "description": "Nhân vật giám sát bí ẩn (opacity 1.0, dáng cao gầy đứng thẳng tắp như cọc gỗ), gương mặt luôn khuất hoàn toàn trong bóng đen đặc dưới vành ô. Xuất hiện hai lần: ngoài hàng rào thép gai Bãi Bảy trên màn hình CCTV số 3 lúc 02:14 sáng và bên kia lan can cầu sắt cách hiện trường tai nạn 50m trước khi lẩn xuống hẻm tối chân kè. Tay phải cầm ô đen cán gỗ cong item_black_umbrella; khi lóe lửa vàng đúng 1 giây dưới vành ô, chuyển tay trái (hoặc đổi nhịp) sang item_brass_lighter.",
+      "base": "male_adult",
+      "costume": "outfit_dark_long_raincoat",
+      "face": "face_obscured_shadow",
+      "defaultHeldItem": "item_black_umbrella",
+      "defaultHeldHand": "right",
+      "scale": 1.06
+    },
+    {
+      "id": "char_pham_dinh",
+      "name": "Cố vấn Phạm Đỉnh",
+      "description": "Người thầy cũ cấp cao của Minh trong hồi tưởng 3 năm trước tại văn phòng hải quan (người sống, opacity 1.0, đứng tuổi thâm sâu). Ban đầu tháo kính lau nhẹ bằng item_eyeglasses_cleaning_cloth; có thể chuyển sang item_blue_wax_pencil (ám chỉ nét gạch hai gạch chéo song song dưới chữ số PĐ-08) hoặc item_dossier_folder khi tiếp nhận 6 tờ khai dự thảo.",
+      "base": "male_adult",
+      "costume": "outfit_senior_customs_suit",
+      "face": "face_senior_official_glasses",
+      "defaultHeldItem": "item_eyeglasses_cleaning_cloth",
+      "defaultHeldHand": "right",
+      "scale": 1.02
+    },
+    {
+      "id": "char_can_bo_thanh_tra",
+      "name": "Cán bộ thanh tra hải quan",
+      "description": "Nhân vật phụ có hành động trong cảnh hồi tưởng rạng sáng chủ nhật 3 năm trước: ập vào tủ hồ sơ thu giữ bản gốc, đặt biên bản ký khống (item_dossier_folder) và thu thẻ ngành của Minh. Người sống (opacity 1.0), phong thái lạnh lùng nghiêm khắc.",
+      "base": "male_adult",
+      "costume": "outfit_dark_inspector_coat",
+      "face": "face_stern_bureaucratic",
+      "defaultHeldItem": "item_dossier_folder",
+      "defaultHeldHand": "right",
+      "scale": 1
+    },
+    {
+      "id": "char_tai_xe_xe_ben",
+      "name": "Gã tài xế xe ben chở cát",
+      "description": "Tài xế xe ben gây tai nạn dưới gầm cầu vượt (người sống, opacity 1.0, vóc dáng thô ráp lực lưỡng). Ngồi xổm (pose_crouching) hai tay bó gối sát cửa xe ben móp đầu, bình thản vô cảm hút thuốc lá item_lit_cigarette nhìn đèn cứu thương, không hề run rẩy hoảng loạn.",
+      "base": "brute_hulking",
+      "costume": "outfit_grey_tshirt_work_pants",
+      "face": "face_hollow_deadpan",
+      "defaultHeldItem": "item_lit_cigarette",
+      "defaultHeldHand": "right",
+      "scale": 1.05
+    },
+    {
+      "id": "char_can_bo_tre",
+      "name": "Cán bộ trẻ đội kỹ thuật hiện trường",
+      "description": "Cựu thực tập sinh từng được Minh bảo lãnh 2 năm trước (người sống, opacity 1.0, trẻ tuổi dè dặt). Có thoại trực tiếp, kéo Minh lùi vào góc trụ cầu khuất đèn và chìa màn hình điện thoại chứa ảnh tang vật điện thoại nứt dính bùn của ông Bền hiển thị cuộc gọi 02:28 kéo dài 18 giây (item_cracked_phone_evidence).",
+      "base": "male_adult",
+      "costume": "outfit_reflective_vest_rain_gear",
+      "face": "face_nervous_young_officer",
+      "defaultHeldItem": "item_cracked_phone_evidence",
+      "defaultHeldHand": "right",
+      "scale": 0.96
+    },
+    {
+      "id": "char_bac_xe_om",
+      "name": "Bác xe ôm đêm",
+      "description": "Nhân vật phụ có thoại tại hiện trường gầm cầu vượt (người sống, opacity 1.0, trung niên dãi nắng gió). Đứng trú mưa cạnh đám đông, lắc đầu tặc lưỡi bàn tán ông Bền ngủ gật lạc lái.",
+      "base": "male_adult",
+      "costume": "outfit_mototaxi_jacket_raincoat",
+      "face": "face_weathered_middle_aged",
+      "defaultHeldItem": "none",
+      "defaultHeldHand": "right",
+      "scale": 0.97
+    },
+    {
+      "id": "char_cong_nhan_ca_gay",
+      "name": "Công nhân ca gãy",
+      "description": "Nhân vật phụ đứng trú mưa cùng bác xe ôm dưới gầm cầu vượt (người sống, opacity 1.0, gầy mệt thiếu ngủ), chứng kiến hiện trường vụ tai nạn.",
+      "base": "male_adult",
+      "costume": "outfit_port_blue_uniform",
+      "face": "face_tired_worker",
+      "defaultHeldItem": "none",
+      "defaultHeldHand": "right",
+      "scale": 0.98
+    },
+    {
+      "id": "char_chi_huy_kham_nghiem",
+      "name": "Chỉ huy tổ khám nghiệm hiện trường",
+      "description": "Cán bộ chỉ huy đứng cạnh đầu xe ben móp (người sống, opacity 1.0, nghiêm nghị rắn rỏi), chỉ đạo niêm phong nhanh tư trang và giải phóng hiện trường trước giờ cao điểm.",
+      "base": "male_adult",
+      "costume": "outfit_police_rain_uniform",
+      "face": "face_stern_commander",
+      "defaultHeldItem": "item_dossier_folder",
+      "defaultHeldHand": "right",
+      "scale": 1.04
+    }
+  ]
+}

@@ -416,6 +416,20 @@ export const BackgroundLayer: React.FC<{ theme: ThemeId; skyPreset: SkyPresetId 
         <VehicleInteriorBackground skyPreset={skyPreset} />
       ) : theme === "urban_night_market" ? (
         <UrbanNightMarketBackground skyPreset={skyPreset} />
+      ) : theme === "theme_port_guard_shack" ? (
+        <PortGuardShackBackground />
+      ) : theme === "theme_seaport_container_yard" ? (
+        <SeaportContainerYardBackground />
+      ) : theme === "theme_container_interior" ? (
+        <ContainerInteriorBackground />
+      ) : theme === "theme_seaport_canal_road" ? (
+        <SeaportCanalRoadBackground />
+      ) : theme === "theme_overpass_highway_night" ? (
+        <OverpassHighwayNightBackground />
+      ) : theme === "theme_scrapyard_industrial" ? (
+        <ScrapyardIndustrialBackground />
+      ) : theme === "theme_customs_office_interior" ? (
+        <CustomsOfficeInteriorBackground />
       ) : (
         <>
           {/* Distant Misty Mountain Ridges with overscan */}
@@ -1125,6 +1139,18 @@ export const MainGroundLayer: React.FC<{ theme?: ThemeId }> = ({ theme }) => {
     return <UrbanNightMarketGroundLayer />;
   }
 
+  if (
+    theme === "theme_port_guard_shack" ||
+    theme === "theme_seaport_container_yard" ||
+    theme === "theme_container_interior" ||
+    theme === "theme_seaport_canal_road" ||
+    theme === "theme_overpass_highway_night" ||
+    theme === "theme_scrapyard_industrial" ||
+    theme === "theme_customs_office_interior"
+  ) {
+    return <IndustrialPortGroundLayer theme={theme} />;
+  }
+
   if (theme === "modern_indoor") {
     return (
       <g className="environment-layer-2-ground-indoor">
@@ -1196,7 +1222,8 @@ export const ForegroundLayer: React.FC<{
   fogDensity: number;
   skyPreset: SkyPresetId;
   theme?: ThemeId;
-}> = ({ fogDensity, theme }) => {
+  showVignette?: boolean;
+}> = ({ fogDensity, theme, showVignette = true }) => {
   const isVehicle = theme === "vehicle_interior";
   const isIndoor = theme === "modern_indoor";
 
@@ -1261,6 +1288,17 @@ export const ForegroundLayer: React.FC<{
         </g>
       ) : theme === "urban_night_market" ? (
         <UrbanForegroundFraming />
+      ) : theme === "theme_port_guard_shack" || theme === "theme_container_interior" || theme === "theme_customs_office_interior" ? (
+        <g className="industrial-indoor-framing">
+          <path d="M 0 0 L 65 0 L 45 1080 L 0 1080 Z" fill={COLOR_PALETTE.silhouette_primary} />
+          <path d="M 1920 0 L 1855 0 L 1875 1080 L 1920 1080 Z" fill={COLOR_PALETTE.silhouette_primary} />
+          <path d="M 0 0 L 1920 0 L 1920 42 L 0 42 Z" fill={COLOR_PALETTE.silhouette_primary} />
+        </g>
+      ) : theme === "theme_overpass_highway_night" ? (
+        <g className="overpass-foreground-framing">
+          <path d="M 0 0 L 1920 0 L 1920 95 Q 960 55 0 95 Z" fill={COLOR_PALETTE.silhouette_primary} />
+          <path d="M 0 95 L 140 95 L 95 1080 L 0 1080 Z" fill={COLOR_PALETTE.silhouette_primary} opacity="0.85" />
+        </g>
       ) : (
         <>
           {/* Overhanging Branches */}
@@ -1276,14 +1314,16 @@ export const ForegroundLayer: React.FC<{
       )}
 
       {/* Cinematic Vignette */}
-      <rect
-        x="0"
-        y="0"
-        width={CANVAS_WIDTH}
-        height={CANVAS_HEIGHT}
-        fill="url(#vignette-grad)"
-        style={{ mixBlendMode: "multiply" }}
-      />
+      {showVignette && (
+        <rect
+          x="0"
+          y="0"
+          width={CANVAS_WIDTH}
+          height={CANVAS_HEIGHT}
+          fill="url(#vignette-grad)"
+          style={{ mixBlendMode: "multiply" }}
+        />
+      )}
     </g>
   );
 };
@@ -1338,6 +1378,207 @@ const UrbanForegroundFraming: React.FC = () => {
       {/* 3. Vignette shadows at extreme screen borders */}
       <rect x="0" y="0" width="100" height={CANVAS_HEIGHT} fill="url(#left-shadow-vignette)" opacity="0.75" />
       <rect x={CANVAS_WIDTH - 100} y="0" width="100" height={CANVAS_HEIGHT} fill="url(#right-shadow-vignette)" opacity="0.75" />
+    </g>
+  );
+};
+
+/* ============================================================================
+ * PORT / INDUSTRIAL HORROR THEMES (6 NEW THEMES)
+ * ============================================================================ */
+
+const PortGuardShackBackground: React.FC = () => (
+  <g className="theme-port-guard-shack-bg">
+    <rect x="-400" y="-100" width="2720" height="960" fill="#0B0F15" />
+    {/* Corrugated tin wall vertical ribs */}
+    <g stroke="#161D26" strokeWidth="6" opacity="0.7">
+      {Array.from({ length: 24 }).map((_, i) => (
+        <line key={i} x1={i * 90 - 120} y1="120" x2={i * 90 - 120} y2={GROUND_Y} />
+      ))}
+    </g>
+    {/* Rust patches */}
+    <ellipse cx="420" cy="480" rx="180" ry="90" fill="#3B1D12" opacity="0.22" />
+    <ellipse cx="1480" cy="560" rx="220" ry="110" fill="#3B1D12" opacity="0.2" />
+    {/* Sloped tin roof & steel purlins */}
+    <polygon points="-400,-60 2320,160 2320,210 -400,-10" fill="#07090D" />
+    <g stroke="#1E293B" strokeWidth="5">
+      <line x1="-200" y1="30" x2="2120" y2="210" />
+      <line x1="-200" y1="90" x2="2120" y2="270" />
+    </g>
+    {/* Ambient cyan-grey CCTV glow cast across wall */}
+    <ellipse cx="960" cy="520" rx="520" ry="260" fill="#38BDF8" opacity="0.06" />
+  </g>
+);
+
+const SeaportContainerYardBackground: React.FC = () => (
+  <g className="theme-seaport-container-yard-bg">
+    {/* Distant gantry cranes */}
+    <g fill="#0A0D14" stroke="#131924" strokeWidth="3" opacity="0.88">
+      <rect x="260" y="210" width="24" height="590" />
+      <rect x="440" y="210" width="24" height="590" />
+      <polygon points="160,210 720,170 720,192 160,232" />
+      <line x1="350" y1="120" x2="680" y2="175" />
+      <line x1="350" y1="120" x2="180" y2="210" />
+
+      <rect x="1380" y="240" width="22" height="560" />
+      <rect x="1550" y="240" width="22" height="560" />
+      <polygon points="1220,240 1760,205 1760,225 1220,260" />
+    </g>
+    {/* Distant stacked container silhouettes */}
+    <g fill="#0D121B" opacity="0.9">
+      <rect x="-200" y="540" width="520" height="260" />
+      <rect x="520" y="610" width="380" height="190" />
+      <rect x="1080" y="560" width="440" height="240" />
+      <rect x="1600" y="500" width="520" height="300" />
+    </g>
+    {/* Amber floodlight haze */}
+    <circle cx="480" cy="240" r="180" fill="#FACC15" opacity="0.07" />
+    <circle cx="1460" cy="260" r="190" fill="#FACC15" opacity="0.07" />
+  </g>
+);
+
+const ContainerInteriorBackground: React.FC = () => (
+  <g className="theme-container-interior-bg">
+    <rect x="-400" y="-100" width="2720" height="960" fill="#07090D" />
+    {/* Perspective vanishing-point corrugated walls */}
+    <polygon points="-200,0 480,260 480,740 -200,900" fill="#0D121A" />
+    <polygon points="2120,0 1440,260 1440,740 2120,900" fill="#0D121A" />
+    <polygon points="-200,0 2120,0 1440,260 480,260" fill="#090C12" />
+    <g stroke="#17202C" strokeWidth="3" opacity="0.65">
+      {Array.from({ length: 10 }).map((_, i) => (
+        <React.Fragment key={i}>
+          <line x1={-150 + i * 65} y1={10 + i * 25} x2={-150 + i * 65} y2={880 - i * 14} />
+          <line x1={2070 - i * 65} y1={10 + i * 25} x2={2070 - i * 65} y2={880 - i * 14} />
+        </React.Fragment>
+      ))}
+    </g>
+    {/* Overhead steel roof beams */}
+    <g stroke="#1B2432" strokeWidth="8">
+      <line x1="120" y1="90" x2="1800" y2="90" />
+      <line x1="340" y1="185" x2="1580" y2="185" />
+    </g>
+    {/* Faint light slit from door crack on right */}
+    <polygon points="1540,260 1565,260 1640,800 1490,800" fill="#CBD5E1" opacity="0.09" />
+  </g>
+);
+
+const SeaportCanalRoadBackground: React.FC = () => (
+  <g className="theme-seaport-canal-road-bg">
+    {/* Dark oil-slicked canal water band */}
+    <rect x="-400" y="650" width="2720" height="160" fill="#05080D" />
+    <g stroke="#1E293B" strokeWidth="2" opacity="0.45">
+      <line x1="80" y1="690" x2="420" y2="690" />
+      <line x1="680" y1="720" x2="1120" y2="720" />
+      <line x1="1360" y1="685" x2="1780" y2="685" />
+    </g>
+    {/* Distant industrial tin fence */}
+    <rect x="-400" y="540" width="2720" height="115" fill="#0B0F17" />
+    {/* Tilted utility poles and sagging cables */}
+    <g stroke="#080B10" strokeWidth="10">
+      <line x1="320" y1="190" x2="345" y2="660" />
+      <line x1="980" y1="175" x2="965" y2="660" />
+      <line x1="1640" y1="200" x2="1620" y2="660" />
+    </g>
+    <path d="M -200 220 Q 60 280 322 210 Q 650 290 978 195 Q 1300 275 1638 220 Q 1900 265 2200 215" fill="none" stroke="#111827" strokeWidth="2.5" />
+  </g>
+);
+
+const OverpassHighwayNightBackground: React.FC = () => (
+  <g className="theme-overpass-highway-night-bg">
+    {/* Massive concrete overpass deck & arched beams */}
+    <rect x="-400" y="40" width="2720" height="130" fill="#0B0E14" />
+    <path d="M -400 170 L 2320 170 L 2320 230 Q 1600 190 960 220 Q 320 190 -400 230 Z" fill="#111622" />
+    {/* Support pillars in distance */}
+    <rect x="340" y="170" width="75" height="630" fill="#0D1119" />
+    <rect x="1480" y="170" width="75" height="630" fill="#0D1119" />
+    {/* Dark embankment */}
+    <polygon points="-400,620 2320,620 2320,800 -400,800" fill="#07090E" />
+    {/* Flickering highway sodium lamps */}
+    <circle cx="580" cy="310" r="90" fill="#FDE047" opacity="0.08" />
+    <circle cx="1320" cy="310" r="90" fill="#FDE047" opacity="0.08" />
+  </g>
+);
+
+const ScrapyardIndustrialBackground: React.FC = () => (
+  <g className="theme-scrapyard-industrial-bg">
+    {/* Cold archival grey-blue haze */}
+    <rect x="-400" y="380" width="2720" height="440" fill="#111827" opacity="0.35" />
+    {/* Jagged scrap metal mounds */}
+    <polygon points="-300,800 -100,590 140,630 310,510 540,640 720,800" fill="#0B0F16" />
+    <polygon points="1180,800 1380,550 1560,610 1750,480 2020,620 2200,800" fill="#0B0F16" />
+    {/* Rusty crane silhouette */}
+    <g stroke="#111827" strokeWidth="12" fill="none" opacity="0.85">
+      <line x1="1260" y1="800" x2="1320" y2="260" />
+      <line x1="1320" y1="260" x2="1680" y2="180" />
+    </g>
+    {/* Distant welding torch orange glow */}
+    <circle cx="960" cy="680" r="140" fill="#F97316" opacity="0.12" />
+    <circle cx="960" cy="680" r="24" fill="#FDBA74" opacity="0.35" />
+  </g>
+);
+
+const CustomsOfficeInteriorBackground: React.FC = () => (
+  <g className="theme-customs-office-interior-bg">
+    {/* Warm aged cream-grey upper wall & dark wood paneling lower wall */}
+    <rect x="-400" y="-100" width="2720" height="960" fill="#181614" />
+    <rect x="-400" y="480" width="2720" height="340" fill="#120D0A" />
+    <line x1="-400" y1="480" x2="2320" y2="480" stroke="#2D221B" strokeWidth="6" />
+    {/* Wood wainscot panels */}
+    <g stroke="#1E1611" strokeWidth="2" opacity="0.8">
+      {Array.from({ length: 16 }).map((_, i) => (
+        <rect key={i} x={-240 + i * 160} y="505" width="130" height="260" fill="none" />
+      ))}
+    </g>
+    {/* Tall administrative windows with venetian blinds & soft warm golden light */}
+    {[380, 1340].map((wx, idx) => (
+      <g key={idx} transform={`translate(${wx}, 160)`}>
+        <rect x="0" y="0" width="210" height="300" fill="#2A2218" stroke="#0F0B08" strokeWidth="6" />
+        <rect x="8" y="8" width="194" height="284" fill="#D97706" opacity="0.14" />
+        {Array.from({ length: 14 }).map((_, b) => (
+          <line key={b} x1="8" y1={18 + b * 20} x2="202" y2={18 + b * 20} stroke="#14110E" strokeWidth="4" opacity="0.85" />
+        ))}
+      </g>
+    ))}
+    {/* Soft warm ambient office glow */}
+    <ellipse cx="960" cy="460" rx="680" ry="280" fill="#F59E0B" opacity="0.06" />
+  </g>
+);
+
+const IndustrialPortGroundLayer: React.FC<{ theme: ThemeId }> = ({ theme }) => {
+  const isWoodPlank = theme === "theme_container_interior";
+  const isHighway = theme === "theme_overpass_highway_night" || theme === "theme_seaport_canal_road";
+  const isYard = theme === "theme_seaport_container_yard";
+
+  return (
+    <g className="environment-layer-2-ground-industrial">
+      <rect
+        x="-400"
+        y={GROUND_Y}
+        width={CANVAS_WIDTH + 800}
+        height={CANVAS_HEIGHT - GROUND_Y + 400}
+        fill={isWoodPlank ? "#0C0A09" : "#07090D"}
+      />
+      <line x1="-400" y1={GROUND_Y} x2={CANVAS_WIDTH + 400} y2={GROUND_Y} stroke="#1E293B" strokeWidth="2.5" />
+      {isWoodPlank && (
+        <g stroke="#1C1917" strokeWidth="2" opacity="0.7">
+          <line x1="200" y1={GROUND_Y} x2="80" y2={CANVAS_HEIGHT} />
+          <line x1="560" y1={GROUND_Y} x2="480" y2={CANVAS_HEIGHT} />
+          <line x1="960" y1={GROUND_Y} x2="960" y2={CANVAS_HEIGHT} />
+          <line x1="1360" y1={GROUND_Y} x2="1440" y2={CANVAS_HEIGHT} />
+          <line x1="1720" y1={GROUND_Y} x2="1840" y2={CANVAS_HEIGHT} />
+        </g>
+      )}
+      {isYard && (
+        <g stroke="#CBD5E1" strokeWidth="4" strokeDasharray="36,24" opacity="0.28">
+          <line x1="120" y1={GROUND_Y + 45} x2="1800" y2={GROUND_Y + 45} />
+          <line x1="420" y1={GROUND_Y + 12} x2="320" y2={GROUND_Y + 180} />
+          <line x1="1500" y1={GROUND_Y + 12} x2="1600" y2={GROUND_Y + 180} />
+        </g>
+      )}
+      {isHighway && (
+        <g stroke="#E2E8F0" strokeWidth="5" strokeDasharray="55,45" opacity="0.32">
+          <line x1="-200" y1={GROUND_Y + 75} x2="2120" y2={GROUND_Y + 75} />
+        </g>
+      )}
     </g>
   );
 };

@@ -46,21 +46,81 @@
 /* 3. Character Walking Cycle */
 @keyframes rig-walk-sway {
   0%, 100% {
-    transform: translateY(0) rotate(0deg);
+    transform: translateY(0px) rotate(1deg);
   }
   25% {
-    transform: translateY(-4px) rotate(1.5deg);
+    transform: translateY(-6px) rotate(2.2deg);
   }
   50% {
-    transform: translateY(0) rotate(0deg);
+    transform: translateY(0px) rotate(1deg);
   }
   75% {
-    transform: translateY(-4px) rotate(-1.5deg);
+    transform: translateY(-6px) rotate(-0.5deg);
   }
 }
 
 .rig-walking {
-  animation: rig-walk-sway 1.2s ease-in-out infinite;
+  animation: rig-walk-sway 0.85s ease-in-out infinite;
+}
+
+@keyframes walk-leg-front {
+  0%, 100% {
+    transform: rotate(18deg);
+  }
+  50% {
+    transform: rotate(-18deg);
+  }
+}
+
+@keyframes walk-leg-back {
+  0%, 100% {
+    transform: rotate(-18deg);
+  }
+  50% {
+    transform: rotate(18deg);
+  }
+}
+
+@keyframes walk-arm-front {
+  0%, 100% {
+    transform: rotate(-16deg);
+  }
+  50% {
+    transform: rotate(16deg);
+  }
+}
+
+@keyframes walk-arm-back {
+  0%, 100% {
+    transform: rotate(16deg);
+  }
+  50% {
+    transform: rotate(-16deg);
+  }
+}
+
+.anim-walk-leg-front {
+  transform-box: view-box;
+  transform-origin: 0px -90px;
+  animation: walk-leg-front 0.85s ease-in-out infinite;
+}
+
+.anim-walk-leg-back {
+  transform-box: view-box;
+  transform-origin: 0px -90px;
+  animation: walk-leg-back 0.85s ease-in-out infinite;
+}
+
+.anim-walk-arm-front {
+  transform-box: view-box;
+  transform-origin: 22px -184px;
+  animation: walk-arm-front 0.85s ease-in-out infinite;
+}
+
+.anim-walk-arm-back {
+  transform-box: view-box;
+  transform-origin: -22px -184px;
+  animation: walk-arm-back 0.85s ease-in-out infinite;
 }
 
 /* 4. Ghost Floating Bobbing */

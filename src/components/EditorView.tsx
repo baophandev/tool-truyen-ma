@@ -16,6 +16,9 @@ import type {
   EasingType,
   HeldItemId,
   HeldHand,
+  ShoulderItemId,
+  HeadItemId,
+  LegItemId,
   EnvironmentItemConfig,
   DetailItemConfig,
   SelectedEntity,
@@ -1035,6 +1038,17 @@ export const EditorView: React.FC<EditorViewProps> = ({
                         <option value="outfit_modern_casual">Áo hoodie / Đồ hiện đại thường nhật (outfit_modern_casual)</option>
                         <option value="outfit_traditional_ba_ba">Áo bà ba trắng truyền thống & quần lụa đen (outfit_traditional_ba_ba)</option>
                         <option value="outfit_funeral_white">Áo tang trắng xô gai & dải khăn tang (outfit_funeral_white)</option>
+                        <option value="outfit_port_guard_windbreaker">Áo gió trực bãi đêm & quần tối màu (outfit_port_guard_windbreaker)</option>
+                        <option value="outfit_torn_blue_raincoat">Áo mưa xanh rách một vạt (outfit_torn_blue_raincoat)</option>
+                        <option value="outfit_dark_long_raincoat">Áo mưa dài sẫm màu kiểu măng-tô (outfit_dark_long_raincoat)</option>
+                        <option value="outfit_senior_customs_suit">Trang phục công vụ cấp cao cố vấn hải quan (outfit_senior_customs_suit)</option>
+                        <option value="outfit_grey_tshirt_work_pants">Áo thun xám & quần lao động lái xe ben (outfit_grey_tshirt_work_pants)</option>
+                        <option value="outfit_reflective_vest_rain_gear">Áo gile phản quang đội kỹ thuật hiện trường (outfit_reflective_vest_rain_gear)</option>
+                        <option value="outfit_mototaxi_jacket_raincoat">Áo khoác/áo mưa sờn bác xe ôm đêm (outfit_mototaxi_jacket_raincoat)</option>
+                        <option value="outfit_port_blue_uniform">Đồng phục công nhân cảng xanh dương (outfit_port_blue_uniform)</option>
+                        <option value="outfit_dark_inspector_coat">Âu phục/áo khoác tối màu cán bộ thanh tra (outfit_dark_inspector_coat)</option>
+                        <option value="outfit_police_rain_uniform">Đồng phục áo mưa chỉ huy tổ khám nghiệm (outfit_police_rain_uniform)</option>
+                        <option value="outfit_young_customs_shirt">Áo sơ mi công vụ điều tra viên hải quan (outfit_young_customs_shirt)</option>
                       </select>
                     </div>
 
@@ -1067,6 +1081,21 @@ export const EditorView: React.FC<EditorViewProps> = ({
                         <option value="face_glowing_hollow">Hốc mắt miệng rực lửa ma trơi (face_glowing_hollow)</option>
                         <option value="face_talisman_covered">Dán bùa vàng chu sa che trán (face_talisman_covered)</option>
                         <option value="face_headless">Không đầu / Cổ đứt lìa (face_headless - Cuống cổ đứt lìa lộ xương, máu rỉ)</option>
+                        <option value="face_weary_investigator">Gương mặt trầm tĩnh, sắc bén & thiếu ngủ (face_weary_investigator)</option>
+                        <option value="face_senior_official_glasses">Gương mặt trung niên đeo kính gọng mảnh (face_senior_official_glasses)</option>
+                        <option value="face_hollow_deadpan">Gương mặt thô ráp, ánh mắt rỗng không (face_hollow_deadpan)</option>
+                        <option value="face_nervous_young_officer">Gương mặt thanh niên trẻ lo lắng, cảnh giác (face_nervous_young_officer)</option>
+                        <option value="face_weathered_middle_aged">Gương mặt trung niên dãi nắng gió (face_weathered_middle_aged)</option>
+                        <option value="face_tired_worker">Gương mặt công nhân ca đêm mệt mỏi (face_tired_worker)</option>
+                        <option value="face_stern_bureaucratic">Gương mặt thanh tra lạnh lùng nghiêm nghị (face_stern_bureaucratic)</option>
+                        <option value="face_obscured_shadow">Gương mặt khuất bóng đen dưới vành ô (face_obscured_shadow)</option>
+                        <option value="face_stern_commander">Gương mặt chỉ huy trung niên rắn rỏi, nghiêm nghị (face_stern_commander)</option>
+                        <option value="face_shocked_wide">Sửng sốt trợn tròn mắt (face_shocked_wide)</option>
+                        <option value="face_suspicious_squint">Nheo mắt nghi ngờ / Dò xét (face_suspicious_squint)</option>
+                        <option value="face_smirk_sinister">Cười nhếch mép nham hiểm (face_smirk_sinister)</option>
+                        <option value="face_grief_sorrow">Đau khổ / Sầu bi thẫn thờ (face_grief_sorrow)</option>
+                        <option value="face_terrified_sweat">Kinh hãi toát mồ hôi lạnh (face_terrified_sweat)</option>
+                        <option value="face_whispering_secret">Thì thầm bí mật / Căng thẳng (face_whispering_secret)</option>
                       </select>
                     </div>
 
@@ -1123,6 +1152,12 @@ export const EditorView: React.FC<EditorViewProps> = ({
                         <option value="pose_covering_face">Ôm mặt / Che mắt kinh hãi (pose_covering_face)</option>
                         <option value="pose_praying">Chắp tay vái lạy / Cầu khẩn (pose_praying)</option>
                         <option value="pose_beckoning">Vẫy tay gọi hồn ma mị (pose_beckoning)</option>
+                        <option value="pose_arms_crossed">Khoanh tay trước ngực (pose_arms_crossed)</option>
+                        <option value="pose_hand_on_chin">Chống cằm suy tư / Điều tra (pose_hand_on_chin)</option>
+                        <option value="pose_hands_in_pockets">Đút tay túi áo / Quần (pose_hands_in_pockets)</option>
+                        <option value="pose_defensive_push">Giơ hai tay chắn / Đẩy lùi (pose_defensive_push)</option>
+                        <option value="pose_phone_to_ear">Áp tay nghe điện thoại / Bộ đàm (pose_phone_to_ear)</option>
+                        <option value="pose_clutching_chest">Ôm ngực hoảng hốt / Đau đớn (pose_clutching_chest)</option>
                         <option value="pose_kneeling">Quỳ gối sụp lạy (pose_kneeling)</option>
                         <option value="pose_running">Chạy trốn hoảng loạn (pose_running)</option>
                         <option value="pose_crouching">Ngồi xổm / Thu mình nấp (pose_crouching)</option>
@@ -1210,6 +1245,45 @@ export const EditorView: React.FC<EditorViewProps> = ({
                           </option>
                         ))}
                       </select>
+                    </div>
+
+                    {/* Modular Wearable Accessories (Shoulder / Head / Leg) */}
+                    <div className="grid grid-cols-1 gap-2">
+                      <div className="flex flex-col gap-1">
+                        <label className="text-[11px] font-semibold text-neutral-300">Túi / Vai (Shoulder Item):</label>
+                        <select
+                          value={selectedActor.shoulderItem || "none"}
+                          onChange={(e) => updateActor(selectedActor.id, { shoulderItem: e.target.value as ShoulderItemId })}
+                          className="bg-black border border-neutral-800 rounded-lg p-2 text-xs text-neutral-200 focus:outline-none focus:border-amber-500"
+                        >
+                          <option value="none">Không đeo túi (none)</option>
+                          <option value="shoulder_waterproof_crossbody_bag">Túi vải chống thấm đeo chéo ngực (shoulder_waterproof_crossbody_bag)</option>
+                        </select>
+                      </div>
+                      <div className="flex flex-col gap-1">
+                        <label className="text-[11px] font-semibold text-neutral-300">Mũ / Đầu (Head Item):</label>
+                        <select
+                          value={selectedActor.headItem || "none"}
+                          onChange={(e) => updateActor(selectedActor.id, { headItem: e.target.value as HeadItemId })}
+                          className="bg-black border border-neutral-800 rounded-lg p-2 text-xs text-neutral-200 focus:outline-none focus:border-amber-500"
+                        >
+                          <option value="none">Không đội mũ (none)</option>
+                          <option value="head_old_helmet">Mũ bảo hiểm cũ tối màu (head_old_helmet)</option>
+                          <option value="head_yellow_hardhat">Mũ bảo hộ công nhân cảng màu vàng (head_yellow_hardhat)</option>
+                          <option value="head_police_cap">Mũ kê-pi công vụ / chỉ huy khám nghiệm (head_police_cap)</option>
+                        </select>
+                      </div>
+                      <div className="flex flex-col gap-1">
+                        <label className="text-[11px] font-semibold text-neutral-300">Giày / Ủng (Leg Item):</label>
+                        <select
+                          value={selectedActor.legItem || "none"}
+                          onChange={(e) => updateActor(selectedActor.id, { legItem: e.target.value as LegItemId })}
+                          className="bg-black border border-neutral-800 rounded-lg p-2 text-xs text-neutral-200 focus:outline-none focus:border-amber-500"
+                        >
+                          <option value="none">Mặc định (none)</option>
+                          <option value="leg_rubber_rain_boots">Ủng cao su đi mưa cảng biển (leg_rubber_rain_boots)</option>
+                        </select>
+                      </div>
                     </div>
                   </div>
 
@@ -1689,6 +1763,12 @@ export const EditorView: React.FC<EditorViewProps> = ({
                                       <option value="pose_covering_face">Ôm mặt kinh hãi (pose_covering_face)</option>
                                       <option value="pose_praying">Chắp tay vái lạy (pose_praying)</option>
                                       <option value="pose_beckoning">Vẫy tay gọi hồn (pose_beckoning)</option>
+                                      <option value="pose_arms_crossed">Khoanh tay trước ngực (pose_arms_crossed)</option>
+                                      <option value="pose_hand_on_chin">Chống cằm suy tư (pose_hand_on_chin)</option>
+                                      <option value="pose_hands_in_pockets">Đút tay túi áo (pose_hands_in_pockets)</option>
+                                      <option value="pose_defensive_push">Giơ tay chắn / Đẩy lùi (pose_defensive_push)</option>
+                                      <option value="pose_phone_to_ear">Nghe điện thoại / Bộ đàm (pose_phone_to_ear)</option>
+                                      <option value="pose_clutching_chest">Ôm ngực hoảng hốt (pose_clutching_chest)</option>
                                       <option value="pose_crawling">Bò trườn (pose_crawling)</option>
                                       <option value="pose_reaching">Vươn vuốt tiến tới (pose_reaching)</option>
                                       <option value="pose_shivering">Run rẩy tiến bước (pose_shivering)</option>
@@ -1827,6 +1907,29 @@ export const EditorView: React.FC<EditorViewProps> = ({
                         <option value="structure_wooden_bed">Giường ngủ gỗ (structure_wooden_bed)</option>
                         <option value="structure_small_wooden_table">Bàn gỗ nhỏ nông thôn (structure_small_wooden_table)</option>
                         <option value="structure_wooden_window">Cửa sổ gỗ ván lùa/chống nông thôn (structure_wooden_window)</option>
+                        <option value="structure_guard_desk_monitors">Bàn trực gỗ & dãy màn hình CCTV cũ (structure_guard_desk_monitors)</option>
+                        <option value="structure_shack_iron_door_locker">Cửa sắt chòi trực & tủ sắt hồ sơ khóa (structure_shack_iron_door_locker)</option>
+                        <option value="structure_shack_window_blue_curtain">Cửa sổ kính chòi trực kèm rèm vải xanh dày (structure_shack_window_blue_curtain)</option>
+                        <option value="structure_container_stack_wall">Chồng container rỉ sét 4-5 tầng (structure_container_stack_wall)</option>
+                        <option value="structure_shipping_container_bn8402">Thùng container thép xanh xám BN 8402 (structure_shipping_container_bn8402)</option>
+                        <option value="structure_barbed_wire_fence_gate">Hàng rào thép gai & cổng phụ hàn xích khóa (structure_barbed_wire_fence_gate)</option>
+                        <option value="structure_container_heavy_doors">Cửa sắt đôi khoang container nhìn từ bên trong (structure_container_heavy_doors)</option>
+                        <option value="structure_container_back_wall_tarp">Vách trong container, bạt đen rách & mũi tên phấn (structure_container_back_wall_tarp)</option>
+                        <option value="structure_official_office_desk">Bàn làm việc gỗ lớn cố vấn hải quan (structure_official_office_desk)</option>
+                        <option value="structure_metal_filing_cabinet">Tủ sắt tài liệu hải quan cao (structure_metal_filing_cabinet)</option>
+                        <option value="structure_office_swivel_chair">Ghế xoay văn phòng cũ (structure_office_swivel_chair)</option>
+                        <option value="structure_tilted_tin_fence">Hàng rào tôn công nghiệp xiêu vẹo (structure_tilted_tin_fence)</option>
+                        <option value="structure_old_motorbike">Xe máy cũ bật đèn pha vàng đục (structure_old_motorbike)</option>
+                        <option value="structure_overpass_pillar_crashed_truck">Trụ bê tông cầu vượt & xe tải trắng bẹp dúm (structure_overpass_pillar_crashed_truck)</option>
+                        <option value="structure_dumped_sand_truck">Xe ben chở cát móp đầu bật đèn pha (structure_dumped_sand_truck)</option>
+                        <option value="structure_iron_bridge_railing_alley">Lan can cầu sắt & hẻm tối chân kè (structure_iron_bridge_railing_alley)</option>
+                        <option value="structure_port_iron_gate_padlock">Cổng sắt lớn Bãi Bảy treo ổ khóa đồng (structure_port_iron_gate_padlock)</option>
+                        <option value="structure_scrapyard_container_welding">Thùng container xanh xám bị cắt bốn góc (structure_scrapyard_container_welding)</option>
+                        <option value="structure_guard_shack_exterior">Mặt ngoài chòi trực mái tôn cảng biển có hiên nhỏ (structure_guard_shack_exterior)</option>
+                        <option value="structure_dark_sedan_car">Xe ô tô con tối màu bí ẩn đỗ ven đường (structure_dark_sedan_car)</option>
+                        <option value="structure_ambulance_van">Xe cứu thương đỗ xa dưới cầu vượt (structure_ambulance_van)</option>
+                        <option value="structure_forklift_silhouette">Xe nâng hàng công nghiệp tối màu (structure_forklift_silhouette)</option>
+                        <option value="table_shack_wooden_desk">Góc mặt bàn gỗ cũ chòi trực Bãi Bảy (table_shack_wooden_desk)</option>
                       </select>
                     </div>
 
@@ -2283,6 +2386,13 @@ export const EditorView: React.FC<EditorViewProps> = ({
                       <option value="modern_indoor">Hành lang & Không gian trong nhà hiện đại (modern_indoor)</option>
                       <option value="vehicle_interior">Khoang Xe Bus & Tàu Xe Kinh Dị (vehicle_interior)</option>
                       <option value="urban_night_market">Khu Chợ Đêm & Đường Phố Đô Thị (urban_night_market)</option>
+                      <option value="theme_port_guard_shack">Không gian trong chòi trực mái tôn cảng biển (theme_port_guard_shack)</option>
+                      <option value="theme_seaport_container_yard">Bãi container cảng biển đêm mưa (theme_seaport_container_yard)</option>
+                      <option value="theme_container_interior">Bên trong khoang container thép tối (theme_container_interior)</option>
+                      <option value="theme_seaport_canal_road">Đường công vụ ven kênh cảng đêm mưa (theme_seaport_canal_road)</option>
+                      <option value="theme_overpass_highway_night">Gầm cầu vượt đại lộ cảng đêm mưa (theme_overpass_highway_night)</option>
+                      <option value="theme_scrapyard_industrial">Bãi phế liệu sắt thép ngoại ô (theme_scrapyard_industrial)</option>
+                      <option value="theme_customs_office_interior">Không gian văn phòng cố vấn hải quan cấp cao (theme_customs_office_interior)</option>
                     </select>
                   </div>
 
