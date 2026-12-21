@@ -1,8 +1,8 @@
 [
   {
     "id": "char_khoi",
-    "name": "Khôi",
-    "description": "Nhân viên ghi chỉ số điện Quận 8, 28 tuổi (năm 2017), vai trò người kể chuyện và nhân vật chính. Thói quen quan sát kỹ, mang túi vải đeo chéo chứa sổ dày, bút bi và đèn pin nhỏ.",
+    "name": "Khôi (Nhân viên ghi chỉ số điện, 28 tuổi)",
+    "description": "Nhân vật chính, người sống, chạy tuyến ghi điện Quận 8 năm 2017. Mặc đồng phục điện lực đeo túi chéo vai đựng sổ, bút bi và đèn pin. Khi sang các cảnh kinh dị/hoảng sợ đổi face sang face_scared hoặc face_screaming_gasp; cảnh nhậu đổi cầm item_beer_glass; cảnh tính nhẩm đổi item_pencil_note_sheet; cảnh gọi mẹ đổi item_landline_phone hoặc item_smartphone; cảnh ra chùa ôm item_ceramic_ash_urn_held.",
     "base": "male_adult",
     "costume": "outfit_electrician_uniform",
     "face": "face_calm",
@@ -15,8 +15,8 @@
   },
   {
     "id": "char_chi_mai",
-    "name": "Chị Mai",
-    "description": "Nhân viên điện lực cũ vừa chuyển sang phòng kế toán, người bàn giao tuyến hẻm 215 kèm sổ dày, bản đồ vẽ tay và cho Khôi xem hồ sơ cắt điện năm 2009.",
+    "name": "Chị Mai (Nhân viên cũ / Phòng kế toán)",
+    "description": "Người sống, ngoài 30 tuổi, bàn giao tuyến ghi điện cho Khôi đầu tháng Một và đưa hồ sơ cắt điện 2009 sau đêm cúp điện. Giọng dè dặt né tránh; cầm tập hồ sơ biên bản cắt điện có dấu đỏ (khi bàn giao tuyến có thể đổi cầm item_hand_drawn_map).",
     "base": "female_adult",
     "costume": "outfit_office_blouse_trousers",
     "face": "face_office_woman_calm",
@@ -25,40 +25,26 @@
     "defaultShoulderItem": "none",
     "defaultHeadItem": "none",
     "defaultLegItem": "none",
-    "scale": 0.98
+    "scale": 0.95
   },
   {
     "id": "char_chu_bay",
-    "name": "Chú Bảy sửa xe",
-    "description": "Thợ sửa xe lâu năm ở đầu hẻm 215, tính tình chất phác nhưng trầm buồn khi kể về mẹ con bà Hạnh; hay cầm cờ lê, lau tay bằng khăn dính nhớt và rủ Khôi ngồi nhậu.",
+    "name": "Chú Bảy (Thợ sửa xe đầu hẻm)",
+    "description": "Người sống, trung niên Nam Bộ da sạm nắng, biết toàn bộ bi kịch nhà bà Hạnh. Ban ngày ở sạp sửa xe cầm cờ lê; cảnh nhậu tháng Tám đổi cầm item_beer_glass; cảnh cuối ra chùa đi cùng Khôi và bà Năm.",
     "base": "male_adult",
     "costume": "outfit_mechanic_workwear",
     "face": "face_kind_mechanic_man",
     "defaultHeldItem": "item_wrench",
     "defaultHeldHand": "right",
-    "defaultShoulderItem": "shoulder_towel",
+    "defaultShoulderItem": "none",
     "defaultHeadItem": "none",
     "defaultLegItem": "none",
     "scale": 1.02
   },
   {
-    "id": "char_ba_nam",
-    "name": "Bà Năm",
-    "description": "Tổ trưởng dân phố, người giữ chìa khóa mở cửa nhà 14/3 cho Khôi vào cuối tháng Mười Một và cùng Khôi, chú Bảy đem tro cốt anh Quân ra chùa.",
-    "base": "female_adult",
-    "costume": "outfit_neighbor_floral_blouse",
-    "face": "face_gossip_neighbor",
-    "defaultHeldItem": "item_bunch_of_keys",
-    "defaultHeldHand": "right",
-    "defaultShoulderItem": "none",
-    "defaultHeadItem": "none",
-    "defaultLegItem": "none",
-    "scale": 0.94
-  },
-  {
     "id": "char_ba_hanh_song",
-    "name": "Bà Hạnh (lúc còn sống)",
-    "description": "Chủ hộ nhà 14/3 trong các cảnh hồi tưởng (1998, 2007, 2009). Dáng người thấp bé, gầy guộc, nặng lòng vì lời quát con năm xưa và giữ thói quen thắp đèn chờ con.",
+    "name": "Bà Hạnh (Lúc còn sống — Hồi tưởng 1998–2007–2009)",
+    "description": "Người sống trong hồi tưởng, vóc dáng thấp bé lưng còng (thấp hơn vai Khôi gần một cái đầu). Xuất hiện năm 1998 cãi nhau với con trai Quân ngoài cổng, tháng 10/2007 nhận gói khăn rằn từ người đàn ông lạ (đổi cầm item_krama_bundle sau khi cúi nhặt) và đầu tháng 3/2009 qua đời. Tách độc lập với vong linh bà Hạnh năm 2017.",
     "base": "elder_hunched",
     "costume": "outfit_faded_dark_ba_ba",
     "face": "face_haggard_elder_mother",
@@ -70,11 +56,11 @@
     "scale": 0.85
   },
   {
-    "id": "char_hon_ma_ba_hanh",
-    "name": "Hồn ma Bà Hạnh",
-    "description": "Thực thể tâm linh của bà Hạnh năm 2017: vóc dáng thấp bé (kính công tơ có vết lau thấp hơn vai Khôi gần một cái đầu), thoảng mùi dầu gió cũ, bước dép lê chậm, khi hiện diện trong bóng tối ban đầu chỉ thấy hai bàn tay gầy nhăn trên bàn thờ cạnh gói khăn rằn.",
-    "base": "ghost_faceless_shroud",
-    "costume": "outfit_shredded_burial",
+    "id": "char_vong_ba_hanh",
+    "name": "Vong linh bà Hạnh (Năm 2017)",
+    "description": "Hồn ma/thực thể bà Hạnh suốt 8 năm sau khi mất (gợi ý opacity 0.55–0.70, scale 0.85 đúng chiều cao vết lau kính thấp hơn vai Khôi một cái đầu). Vì Khôi không quay đầu nhìn rõ mặt trong đêm tháng 11 nên dùng face_hair_draped_faceless tạo bóng mờ không lộ ngũ quan (không dùng base ghost_faceless_shroud để tránh dáng quỷ vuốt hung tợn sai tâm lý). Cảnh chỉ thấy đôi tay trên bàn thờ ưu tiên dùng detail_wrinkled_ghost_hands_altar; cảnh vén rèm ưu tiên detail_warm_lit_frosted_window / detail_curtain_silhouette.",
+    "base": "elder_hunched",
+    "costume": "outfit_faded_dark_ba_ba",
     "face": "face_hair_draped_faceless",
     "defaultHeldItem": "none",
     "defaultHeldHand": "right",
@@ -85,8 +71,8 @@
   },
   {
     "id": "char_anh_quan",
-    "name": "Anh Quân",
-    "description": "Con trai bà Hạnh trong cảnh hồi tưởng năm 1998, cãi nhau lớn với mẹ rồi quay lưng bỏ sang Campuchia làm công trình.",
+    "name": "Anh Quân (Con trai bà Hạnh — Hồi tưởng 1998)",
+    "description": "Người sống trong hồi tưởng năm 1998, thanh niên 22–25 tuổi bướng bỉnh nóng nảy. Cãi mẹ trước cổng sắt rồi xách túi trống vải bạt quay lưng bỏ đi làm công trình bên Campuchia.",
     "base": "male_adult",
     "costume": "outfit_90s_worker_shirt",
     "face": "face_stubborn_young_man",
@@ -95,12 +81,12 @@
     "defaultShoulderItem": "shoulder_old_duffel_bag",
     "defaultHeadItem": "none",
     "defaultLegItem": "none",
-    "scale": 1
+    "scale": 0.98
   },
   {
     "id": "char_nguoi_dan_ong_la",
-    "name": "Người đàn ông lạ (năm 2007)",
-    "description": "Người mang gói tro cốt bọc khăn rằn cũ của anh Quân tìm tới hẻm tháng Mười năm 2007: da đen sạm nắng gió, đi dép lê, đặt gói lên bậu cổng rồi lặng lẽ bỏ đi.",
+    "name": "Người đàn ông lạ (Hồi tưởng tháng 10/2007)",
+    "description": "Người sống trong hồi tưởng, thợ công trình da đen sạm đi dép lê từ xa tới hẻm 215, ôm gói tro cốt bọc khăn rằn đặt lên bậu cổng nhà 14/3 rồi rời đi.",
     "base": "male_adult",
     "costume": "outfit_dusty_laborer_clothes",
     "face": "face_sunburned_stranger",
@@ -109,12 +95,12 @@
     "defaultShoulderItem": "none",
     "defaultHeadItem": "none",
     "defaultLegItem": "none",
-    "scale": 0.99
+    "scale": 1.01
   },
   {
     "id": "char_nguoi_giao_hang",
-    "name": "Người giao hàng đi lạc",
-    "description": "Nhân vật hồi tưởng từng đi lạc vào cuối hẻm 215 và gõ cổng nhà bà Hạnh khiến bà bước ra rồi tháng đó công tơ nhảy hai chục số.",
+    "name": "Người giao hàng đi lạc (Hồi tưởng)",
+    "description": "Người sống trong lời kể của chú Bảy, thanh niên chạy giao hàng đội nón bảo hiểm nửa đầu ôm kiện carton đi lạc vào cuối hẻm và lỡ gõ cổng nhà 14/3.",
     "base": "male_adult",
     "costume": "outfit_delivery_shipper_jacket",
     "face": "face_confused_young_courier",
@@ -127,26 +113,26 @@
   },
   {
     "id": "char_tho_dien_1",
-    "name": "Thợ điện lực chính (năm 2010)",
-    "description": "Nhân viên kỹ thuật điện lực trong cảnh hồi tưởng năm 2010 thực hiện 3 lần tháo công tơ và nhốt vào kho khóa hai ổ.",
+    "name": "Thợ kỹ thuật điện lực 1 (Hồi tưởng năm 2010)",
+    "description": "Người sống trong lời kể chị Mai, thợ kỹ thuật lớn tuổi vóc rắn rỏi tháo công tơ và giá đỡ nhà 14/3 ba lần năm 2010 bằng kìm cách điện.",
     "base": "male_adult",
     "costume": "outfit_electrician_coverall",
     "face": "face_weathered_technician",
-    "defaultHeldItem": "item_electric_meter",
+    "defaultHeldItem": "item_insulated_pliers",
     "defaultHeldHand": "right",
     "defaultShoulderItem": "none",
     "defaultHeadItem": "head_safety_helmet",
     "defaultLegItem": "none",
-    "scale": 1.04
+    "scale": 1.05
   },
   {
     "id": "char_tho_dien_2",
-    "name": "Thợ điện lực phụ (năm 2010)",
-    "description": "Đồng nghiệp đi cùng tháo giá đỡ công tơ và kiểm tra kho lưu trữ bị trống trơn một cách khó hiểu.",
+    "name": "Thợ kỹ thuật điện lực 2 (Hồi tưởng năm 2010)",
+    "description": "Người sống trong lời kể chị Mai, thợ phụ trẻ tuổi ôm chiếc công tơ cơ mang về nhốt vào ngăn tủ kho khóa hai ổ rồi kinh ngạc khi mở ra thấy trống trơn.",
     "base": "male_adult",
     "costume": "outfit_electrician_vest_polo",
     "face": "face_nervous_junior_worker",
-    "defaultHeldItem": "item_insulated_pliers",
+    "defaultHeldItem": "item_electric_meter",
     "defaultHeldHand": "right",
     "defaultShoulderItem": "none",
     "defaultHeadItem": "head_safety_helmet",
@@ -154,9 +140,23 @@
     "scale": 0.95
   },
   {
+    "id": "char_ba_nam",
+    "name": "Bà Năm (Tổ trưởng dân phố)",
+    "description": "Người sống, phụ nữ lớn tuổi trong xóm, giữ chìa khóa mở cửa nhà 14/3 cho Khôi vào chủ nhật cuối tháng Mười Một và cùng Khôi, chú Bảy mang hũ tro cốt ra chùa sáng hôm sau.",
+    "base": "elder_hunched",
+    "costume": "outfit_neighbor_floral_blouse",
+    "face": "face_gossip_neighbor",
+    "defaultHeldItem": "item_bunch_of_keys",
+    "defaultHeldHand": "right",
+    "defaultShoulderItem": "none",
+    "defaultHeadItem": "none",
+    "defaultLegItem": "none",
+    "scale": 0.88
+  },
+  {
     "id": "char_me_khoi",
-    "name": "Mẹ của Khôi (Bến Tre)",
-    "description": "Người mẹ ở quê Bến Tre đang bị mờ mắt chờ con đón lên khám; chiều sau khi gửi tro anh Quân, bà nhấc máy điện thoại bàn ngay hồi chuông đầu tiên.",
+    "name": "Mẹ Khôi (Ở quê Bến Tre)",
+    "description": "Người sống, phụ nữ trung niên miền Tây mắt mờ được Khôi đón lên khám hồi tháng Sáu và nhấc máy ngay hồi chuông đầu khi Khôi gọi điện chiều hôm sau khi gửi tro cốt.",
     "base": "female_adult",
     "costume": "outfit_countryside_floral_ba_ba",
     "face": "face_kind_middle_aged_mother",
@@ -165,28 +165,14 @@
     "defaultShoulderItem": "none",
     "defaultHeadItem": "none",
     "defaultLegItem": "none",
-    "scale": 0.93
+    "scale": 0.94
   },
   {
     "id": "char_ba_cu_1",
-    "name": "Bà cụ xóm hẻm (nhặt rau)",
-    "description": "Cư dân lớn tuổi ngồi nhặt rau trước cửa hẻm buổi sáng, thoảng mùi dầu gió xanh đặc trưng xóm nghèo ven kênh.",
+    "name": "Bà cụ hàng xóm 1 (Trong hẻm 215)",
+    "description": "Người sống, cụ bà tóc bạc móm hiền hậu ngồi trước cửa hẻm nhặt rau sáng sớm và phe phẩy quạt giấy ngưng tay khi thấy ô cửa sáng giữa đêm cúp điện.",
     "base": "elder_hunched",
     "costume": "outfit_faded_purple_ba_ba",
-    "face": "face_old_wrinkled",
-    "defaultHeldItem": "item_green_medicated_oil",
-    "defaultHeldHand": "right",
-    "defaultShoulderItem": "none",
-    "defaultHeadItem": "none",
-    "defaultLegItem": "none",
-    "scale": 0.87
-  },
-  {
-    "id": "char_ba_cu_2",
-    "name": "Bà cụ xóm hẻm (phe phẩy quạt)",
-    "description": "Cụ bà hàng xóm bước ra cửa hẻm phe phẩy quạt giấy giữa đêm cúp điện tháng Tám và sững người ngừng tay khi nhìn về cuối hẻm.",
-    "base": "elder_hunched",
-    "costume": "outfit_plaid_elder_blouse",
     "face": "face_toothless_grandma_calm",
     "defaultHeldItem": "item_folded_paper_fan",
     "defaultHeldHand": "right",
@@ -194,5 +180,19 @@
     "defaultHeadItem": "none",
     "defaultLegItem": "none",
     "scale": 0.83
+  },
+  {
+    "id": "char_ba_cu_2",
+    "name": "Bà cụ hàng xóm 2 (Trong hẻm 215)",
+    "description": "Người sống, cụ bà thứ hai ngồi cạnh trong hẻm, cầm chai dầu gió xanh buổi sáng (gợi mùi dầu gió xanh đặc trưng của xóm nghèo); khi cúp điện tháng Tám đổi sang cầm item_folded_paper_fan.",
+    "base": "elder_hunched",
+    "costume": "outfit_plaid_elder_blouse",
+    "face": "face_old_wrinkled",
+    "defaultHeldItem": "item_green_medicated_oil",
+    "defaultHeldHand": "right",
+    "defaultShoulderItem": "none",
+    "defaultHeadItem": "none",
+    "defaultLegItem": "none",
+    "scale": 0.86
   }
 ]

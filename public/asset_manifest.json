@@ -1040,6 +1040,16 @@
         "width": 140,
         "height": 440,
         "anchor": "bottom-center"
+      },
+      {
+        "id": "structure_frosted_glass_door",
+        "name": "Cửa chính kính mờ kéo rèm kín (góc nhìn trong nhà)",
+        "semantic_role": "Khung cửa chính hai cánh kính mờ nhà phố Sài Gòn thập niên 90–2000 có rèm vải xám đục kéo kín hé một khe dọc ~20px cho ánh đèn đường hắt chéo vào nền gạch bông tối.",
+        "allowed_slots": ["far_left", "mid_left", "center", "mid_right", "far_right"],
+        "layer": "midground",
+        "width": 170,
+        "height": 310,
+        "anchor": "bottom-center"
       }
     ]
   },
@@ -2606,6 +2616,13 @@
       "semantic_role": "Đế máy điện thoại bàn bấm nút màu ngà/xám cũ kỹ kèm dây xoắn ốc đặt trên mặt bàn gỗ (hỗ trợ offsetY âm -75).",
       "allowed_slots": ["far_left", "mid_left", "center", "mid_right", "far_right"],
       "anchor": "bottom-center"
+    },
+    {
+      "id": "detail_ghost_hand_gentle_pat",
+      "name": "Bàn tay người già mờ ảo vỗ nhẹ mu bàn tay",
+      "semantic_role": "Cánh tay và bàn tay người già gầy guộc sắc trắng xám lạnh mờ ảo, ngón tay thả lỏng hiền từ vỗ nhẹ trong bóng tối.",
+      "allowed_slots": ["far_left", "mid_left", "center", "mid_right", "far_right", "air_left", "air_center", "air_right"],
+      "anchor": "center"
     }
   ],
   "actor_motion_schema": {
@@ -2760,7 +2777,9 @@
       "prop_power_cutoff_report",
       "prop_calendar_calculation_sheet",
       "prop_hand_drawn_alley_map",
-      "prop_meter_dial_closeup"
+      "prop_meter_dial_closeup",
+      "prop_krama_bundle_topdown",
+      "prop_meter_dial_05352_closeup"
     ]
   },
   "audio_assets": {

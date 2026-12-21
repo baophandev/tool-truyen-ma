@@ -26,6 +26,19 @@ import {
   HeadItemRenderer,
   LegItemRenderer,
 } from "./BodySocketItems";
+import {
+  LimbSegment2Bone,
+  solveTwoBoneIK,
+  getBaseLimbProportions,
+} from "./limbKinematics";
+import {
+  ExpressiveBrows,
+  ExpressiveEyes,
+  ExpressiveMouth,
+  ExpressiveNose,
+  FaceContour,
+  EXPRESSIVE_FACE_SPECS,
+} from "./faceParts";
 
 interface HandSocketPoint {
   x: number;
@@ -867,6 +880,7 @@ export const CharacterRig: React.FC<CharacterRigProps> = ({
           heldHand={heldHand}
           handSockets={handSockets}
           walkPhase={walkPhase}
+          currentTime={currentTime}
         />
         <ShoulderItemRenderer itemId={shoulderItem} pose={pose} />
       </g>
@@ -959,6 +973,29 @@ export const CharacterRig: React.FC<CharacterRigProps> = ({
         <g className="rig-head-group" transform={`translate(${headPos.x}, ${headPos.y})`}>
           {activeCostume !== "outfit_shrouded_cloak" && (
             <>
+              {/* Subtle side ears so head silhouette reads naturally */}
+              {face !== "face_hair_draped_faceless" && (
+                <g className="rig-head-ears">
+                  <ellipse
+                    cx={isChild ? -26 : isElder ? -19 : isBrute ? -24 : isSkeletal ? -18 : -22}
+                    cy="2"
+                    rx="3"
+                    ry="5.5"
+                    fill={appearance.skinShadow}
+                    stroke={appearance.outline}
+                    strokeWidth="1"
+                  />
+                  <ellipse
+                    cx={isChild ? 26 : isElder ? 19 : isBrute ? 24 : isSkeletal ? 18 : 22}
+                    cy="2"
+                    rx="3"
+                    ry="5.5"
+                    fill={appearance.skinShadow}
+                    stroke={appearance.outline}
+                    strokeWidth="1"
+                  />
+                </g>
+              )}
               <ellipse
                 cx="0"
                 cy="0"
@@ -1750,39 +1787,42 @@ const ArticulatedWalkingLegs: React.FC<{
   shinWidth = 8.5,
   outline = "none",
 }) => {
-  const renderLeg = (phaseSign: 1 | -1, color: string, hipOffsetX: number) => {
-    const hipDeg = Math.sin(walkPhase) * 15 * phaseSign;
-    const kneeDeg = Math.max(0, Math.cos(walkPhase) * phaseSign) * 14;
-    const halfThigh = thighWidth / 2;
-    const halfShin = shinWidth / 2;
+  const renderLeg = (phaseSign: 1 | -1, color: string, hipOffsetX: number, isFront: boolean) => {
+    const hipDeg = Math.sin(walkPhase) * 20 * phaseSign;
+    const swingLift = Math.max(0, Math.cos(walkPhase) * phaseSign);
+    const stanceFlex = Math.max(0, -Math.sin(walkPhase) * phaseSign) * 6;
+    const kneeDeg = swingLift * 38 + stanceFlex;
+    const ankleDeg = -hipDeg * 0.35 - swingLift * 14;
+
     return (
-      <g transform={`translate(${hipOffsetX}, -90) rotate(${hipDeg.toFixed(2)})`}>
-        <path
-          d={`M ${-halfThigh} 0 L ${-halfShin} 44 L ${halfShin} 44 L ${halfThigh} 0 Z`}
-          fill={color}
-          stroke={outline}
-          strokeWidth={outline === "none" ? 0 : 0.8}
-        />
-        <g transform={`translate(0, 44) rotate(${kneeDeg.toFixed(2)})`}>
-          <path
-            d={`M ${-halfShin} 0 L ${-halfShin * 0.82} 43 L ${halfShin * 0.82} 43 L ${halfShin} 0 Z`}
-            fill={color}
-            stroke={outline}
-            strokeWidth={outline === "none" ? 0 : 0.8}
-          />
-          <ellipse cx="4" cy="44" rx="8" ry="3.5" fill={shoeColor} />
+      <LimbSegment2Bone
+        origin={{ x: hipOffsetX, y: -90 }}
+        L1={45}
+        L2={43}
+        deg1={hipDeg}
+        deg2={kneeDeg}
+        w1={thighWidth}
+        wJoint={shinWidth}
+        w2={shinWidth * 0.82}
+        fill={color}
+        outline={isFront ? outline : "none"}
+        strokeWidth={0.8}
+      >
+        {/* Ankle-articulated foot */}
+        <g transform={`rotate(${ankleDeg.toFixed(2)})`}>
+          <ellipse cx="4" cy="1" rx="8" ry="3.5" fill={shoeColor} />
           {soleColor && (
-            <line x1="-3" y1="47" x2="11" y2="47" stroke={soleColor} strokeWidth="1.8" strokeLinecap="round" />
+            <line x1="-3" y1="4" x2="11" y2="4" stroke={soleColor} strokeWidth="1.8" strokeLinecap="round" />
           )}
         </g>
-      </g>
+      </LimbSegment2Bone>
     );
   };
 
   return (
     <g className="anim-articulated-walk-legs">
-      {renderLeg(-1, pantsSecondary, -4)}
-      {renderLeg(1, pantsPrimary, 4)}
+      {renderLeg(-1, pantsSecondary, -4, false)}
+      {renderLeg(1, pantsPrimary, 4, true)}
     </g>
   );
 };
@@ -2557,14 +2597,37 @@ const LowerBodyOutfit: React.FC<{
     }
     return (
       <g className={isShivering ? "anim-leg-tremble" : ""}>
-        {/* Dark Cargo / Denim Pants */}
-        <line x1="-8" y1="-90" x2="-11" y2="-6" stroke={palette.pantsPrimary} strokeWidth="7.5" />
-        <line x1="8" y1="-90" x2="11" y2="-6" stroke={palette.pantsSecondary} strokeWidth="7.5" />
-        {/* Modern Sneakers with White Rubber Soles */}
-        <ellipse cx="-12" cy="-5" rx="8" ry="4" fill={palette.primary} />
-        <line x1="-19" y1="-2" x2="-5" y2="-2" stroke={palette.accent} strokeWidth="2" strokeLinecap="round" />
-        <ellipse cx="12" cy="-5" rx="8" ry="4" fill={palette.secondary} />
-        <line x1="5" y1="-2" x2="19" y2="-2" stroke={palette.accent} strokeWidth="2" strokeLinecap="round" />
+        {/* Back leg (subtle relaxed knee) */}
+        <LimbSegment2Bone
+          origin={{ x: -8, y: -90 }}
+          L1={45}
+          L2={43}
+          deg1={3.5}
+          deg2={-1.5}
+          w1={9.5}
+          wJoint={8}
+          w2={6.8}
+          fill={palette.pantsSecondary}
+        >
+          <ellipse cx="3" cy="0" rx="8" ry="4" fill={palette.secondary} />
+          <line x1="-4" y1="3" x2="10" y2="3" stroke={palette.accent} strokeWidth="2" strokeLinecap="round" />
+        </LimbSegment2Bone>
+        {/* Front leg (slight knee bend) */}
+        <LimbSegment2Bone
+          origin={{ x: 8, y: -90 }}
+          L1={45}
+          L2={43}
+          deg1={-3.5}
+          deg2={4}
+          w1={9.5}
+          wJoint={8}
+          w2={6.8}
+          fill={palette.pantsPrimary}
+          outline={appearance.outline}
+        >
+          <ellipse cx="3" cy="0" rx="8" ry="4" fill={palette.primary} />
+          <line x1="-4" y1="3" x2="10" y2="3" stroke={palette.accent} strokeWidth="2" strokeLinecap="round" />
+        </LimbSegment2Bone>
       </g>
     );
   }
@@ -2716,10 +2779,32 @@ const LowerBodyOutfit: React.FC<{
 
   return (
     <g>
-      <path d="M -15 -92 L -18 -45 L -16 -4 L -6 -4 L -8 -45 L -4 -92 Z" fill={palette.pantsPrimary} />
-      <path d="M 15 -92 L 18 -45 L 16 -4 L 6 -4 L 8 -45 L 4 -92 Z" fill={palette.pantsSecondary} />
-      <ellipse cx="-11" cy="-2" rx="7" ry="3" fill="#181512" />
-      <ellipse cx="11" cy="-2" rx="7" ry="3" fill="#181512" />
+      <LimbSegment2Bone
+        origin={{ x: -8, y: -90 }}
+        L1={45}
+        L2={43}
+        deg1={4}
+        deg2={-1.5}
+        w1={11}
+        wJoint={9}
+        w2={7.5}
+        fill={palette.pantsSecondary}
+      >
+        <ellipse cx="2" cy="0" rx="7" ry="3" fill="#181512" />
+      </LimbSegment2Bone>
+      <LimbSegment2Bone
+        origin={{ x: 8, y: -90 }}
+        L1={45}
+        L2={43}
+        deg1={-4}
+        deg2={4}
+        w1={11}
+        wJoint={9}
+        w2={7.5}
+        fill={palette.pantsPrimary}
+      >
+        <ellipse cx="2" cy="0" rx="7" ry="3" fill="#181512" />
+      </LimbSegment2Bone>
     </g>
   );
 };
@@ -2766,16 +2851,29 @@ const ArmsRig: React.FC<{
   heldHand?: HeldHand;
   handSockets: { left: HandSocketPoint; right: HandSocketPoint };
   walkPhase?: number;
-}> = ({ costume, base, pose, palette, appearance, heldItem = "none", heldHand = "right", handSockets, walkPhase = 0 }) => {
+  currentTime?: number;
+}> = ({
+  costume,
+  base,
+  pose,
+  palette,
+  appearance,
+  heldItem = "none",
+  heldHand = "right",
+  handSockets,
+  walkPhase = 0,
+  currentTime = 0,
+}) => {
   const sleeveColor = costume === "outfit_child_pajamas" ? appearance.skin : palette.sleeve;
   const sleeveShadowColor = costume === "outfit_child_pajamas" ? appearance.skinShadow : palette.sleeveShadow;
   const handColor = appearance.skin;
   const handShadowColor = appearance.skinShadow;
   const activeSocket = heldHand === "left" ? handSockets.left : handSockets.right;
   const hasItem = Boolean(heldItem && heldItem !== "none");
-  const isChild = base === "creepy_child";
+  const props = getBaseLimbProportions(base);
+  const breath = Math.sin(currentTime * 1.8);
 
-  // 1. Jiangshi rigid outstretched arms
+  // 1. Jiangshi rigid outstretched arms (iconic stiff silhouette)
   if (base === "jiangshi_corpse") {
     return (
       <g className="anim-arms-rigid">
@@ -2789,377 +2887,188 @@ const ArmsRig: React.FC<{
     );
   }
 
-  // 2. Reaching out arms
+  /**
+   * Renders a single 2-bone arm (Shoulder -> Elbow -> Wrist) with seamless elbow joint
+   * and optional attached prop locked directly to the wrist socket.
+   */
+  const renderArm = (
+    side: "left" | "right",
+    deg1: number,
+    deg2: number,
+    options?: {
+      propRotOffset?: number;
+      claws?: boolean;
+      className?: string;
+    }
+  ) => {
+    const isLeft = side === "left";
+    const origin = isLeft ? props.shoulderL : props.shoulderR;
+    const fill = isLeft ? sleeveShadowColor : sleeveColor;
+    const palmColor = isLeft ? handShadowColor : handColor;
+    const isHoldingThisHand = hasItem && heldHand === side;
+    const propTargetRot = (isLeft ? handSockets.left.rot : handSockets.right.rot) + (options?.propRotOffset ?? 0);
+    const handRadius = base === "brute_hulking" ? 5.6 : base === "creepy_child" ? 4.0 : 4.7;
+
+    return (
+      <LimbSegment2Bone
+        origin={origin}
+        L1={props.upperArmLen}
+        L2={props.forearmLen}
+        deg1={deg1}
+        deg2={deg2}
+        w1={props.upperArmWidth}
+        wJoint={props.elbowWidth}
+        w2={props.wristWidth}
+        fill={fill}
+        outline={isLeft ? "none" : appearance.outline}
+        strokeWidth={0.85}
+        className={options?.className}
+      >
+        <circle cx="0" cy="0" r={handRadius} fill={palmColor} />
+        {options?.claws && (
+          <g transform={`rotate(${(-(deg1 + deg2)).toFixed(2)})`}>
+            <polygon points="4,-4 22,-9 6,1" fill="#7C5E56" />
+            <polygon points="4,0 24,0 5,4" fill="#7C5E56" />
+          </g>
+        )}
+        {isHoldingThisHand && (
+          <g transform={`rotate(${(-(deg1 + deg2) + propTargetRot).toFixed(2)})`}>
+            <HandheldItemRenderer itemId={heldItem!} />
+          </g>
+        )}
+      </LimbSegment2Bone>
+    );
+  };
+
+  // 2. Reaching out arms (2-bone IK to hand socket with slight natural elbow bend)
   if (pose === "pose_reaching") {
+    const leftIK = solveTwoBoneIK(props.shoulderL, handSockets.left, props.upperArmLen, props.forearmLen, -1);
+    const rightIK = solveTwoBoneIK(props.shoulderR, handSockets.right, props.upperArmLen, props.forearmLen, -1);
     return (
       <g className="anim-arms-reaching">
-        <path d="M -25 -185 C 10 -180, 48 -195, 86 -190 L 84 -178 C 46 -182, 10 -170, -20 -185 Z" fill={sleeveColor} />
-        <ellipse cx={handSockets.right.x} cy={handSockets.right.y} rx="7" ry="5.5" fill={handColor} />
-        <polygon points="96,-190 116,-195 100,-185" fill="#7C5E56" />
-        <polygon points="96,-185 119,-185 99,-180" fill="#7C5E56" />
-        <AttachedProp socket={activeSocket} itemId={heldItem} />
+        {renderArm("left", leftIK.deg1 + breath * 1.2, leftIK.deg2 - 8)}
+        {renderArm("right", rightIK.deg1 + breath * 1.5, rightIK.deg2, { claws: true })}
       </g>
     );
   }
 
-  // 4. Hanging pose
+  // 4. Hanging pose (limp gravity-pulled arms with subtle elbow slack)
   if (pose === "pose_hanging") {
+    const sway = Math.sin(currentTime * 1.5) * 2;
     return (
       <g>
-        <line x1="-25" y1="-185" x2="-22" y2="-92" stroke={sleeveColor} strokeWidth="7" strokeLinecap="round" />
-        <line x1="25" y1="-185" x2="22" y2="-92" stroke={sleeveShadowColor} strokeWidth="7" strokeLinecap="round" />
-        <circle cx={handSockets.left.x} cy={handSockets.left.y} r="4.5" fill={handColor} />
-        <circle cx={handSockets.right.x} cy={handSockets.right.y} r="4.5" fill={handShadowColor} />
-        <AttachedProp socket={activeSocket} itemId={heldItem} />
+        {renderArm("left", 3 + sway, -6)}
+        {renderArm("right", -3 + sway, -6)}
       </g>
     );
   }
 
-  // 5. Holding / Raising Item Forward Pose (e.g. holding lantern or talisman in the fog)
+  // 5. Holding / Raising Item Forward Pose (elbow bent ~40-65 deg holding prop forward)
   if (pose === "pose_holding") {
     const raiseLeft = heldHand === "left";
+    const activeOrigin = raiseLeft ? props.shoulderL : props.shoulderR;
+    const activeTarget = raiseLeft ? handSockets.left : handSockets.right;
+    const activeIK = solveTwoBoneIK(activeOrigin, activeTarget, props.upperArmLen, props.forearmLen, -1);
+
     return (
       <g>
-        {/* Back resting arm */}
-        <path
-          d={
-            raiseLeft
-              ? "M 22 -185 C 25 -150, 23 -125, 20 -100 L 14 -100 C 17 -125, 18 -150, 15 -185 Z"
-              : "M -22 -185 C -25 -150, -23 -125, -20 -100 L -14 -100 C -17 -125, -18 -150, -15 -185 Z"
-          }
-          fill={sleeveShadowColor}
-        />
-        <circle
-          cx={raiseLeft ? handSockets.right.x : handSockets.left.x}
-          cy={raiseLeft ? handSockets.right.y : handSockets.left.y}
-          r="4.5"
-          fill={handShadowColor}
-        />
-        {/* Active raised forearm holding object out in front */}
-        <path
-          d={
-            raiseLeft
-              ? `M -12 -184 L 22 -144 L ${handSockets.left.x} ${handSockets.left.y + 4} L ${handSockets.left.x - 4} ${handSockets.left.y - 5} L 20 -155 L -4 -184 Z`
-              : `M 18 -184 L 38 -144 L ${handSockets.right.x} ${handSockets.right.y + 4} L ${handSockets.right.x - 4} ${handSockets.right.y - 5} L 34 -155 L 10 -184 Z`
-          }
-          fill={sleeveColor}
-          stroke={appearance.outline}
-          strokeWidth="0.9"
-        />
-        <circle
-          cx={raiseLeft ? handSockets.left.x : handSockets.right.x}
-          cy={raiseLeft ? handSockets.left.y : handSockets.right.y}
-          r="4.8"
-          fill={handColor}
-        />
-        <AttachedProp socket={activeSocket} itemId={heldItem} />
+        {raiseLeft
+          ? renderArm("right", 6 + breath * 0.8, -12 - breath * 1.2)
+          : renderArm("left", 8 + breath * 0.8, -12 - breath * 1.2)}
+        {raiseLeft
+          ? renderArm("left", activeIK.deg1 + breath * 1.1, activeIK.deg2 - breath * 1.5)
+          : renderArm("right", activeIK.deg1 + breath * 1.1, activeIK.deg2 - breath * 1.5)}
       </g>
     );
   }
 
-  // 6. Shivering pose
+  // 6. Shivering pose (elbows tucked tightly inward across chest, trembling)
   if (pose === "pose_shivering") {
+    const jitter = Math.sin(currentTime * 28) * 3.5;
     return (
       <g className="anim-arms-tremble">
-        <path d="M -24 -185 C -20 -160, -5 -145, 12 -150 C 14 -155, 10 -165, -8 -160 C -18 -170, -20 -180, -24 -185 Z" fill={sleeveColor} />
-        <path d="M 24 -185 C 20 -160, 5 -140, -14 -145 C -16 -150, -10 -160, 8 -155 C 18 -168, 20 -180, 24 -185 Z" fill={sleeveShadowColor} />
-        <circle cx={handSockets.right.x} cy={handSockets.right.y} r="4.5" fill={handColor} />
-        <circle cx={handSockets.left.x} cy={handSockets.left.y} r="4.5" fill={handShadowColor} />
-        <AttachedProp socket={activeSocket} itemId={heldItem} />
+        {renderArm("left", -12 + jitter, -92 - jitter * 0.8)}
+        {renderArm("right", 14 - jitter, -96 + jitter * 0.8)}
       </g>
     );
   }
 
-  // 7. Walking pose (arms swing counter-phase with legs driven by walkPhase)
+  // 7. Walking pose (2-bone pendulum with natural elbow follow-through phase lag)
   if (pose === "pose_walking") {
-    const leftArmSwing = -Math.sin(walkPhase) * (hasItem && heldHand === "left" ? 4 : 9);
-    const rightArmSwing = Math.sin(walkPhase) * (hasItem && heldHand === "right" ? 4 : 8);
+    const leftHold = hasItem && heldHand === "left";
+    const rightHold = hasItem && heldHand === "right";
+
+    // Opposite phase to legs: +sin swings backward, -sin swings forward
+    const leftShoulder = leftHold
+      ? -12 + Math.sin(walkPhase) * 4
+      : Math.sin(walkPhase) * 20;
+    const leftElbow = leftHold
+      ? -44 + Math.sin(walkPhase - 0.5) * 4
+      : -18 - Math.max(0, -Math.sin(walkPhase - 0.65)) * 22;
+
+    const rightShoulder = rightHold
+      ? -14 - Math.sin(walkPhase) * 4
+      : -Math.sin(walkPhase) * 20;
+    const rightElbow = rightHold
+      ? -46 - Math.sin(walkPhase - 0.5) * 4
+      : -18 - Math.max(0, Math.sin(walkPhase - 0.65)) * 22;
+
     return (
       <g className="anim-arms-walk">
-        <g transform={`rotate(${leftArmSwing.toFixed(2)}, -22, -184)`}>
-          <path d="M -25 -185 C -35 -150, -45 -120, -50 -102 L -42 -100 C -37 -120, -28 -145, -20 -185 Z" fill={sleeveColor} />
-          <circle cx={handSockets.left.x} cy={handSockets.left.y} r="4.8" fill={handColor} />
-          {heldHand === "left" && <AttachedProp socket={activeSocket} itemId={heldItem} />}
-        </g>
-        <g transform={`rotate(${rightArmSwing.toFixed(2)}, 22, -184)`}>
-          <path d="M 25 -185 C 32 -150, 40 -120, 45 -104 L 38 -102 C 33 -120, 26 -145, 20 -185 Z" fill={sleeveShadowColor} />
-          <circle cx={handSockets.right.x} cy={handSockets.right.y} r="4.5" fill={handShadowColor} />
-          {heldHand !== "left" && <AttachedProp socket={activeSocket} itemId={heldItem} />}
-        </g>
+        {renderArm("left", leftShoulder, leftElbow)}
+        {renderArm("right", rightShoulder, rightElbow)}
       </g>
     );
   }
 
-  // Sitting pose arms
-  if (pose === "pose_sitting") {
-    const raiseLeft = hasItem && heldHand === "left";
-    const raiseRight = hasItem && heldHand === "right";
+  // Sitting / Bed / Twisted / Climbing / Balancing / Kneeling / Squatting (IK to handSockets + subtle breathing)
+  if (
+    pose === "pose_sitting" ||
+    pose === "pose_sitting_bed" ||
+    pose === "pose_sitting_twisted_legs" ||
+    (pose as string) === "pose_twisted_legs_floating" ||
+    pose === "pose_climbing_stairs" ||
+    pose === "pose_balancing_bridge" ||
+    pose === "pose_kneeling" ||
+    pose === "pose_squatting"
+  ) {
+    const leftIK = solveTwoBoneIK(props.shoulderL, handSockets.left, props.upperArmLen, props.forearmLen, -1);
+    const rightIK = solveTwoBoneIK(props.shoulderR, handSockets.right, props.upperArmLen, props.forearmLen, -1);
     return (
-      <g className="anim-arms-sitting">
-        {/* Back arm */}
-        <path
-          d={
-            raiseLeft
-              ? `M -22 -184 L 18 -144 L ${handSockets.left.x} ${handSockets.left.y + 4} L ${handSockets.left.x - 4} ${handSockets.left.y - 5} L 14 -155 L -14 -184 Z`
-              : "M -22 -185 C -15 -150, -5 -115, 12 -88 L 18 -88 C 2 -115, -8 -150, -15 -185 Z"
-          }
-          fill={sleeveShadowColor}
-        />
-        <circle cx={handSockets.left.x} cy={handSockets.left.y} r="4.5" fill={handShadowColor} />
-        {/* Front arm */}
-        <path
-          d={
-            raiseRight
-              ? `M 18 -184 L 28 -144 L ${handSockets.right.x} ${handSockets.right.y + 4} L ${handSockets.right.x - 4} ${handSockets.right.y - 5} L 24 -155 L 10 -184 Z`
-              : "M 20 -185 C 24 -150, 26 -115, 26 -86 L 32 -86 C 34 -115, 32 -150, 26 -185 Z"
-          }
-          fill={sleeveColor}
-          stroke={appearance.outline}
-          strokeWidth="0.9"
-        />
-        <circle cx={handSockets.right.x} cy={handSockets.right.y} r="4.8" fill={handColor} />
-        <AttachedProp socket={activeSocket} itemId={heldItem} />
+      <g>
+        {renderArm("left", leftIK.deg1 + breath * 1.0, leftIK.deg2 - breath * 1.2)}
+        {renderArm("right", rightIK.deg1 + breath * 1.0, rightIK.deg2 - breath * 1.2)}
       </g>
     );
   }
 
-  // Bed Seated Cross-Legged arms
-  if (pose === "pose_sitting_bed") {
-    const raiseLeft = hasItem && heldHand === "left";
-    const raiseRight = hasItem && heldHand === "right";
-    return (
-      <g className="anim-arms-sitting-bed">
-        {/* Back arm resting toward knee or raised */}
-        <path
-          d={
-            raiseLeft
-              ? `M -22 -184 L 14 -144 L ${handSockets.left.x} ${handSockets.left.y + 4} L ${handSockets.left.x - 4} ${handSockets.left.y - 5} L 10 -155 L -14 -184 Z`
-              : "M -22 -185 C -26 -155, -28 -125, -34 -95 L -28 -95 C -22 -125, -20 -155, -16 -185 Z"
-          }
-          fill={sleeveShadowColor}
-        />
-        <circle cx={handSockets.left.x} cy={handSockets.left.y} r="4.5" fill={handShadowColor} />
-        {/* Front arm resting toward knee or raised */}
-        <path
-          d={
-            raiseRight
-              ? `M 18 -184 L 26 -144 L ${handSockets.right.x} ${handSockets.right.y + 4} L ${handSockets.right.x - 4} ${handSockets.right.y - 5} L 22 -155 L 10 -184 Z`
-              : "M 20 -185 C 26 -155, 28 -125, 34 -95 L 28 -95 C 22 -125, 20 -155, 14 -185 Z"
-          }
-          fill={sleeveColor}
-          stroke={appearance.outline}
-          strokeWidth="0.9"
-        />
-        <circle cx={handSockets.right.x} cy={handSockets.right.y} r="4.8" fill={handColor} />
-        <AttachedProp socket={activeSocket} itemId={heldItem} />
-      </g>
-    );
-  }
-
-  // Deformed Sitting Twisted Legs arms
-  if (pose === "pose_sitting_twisted_legs" || (pose as string) === "pose_twisted_legs_floating") {
-    const raiseLeft = hasItem && heldHand === "left";
-    const raiseRight = hasItem && heldHand === "right";
-    return (
-      <g className="anim-arms-twisted-seated">
-        {/* Back arm hanging rigid or clawing back */}
-        <path
-          d={
-            raiseLeft
-              ? `M -22 -184 L 14 -144 L ${handSockets.left.x} ${handSockets.left.y + 4} L ${handSockets.left.x - 4} ${handSockets.left.y - 5} L 10 -155 L -14 -184 Z`
-              : "M -24 -185 C -28 -150, -22 -120, -14 -88 L -8 -88 C -16 -120, -20 -150, -17 -185 Z"
-          }
-          fill={sleeveShadowColor}
-        />
-        <circle cx={handSockets.left.x} cy={handSockets.left.y} r="4.5" fill={handShadowColor} />
-        {/* Front arm resting stiff or holding */}
-        <path
-          d={
-            raiseRight
-              ? `M 18 -184 L 26 -144 L ${handSockets.right.x} ${handSockets.right.y + 4} L ${handSockets.right.x - 4} ${handSockets.right.y - 5} L 22 -155 L 10 -184 Z`
-              : "M 22 -185 C 20 -150, 16 -120, 12 -88 L 18 -88 C 24 -120, 26 -150, 28 -185 Z"
-          }
-          fill={sleeveColor}
-          stroke={appearance.outline}
-          strokeWidth="0.9"
-        />
-        <circle cx={handSockets.right.x} cy={handSockets.right.y} r="4.8" fill={handColor} />
-        <AttachedProp socket={activeSocket} itemId={heldItem} />
-      </g>
-    );
-  }
-
-  // Climbing Stairs arms (ascending posture, one arm reaching/holding, rear arm for momentum)
-  if (pose === "pose_climbing_stairs") {
-    const raiseLeft = hasItem && heldHand === "left";
-    const raiseRight = hasItem && heldHand === "right";
-    return (
-      <g className="anim-arms-climb">
-        {/* Back arm swinging backward or raised */}
-        <path
-          d={
-            raiseLeft
-              ? `M -22 -184 L -18 -150 L ${handSockets.left.x} ${handSockets.left.y + 4} L ${handSockets.left.x - 4} ${handSockets.left.y - 5} L -22 -158 L -14 -184 Z`
-              : "M -22 -185 C -28 -155, -34 -125, -38 -98 L -32 -96 C -28 -125, -22 -155, -16 -185 Z"
-          }
-          fill={sleeveShadowColor}
-        />
-        <circle cx={handSockets.left.x} cy={handSockets.left.y} r="4.5" fill={handShadowColor} />
-
-        {/* Front arm reaching forward/upward to banister or holding item */}
-        <path
-          d={
-            raiseRight
-              ? `M 18 -184 L 28 -155 L ${handSockets.right.x} ${handSockets.right.y + 4} L ${handSockets.right.x - 4} ${handSockets.right.y - 5} L 22 -162 L 10 -184 Z`
-              : `M 18 -184 C 24 -155, 30 -140, ${handSockets.right.x} ${handSockets.right.y} L ${handSockets.right.x - 4} ${handSockets.right.y + 5} C 24 -135, 18 -155, 10 -184 Z`
-          }
-          fill={sleeveColor}
-          stroke={appearance.outline}
-          strokeWidth="0.9"
-        />
-        <circle cx={handSockets.right.x} cy={handSockets.right.y} r="4.8" fill={handColor} />
-        <AttachedProp socket={activeSocket} itemId={heldItem} />
-      </g>
-    );
-  }
-
-  // Balancing Bridge arms (arms outstretched wide for balance over chasm)
-  if (pose === "pose_balancing_bridge") {
-    const raiseLeft = hasItem && heldHand === "left";
-    const raiseRight = hasItem && heldHand === "right";
-    return (
-      <g className="anim-arms-balancing">
-        {/* Left outstretched balance arm */}
-        <path
-          d={
-            raiseLeft
-              ? `M -22 -184 L -38 -155 L ${handSockets.left.x} ${handSockets.left.y + 4} L ${handSockets.left.x - 4} ${handSockets.left.y - 5} L -32 -162 L -14 -184 Z`
-              : `M -22 -184 C -42 -170, -55 -152, ${handSockets.left.x} ${handSockets.left.y} L ${handSockets.left.x + 3} ${handSockets.left.y + 6} C -48 -146, -38 -164, -16 -184 Z`
-          }
-          fill={sleeveShadowColor}
-        />
-        <circle cx={handSockets.left.x} cy={handSockets.left.y} r="4.5" fill={handShadowColor} />
-
-        {/* Right outstretched balance arm */}
-        <path
-          d={
-            raiseRight
-              ? `M 18 -184 L 32 -155 L ${handSockets.right.x} ${handSockets.right.y + 4} L ${handSockets.right.x - 4} ${handSockets.right.y - 5} L 24 -162 L 10 -184 Z`
-              : `M 18 -184 C 40 -170, 55 -152, ${handSockets.right.x} ${handSockets.right.y} L ${handSockets.right.x - 3} ${handSockets.right.y + 6} C 48 -146, 36 -164, 12 -184 Z`
-          }
-          fill={sleeveColor}
-          stroke={appearance.outline}
-          strokeWidth="0.9"
-        />
-        <circle cx={handSockets.right.x} cy={handSockets.right.y} r="4.8" fill={handColor} />
-        <AttachedProp socket={activeSocket} itemId={heldItem} />
-      </g>
-    );
-  }
-
-  // Kneeling pose arms (hands clasped in prayer / pleading or holding item reverently)
-  if (pose === "pose_kneeling") {
-    const raiseLeft = hasItem && heldHand === "left";
-    const raiseRight = hasItem && heldHand === "right";
-    return (
-      <g className="anim-arms-kneel">
-        {/* Back arm */}
-        <path
-          d={
-            raiseLeft
-              ? `M -22 -184 L -12 -150 L ${handSockets.left.x} ${handSockets.left.y + 4} L ${handSockets.left.x - 4} ${handSockets.left.y - 5} L -16 -158 L -14 -184 Z`
-              : `M -22 -184 C -16 -160, -8 -145, ${handSockets.left.x} ${handSockets.left.y} L ${handSockets.left.x + 4} ${handSockets.left.y + 4} C -2 -140, -10 -155, -14 -184 Z`
-          }
-          fill={sleeveShadowColor}
-        />
-        <circle cx={handSockets.left.x} cy={handSockets.left.y} r="4.5" fill={handShadowColor} />
-
-        {/* Front arm */}
-        <path
-          d={
-            raiseRight
-              ? `M 18 -184 L 24 -152 L ${handSockets.right.x} ${handSockets.right.y + 4} L ${handSockets.right.x - 4} ${handSockets.right.y - 5} L 18 -158 L 10 -184 Z`
-              : `M 18 -184 C 18 -160, 16 -145, ${handSockets.right.x} ${handSockets.right.y} L ${handSockets.right.x - 4} ${handSockets.right.y + 4} C 10 -140, 12 -155, 10 -184 Z`
-          }
-          fill={sleeveColor}
-          stroke={appearance.outline}
-          strokeWidth="0.9"
-        />
-        <circle cx={handSockets.right.x} cy={handSockets.right.y} r="4.8" fill={handColor} />
-        <AttachedProp socket={activeSocket} itemId={heldItem} />
-      </g>
-    );
-  }
-
-  // Squatting / crouching pose arms (draped over knees or holding prop between knees)
-  if (pose === "pose_squatting") {
-    const raiseLeft = hasItem && heldHand === "left";
-    const raiseRight = hasItem && heldHand === "right";
-    return (
-      <g className="anim-arms-squat">
-        {/* Back arm draped over knee or holding */}
-        <path
-          d={
-            raiseLeft
-              ? `M -22 -184 L -20 -145 L ${handSockets.left.x} ${handSockets.left.y + 4} L ${handSockets.left.x - 4} ${handSockets.left.y - 5} L -24 -150 L -14 -184 Z`
-              : `M -22 -184 C -22 -155, -20 -130, ${handSockets.left.x} ${handSockets.left.y} L ${handSockets.left.x + 4} ${handSockets.left.y + 4} C -14 -130, -16 -155, -14 -184 Z`
-          }
-          fill={sleeveShadowColor}
-        />
-        <circle cx={handSockets.left.x} cy={handSockets.left.y} r="4.5" fill={handShadowColor} />
-
-        {/* Front arm draped over knee or holding */}
-        <path
-          d={
-            raiseRight
-              ? `M 18 -184 L 28 -148 L ${handSockets.right.x} ${handSockets.right.y + 4} L ${handSockets.right.x - 4} ${handSockets.right.y - 5} L 22 -155 L 10 -184 Z`
-              : `M 18 -184 C 22 -155, 24 -130, ${handSockets.right.x} ${handSockets.right.y} L ${handSockets.right.x - 4} ${handSockets.right.y + 4} C 16 -130, 14 -155, 10 -184 Z`
-          }
-          fill={sleeveColor}
-          stroke={appearance.outline}
-          strokeWidth="0.9"
-        />
-        <circle cx={handSockets.right.x} cy={handSockets.right.y} r="4.8" fill={handColor} />
-        <AttachedProp socket={activeSocket} itemId={heldItem} />
-      </g>
-    );
-  }
-
-  // 8. Floating pose
+  // 8. Floating pose (arms outstretched wide with soft elbow curve)
   if (pose === "pose_floating") {
+    const floatWave = Math.sin(currentTime * 2.1) * 4;
     return (
       <g className="anim-arms-float">
-        <path d="M -25 -185 C -50 -175, -75 -180, -90 -193 C -86 -198, -68 -190, -45 -190 C -35 -190, -26 -188, -22 -185 Z" fill={sleeveColor} />
-        <path d="M 25 -185 C 50 -175, 75 -180, 90 -193 C 86 -198, 68 -190, 45 -190 C 35 -190, 26 -188, 22 -185 Z" fill={sleeveShadowColor} />
-        <circle cx={handSockets.left.x} cy={handSockets.left.y} r="4.5" fill={handColor} />
-        <circle cx={handSockets.right.x} cy={handSockets.right.y} r="4.5" fill={handShadowColor} />
-        <AttachedProp socket={activeSocket} itemId={heldItem} />
+        {renderArm("left", 78 + floatWave, 18 - floatWave * 0.6)}
+        {renderArm("right", -78 - floatWave, -18 + floatWave * 0.6)}
       </g>
     );
   }
 
-  // 9. Default standing arms (automatically bends active holding arm slightly outward to clear body silhouette)
-  const rightArmPath =
-    hasItem && heldHand === "right"
-      ? `M 20 -184 L 33 -148 L ${handSockets.right.x} ${handSockets.right.y + 3} L ${handSockets.right.x - 4} ${handSockets.right.y - 5} L 28 -155 L 14 -184 Z`
-      : isChild
-      ? "M -18 -172 C -21 -148, -19 -128, -17 -111 L -12 -111 C -15 -128, -15 -148, -13 -172 Z"
-      : "M 25 -185 C 28 -150, 26 -125, 22 -99 L 16 -99 C 20 -125, 21 -150, 18 -185 Z";
+  // 9. Default standing arms (subtle elbow bend + breathing micro-motion; active holding arm bends smoothly)
+  const leftHoldStand = hasItem && heldHand === "left";
+  const rightHoldStand = hasItem && heldHand === "right";
 
-  const leftArmPath =
-    hasItem && heldHand === "left"
-      ? `M -20 -184 L -31 -148 L ${handSockets.left.x} ${handSockets.left.y + 3} L ${handSockets.left.x + 4} ${handSockets.left.y - 5} L -26 -155 L -14 -184 Z`
-      : isChild
-      ? "M 18 -172 C 21 -148, 19 -128, 17 -111 L 12 -111 C 15 -128, 15 -148, 13 -172 Z"
-      : "M -25 -185 C -28 -150, -26 -125, -22 -99 L -16 -99 C -20 -125, -21 -150, -18 -185 Z";
+  const leftStandIK = leftHoldStand
+    ? solveTwoBoneIK(props.shoulderL, handSockets.left, props.upperArmLen, props.forearmLen, -1)
+    : { deg1: 6 + breath * 0.9, deg2: -14 - breath * 1.4 };
+
+  const rightStandIK = rightHoldStand
+    ? solveTwoBoneIK(props.shoulderR, handSockets.right, props.upperArmLen, props.forearmLen, -1)
+    : { deg1: -5 - breath * 0.9, deg2: -15 - breath * 1.4 };
 
   return (
     <g>
-      <path d={leftArmPath} fill={sleeveShadowColor} />
-      <path d={rightArmPath} fill={sleeveColor} />
-      <circle cx={handSockets.left.x} cy={handSockets.left.y} r="4.5" fill={handShadowColor} />
-      <circle cx={handSockets.right.x} cy={handSockets.right.y} r="4.5" fill={handColor} />
-      <AttachedProp socket={activeSocket} itemId={heldItem} />
+      {renderArm("left", leftStandIK.deg1, leftStandIK.deg2)}
+      {renderArm("right", rightStandIK.deg1, rightStandIK.deg2)}
     </g>
   );
 };
@@ -3220,690 +3129,101 @@ const FaceRig: React.FC<{
   face: CharacterFaceId;
   facialAction?: FacialActionId;
 }> = ({ face, facialAction }) => {
-  switch (face) {
-    case "face_screaming_gasp":
-      return (
-        <g className="face-screaming-gasp anim-jitter-slight">
-          {/* Terrified high distress angled eyebrows (/  \) */}
-          <path d="M -2 -16 Q -6 -15 -12 -11" stroke="#0F172A" strokeWidth="1.6" strokeLinecap="round" fill="none" />
-          <path d="M 2 -16 Q 6 -15 12 -11" stroke="#0F172A" strokeWidth="1.6" strokeLinecap="round" fill="none" />
+  if (face === "face_headless") return null;
 
-          {/* Forehead dread crease lines */}
-          <line x1="-1" y1="-18" x2="-1" y2="-14" stroke="#0F172A" strokeWidth="1.3" strokeLinecap="round" opacity="0.85" />
-          <line x1="1" y1="-18" x2="1" y2="-14" stroke="#0F172A" strokeWidth="1.3" strokeLinecap="round" opacity="0.85" />
-          <path d="M -9 -20 Q 0 -18 9 -20" stroke="#1E293B" strokeWidth="1" fill="none" opacity="0.75" />
-
-          {/* Huge round staring white eyeballs */}
-          <g className={resolveEyeAnimation(facialAction, true)}>
-            <ellipse cx="-7" cy="-5" rx="6.5" ry="7.5" fill="#FFFFFF" stroke="#0F172A" strokeWidth="1.4" />
-            <ellipse cx="7" cy="-5" rx="6.5" ry="7.5" fill="#FFFFFF" stroke="#0F172A" strokeWidth="1.4" />
-            {/* Shrunken black pupils inside staring eyes */}
-            <g className={resolvePupilAnimation(facialAction)}>
-              <circle cx="-7" cy="-5" r="2.2" fill="#000000" />
-              <circle cx="-6.2" cy="-6" r="0.8" fill="#FFFFFF" />
-              <circle cx="7" cy="-5" r="2.2" fill="#000000" />
-              <circle cx="7.8" cy="-6" r="0.8" fill="#FFFFFF" />
-            </g>
-          </g>
-
-          {/* Under-eye dread hollows */}
-          <path d="M -12 3 Q -7 6 -2 3" stroke="#1E293B" strokeWidth="1.2" fill="none" opacity="0.85" />
-          <path d="M 2 3 Q 7 6 12 3" stroke="#1E293B" strokeWidth="1.2" fill="none" opacity="0.85" />
-
-          {/* Iconic Munch 'The Scream' elongated vertical black abyss mouth */}
-          <g className={resolveJawAnimation(facialAction, "face_screaming_gasp")}>
-            <path
-              d="M -7.5 12 Q 0 8 7.5 12 Q 7 21 5 28 Q 0 30 -5 28 Q -7 21 -7.5 12 Z"
-              fill="#050101"
-              stroke="#0F172A"
-              strokeWidth="1.4"
-            />
-            {/* Exposed trembling upper teeth */}
-            <path d="M -4.8 11 Q 0 8.5 4.8 11 Q 0 11.8 -4.8 11 Z" fill="#F8FAFC" opacity="0.85" />
-
-            {/* Deep dark crimson throat abyss (không phải lưỡi cười) */}
-            <ellipse cx="0" cy="24" rx="3.5" ry="2.2" fill="#200404" />
-          </g>
-
-          {renderFacialOverlay(facialAction)}
-        </g>
-      );
-
-    case "face_faceless":
-      return (
-        <g className="face-faceless">
-          <ellipse cx="0" cy="0" rx="18" ry="24" fill="#E2E8F0" opacity="0.92" />
-        </g>
-      );
-
-    case "face_hair_draped_faceless":
-      return (
-        <g className="face-hair-draped-faceless">
-          <ellipse cx="0" cy="0" rx="18" ry="23" fill="#030406" />
-          <path
-            d="M -21 -8 C -23 -28, 0 -33, 21 -8 L 24 62 L 15 48 L 9 70 L 1 54 L -6 72 L -14 50 L -21 66 Z"
-            fill="#020203"
-            stroke="#0F172A"
-            strokeWidth="0.8"
-          />
-          <path d="M -11 -16 Q -14 24 -12 58" stroke="#1E293B" strokeWidth="1" fill="none" opacity="0.55" />
-          <path d="M 0 -20 Q 1 26 -1 64" stroke="#1E293B" strokeWidth="1" fill="none" opacity="0.55" />
-          <path d="M 11 -15 Q 14 24 12 56" stroke="#1E293B" strokeWidth="1" fill="none" opacity="0.55" />
-        </g>
-      );
-
-    case "face_office_woman_calm":
-      return (
-        <g className="face-office-woman-calm">
-          {/* Neat tied-back hair bun */}
-          <circle cx="-15" cy="-10" r="8" fill="#09090B" />
-          <path d="M -16 -14 Q 0 -26 16 -12 L 15 -2 Q 0 -10 -15 -2 Z" fill="#09090B" />
-          {/* Calm evasive eyes & polite slight smile */}
-          <ellipse cx="-6" cy="-2" rx="3" ry="1.8" fill="#E2E8F0" />
-          <ellipse cx="6" cy="-2" rx="3" ry="1.8" fill="#E2E8F0" />
-          <circle cx="-5" cy="-2" r="1.2" fill="#09090B" />
-          <circle cx="7" cy="-2" r="1.2" fill="#09090B" />
-          <path d="M -4 11 Q 0 13 5 10" stroke="#0F172A" strokeWidth="1.4" fill="none" strokeLinecap="round" />
-        </g>
-      );
-
-    case "face_kind_mechanic_man":
-      return (
-        <g className="face-kind-mechanic-man">
-          {/* Short graying hair */}
-          <path d="M -16 -12 Q 0 -24 16 -12 L 15 -5 Q 0 -12 -15 -5 Z" fill="#1E293B" />
-          {/* Gentle worried crow's-feet eyes */}
-          <path d="M -10 -8 Q -6 -10 -2 -7" stroke="#0F172A" strokeWidth="1.3" fill="none" />
-          <path d="M 2 -7 Q 6 -10 10 -8" stroke="#0F172A" strokeWidth="1.3" fill="none" />
-          <ellipse cx="-6" cy="-2" rx="3" ry="2" fill="#CBD5E1" />
-          <ellipse cx="6" cy="-2" rx="3" ry="2" fill="#CBD5E1" />
-          <circle cx="-6" cy="-2" r="1.2" fill="#09090B" />
-          <circle cx="6" cy="-2" r="1.2" fill="#09090B" />
-          <path d="M -5 12 Q 0 10 5 12" stroke="#0F172A" strokeWidth="1.4" fill="none" />
-        </g>
-      );
-
-    case "face_haggard_elder_mother":
-      return (
-        <g className="face-haggard-elder-mother">
-          {/* Low silver hair bun */}
-          <circle cx="-16" cy="4" r="7" fill="#CBD5E1" stroke="#475569" strokeWidth="1" />
-          <path d="M -16 -12 Q 0 -24 16 -12" stroke="#CBD5E1" strokeWidth="4" fill="none" />
-          {/* Deep sunken eyes & gaunt cheekbones */}
-          <ellipse cx="-6" cy="-3" rx="4" ry="3" fill="#1E293B" opacity="0.65" />
-          <ellipse cx="6" cy="-3" rx="4" ry="3" fill="#1E293B" opacity="0.65" />
-          <circle cx="-6" cy="-3" r="1.5" fill="#E2E8F0" />
-          <circle cx="6" cy="-3" r="1.5" fill="#E2E8F0" />
-          <path d="M -10 5 Q -6 9 -3 7" stroke="#334155" strokeWidth="1" fill="none" />
-          <path d="M 10 5 Q 6 9 3 7" stroke="#334155" strokeWidth="1" fill="none" />
-          <path d="M -5 13 Q 0 10 5 13" stroke="#0F172A" strokeWidth="1.4" fill="none" />
-        </g>
-      );
-
-    case "face_stubborn_young_man":
-      return (
-        <g className="face-stubborn-young-man">
-          {/* 1990s parted hair */}
-          <path d="M -16 -10 Q -4 -24 2 -14 Q 8 -23 16 -10 L 14 -4 Q 0 -11 -14 -4 Z" fill="#09090B" />
-          {/* Furrowed stubborn brows */}
-          <path d="M -10 -9 L -3 -5" stroke="#09090B" strokeWidth="2" strokeLinecap="round" />
-          <path d="M 10 -9 L 3 -5" stroke="#09090B" strokeWidth="2" strokeLinecap="round" />
-          <ellipse cx="-6" cy="-1" rx="2.8" ry="2" fill="#E2E8F0" />
-          <ellipse cx="6" cy="-1" rx="2.8" ry="2" fill="#E2E8F0" />
-          <circle cx="-6" cy="-1" r="1.2" fill="#09090B" />
-          <circle cx="6" cy="-1" r="1.2" fill="#09090B" />
-          <path d="M -5 12 Q 0 9 5 12" stroke="#0F172A" strokeWidth="1.6" fill="none" />
-        </g>
-      );
-
-    case "face_sunburned_stranger":
-      return (
-        <g className="face-sunburned-stranger">
-          <path d="M -16 -12 Q 0 -22 16 -12" stroke="#09090B" strokeWidth="4" fill="none" />
-          <ellipse cx="0" cy="2" rx="15" ry="18" fill="#1C1917" opacity="0.28" />
-          <ellipse cx="-6" cy="-2" rx="2.8" ry="1.8" fill="#CBD5E1" />
-          <ellipse cx="6" cy="-2" rx="2.8" ry="1.8" fill="#CBD5E1" />
-          <circle cx="-6" cy="-2" r="1.1" fill="#09090B" />
-          <circle cx="6" cy="-2" r="1.1" fill="#09090B" />
-          <line x1="-5" y1="12" x2="5" y2="12" stroke="#09090B" strokeWidth="1.8" strokeLinecap="round" />
-        </g>
-      );
-
-    case "face_confused_young_courier":
-      return (
-        <g className="face-confused-young-courier">
-          <path d="M -16 -11 Q 0 -23 16 -11 L 14 -6 Q 0 -13 -14 -6 Z" fill="#09090B" />
-          <path d="M -10 -9 Q -6 -12 -2 -8" stroke="#0F172A" strokeWidth="1.4" fill="none" />
-          <path d="M 2 -8 Q 6 -10 10 -8" stroke="#0F172A" strokeWidth="1.4" fill="none" />
-          <ellipse cx="-6" cy="-2" rx="3" ry="2.4" fill="#F8FAFC" />
-          <ellipse cx="6" cy="-2" rx="3" ry="2.4" fill="#F8FAFC" />
-          <circle cx="-5" cy="-2" r="1.2" fill="#09090B" />
-          <circle cx="7" cy="-2" r="1.2" fill="#09090B" />
-          <ellipse cx="0" cy="11" rx="3" ry="2" fill="#0F172A" />
-        </g>
-      );
-
-    case "face_weathered_technician":
-      return (
-        <g className="face-weathered-technician">
-          <path d="M -16 -12 Q 0 -22 16 -12" stroke="#18181B" strokeWidth="4" fill="none" />
-          <path d="M -10 -8 L -3 -7 M 3 -7 L 10 -8" stroke="#09090B" strokeWidth="1.8" />
-          <ellipse cx="-6" cy="-2" rx="3" ry="1.8" fill="#E2E8F0" />
-          <ellipse cx="6" cy="-2" rx="3" ry="1.8" fill="#E2E8F0" />
-          <circle cx="-6" cy="-2" r="1.2" fill="#09090B" />
-          <circle cx="6" cy="-2" r="1.2" fill="#09090B" />
-          {/* Light stubble */}
-          <path d="M -10 8 Q 0 18 10 8" stroke="#334155" strokeWidth="1.2" strokeDasharray="1 2" fill="none" />
-          <line x1="-5" y1="11" x2="5" y2="11" stroke="#09090B" strokeWidth="1.6" />
-        </g>
-      );
-
-    case "face_nervous_junior_worker":
-      return (
-        <g className="face-nervous-junior-worker">
-          <path d="M -16 -11 Q 0 -24 16 -11" stroke="#09090B" strokeWidth="3.5" fill="none" />
-          <path d="M -10 -9 Q -6 -12 -2 -8" stroke="#0F172A" strokeWidth="1.4" fill="none" />
-          <path d="M 2 -8 Q 6 -12 10 -9" stroke="#0F172A" strokeWidth="1.4" fill="none" />
-          {/* Wide shocked eyes */}
-          <circle cx="-6" cy="-2" r="3.8" fill="#F8FAFC" />
-          <circle cx="6" cy="-2" r="3.8" fill="#F8FAFC" />
-          <circle cx="-6" cy="-2" r="1.3" fill="#09090B" />
-          <circle cx="6" cy="-2" r="1.3" fill="#09090B" />
-          <ellipse cx="0" cy="12" rx="3.5" ry="4.5" fill="#09090B" />
-        </g>
-      );
-
-    case "face_kind_middle_aged_mother":
-      return (
-        <g className="face-kind-middle-aged-mother">
-          <circle cx="-15" cy="3" r="7" fill="#334155" />
-          <path d="M -16 -12 Q 0 -24 16 -12" stroke="#1E293B" strokeWidth="4" fill="none" />
-          {/* Slightly squinted gentle eyes */}
-          <path d="M -9 -2 Q -6 -4 -3 -2" stroke="#09090B" strokeWidth="1.8" fill="none" strokeLinecap="round" />
-          <path d="M 3 -2 Q 6 -4 9 -2" stroke="#09090B" strokeWidth="1.8" fill="none" strokeLinecap="round" />
-          <path d="M -5 10 Q 0 14 5 10" stroke="#0F172A" strokeWidth="1.5" fill="none" strokeLinecap="round" />
-        </g>
-      );
-
-    case "face_toothless_grandma_calm":
-      return (
-        <g className="face-toothless-grandma-calm">
-          <circle cx="-15" cy="2" r="6.5" fill="#E2E8F0" />
-          <path d="M -16 -12 Q 0 -24 16 -12" stroke="#E2E8F0" strokeWidth="4" fill="none" />
-          <ellipse cx="-6" cy="-2" rx="2.6" ry="1.8" fill="#E2E8F0" />
-          <ellipse cx="6" cy="-2" rx="2.6" ry="1.8" fill="#E2E8F0" />
-          <circle cx="-6" cy="-2" r="1.1" fill="#09090B" />
-          <circle cx="6" cy="-2" r="1.1" fill="#09090B" />
-          <path d="M -10 4 Q -6 7 -3 5" stroke="#475569" strokeWidth="0.9" fill="none" />
-          <path d="M 10 4 Q 6 7 3 5" stroke="#475569" strokeWidth="0.9" fill="none" />
-          <path d="M -4 11 Q 0 14 4 11" stroke="#0F172A" strokeWidth="1.4" fill="none" />
-        </g>
-      );
-
-    case "face_glowing_hollow":
-      return (
-        <g className="face-glowing-hollow">
-          <ellipse cx="-7" cy="-5" rx="5" ry="6" fill="#050709" />
-          <ellipse cx="7" cy="-5" rx="5" ry="6" fill="#050709" />
-          <circle cx="-7" cy="-5" r="3" fill={COLOR_PALETTE.accent_swamp_green} className="anim-flicker-ember" />
-          <circle cx="7" cy="-5" r="3" fill={COLOR_PALETTE.accent_swamp_green} className="anim-flicker-ember" />
-          <ellipse cx="0" cy="14" rx="7" ry="9" fill="#050709" />
-          <ellipse cx="0" cy="14" rx="4" ry="6" fill={COLOR_PALETTE.accent_swamp_green} className="anim-flicker-ember" />
-        </g>
-      );
-
-    case "face_talisman_covered":
-      return (
-        <g className="face-talisman anim-sway-subtle" transform="translate(0, -12)">
-          <polygon points="-9,-12 9,-12 8,36 -8,36" fill={COLOR_PALETTE.accent_talisman_yellow} stroke="#854D0E" strokeWidth="0.8" />
-          <polygon points="-8,36 -4,42 0,36 4,42 8,36" fill={COLOR_PALETTE.accent_talisman_yellow} />
-          <line x1="0" y1="-6" x2="0" y2="30" stroke={COLOR_PALETTE.accent_blood_red} strokeWidth="2.5" />
-          <line x1="-5" y1="2" x2="5" y2="2" stroke={COLOR_PALETTE.accent_blood_red} strokeWidth="2" />
-          <line x1="-4" y1="12" x2="4" y2="12" stroke={COLOR_PALETTE.accent_blood_red} strokeWidth="2" />
-          <circle cx="0" cy="22" r="2.5" fill={COLOR_PALETTE.accent_blood_red} />
-        </g>
-      );
-
-    case "face_scared":
-      return (
-        <g className="face-scared anim-jitter-slight">
-          {/* Terrified distress angled eyebrows (/  \) - inner brows pulled high & tense */}
-          <path d="M -2 -15 Q -6 -14 -11 -10" stroke="#0F172A" strokeWidth="1.6" strokeLinecap="round" fill="none" />
-          <path d="M 2 -15 Q 6 -14 11 -10" stroke="#0F172A" strokeWidth="1.6" strokeLinecap="round" fill="none" />
-
-          {/* Forehead panic tension creases & brow furrow */}
-          <line x1="-1" y1="-17" x2="-1" y2="-13" stroke="#0F172A" strokeWidth="1.2" strokeLinecap="round" opacity="0.85" />
-          <line x1="1" y1="-17" x2="1" y2="-13" stroke="#0F172A" strokeWidth="1.2" strokeLinecap="round" opacity="0.85" />
-          <path d="M -8 -19 Q 0 -17 8 -19" stroke="#1E293B" strokeWidth="1" fill="none" opacity="0.75" />
-
-          {/* Cold sweat bead dripping down temple */}
-          <path d="M -13 -8 Q -14 -4 -13 -1 Q -12 -4 -13 -8 Z" fill="#93C5FD" opacity="0.85" />
-
-          {/* Bulging, wide staring terrified eyes */}
-          <g className={resolveEyeAnimation(facialAction, false) || "anim-face-blink-rapid"}>
-            <ellipse cx="-7" cy="-5" rx="5.8" ry="6.8" fill={COLOR_PALETTE.accent_fog_white} stroke="#0F172A" strokeWidth="1.2" />
-            <ellipse cx="7" cy="-5" rx="5.8" ry="6.8" fill={COLOR_PALETTE.accent_fog_white} stroke="#0F172A" strokeWidth="1.2" />
-            {/* Shrunken panicked pupils */}
-            <g className={resolvePupilAnimation(facialAction)}>
-              <circle cx="-7" cy="-5" r="1.5" fill="#000000" />
-              <circle cx="-6.4" cy="-5.8" r="0.6" fill="#FFFFFF" />
-              <circle cx="7" cy="-5" r="1.5" fill="#000000" />
-              <circle cx="7.6" cy="-5.8" r="0.6" fill="#FFFFFF" />
-            </g>
-          </g>
-
-          {/* Strained under-eye bags / fear tension lines */}
-          <path d="M -11 3 Q -7 5.5 -3 3" stroke="#1E293B" strokeWidth="1.1" fill="none" opacity="0.85" />
-          <path d="M 3 3 Q 7 5.5 11 3" stroke="#1E293B" strokeWidth="1.1" fill="none" opacity="0.85" />
-
-          {/* Downturned trembling horror grimace (Khóe miệng trễ xuống rên siết) */}
-          <g className={resolveJawAnimation(facialAction, "face_scared")}>
-            {/* Dark open mouth with corners drooping downward (corners at Y=13.5, top lip center at Y=9) */}
-            <path
-              d="M -7 13.5 Q 0 9 7 13.5 Q 5.5 21 0 21.5 Q -5.5 21 -7 13.5 Z"
-              fill="#070202"
-              stroke="#0F172A"
-              strokeWidth="1.2"
-            />
-            {/* Subtle, smooth natural upper teeth rim (viền răng trên mảnh, tự nhiên, không chia khối quái dị) */}
-            <path
-              d="M -4.5 11.5 Q 0 9.2 4.5 11.5 Q 0 12.2 -4.5 11.5 Z"
-              fill="#F8FAFC"
-              opacity="0.85"
-            />
-
-            {/* Dark crimson throat depth */}
-            <ellipse cx="0" cy="16.5" rx="3.2" ry="2" fill="#1C0303" />
-
-            {/* Trembling chin crease */}
-            <path d="M -3.5 24.5 Q 0 26 3.5 24.5" stroke="#1E293B" strokeWidth="1.1" fill="none" opacity="0.8" />
-          </g>
-          {renderFacialOverlay(facialAction)}
-        </g>
-      );
-
-    case "face_creepy_smile":
-      return (
-        <g className="face-creepy-smile">
-          <g className={resolveEyeAnimation(facialAction, false)}>
-            <path d="M -12 -7 Q -7 -12 -2 -7 Q -7 -5 -12 -7 Z" fill={COLOR_PALETTE.accent_fog_white} stroke="#0F172A" strokeWidth="0.9" />
-            <path d="M 2 -7 Q 7 -12 12 -7 Q 7 -5 2 -7 Z" fill={COLOR_PALETTE.accent_fog_white} stroke="#0F172A" strokeWidth="0.9" />
-          </g>
-          <g className={resolveJawAnimation(facialAction, "face_creepy_smile")}>
-            <path d="M -18 3 Q 0 26 18 3 Q 0 8 -18 3 Z" fill="#3B0505" stroke={COLOR_PALETTE.accent_blood_red} strokeWidth="1.2" />
-            <polygon points="-14,5 -12,12 -10,6" fill={COLOR_PALETTE.accent_fog_white} />
-            <polygon points="-9,6 -7,14 -5,7" fill={COLOR_PALETTE.accent_fog_white} />
-            <polygon points="-4,7 -2,15 0,7" fill={COLOR_PALETTE.accent_fog_white} />
-            <polygon points="1,7 3,15 5,7" fill={COLOR_PALETTE.accent_fog_white} />
-            <polygon points="6,6 8,14 10,6" fill={COLOR_PALETTE.accent_fog_white} />
-            <polygon points="11,5 13,12 15,5" fill={COLOR_PALETTE.accent_fog_white} />
-          </g>
-          {renderFacialOverlay(facialAction)}
-        </g>
-      );
-
-    case "face_bleeding_eyes":
-      return (
-        <g className="face-bleeding-eyes">
-          <circle cx="-7" cy="-5" r="4.5" fill={COLOR_PALETTE.accent_fog_white} stroke="#0F172A" strokeWidth="1" />
-          <circle cx="7" cy="-5" r="4.5" fill={COLOR_PALETTE.accent_fog_white} stroke="#0F172A" strokeWidth="1" />
-          <path d="M -8 -1 L -8 24 L -6 24 L -6 -1 Z" fill={COLOR_PALETTE.accent_blood_red} />
-          <circle cx="-7" cy="25" r="1.8" fill={COLOR_PALETTE.accent_blood_red} />
-          <path d="M 6 -1 L 6 22 L 8 22 L 8 -1 Z" fill={COLOR_PALETTE.accent_blood_red} />
-          <circle cx="7" cy="23" r="1.8" fill={COLOR_PALETTE.accent_blood_red} />
-          <path d="M -7 -1 Q -8 11 -7 25" stroke="#EF4444" strokeWidth="1.4" fill="none" className="anim-blood-tear-stream" />
-          <path d="M 7 -1 Q 8 11 7 25" stroke="#EF4444" strokeWidth="1.4" fill="none" className="anim-blood-tear-stream" />
-          <line x1="-5" y1="12" x2="5" y2="12" stroke="#1F1212" strokeWidth="1.3" />
-        </g>
-      );
-
-    case "face_old_wrinkled":
-      return (
-        <g className="face-old-wrinkled">
-          {/* Forehead wrinkles */}
-          <path d="M -12 -18 Q 0 -15 12 -18" stroke="#4A3B32" strokeWidth="1" fill="none" opacity="0.8" />
-          <path d="M -9 -14 Q 0 -11 9 -14" stroke="#4A3B32" strokeWidth="1" fill="none" opacity="0.8" />
-          {/* Drooping old eyelids and dim eyes */}
-          <g className={resolveEyeAnimation(facialAction, true)}>
-            <path d="M -9 -6 Q -6 -9 -3 -6" stroke="#2B1D16" strokeWidth="1.2" fill="none" />
-            <ellipse cx="-6" cy="-4" rx="2.2" ry="1.4" fill="#1C1917" />
-            <circle cx="-6.5" cy="-4.5" r="0.6" fill="#CBD5E1" />
-            <path d="M 3 -6 Q 6 -9 9 -6" stroke="#2B1D16" strokeWidth="1.2" fill="none" />
-            <ellipse cx="6" cy="-4" rx="2.2" ry="1.4" fill="#1C1917" />
-            <circle cx="5.5" cy="-4.5" r="0.6" fill="#CBD5E1" />
-          </g>
-          {/* Crow's feet wrinkles near eyes */}
-          <path d="M -9 -5 L -14 -7 M -10 -4 L -15 -4 M -9 -3 L -13 -1" stroke="#4A3B32" strokeWidth="0.8" />
-          <path d="M 9 -5 L 14 -7 M 10 -4 L 15 -4 M 9 -3 L 13 -1" stroke="#4A3B32" strokeWidth="0.8" />
-          {/* Deep nasolabial folds */}
-          <path d="M -7 4 Q -9 12 -5 18" stroke="#3A2820" strokeWidth="1.2" fill="none" />
-          <path d="M 7 4 Q 9 12 5 18" stroke="#3A2820" strokeWidth="1.2" fill="none" />
-          {/* Sunken toothless mouth */}
-          <g className={resolveJawAnimation(facialAction, "face_old_wrinkled")}>
-            <path d="M -5 14 Q 0 12 5 14" stroke="#1C1917" strokeWidth="1.8" fill="none" />
-          </g>
-          {/* Chin wrinkles */}
-          <path d="M -4 20 Q 0 22 4 20" stroke="#4A3B32" strokeWidth="0.9" fill="none" />
-          {renderFacialOverlay(facialAction)}
-        </g>
-      );
-
-    case "face_rage_furious":
-      return (
-        <g className="face-rage-furious anim-jitter-slight">
-          {/* Deep furrowed brow & sharp angry eyebrows angled down */}
-          <polygon points="-12,-12 -2,-4 -2,-6 -12,-15" fill="#1F2937" />
-          <polygon points="12,-12 2,-4 2,-6 12,-15" fill="#1F2937" />
-          <line x1="-1" y1="-8" x2="-1" y2="-1" stroke="#450A0A" strokeWidth="1.5" />
-          <line x1="1" y1="-8" x2="1" y2="-1" stroke="#450A0A" strokeWidth="1.5" />
-          {/* Piercing bloodshot red-rimmed glare with darting/staring */}
-          <g className={resolveEyeAnimation(facialAction, false)}>
-            <ellipse cx="-6" cy="-3" rx="4.5" ry="3.5" fill="#450A0A" />
-            <circle cx="-6" cy="-3" r="2.2" fill={COLOR_PALETTE.accent_blood_red} />
-            <circle cx="-6" cy="-3" r="0.8" fill="#FFFFFF" />
-            <ellipse cx="6" cy="-3" rx="4.5" ry="3.5" fill="#450A0A" />
-            <circle cx="6" cy="-3" r="2.2" fill={COLOR_PALETTE.accent_blood_red} />
-            <circle cx="6" cy="-3" r="0.8" fill="#FFFFFF" />
-          </g>
-          {/* Snarl teeth & menacing open grimace */}
-          <g className={resolveJawAnimation(facialAction, "face_rage_furious")}>
-            <path d="M -9 8 Q 0 4 9 8 Q 8 20 0 20 Q -8 20 -9 8 Z" fill="#2A0404" stroke="#7F1D1D" strokeWidth="1" />
-            {/* Sharp fangs */}
-            <polygon points="-7,8 -5,14 -4,8" fill="#F8FAFC" />
-            <polygon points="4,8 5,14 7,8" fill="#F8FAFC" />
-            <polygon points="-5,19 -4,15 -3,19" fill="#F8FAFC" />
-            <polygon points="3,19 4,15 5,19" fill="#F8FAFC" />
-          </g>
-          {renderFacialOverlay(facialAction)}
-        </g>
-      );
-
-    case "face_pale_corpse":
-      return (
-        <g className="face-pale-corpse">
-          {/* Dark bruised purplish eye hollows */}
-          <ellipse cx="-7" cy="-4" rx="6.5" ry="5.5" fill="#1E1B2E" opacity="0.85" />
-          <ellipse cx="7" cy="-4" rx="6.5" ry="5.5" fill="#1E1B2E" opacity="0.85" />
-          {/* Wide dead glassy white pupilless eyes */}
-          <g className={resolveEyeAnimation(facialAction, true)}>
-            <ellipse cx="-7" cy="-4" rx="4.5" ry="4" fill="#E2E8F0" stroke="#0F172A" strokeWidth="0.8" />
-            <circle cx="-7" cy="-4" r="1.5" fill="#94A3B8" opacity="0.5" />
-            <ellipse cx="7" cy="-4" rx="4.5" ry="4" fill="#E2E8F0" stroke="#0F172A" strokeWidth="0.8" />
-            <circle cx="7" cy="-4" r="1.5" fill="#94A3B8" opacity="0.5" />
-          </g>
-          {/* Cold bluish dead lips hanging slack */}
-          <g className={resolveJawAnimation(facialAction, "face_pale_corpse")}>
-            <path d="M -6 11 Q 0 9 6 11 Q 4 16 0 16 Q -4 16 -6 11 Z" fill="#2E1026" stroke="#4C1D45" strokeWidth="1" />
-            <line x1="-7" y1="11" x2="7" y2="11" stroke="#0F0814" strokeWidth="1.2" />
-          </g>
-          {renderFacialOverlay(facialAction)}
-        </g>
-      );
-
-    case "face_weeping_ghost":
-      return (
-        <g className="face-weeping-ghost">
-          {/* Sorrowful downward arched eyebrows */}
-          <path d="M -11 -9 Q -6 -13 -2 -8" stroke="#1E293B" strokeWidth="1.2" fill="none" />
-          <path d="M 11 -9 Q 6 -13 2 -8" stroke="#1E293B" strokeWidth="1.2" fill="none" />
-          {/* Tightly closed weeping eyes */}
-          <path d="M -9 -4 Q -6 -1 -3 -4" stroke="#0F172A" strokeWidth="1.8" fill="none" />
-          <path d="M 3 -4 Q 6 -1 9 -4" stroke="#0F172A" strokeWidth="1.8" fill="none" />
-          {/* Bleeding black sorrowful tear streams dripping down to chin */}
-          <path d="M -6 -2 L -7 14 L -5 23 L -6 23 L -8 13 L -6 -2 Z" fill="#09090B" />
-          <circle cx="-5.5" cy="25" r="1.5" fill="#09090B" />
-          <path d="M 6 -2 L 7 12 L 5 21 L 6 21 L 8 11 L 6 -2 Z" fill="#09090B" />
-          <circle cx="5.5" cy="23" r="1.4" fill="#09090B" />
-          <path d="M -6 -2 Q -7 10 -6 20" stroke="#93C5FD" strokeWidth="1.2" fill="none" opacity="0.85" className="anim-tear-stream" />
-          <path d="M 6 -2 Q 7 10 6 20" stroke="#93C5FD" strokeWidth="1.2" fill="none" opacity="0.85" className="anim-tear-stream" />
-          {/* Melancholy trembling mouth */}
-          <g className={resolveJawAnimation(facialAction, "face_weeping_ghost")}>
-            <path d="M -5 13 Q 0 10 5 13 Q 0 15 -5 13 Z" fill="#1C1917" stroke="#451A03" strokeWidth="0.8" />
-          </g>
-        </g>
-      );
-
-    case "face_sewn_mouth":
-      return (
-        <g className="face-sewn-mouth anim-jitter-slight">
-          {/* Wide terrified bulging eyes */}
-          <g className={resolveEyeAnimation(facialAction, false)}>
-            <ellipse cx="-7" cy="-5" rx="5.5" ry="6.5" fill="#F8FAFC" stroke="#0F172A" strokeWidth="1" />
-            <ellipse cx="7" cy="-5" rx="5.5" ry="6.5" fill="#F8FAFC" stroke="#0F172A" strokeWidth="1" />
-            <g className={resolvePupilAnimation(facialAction)}>
-              <circle cx="-7" cy="-5" r="1.8" fill="#000000" />
-              <circle cx="-6" cy="-6" r="0.8" fill="#FFFFFF" />
-              <circle cx="7" cy="-5" r="1.8" fill="#000000" />
-              <circle cx="8" cy="-6" r="0.8" fill="#FFFFFF" />
-            </g>
-          </g>
-          {/* Lips clamped shut with stitch line */}
-          <line x1="-12" y1="12" x2="12" y2="12" stroke="#450A0A" strokeWidth="2" />
-          {/* Cross stitches (X stitches) with blood dots */}
-          {[-9, -5, -1, 3, 7].map((x, i) => (
-            <g key={i}>
-              <line x1={x - 2} y1="8" x2={x + 2} y2="16" stroke="#000000" strokeWidth="1.6" />
-              <line x1={x + 2} y1="8" x2={x - 2} y2="16" stroke="#000000" strokeWidth="1.6" />
-              <circle cx={x} cy="8" r="0.9" fill={COLOR_PALETTE.accent_blood_red} />
-              <circle cx={x} cy="16" r="0.9" fill={COLOR_PALETTE.accent_blood_red} />
-            </g>
-          ))}
-          {renderFacialOverlay(facialAction)}
-        </g>
-      );
-
-    case "face_haggard_gaunt":
-      return (
-        <g className="face-haggard-gaunt">
-          {/* Deep dark hollow eye sockets */}
-          <ellipse cx="-7" cy="-4" rx="7" ry="6" fill="#18181B" opacity="0.9" />
-          <ellipse cx="7" cy="-4" rx="7" ry="6" fill="#18181B" opacity="0.9" />
-          {/* Unnerving pinprick stare in darkness with darting pupils */}
-          <g className={resolveEyeAnimation(facialAction, true)}>
-            <circle cx="-7" cy="-4" r="2.8" fill="#E2E8F0" />
-            <circle cx="7" cy="-4" r="2.8" fill="#E2E8F0" />
-            <g className={resolvePupilAnimation(facialAction)}>
-              <circle cx="-7" cy="-4" r="1.2" fill="#000000" />
-              <circle cx="7" cy="-4" r="1.2" fill="#000000" />
-            </g>
-          </g>
-          {/* Sharp prominent cheekbones */}
-          <path d="M -15 2 L -7 6" stroke="#3F3F46" strokeWidth="1.5" />
-          <path d="M 15 2 L 7 6" stroke="#3F3F46" strokeWidth="1.5" />
-          {/* Sunken dry hollow cheeks */}
-          <ellipse cx="-11" cy="9" rx="3" ry="5" fill="#18181B" opacity="0.35" />
-          <ellipse cx="11" cy="9" rx="3" ry="5" fill="#18181B" opacity="0.35" />
-          {/* Chapped parted lips */}
-          <g className={resolveJawAnimation(facialAction, "face_haggard_gaunt")}>
-            <ellipse cx="0" cy="14" rx="4" ry="2.5" fill="#18181B" stroke="#52525B" strokeWidth="0.8" />
-          </g>
-          {renderFacialOverlay(facialAction)}
-        </g>
-      );
-
-    case "face_headless":
-      return null;
-
-    case "face_weathered_vendor":
-      return (
-        <g className="face-weathered-vendor">
-          <g className={resolveEyeAnimation(facialAction, true)}>
-            <g className={resolvePupilAnimation(facialAction)}>
-              <ellipse cx="-6" cy="-4" rx="2.8" ry="2.4" fill="#0F172A" />
-              <ellipse cx="6" cy="-4" rx="2.8" ry="2.4" fill="#0F172A" />
-              <circle cx="-5.5" cy="-4.5" r="0.8" fill="#E2E8F0" />
-              <circle cx="6.5" cy="-4.5" r="0.8" fill="#E2E8F0" />
-            </g>
-          </g>
-          <path d="M -10 -8 Q -6 -10 -2 -8" fill="none" stroke="#1E293B" strokeWidth="1.2" />
-          <path d="M 2 -8 Q 6 -10 10 -8" fill="none" stroke="#1E293B" strokeWidth="1.2" />
-          <path d="M -12 3 Q -9 6 -7 9 M 12 3 Q 9 6 7 9" fill="none" stroke="#3F3F46" strokeWidth="1" opacity="0.65" />
-          <ellipse cx="0" cy="11" rx="2.5" ry="1.8" fill="#18181B" />
-          {renderFacialOverlay(facialAction)}
-        </g>
-      );
-
-    case "face_sly_middle_aged":
-      return (
-        <g className="face-sly-middle-aged">
-          <g className={resolveEyeAnimation(facialAction, true)}>
-            <g className={resolvePupilAnimation(facialAction)}>
-              <ellipse cx="-6" cy="-4" rx="2.8" ry="1.8" fill="#0F172A" />
-              <ellipse cx="6" cy="-4" rx="2.8" ry="1.8" fill="#0F172A" />
-              <circle cx="-4.8" cy="-4" r="0.8" fill="#E2E8F0" />
-              <circle cx="7.2" cy="-4" r="0.8" fill="#E2E8F0" />
-            </g>
-          </g>
-          {/* Cocked sly eyebrows */}
-          <path d="M -11 -9 Q -6 -12 -2 -7" fill="none" stroke="#0F172A" strokeWidth="1.5" />
-          <path d="M 2 -8 Q 7 -13 11 -9" fill="none" stroke="#0F172A" strokeWidth="1.5" />
-          {/* Thin mustache */}
-          <path d="M -6 7 Q 0 5 6 7" fill="none" stroke="#18181B" strokeWidth="1.8" strokeLinecap="round" />
-          <path d="M -5 11 Q 0 13 6 10" fill="none" stroke="#1F172A" strokeWidth="1.3" />
-          {renderFacialOverlay(facialAction)}
-        </g>
-      );
-
-    case "face_stern_scarred":
-      return (
-        <g className="face-stern-scarred">
-          <g className={resolveEyeAnimation(facialAction, true)}>
-            <g className={resolvePupilAnimation(facialAction)}>
-              <ellipse cx="-6" cy="-4" rx="2.6" ry="2" fill="#0F172A" />
-              <ellipse cx="6" cy="-4" rx="2.6" ry="2" fill="#0F172A" />
-              <circle cx="-6" cy="-4" r="0.8" fill="#E2E8F0" />
-              <circle cx="6" cy="-4" r="0.8" fill="#E2E8F0" />
-            </g>
-          </g>
-          {/* Thick furrowed brows */}
-          <path d="M -12 -9 L -2 -6 M 12 -9 L 2 -6" stroke="#09090B" strokeWidth="2.2" strokeLinecap="round" />
-          {/* Small cheek scar */}
-          <path d="M 8 1 L 12 8" stroke="#7F1D1D" strokeWidth="1.5" strokeLinecap="round" />
-          <line x1="9" y1="3" x2="11" y2="2" stroke="#7F1D1D" strokeWidth="0.9" />
-          <line x1="10" y1="6" x2="12" y2="5" stroke="#7F1D1D" strokeWidth="0.9" />
-          <line x1="-5" y1="11" x2="5" y2="11" stroke="#18181B" strokeWidth="1.8" />
-          {renderFacialOverlay(facialAction)}
-        </g>
-      );
-
-    case "face_kind_elder_man":
-      return (
-        <g className="face-kind-elder-man">
-          {/* Neat silver hair crown */}
-          <path d="M -16 -9 Q 0 -22 16 -9 Q 10 -15 0 -15 Q -10 -15 -16 -9 Z" fill="#CBD5E1" opacity="0.85" />
-          <g className={resolveEyeAnimation(facialAction, true)}>
-            <path d="M -9 -4 Q -6 -6 -3 -4" fill="none" stroke="#1E293B" strokeWidth="1.6" strokeLinecap="round" />
-            <path d="M 3 -4 Q 6 -6 9 -4" fill="none" stroke="#1E293B" strokeWidth="1.6" strokeLinecap="round" />
-          </g>
-          <path d="M -7 -12 Q 0 -13 7 -12" fill="none" stroke="#475569" strokeWidth="0.9" />
-          <path d="M -5 10 Q 0 13 5 10" fill="none" stroke="#1F172A" strokeWidth="1.3" strokeLinecap="round" />
-          {renderFacialOverlay(facialAction)}
-        </g>
-      );
-
-    case "face_serene_monk":
-      return (
-        <g className="face-serene-monk">
-          {/* Smooth bald head shine */}
-          <path d="M -6 -14 Q 0 -16 6 -14" fill="none" stroke="#E2E8F0" strokeWidth="1.2" opacity="0.45" />
-          <g className={resolveEyeAnimation(facialAction, true)}>
-            <path d="M -9 -4 Q -6 -2 -3 -4" fill="none" stroke="#0F172A" strokeWidth="1.6" strokeLinecap="round" />
-            <path d="M 3 -4 Q 6 -2 9 -4" fill="none" stroke="#0F172A" strokeWidth="1.6" strokeLinecap="round" />
-          </g>
-          <path d="M -10 -8 Q -6 -10 -2 -8 M 2 -8 Q 6 -10 10 -8" fill="none" stroke="#334155" strokeWidth="1.1" />
-          <path d="M -4 10 Q 0 12 4 10" fill="none" stroke="#1F172A" strokeWidth="1.2" strokeLinecap="round" />
-          {renderFacialOverlay(facialAction)}
-        </g>
-      );
-
-    case "face_gossip_neighbor":
-      return (
-        <g className="face-gossip-neighbor">
-          {/* Low hair bun at back */}
-          <circle cx="-16" cy="-1" r="6" fill="#0F172A" stroke="#334155" strokeWidth="1" />
-          <g className={resolveEyeAnimation(facialAction, true)}>
-            <g className={resolvePupilAnimation(facialAction)}>
-              <circle cx="-6" cy="-4" r="2.4" fill="#0F172A" />
-              <circle cx="6" cy="-4" r="2.4" fill="#0F172A" />
-              <circle cx="-5.5" cy="-4.5" r="0.7" fill="#E2E8F0" />
-              <circle cx="6.5" cy="-4.5" r="0.7" fill="#E2E8F0" />
-            </g>
-          </g>
-          {/* Sympathetic slightly worried brows */}
-          <path d="M -10 -7 L -2 -9 M 10 -7 L 2 -9" stroke="#1E293B" strokeWidth="1.3" strokeLinecap="round" />
-          <path d="M -4 11 Q 0 9 4 11" fill="none" stroke="#1F172A" strokeWidth="1.3" strokeLinecap="round" />
-          {renderFacialOverlay(facialAction)}
-        </g>
-      );
-
-    case "face_young_woman_braids":
-      return (
-        <g className="face-young-woman-braids">
-          {/* Two long braided pigtails hanging down */}
-          <path d="M -14 -4 Q -18 12 -16 28" fill="none" stroke="#0A0A0C" strokeWidth="4.2" strokeLinecap="round" strokeDasharray="3,2" />
-          <path d="M 14 -4 Q 18 12 16 28" fill="none" stroke="#0A0A0C" strokeWidth="4.2" strokeLinecap="round" strokeDasharray="3,2" />
-          <g className={resolveEyeAnimation(facialAction, true)}>
-            <g className={resolvePupilAnimation(facialAction)}>
-              <circle cx="-6" cy="-4" r="2.5" fill="#0F172A" />
-              <circle cx="6" cy="-4" r="2.5" fill="#0F172A" />
-              <circle cx="-5.5" cy="-4.5" r="0.8" fill="#E2E8F0" />
-              <circle cx="6.5" cy="-4.5" r="0.8" fill="#E2E8F0" />
-            </g>
-          </g>
-          <path d="M -9 -7 Q -6 -8 -3 -9 M 9 -7 Q 6 -8 3 -9" fill="none" stroke="#1E293B" strokeWidth="1.2" />
-          <path d="M -4 11 Q 0 10 4 11" fill="none" stroke="#1F172A" strokeWidth="1.2" />
-          {renderFacialOverlay(facialAction)}
-        </g>
-      );
-
-    case "face_kind_young_mother":
-      return (
-        <g className="face-kind-young-mother">
-          {/* Neat low hair bun */}
-          <circle cx="-15" cy="-2" r="5.5" fill="#09090B" />
-          <g className={resolveEyeAnimation(facialAction, true)}>
-            <g className={resolvePupilAnimation(facialAction)}>
-              <circle cx="-6" cy="-4" r="2.5" fill="#0F172A" />
-              <circle cx="6" cy="-4" r="2.5" fill="#0F172A" />
-              <circle cx="-5.5" cy="-4.5" r="0.8" fill="#E2E8F0" />
-              <circle cx="6.5" cy="-4.5" r="0.8" fill="#E2E8F0" />
-            </g>
-          </g>
-          <path d="M -9 -8 Q -6 -10 -3 -8 M 3 -8 Q 6 -10 9 -8" fill="none" stroke="#1E293B" strokeWidth="1.1" />
-          {/* Gentle warm smile */}
-          <path d="M -5 9 Q 0 13 5 9" fill="none" stroke="#1F172A" strokeWidth="1.4" strokeLinecap="round" />
-          {renderFacialOverlay(facialAction)}
-        </g>
-      );
-
-    case "face_calm":
-    default:
-      return (
-        <g className="face-calm">
-          <g className={resolveEyeAnimation(facialAction, true)}>
-            <g className={resolvePupilAnimation(facialAction)}>
-              <circle cx="-6" cy="-4" r="2.6" fill="#0F172A" />
-              <circle cx="6" cy="-4" r="2.6" fill="#0F172A" />
-              <circle cx="-5.5" cy="-4.5" r="0.8" fill={COLOR_PALETTE.accent_fog_white} />
-              <circle cx="6.5" cy="-4.5" r="0.8" fill={COLOR_PALETTE.accent_fog_white} />
-            </g>
-          </g>
-          <g className={resolveJawAnimation(facialAction, "face_calm")}>
-            {facialAction === "terrified_scream" ? (
-              <g>
-                <path d="M -7 13.5 Q 0 9 7 13.5 Q 5.5 21 0 21.5 Q -5.5 21 -7 13.5 Z" fill="#0A0202" stroke="#0F172A" strokeWidth="1.2" />
-                <path d="M -4.5 11.5 Q 0 9.2 4.5 11.5 Q 0 12.2 -4.5 11.5 Z" fill="#F8FAFC" opacity="0.85" />
-              </g>
-            ) : facialAction === "creepy_laugh" ? (
-              <path d="M -12 6 Q 0 18 12 6 Q 0 10 -12 6 Z" fill="#2E0505" stroke="#7F1D1D" strokeWidth="1" />
-            ) : (
-              <line x1="-4" y1="11" x2="4" y2="11" stroke="#1F172A" strokeWidth="1.4" strokeLinecap="round" />
-            )}
-          </g>
-          {renderFacialOverlay(facialAction)}
-        </g>
-      );
+  if (face === "face_faceless") {
+    return (
+      <g className="face-faceless">
+        <ellipse cx="0" cy="0" rx="18" ry="24" fill="#E2E8F0" opacity="0.92" />
+      </g>
+    );
   }
+
+  if (face === "face_hair_draped_faceless") {
+    return (
+      <g className="face-hair-draped-faceless">
+        <ellipse cx="0" cy="0" rx="18" ry="23" fill="#030406" />
+        <path
+          d="M -21 -8 C -23 -28, 0 -33, 21 -8 L 24 62 L 15 48 L 9 70 L 1 54 L -6 72 L -14 50 L -21 66 Z"
+          fill="#020203"
+          stroke="#0F172A"
+          strokeWidth="0.8"
+        />
+        <path d="M -11 -16 Q -14 24 -12 58" stroke="#1E293B" strokeWidth="1" fill="none" opacity="0.55" />
+        <path d="M 0 -20 Q 1 26 -1 64" stroke="#1E293B" strokeWidth="1" fill="none" opacity="0.55" />
+        <path d="M 11 -15 Q 14 24 12 56" stroke="#1E293B" strokeWidth="1" fill="none" opacity="0.55" />
+      </g>
+    );
+  }
+
+  if (face === "face_glowing_hollow") {
+    return (
+      <g className="face-glowing-hollow">
+        <ellipse cx="-7" cy="-5" rx="5" ry="6" fill="#050709" />
+        <ellipse cx="7" cy="-5" rx="5" ry="6" fill="#050709" />
+        <circle cx="-7" cy="-5" r="3" fill={COLOR_PALETTE.accent_swamp_green} className="anim-flicker-ember" />
+        <circle cx="7" cy="-5" r="3" fill={COLOR_PALETTE.accent_swamp_green} className="anim-flicker-ember" />
+        <ellipse cx="0" cy="14" rx="7" ry="9" fill="#050709" />
+        <ellipse cx="0" cy="14" rx="4" ry="6" fill={COLOR_PALETTE.accent_swamp_green} className="anim-flicker-ember" />
+      </g>
+    );
+  }
+
+  if (face === "face_talisman_covered") {
+    return (
+      <g className="face-talisman anim-sway-subtle" transform="translate(0, -12)">
+        <polygon points="-9,-12 9,-12 8,36 -8,36" fill={COLOR_PALETTE.accent_talisman_yellow} stroke="#854D0E" strokeWidth="0.8" />
+        <polygon points="-8,36 -4,42 0,36 4,42 8,36" fill={COLOR_PALETTE.accent_talisman_yellow} />
+        <line x1="0" y1="-6" x2="0" y2="30" stroke={COLOR_PALETTE.accent_blood_red} strokeWidth="2.5" />
+        <line x1="-5" y1="2" x2="5" y2="2" stroke={COLOR_PALETTE.accent_blood_red} strokeWidth="2" />
+        <line x1="-4" y1="12" x2="4" y2="12" stroke={COLOR_PALETTE.accent_blood_red} strokeWidth="2" />
+        <circle cx="0" cy="22" r="2.5" fill={COLOR_PALETTE.accent_blood_red} />
+      </g>
+    );
+  }
+
+  const spec = EXPRESSIVE_FACE_SPECS[face] ?? EXPRESSIVE_FACE_SPECS.face_calm!;
+  const jitterClass =
+    face === "face_screaming_gasp" ||
+    face === "face_scared" ||
+    face === "face_sewn_mouth" ||
+    face === "face_rage_furious"
+      ? " anim-jitter-slight"
+      : "";
+
+  const eyeAnim = resolveEyeAnimation(facialAction, spec.defaultBlink ?? true);
+  const pupilAnim = resolvePupilAnimation(facialAction);
+  const jawAnim = resolveJawAnimation(facialAction, face);
+
+  return (
+    <g className={`${face.replace(/_/g, "-")}${jitterClass}`}>
+      {spec.hairAddon}
+      <FaceContour
+        cheekHollow={spec.cheekHollow}
+        wrinkles={spec.wrinkles}
+        scar={spec.scar}
+      />
+      <ExpressiveBrows style={spec.browStyle} color={spec.browColor} />
+      <ExpressiveEyes
+        style={spec.eyeStyle}
+        eyeAnimClass={eyeAnim}
+        pupilAnimClass={pupilAnim}
+        irisColor={spec.irisColor}
+        scleraColor={spec.scleraColor}
+        pupilRadius={spec.pupilRadius}
+        eyeBags={spec.eyeBags}
+        lashes={spec.lashes}
+      />
+      <ExpressiveNose style={spec.noseStyle} />
+      <ExpressiveMouth
+        style={spec.mouthStyle}
+        jawAnimClass={jawAnim}
+        facialAction={facialAction}
+      />
+      {spec.extraOverlay}
+      {renderFacialOverlay(facialAction)}
+    </g>
+  );
 };
 
 /**

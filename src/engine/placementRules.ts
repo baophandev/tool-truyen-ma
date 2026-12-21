@@ -307,6 +307,11 @@ export const STRUCTURE_RULES: Record<StructureId, StructureRule> = {
     allowedSlots: ALL_GROUND_SLOT_IDS,
     reason: "Trụ điện bê tông cao gắn hộp trạm biến áp kim loại và bó dây cáp điện vươn ngang qua hẻm, neo Ground Y=800px.",
   },
+  structure_frosted_glass_door: {
+    name: "Cửa chính kính mờ kéo rèm kín (góc nhìn trong nhà)",
+    allowedSlots: ALL_GROUND_SLOT_IDS,
+    reason: "Khung cửa chính hai cánh kính mờ nhà phố Sài Gòn thập niên 90–2000 có rèm xám đục hé khe sáng đèn đường ngoài hẻm, neo Ground Y=800px.",
+  },
 };
 
 export interface DetailRule {
@@ -630,6 +635,11 @@ export const DETAIL_RULES: Record<DetailId, DetailRule> = {
     name: "Máy điện thoại bàn cố định kiểu cũ",
     allowedSlots: ALL_GROUND_SLOT_IDS,
     reason: "Đế máy điện thoại bàn bấm nút màu ngà/xám cũ kỹ đặt trên mặt bàn gỗ (hỗ trợ offsetY âm -75) hoặc mặt đất Y=800px.",
+  },
+  detail_ghost_hand_gentle_pat: {
+    name: "Bàn tay người già mờ ảo vỗ nhẹ mu bàn tay",
+    allowedSlots: ALL_SLOT_IDS,
+    reason: "Cánh tay và bàn tay người già gầy guộc sắc trắng xám lạnh mờ ảo, ngón tay thả lỏng hiền từ vỗ nhẹ trong bóng tối, hỗ trợ cả 5 Ground Slots và 3 Air Slots.",
   },
 };
 

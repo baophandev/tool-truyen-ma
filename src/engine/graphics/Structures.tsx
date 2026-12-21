@@ -79,6 +79,7 @@ export const StructureRenderer: React.FC<StructureProps> = ({
       {id === "structure_locked_storage_locker" && <LockedStorageLocker />}
       {id === "structure_clean_columbarium_wall" && <CleanColumbariumWall />}
       {id === "structure_utility_pole_transformer" && <UtilityPoleTransformer />}
+      {id === "structure_frosted_glass_door" && <FrostedGlassDoor isShaking={isShaking} />}
 
       {/* Debug anchor visualization */}
       {showAnchor && (
@@ -5495,6 +5496,110 @@ const UtilityPoleTransformer: React.FC = () => {
       <path d="M -260 -395 Q -120 -360 -42 -432" fill="none" stroke="#050608" strokeWidth="3" />
       <path d="M 42 -432 Q 150 -360 280 -390" fill="none" stroke="#050608" strokeWidth="3" />
       <path d="M -260 -382 Q -110 -340 18 -432" fill="none" stroke="#0A0C12" strokeWidth="2" />
+    </g>
+  );
+};
+
+/**
+ * 56. FROSTED GLASS DOOR (Cửa chính kính mờ kéo rèm kín - góc nhìn trong nhà)
+ * Kích thước ~170x310px, neo [bottom-center] tại Y=800px.
+ */
+const FrostedGlassDoor: React.FC<{ isShaking?: boolean }> = ({ isShaking = false }) => {
+  return (
+    <g className={`structure-frosted-glass-door ${isShaking ? "anim-door-shake" : ""}`}>
+      {/* Floor shadow & threshold */}
+      <ellipse cx="0" cy="0" rx="95" ry="6" fill="#000000" opacity="0.65" />
+
+      {/* Outer iron/wooden door frame (170 x 310px) */}
+      <rect x="-85" y="-310" width="170" height="310" rx="2" fill="#0B0C10" stroke="#27272A" strokeWidth="3" />
+      {/* Door threshold */}
+      <rect x="-85" y="-8" width="170" height="8" fill="#18181B" stroke="#334155" strokeWidth="1" />
+
+      {/* Left & Right door wings */}
+      {[-77, 2].map((wx, wingIdx) => (
+        <g key={wingIdx}>
+          {/* Wing frame */}
+          <rect x={wx} y="-302" width="75" height="292" fill="#111318" stroke="#1E293B" strokeWidth="1.5" />
+          {/* 3 stacked rectangular frosted glass panes per wing */}
+          {[-294, -198, -102].map((py, paneIdx) => (
+            <g key={paneIdx}>
+              <rect
+                x={wx + 7}
+                y={py}
+                width="61"
+                height="86"
+                fill="#475569"
+                opacity="0.32"
+                stroke="#1E293B"
+                strokeWidth="1.2"
+              />
+              {/* Subtle frosted glass vertical texture lines */}
+              <line x1={wx + 24} y1={py + 4} x2={wx + 24} y2={py + 82} stroke="#94A3B8" strokeWidth="0.6" opacity="0.18" />
+              <line x1={wx + 48} y1={py + 4} x2={wx + 48} y2={py + 82} stroke="#94A3B8" strokeWidth="0.6" opacity="0.15" />
+            </g>
+          ))}
+        </g>
+      ))}
+
+      {/* Center vertical meeting stile & old brass/iron latch */}
+      <rect x="-3" y="-302" width="6" height="292" fill="#090A0D" />
+      <rect x="-7" y="-158" width="14" height="22" rx="1.5" fill="#1E293B" stroke="#475569" strokeWidth="1" />
+      <circle cx="-4" cy="-147" r="2.2" fill="#64748B" />
+      <circle cx="4" cy="-147" r="2.2" fill="#64748B" />
+
+      {/* Warm-white alley streetlight slit (~20px vertical gap) leaking through curtain */}
+      <rect x="-10" y="-298" width="20" height="288" fill="#FEF3C7" opacity="0.42" />
+      <rect x="-6" y="-298" width="12" height="288" fill="#FDE68A" opacity="0.38" />
+
+      {/* Diagonal light beam cast onto dark tile floor */}
+      <polygon
+        points="-10,-10 10,-10 72,48 -28,48"
+        fill="#FEF3C7"
+        opacity="0.16"
+      />
+      <polygon
+        points="-6,-10 6,-10 42,34 -16,34"
+        fill="#FDE68A"
+        opacity="0.14"
+      />
+
+      {/* Opaque grey interior fabric curtains drawn almost shut, leaving ~20px center slit */}
+      {/* Left curtain panel */}
+      <g>
+        <path
+          d="M -79 -299 L -10 -299 Q -12 -150 -10 -12 L -79 -12 Z"
+          fill="#334155"
+          opacity="0.92"
+          stroke="#1E293B"
+          strokeWidth="1.2"
+        />
+        {/* Curtain vertical pleats */}
+        <line x1="-64" y1="-296" x2="-66" y2="-16" stroke="#1E293B" strokeWidth="1.4" opacity="0.65" />
+        <line x1="-46" y1="-296" x2="-48" y2="-16" stroke="#1E293B" strokeWidth="1.4" opacity="0.6" />
+        <line x1="-28" y1="-296" x2="-29" y2="-16" stroke="#1E293B" strokeWidth="1.4" opacity="0.55" />
+        <line x1="-11" y1="-296" x2="-11" y2="-16" stroke="#94A3B8" strokeWidth="1" opacity="0.45" />
+      </g>
+
+      {/* Right curtain panel (slight gentle draft sway) */}
+      <g>
+        <path
+          d="M 10 -299 L 79 -299 L 79 -12 L 10 -12 Q 8 -150 10 -299 Z"
+          fill="#334155"
+          opacity="0.92"
+          stroke="#1E293B"
+          strokeWidth="1.2"
+        >
+          <animateTransform attributeName="transform" type="skewX" values="0; 0.7; 0; -0.4; 0" dur="6s" repeatCount="indefinite" />
+        </path>
+        {/* Curtain vertical pleats */}
+        <line x1="28" y1="-296" x2="29" y2="-16" stroke="#1E293B" strokeWidth="1.4" opacity="0.55" />
+        <line x1="46" y1="-296" x2="48" y2="-16" stroke="#1E293B" strokeWidth="1.4" opacity="0.6" />
+        <line x1="64" y1="-296" x2="66" y2="-16" stroke="#1E293B" strokeWidth="1.4" opacity="0.65" />
+        <line x1="11" y1="-296" x2="11" y2="-16" stroke="#94A3B8" strokeWidth="1" opacity="0.45" />
+      </g>
+
+      {/* Curtain rod at top */}
+      <line x1="-82" y1="-300" x2="82" y2="-300" stroke="#0F172A" strokeWidth="3.5" />
     </g>
   );
 };

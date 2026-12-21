@@ -55,6 +55,8 @@ export const TABLETOP_PROP_CATALOG: TabletopPropMeta[] = [
   { id: "prop_calendar_calculation_sheet", name: "Tờ lịch & giấy nháp đối chiếu 40W / 3W", desc: "Góc nhìn top-down tờ lịch tháng 2-5 năm 2017 cạnh tờ giấy nháp tính nhẩm 40W x 12h và bóng 3W kèm bút chì gỗ" },
   { id: "prop_hand_drawn_alley_map", name: "Hai tờ bản đồ vẽ tay hẻm 215", desc: "Góc nhìn top-down hai tờ giấy kẻ ô vẽ tay sơ đồ nhánh hẻm 215, khoanh đỏ nhà 14/3" },
   { id: "prop_meter_dial_closeup", name: "Cận cảnh mặt kính công tơ cơ & vòng lau ướt", desc: "Đặc tả mặt kính tròn công tơ điện cơ lộ đĩa nhôm, vạch đỏ, dãy số nhảy và vòng hơi nước lau ướt" },
+  { id: "prop_krama_bundle_topdown", name: "Gói khăn rằn buộc nút chết (Top-Down)", desc: "Cận cảnh mặt gỗ sạch bóng tương phản viền bụi, chính giữa là bọc khăn rằn caro đen-trắng buộc nút chết (hỗ trợ nhãn 'mở'/'open' lộ hũ tro cốt)" },
+  { id: "prop_meter_dial_05352_closeup", name: "Đặc tả mặt công tơ điện tháng 12 khô ráo số 05352", desc: "Mặt kính tròn công tơ cơ khô sạch bóng hiển thị dãy số 05352 và đĩa nhôm vạch đỏ quay cực chậm" },
 ];
 
 export const TableSurfaceLayer: React.FC<{
@@ -798,6 +800,104 @@ function renderTabletopPropSvg(assetId: TabletopPropId, label?: string, currentT
           ].map(([dx, dy], i) => (
             <circle key={i} cx={dx} cy={dy} r="3" fill="#E2E8F0" opacity="0.55" />
           ))}
+        </g>
+      );
+
+    case "prop_krama_bundle_topdown": {
+      const isOpenVariant = Boolean(label && /mở|open|gỡ|unwrap/i.test(label));
+      return (
+        <g className="prop-krama-bundle-topdown">
+          {/* Outer dusty altar rim contrasting with wiped-clean center wood */}
+          <rect x="-190" y="-170" width="380" height="340" rx="14" fill="#1E293B" opacity="0.22" />
+          {[
+            [-172, -148], [-148, -156], [160, -145], [176, -120],
+            [-168, 146], [-136, 154], [154, 148], [174, 126],
+            [-178, 12], [178, -18],
+          ].map(([dx, dy], idx) => (
+            <circle key={idx} cx={dx} cy={dy} r="2.2" fill="#94A3B8" opacity="0.45" />
+          ))}
+          {/* Clean polished wood surface halo around the bundle */}
+          <ellipse cx="0" cy="4" rx="142" ry="124" fill="#2A1D15" opacity="0.88" stroke="#3F2B1F" strokeWidth="2" />
+          {/* Soft drop shadow */}
+          <ellipse cx="4" cy="14" rx="102" ry="84" fill="#000000" opacity="0.55" />
+
+          {isOpenVariant ? (
+            <g className="krama-unwrapped-urn">
+              {/* Unfolded checkered krama cloth draped across the altar */}
+              <path
+                d="M -126 -36 Q -75 -112 18 -104 Q 108 -96 132 -18 Q 142 66 74 108 Q -18 122 -106 82 Q -146 26 -126 -36 Z"
+                fill="#1E293B"
+                stroke="#09090B"
+                strokeWidth="2.5"
+              />
+              {/* Black & white checkered krama grid */}
+              {[-75, -40, -5, 30, 65].map((gx) => (
+                <line key={`vx-${gx}`} x1={gx} y1="-92" x2={gx - 12} y2="96" stroke="#CBD5E1" strokeWidth="2" opacity="0.32" />
+              ))}
+              {[-60, -25, 10, 45, 78].map((gy) => (
+                <line key={`hy-${gy}`} x1="-112" y1={gy} x2="112" y2={gy + 6} stroke="#94A3B8" strokeWidth="2" opacity="0.35" />
+              ))}
+              {/* Small glazed ceramic ash urn revealed in center (top-down) */}
+              <circle cx="0" cy="0" r="46" fill="#334155" stroke="#0F172A" strokeWidth="3" />
+              <circle cx="0" cy="0" r="36" fill="#475569" stroke="#1E293B" strokeWidth="2" />
+              <circle cx="0" cy="0" r="14" fill="#64748B" stroke="#0F172A" strokeWidth="2" />
+              <path d="M -24 -18 A 28 28 0 0 1 18 -24" fill="none" stroke="#CBD5E1" strokeWidth="2.5" opacity="0.5" />
+            </g>
+          ) : (
+            <g className="krama-knotted-bundle">
+              {/* Round tightly tied krama cloth bundle (top-down) */}
+              <path
+                d="M -98 -12 C -104 -78, -54 -116, 0 -116 C 58 -116, 106 -76, 102 -8 C 98 62, 54 108, 0 108 C -56 108, -94 64, -98 -12 Z"
+                fill="#1E293B"
+                stroke="#09090B"
+                strokeWidth="3"
+              />
+              {/* Checkered krama pattern */}
+              {[-66, -34, 0, 34, 66].map((gx) => (
+                <line key={`kx-${gx}`} x1={gx} y1="-96" x2={gx} y2="92" stroke="#CBD5E1" strokeWidth="2.4" opacity="0.36" />
+              ))}
+              {[-72, -38, -4, 30, 64].map((gy) => (
+                <line key={`ky-${gy}`} x1="-88" y1={gy} x2="88" y2={gy} stroke="#94A3B8" strokeWidth="2.4" opacity="0.38" />
+              ))}
+              {/* Fabric tension folds converging to center dead knot */}
+              <path d="M -72 -58 Q -28 -24 0 -4 M 74 -54 Q 30 -22 0 -4 M -70 62 Q -26 26 0 -4 M 70 58 Q 26 24 0 -4" fill="none" stroke="#09090B" strokeWidth="2.2" opacity="0.65" />
+              {/* Tight dead knot at crown */}
+              <circle cx="0" cy="-4" r="22" fill="#0F172A" stroke="#64748B" strokeWidth="2" />
+              <path d="M -10 -14 L -48 -46 L -18 -26 Z M 10 -14 L 48 -46 L 18 -26 Z" fill="#1E293B" stroke="#475569" strokeWidth="1.8" />
+              <path d="M -8 6 L -38 38 L -14 18 Z M 8 6 L 38 38 L 14 18 Z" fill="#0F172A" stroke="#475569" strokeWidth="1.5" />
+            </g>
+          )}
+        </g>
+      );
+    }
+
+    case "prop_meter_dial_05352_closeup":
+      return (
+        <g className="prop-meter-dial-05352-closeup">
+          {/* Outer bakelite/plastic meter casing */}
+          <rect x="-135" y="-145" width="270" height="290" rx="18" fill="#18181B" stroke="#334155" strokeWidth="4" />
+          {/* Clean dry circular glass dial window (no condensation/wet wipe marks) */}
+          <circle cx="0" cy="-10" r="108" fill="#0F172A" stroke="#64748B" strokeWidth="4" />
+          <circle cx="0" cy="-10" r="98" fill="#1E293B" />
+          {/* Odometer number drum displaying 05352 */}
+          <rect x="-66" y="-62" width="132" height="32" rx="3" fill="#09090B" stroke="#475569" strokeWidth="2" />
+          <text x="0" y="-40" textAnchor="middle" fill="#F8FAFC" fontSize="18" fontWeight="bold" fontFamily="monospace" letterSpacing="4">
+            {label ? label.slice(0, 10) : "05352"}
+          </text>
+          {/* Aluminum rotating disc & ultra-slow red marker (3W load) */}
+          <rect x="-74" y="8" width="148" height="12" rx="2" fill="#94A3B8" stroke="#0F172A" strokeWidth="1.5" />
+          <g>
+            <animateTransform
+              attributeName="transform"
+              type="translate"
+              values="-24,0; 24,0; -24,0"
+              dur="14s"
+              repeatCount="indefinite"
+            />
+            <rect x="-11" y="8" width="22" height="12" fill="#DC2626" />
+          </g>
+          {/* Clean dry glass specular highlight */}
+          <path d="M -68 -52 L -24 -88 M -52 -42 L -16 -72" stroke="#F8FAFC" strokeWidth="2" strokeLinecap="round" opacity="0.16" />
         </g>
       );
   }

@@ -2517,6 +2517,7 @@ export const EditorView: React.FC<EditorViewProps> = ({
                         <option value="structure_locked_storage_locker">Ngăn tủ kho vật tư khóa hai ổ (structure_locked_storage_locker)</option>
                         <option value="structure_clean_columbarium_wall">Tường hộc gửi tro cốt chùa trung tính (structure_clean_columbarium_wall)</option>
                         <option value="structure_utility_pole_transformer">Cột điện bê tông & trạm biến áp đầu hẻm (structure_utility_pole_transformer)</option>
+                        <option value="structure_frosted_glass_door">Cửa chính kính mờ kéo rèm kín (góc nhìn trong nhà) (structure_frosted_glass_door)</option>
                       </select>
                     </div>
 

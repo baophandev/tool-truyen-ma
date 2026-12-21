@@ -78,6 +78,7 @@ export const DetailRenderer: React.FC<DetailRendererProps> = ({
       {id === "detail_dust_motes_cobwebs" && <DustMotesCobwebs />}
       {id === "detail_wall_calendar_2017" && <WallCalendar2017 />}
       {id === "detail_landline_phone_base" && <LandlinePhoneBase />}
+      {id === "detail_ghost_hand_gentle_pat" && <GhostHandGentlePat />}
 
       {showAnchor && (
         <g className="detail-debug-anchor" pointerEvents="none">
@@ -2809,6 +2810,56 @@ const LandlinePhoneBase: React.FC = () => {
         [-11, -7, -3].map((ky) => <circle key={`${kx}-${ky}`} cx={kx} cy={ky} r="1.2" fill="#1E293B" />)
       )}
       <path d="M -22 -17 Q 0 -22 22 -17 L 20 -12 L 10 -12 L 8 -15 L -8 -15 L -10 -12 L -20 -12 Z" fill="#CBD5E1" stroke="#1E293B" strokeWidth="1.3" />
+    </g>
+  );
+};
+
+/**
+ * 64. GHOST HAND GENTLE PAT (Bàn tay người già mờ ảo vỗ nhẹ mu bàn tay)
+ */
+const GhostHandGentlePat: React.FC = () => {
+  return (
+    <g className="detail-ghost-hand-gentle-pat" opacity="0.56">
+      {/* Gentle 3-pat vertical motion in the dark */}
+      <animateTransform
+        attributeName="transform"
+        type="translate"
+        values="0,-8; 0,0; 0,-6; 0,0; 0,-6; 0,0; 0,-8"
+        keyTimes="0; 0.16; 0.32; 0.48; 0.64; 0.8; 1"
+        dur="3.6s"
+        repeatCount="indefinite"
+      />
+      {/* Soft cold mist glow behind frail hand */}
+      <ellipse cx="4" cy="-6" rx="44" ry="20" fill="#E2E8F0" opacity="0.12" />
+      {/* Thin elderly forearm fading into shadow */}
+      <path
+        d="M -68 -16 Q -40 -10 -16 -6 L -14 4 Q -40 2 -68 -4 Z"
+        fill="#E2E8F0"
+        opacity="0.45"
+      />
+      {/* Frail palm & relaxed gentle fingers (no claws) */}
+      <path
+        d="M -18 -8 Q -4 -14 12 -10 Q 22 -7 28 -2 Q 20 3 10 4 Q -6 5 -18 3 Z"
+        fill="#E2E8F0"
+        opacity="0.62"
+      />
+      {/* Four relaxed fingers & soft thumb */}
+      <path
+        d="M 10 -10 Q 24 -12 36 -8 M 14 -6 Q 29 -6 40 -2 M 13 -1 Q 27 0 37 4 M 9 3 Q 21 5 29 8 M -2 2 Q 8 9 16 11"
+        fill="none"
+        stroke="#E2E8F0"
+        strokeWidth="3.2"
+        strokeLinecap="round"
+        opacity="0.6"
+      />
+      {/* Subtle elderly veins & knuckle lines */}
+      <path
+        d="M -14 -3 Q -2 -5 8 -3 M -8 0 Q 2 -1 10 1"
+        fill="none"
+        stroke="#94A3B8"
+        strokeWidth="1"
+        opacity="0.55"
+      />
     </g>
   );
 };

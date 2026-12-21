@@ -194,6 +194,7 @@ const VALID_STRUCTURES: StructureId[] = [
   "structure_locked_storage_locker",
   "structure_clean_columbarium_wall",
   "structure_utility_pole_transformer",
+  "structure_frosted_glass_door",
 ];
 const VALID_BASES: CharacterBaseId[] = [
   "male_adult",
@@ -458,6 +459,7 @@ const VALID_DETAILS: DetailId[] = [
   "detail_dust_motes_cobwebs",
   "detail_wall_calendar_2017",
   "detail_landline_phone_base",
+  "detail_ghost_hand_gentle_pat",
 ];
 const VALID_FACINGS: FacingDirection[] = ["left", "right"];
 const VALID_SLOTS: SlotId[] = [
@@ -565,6 +567,8 @@ export const VALID_TABLETOP_PROPS: TabletopPropId[] = [
   "prop_calendar_calculation_sheet",
   "prop_hand_drawn_alley_map",
   "prop_meter_dial_closeup",
+  "prop_krama_bundle_topdown",
+  "prop_meter_dial_05352_closeup",
 ];
 
 export const VALID_AMBIENT_SOUNDS: AmbientSoundId[] = [

@@ -17,6 +17,7 @@
 | `structure_locked_storage_locker` | Ngăn tủ kho vật tư khóa hai ổ | Kệ/tủ sắt lưới kho điện lực có cánh cửa chốt hai ổ khóa móc lớn, lộ ngăn trống rỗng không có công tơ bên trong | Tất cả 5 Ground Slots |
 | `structure_clean_columbarium_wall` | Tường hộc gửi tro cốt chùa trung tính | Bức tường chia nhiều ô vuông lưu tro cốt đồng đều trung tính (không gắn số 42), làm nổi bật hai ngăn sát cạnh nhau ở tầm mắt đặt hai hũ gốm nhỏ và hai bảng tên liền kề | Tất cả 5 Ground Slots |
 | `structure_utility_pole_transformer` | Cột điện bê tông & trạm biến áp đầu hẻm | Trụ điện bê tông cao gắn hộp trạm biến áp kim loại và bó dây cáp điện vươn ngang qua hẻm, có thể nhá tia lửa nhẹ khi mô tả sự cố cúp điện | Tất cả 5 Ground Slots |
+| `structure_frosted_glass_door` | Cửa chính kính mờ kéo rèm kín (góc nhìn trong nhà) | Khung cửa chính hai cánh kính mờ ô chữ nhật khung sắt/gỗ cũ nhà phố Sài Gòn thập niên 90–2000 (170x310px), rèm vải xám đục kéo kín hé khe dọc ~20px cho ánh đèn đường hắt chéo vào nền gạch bông tối | Tất cả 5 Ground Slots |
 
 ---
 
@@ -44,6 +45,7 @@
 | `detail_dust_motes_cobwebs` | Mạng nhện góc phòng & hạt bụi lơ lửng | Mạng nhện mỏng giăng góc trần/vách cùng các hạt bụi li ti trôi chậm trong luồng sáng mờ tạo cảm giác căn nhà bỏ kín tám năm | Cả 5 Ground & 3 Air Slots |
 | `detail_wall_calendar_2017` | Tờ lịch treo tường năm 2017 | Tờ lịch giấy xé treo trên tường hiển thị rõ dãy số ngày 28, 30, 31 của các tháng Hai, Ba, Tư, Năm 2017 | Cả 5 Ground & 3 Air Slots |
 | `detail_landline_phone_base` | Máy điện thoại bàn cố định kiểu cũ | Đế máy điện thoại bàn bấm nút màu ngà/xám cũ kỹ kèm dây xoắn ốc đặt trên mặt bàn gỗ (hỗ trợ `offsetY` âm `-75`) | Tất cả 5 Ground Slots |
+| `detail_ghost_hand_gentle_pat` | Bàn tay người già mờ ảo vỗ nhẹ mu bàn tay | Cánh tay và bàn tay người già gầy guộc nổi gân mờ ảo sắc trắng xám lạnh `#E2E8F0` (opacity 0.45–0.65), ngón tay thả lỏng hiền từ hạ xuống vỗ nhẹ ba cái trong bóng tối | Cả 5 Ground & 3 Air Slots |
 
 ---
 
@@ -107,6 +109,8 @@
 - `prop_calendar_calculation_sheet`: Góc nhìn top-down mặt bàn gồm tờ lịch tháng 2–5 năm 2017 cạnh tờ giấy nháp viết tay `13/28`, `15/31`, `14/30` (`40W x 12h`) và phép tính chia 1 số điện ra bóng `3W`, kèm bút chì gỗ.
 - `prop_hand_drawn_alley_map`: Góc nhìn top-down hai tờ giấy kẻ ô vẽ tay sơ đồ nhánh hẻm `215`, khoanh đỏ vị trí nhà số `14/3` ở cuối cụt hẻm.
 - `prop_meter_dial_closeup`: Góc nhìn đặc tả mặt kính tròn công tơ điện cơ sạch bóng thấy rõ đĩa nhôm, vạch đỏ, dãy số nhảy và các vòng hơi nước lau ướt.
+- `prop_krama_bundle_topdown`: Cận cảnh mặt gỗ bàn thờ sạch bóng tương phản lớp bụi dày rìa ngoài, chính giữa là bọc vải khăn rằn caro đen-trắng buộc nút chết chặt ở đỉnh (~380x340px); hỗ trợ biến thể mở tung vải rũ lộ hũ gốm nhỏ chứa tro cốt khi `label` chứa `'mở'`/`'open'`/`'gỡ'`.
+- `prop_meter_dial_05352_closeup`: Biến thể cận cảnh mặt kính tròn công tơ cơ tháng 12 khô sạch bóng (không có vết hơi nước lau ướt), hiển thị rõ dãy số `05352` và đĩa nhôm vạch đỏ quay cực chậm theo tải 3W.
 
 ---
 

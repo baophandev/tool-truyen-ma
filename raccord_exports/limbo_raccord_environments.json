@@ -1,115 +1,112 @@
 [
   {
-    "id": "env_dau_hem_215",
-    "name": "Đầu hẻm 215 (Sạp sửa xe chú Bảy & quán nước/nhậu)",
-    "description": "Không gian đầu con hẻm nghèo ven kênh Quận 8. Phân khu trái (far_left): sạp sửa xe chú Bảy & bàn nhậu nhựa thấp kèm bếp than. Phân khu giữa (center): dãy mặt tiền nhà hẻm cũ & bà con ngồi nhặt rau. Phân khu phải (far_right): chỗ gửi chiếc xe Wave cũ, trụ biến áp & đường hướng sâu vào cuối hẻm. Dùng chung cho buổi sáng, đêm cúp điện tháng Tám và buổi chiều gọi về Bến Tre.",
+    "id": "env_dau_hem_quan_tam",
+    "name": "Đầu hẻm 215 — Quán cà phê, nhà dân & sạp sửa xe chú Bảy",
+    "description": "Con hẻm cũ nghèo ven kênh Quận 8 (2017). Phân khu trái là mặt tiền nhà hẻm cũ có xe máy Wave dựng chân chống, bếp than tổ ong và rổ rau của hai bà cụ; phân khu phải là sạp sửa xe chú Bảy với bàn nhựa ly bia thấp ở giữa để nhân vật thoải mái đi lại. Ánh sáng mặc định bình minh sương sớm (morning_dawn) cho cảnh sáng; khi sang cảnh nhậu và cúp điện lúc 9 giờ tối tháng Tám đổi sang foggy_night (tắt đèn đường khi trạm biến áp hỏng) và cảnh gọi điện Bến Tre chiều hôm sau đổi sang golden_sunset.",
     "theme": "theme_old_saigon_canal_alley",
     "lighting": {
       "sky_preset": "morning_dawn",
-      "fog_density": 0.35,
-      "thunder_flash": false
+      "fog_density": 0.2,
+      "thunder_flash": false,
+      "weather": "none"
     },
     "environment_items": [
       {
-        "asset_id": "structure_mechanic_repair_stall",
+        "asset_id": "structure_alley_shophouse_facade",
         "slot": "far_left",
         "scale": 1
       },
       {
-        "asset_id": "structure_alley_shophouse_facade",
-        "slot": "center",
-        "scale": 1
-      },
-      {
-        "asset_id": "structure_utility_pole_transformer",
+        "asset_id": "structure_mechanic_repair_stall",
         "slot": "mid_right",
         "scale": 1
-      },
-      {
-        "asset_id": "structure_motorbike",
-        "slot": "far_right",
-        "scale": 0.95
       }
     ],
     "details": [
       {
+        "id": "det_wave_parked",
+        "asset_id": "detail_motorbike_parked",
+        "slot": "far_left",
+        "offsetX": 110,
+        "offsetY": 0,
+        "scale": 0.95,
+        "zIndex": 12
+      },
+      {
         "id": "det_coal_stove",
         "asset_id": "detail_coal_stove_alley",
         "slot": "mid_left",
-        "offsetX": -100,
-        "scale": 0.9,
-        "zIndex": 12
+        "offsetX": -60,
+        "offsetY": 0,
+        "scale": 0.95,
+        "zIndex": 11
       },
       {
         "id": "det_veg_basket",
         "asset_id": "detail_vegetable_basket",
         "slot": "mid_left",
-        "offsetX": 40,
+        "offsetX": 35,
+        "offsetY": 0,
         "scale": 0.95,
-        "zIndex": 12
+        "zIndex": 11
       },
       {
         "id": "det_beer_table",
         "asset_id": "detail_beer_table_glasses",
-        "slot": "far_left",
-        "offsetX": 140,
-        "scale": 0.9,
-        "zIndex": 14
+        "slot": "center",
+        "offsetX": 80,
+        "offsetY": 0,
+        "scale": 1,
+        "zIndex": 12
       },
       {
-        "id": "det_street_lamp_dau_hem",
+        "id": "det_head_lamp",
         "asset_id": "detail_alley_street_lamp",
         "slot": "air_right",
-        "offsetX": -60,
+        "offsetX": -40,
+        "offsetY": -20,
         "scale": 1,
         "zIndex": 8
-      },
-      {
-        "id": "det_crowd_blackout_1",
-        "asset_id": "detail_npc_crowd_group",
-        "slot": "center",
-        "offsetX": -140,
-        "scale": 0.85,
-        "zIndex": 6
-      },
-      {
-        "id": "det_npc_alley_walk",
-        "asset_id": "detail_npc_silhouette_walking",
-        "slot": "mid_right",
-        "offsetX": 90,
-        "scale": 0.9,
-        "zIndex": 7
       }
     ]
   },
   {
-    "id": "env_mat_tien_nha_14_3",
-    "name": "Cuối hẻm 215 - Mặt tiền nhà số 14/3",
-    "description": "Căn nhà một trệt một lầu bỏ hoang tường rêu loang lổ, cửa kính mờ kéo rèm kín, không cây cảnh, không dép, không thùng thư. Phân khu trái (mid_left): trụ tường gắn hộp công tơ điện cơ mặt kính sạch bóng kèm dây điện cắt cụt cháy đen thòng xuống từ trên cao. Phân khu giữa-phải (center / mid_right): mặt tiền nhà 14/3 và cánh cổng sắt sơn xanh khóa sợi xích gỉ nâu. Dùng chung cho tất cả cảnh đọc số buổi sáng, vết lau ướt 5h30, cúp điện tháng Tám, hồi tưởng 1998, 2007, người giao hàng đi lạc và tháng Mười Hai.",
+    "id": "env_cuoi_hem_nha_14_3",
+    "name": "Cuối hẻm 215 — Nhà số 14/3, cổng sắt xanh & công tơ điện",
+    "description": "Bối cảnh trung tâm xuất hiện xuyên suốt từ tháng Một đến tháng Mười Hai và các hồi tưởng 1998/2007/2010. Chia 3 phân khu thoáng: cột điện kèm trạm biến áp và đầu dây cắt cụt ở far_left; cổng sắt sơn xanh khóa xích ở mid_left trước mặt tiền nhà 1 trệt 1 lầu rêu phong (center, zIndex 5); trụ công tơ điện cơ tách riêng ở far_right để Khôi và thợ điện thao tác không bị che bóng. Ánh sáng đèn đường vàng dịu làm viền sáng định hướng. Lưu ý chuyển cảnh: sáng tháng Một/Ba/Tư/Năm/Mười Hai dùng morning_dawn hoặc clear_day; 5h30 sáng tháng Sáu thêm detail_glass_wiping_condensation vào far_right (offsetY: -135) và dùng foggy_night; 9h tối cúp điện tháng Tám tắt detail_alley_street_lamp và bật detail_warm_lit_frosted_window ở center; cảnh hồi tưởng 1998/2007 dùng golden_sunset; cảnh đặc tả số 05352 tháng Mười Hai dùng prop_meter_dial_05352_closeup.",
     "theme": "theme_old_saigon_canal_alley",
     "lighting": {
       "sky_preset": "foggy_night",
-      "fog_density": 0.55,
-      "thunder_flash": false
+      "fog_density": 0.45,
+      "thunder_flash": false,
+      "weather": "haunted_mist"
     },
     "environment_items": [
       {
-        "asset_id": "structure_wall_electric_meter",
+        "asset_id": "structure_utility_pole_transformer",
+        "slot": "far_left",
+        "scale": 1,
+        "zIndex": 10
+      },
+      {
+        "asset_id": "structure_rusted_iron_gate",
         "slot": "mid_left",
+        "offsetX": 60,
         "scale": 1,
         "zIndex": 12
       },
       {
         "asset_id": "structure_two_story_abandoned_alley_house",
         "slot": "center",
-        "scale": 1.05,
+        "scale": 1,
         "zIndex": 5
       },
       {
-        "asset_id": "structure_rusted_iron_gate",
-        "slot": "mid_right",
+        "asset_id": "structure_wall_electric_meter",
+        "slot": "far_right",
+        "offsetX": -60,
         "scale": 1,
-        "zIndex": 15
+        "zIndex": 12
       }
     ],
     "details": [
@@ -117,272 +114,269 @@
         "id": "det_cut_wire",
         "asset_id": "detail_cut_electric_wire",
         "slot": "air_left",
-        "offsetX": 140,
+        "offsetX": 160,
+        "offsetY": 110,
         "scale": 1,
-        "zIndex": 14
+        "zIndex": 11
       },
       {
-        "id": "det_wiping_condensation",
-        "asset_id": "detail_glass_wiping_condensation",
-        "slot": "mid_left",
-        "offsetX": 0,
-        "scale": 0.8,
-        "zIndex": 16
-      },
-      {
-        "id": "det_warm_window",
-        "asset_id": "detail_warm_lit_frosted_window",
-        "slot": "air_center",
-        "offsetX": 0,
-        "scale": 1,
-        "zIndex": 9
-      },
-      {
-        "id": "det_street_lamp_cuoi_hem",
+        "id": "det_end_street_lamp",
         "asset_id": "detail_alley_street_lamp",
         "slot": "air_right",
-        "offsetX": 20,
-        "scale": 0.95,
+        "offsetX": -20,
+        "offsetY": -10,
+        "scale": 1,
         "zIndex": 8
       }
     ]
   },
   {
-    "id": "env_ben_trong_nha_14_3",
-    "name": "Phòng khách bên trong nhà số 14/3",
-    "description": "Phòng khách nhỏ u tịch phủ bụi dày, nồng mùi nhang cũ và mùi bóng đèn nóng. Phân khu trái (far_left): cửa chính kính mờ hé khe ở cảnh kết, chiếc ghế đẩu gỗ và bóng đèn tròn dây điện cuộn gọn không cắm điện. Phân khu giữa (center): bộ bàn ghế gỗ phủ vải trắng. Phân khu phải (mid_right): bàn thờ gỗ cuối phòng đặt hai ảnh đen trắng, bát hương, gói khăn rằn buộc nút chết sạch bóng mặt gỗ xung quanh.",
+    "id": "env_noi_that_nha_14_3",
+    "name": "Bên trong phòng khách nhà số 14/3",
+    "description": "Không gian cao trào đêm Chủ nhật cuối tháng Mười Một. Sát cửa chính bên trái có structure_frosted_glass_door hé rèm (lùi zIndex 4) cạnh ghế đẩu gỗ và bóng đèn tròn dây cuộn không cắm nguồn; giữa phòng là bộ bàn ghế phủ vải trắng bám bụi; bên phải (mid_right đúng allowed_slots) là bàn thờ tổ tiên đặt 2 khung ảnh đen trắng (offsetY: -105) và gói khăn rằn buộc nút chết (offsetY: -100). Ánh sáng chuyển nhịp 3 pha: 18:00 tối mịt (fog_density 0.65), 18:10 bóng đèn 40W bật vàng ấm (dim_indoor_night), 20:40 bóng tắt tối hẳn rồi cửa kính mờ hé khe ánh đèn đường. Lưu ý kích hoạt theo từng nhịp kịch bản: detail_wrinkled_ghost_hands_altar (offsetY: -98), detail_open_krama_cloth (offsetY: -100, thay gói buộc nút khi gỡ khăn), detail_ghost_hand_gentle_pat, detail_ghost_aura_cold_mist, prop_krama_bundle_topdown (cận mặt bàn thờ) và detail_tiny_3watt_bulb (liên tưởng tháng Mười Hai).",
     "theme": "theme_abandoned_saigon_house_interior",
     "lighting": {
       "sky_preset": "dim_indoor_night",
-      "fog_density": 0.5,
-      "thunder_flash": false
+      "fog_density": 0.35,
+      "thunder_flash": false,
+      "weather": "none"
     },
     "environment_items": [
       {
+        "asset_id": "structure_frosted_glass_door",
+        "slot": "far_left",
+        "offsetX": -90,
+        "scale": 1,
+        "zIndex": 4
+      },
+      {
         "asset_id": "structure_wooden_stool_hanging_bulb",
         "slot": "far_left",
+        "offsetX": 90,
         "scale": 1,
         "zIndex": 10
       },
       {
         "asset_id": "structure_white_sheet_furniture",
         "slot": "center",
+        "offsetX": -120,
         "scale": 1,
-        "zIndex": 8
+        "zIndex": 10
       },
       {
-        "asset_id": "structure_wooden_altar",
+        "asset_id": "structure_ancestor_altar",
         "slot": "mid_right",
-        "scale": 1.05,
-        "zIndex": 9
+        "offsetX": 80,
+        "scale": 1,
+        "zIndex": 10
       }
     ],
     "details": [
       {
-        "id": "det_krama_altar",
-        "asset_id": "detail_krama_bundle_altar",
-        "slot": "mid_right",
-        "offsetX": -50,
-        "offsetY": -95,
-        "scale": 0.9,
-        "zIndex": 15
-      },
-      {
-        "id": "det_incense_altar",
-        "asset_id": "detail_incense_bowl",
-        "slot": "mid_right",
-        "offsetX": 15,
-        "offsetY": -95,
-        "scale": 0.85,
-        "zIndex": 15
-      },
-      {
-        "id": "det_two_photos_altar",
+        "id": "det_two_bw_photos",
         "asset_id": "detail_two_bw_altar_photos",
         "slot": "mid_right",
-        "offsetX": 70,
-        "offsetY": -95,
-        "scale": 0.85,
+        "offsetX": 50,
+        "offsetY": -105,
+        "scale": 0.95,
         "zIndex": 14
       },
       {
-        "id": "det_ghost_hands_altar",
-        "asset_id": "detail_wrinkled_ghost_hands_altar",
+        "id": "det_krama_altar",
+        "asset_id": "detail_krama_bundle_altar",
         "slot": "mid_right",
-        "offsetX": -55,
-        "offsetY": -95,
+        "offsetX": 115,
+        "offsetY": -100,
         "scale": 0.95,
-        "zIndex": 16
+        "zIndex": 14
       },
       {
         "id": "det_dust_cobwebs",
         "asset_id": "detail_dust_motes_cobwebs",
         "slot": "air_center",
         "offsetX": 0,
+        "offsetY": -30,
         "scale": 1,
-        "zIndex": 11
-      }
-    ]
-  },
-  {
-    "id": "env_buong_ngu_ba_hanh_2009",
-    "name": "Buồng ngủ bà Hạnh (Hồi tưởng tháng Ba năm 2009)",
-    "description": "Không gian hồi tưởng khi bà Hạnh qua đời trên giường đầu tháng Ba năm 2009 trong trạng thái cửa mở và bóng đèn vẫn sáng vàng.",
-    "theme": "theme_abandoned_saigon_house_interior",
-    "lighting": {
-      "sky_preset": "dim_indoor_night",
-      "fog_density": 0.45,
-      "thunder_flash": false
-    },
-    "environment_items": [
-      {
-        "asset_id": "structure_wooden_bed",
-        "slot": "mid_left",
-        "scale": 1
-      },
-      {
-        "asset_id": "structure_wooden_stool_hanging_bulb",
-        "slot": "center",
-        "scale": 0.95
-      },
-      {
-        "asset_id": "structure_wooden_latch_door",
-        "slot": "far_right",
-        "scale": 1
-      }
-    ],
-    "details": [
-      {
-        "id": "det_tiny_bulb_2009",
-        "asset_id": "detail_tiny_3watt_bulb",
-        "slot": "air_center",
-        "offsetX": 0,
-        "scale": 0.9,
-        "zIndex": 12
+        "zIndex": 6
       }
     ]
   },
   {
     "id": "env_van_phong_dien_luc",
-    "name": "Văn phòng Điện lực Quận 8 (Phòng kế toán / lưu trữ hồ sơ)",
-    "description": "Văn phòng bàn giao tuyến đầu tháng Một và tra cứu biên bản cắt điện nhà 14/3 ngày 28/03/2009. Phân khu giữa-trái (mid_left): bàn làm việc hành chính. Phân khu phải (far_right): tủ sắt lưu trữ hồ sơ cũ.",
+    "name": "Phòng giao tuyến & Kế toán Điện lực Quận 8",
+    "description": "Không gian làm việc hành chính ban ngày có đèn tuýp huỳnh quang trần chiếu sáng. Phân khu trái là bàn làm việc gỗ/sắt bày hồ sơ sổ giao tuyến và máy điện thoại bàn (offsetY: -75 vừa mặt bàn); phân khu phải là tủ sắt hồ sơ 4 ngăn kéo dán nhãn năm 2009 để lấy biên bản cắt điện. Không đặt quạt trần gây tiếng ồn nền. Cảnh soi giấy tờ cận mặt bàn chuyển sang perspective tabletop_topdown dùng old_wood_table kèm prop_hand_drawn_alley_map và prop_power_cutoff_report.",
     "theme": "modern_indoor",
     "lighting": {
       "sky_preset": "flickering_fluorescent",
-      "fog_density": 0.15,
-      "thunder_flash": false
+      "fog_density": 0.08,
+      "thunder_flash": false,
+      "weather": "none"
     },
     "environment_items": [
       {
         "asset_id": "structure_office_desk_files",
         "slot": "mid_left",
+        "offsetX": 40,
         "scale": 1
       },
       {
         "asset_id": "structure_metal_filing_cabinet",
         "slot": "far_right",
-        "scale": 1
-      }
-    ],
-    "details": []
-  },
-  {
-    "id": "env_kho_cong_to_dien",
-    "name": "Kho vật tư giữ công tơ điện lực (Hồi tưởng năm 2010)",
-    "description": "Gian kho tối của điện lực nơi thợ từng nhốt công tơ nhà 14/3 vào ngăn và khóa chặt hai ổ khóa ngoài nhưng chiều ra kiểm tra thì trống trơn. Phân khu trái (far_left): cửa cuốn sắt khóa hai ổ móc. Phân khu giữa (center): ngăn tủ sắt lưu trữ vật tư.",
-    "theme": "modern_indoor",
-    "lighting": {
-      "sky_preset": "dim_indoor_night",
-      "fog_density": 0.4,
-      "thunder_flash": false
-    },
-    "environment_items": [
-      {
-        "asset_id": "structure_rolling_shutter_door",
-        "slot": "far_left",
-        "scale": 1
-      },
-      {
-        "asset_id": "structure_locked_storage_locker",
-        "slot": "center",
-        "scale": 1.05
-      }
-    ],
-    "details": []
-  },
-  {
-    "id": "env_phong_tro_khoi",
-    "name": "Phòng trọ buổi tối của Khôi",
-    "description": "Căn phòng thuê giản dị của Khôi ở Sài Gòn: nơi ngồi lật ngược cuốn sổ dày từ 2017 về 2009, gọi điện bàn hỏi chị Mai và đối chiếu tờ lịch tháng Hai–Năm tính ra bóng đèn 40W. Phân khu trái (mid_left): giường ngủ. Phân khu giữa (center): bàn gỗ nhỏ và ghế tựa. Phân khu phải (far_right): tủ quần áo.",
-    "theme": "modern_indoor",
-    "lighting": {
-      "sky_preset": "dim_indoor_night",
-      "fog_density": 0.25,
-      "thunder_flash": false
-    },
-    "environment_items": [
-      {
-        "asset_id": "structure_wooden_bed",
-        "slot": "far_left",
-        "scale": 0.95
-      },
-      {
-        "asset_id": "structure_small_wooden_table",
-        "slot": "center",
-        "scale": 1
-      },
-      {
-        "asset_id": "structure_wooden_chair",
-        "slot": "center",
-        "offsetX": -85,
-        "scale": 1
-      },
-      {
-        "asset_id": "structure_wooden_wardrobe",
-        "slot": "far_right",
+        "offsetX": -80,
         "scale": 1
       }
     ],
     "details": [
       {
-        "id": "det_calendar_2017",
-        "asset_id": "detail_wall_calendar_2017",
-        "slot": "air_center",
-        "offsetX": 90,
-        "scale": 0.95,
-        "zIndex": 8
-      },
-      {
-        "id": "det_phone_khoi_table",
+        "id": "det_office_phone",
         "asset_id": "detail_landline_phone_base",
-        "slot": "center",
-        "offsetX": 35,
+        "slot": "mid_left",
+        "offsetX": 100,
         "offsetY": -75,
         "scale": 0.9,
         "zIndex": 14
+      },
+      {
+        "id": "det_office_lamp",
+        "asset_id": "detail_flickering_ceiling_lamp",
+        "slot": "air_center",
+        "offsetX": 0,
+        "offsetY": -40,
+        "scale": 1,
+        "zIndex": 7
       }
     ]
   },
   {
-    "id": "env_chua_cuoi_duong",
-    "name": "Chùa cuối đường - Khu tường hộc gửi tro cốt",
-    "description": "Gian nhà gửi tro cốt yên tĩnh buổi sáng hôm sau. Phân khu trái (mid_left): bàn thờ gỗ nhỏ thắp nhang. Phân khu phải (mid_right): bức tường hộc gửi tro cốt trung tính với hai ô liền kề đặt hai hũ gốm nhỏ (bà Hạnh năm 2009 và anh Quân) kèm hai tấm bảng tên nhỏ nằm sát nhau.",
+    "id": "env_kho_vat_tu_dien_luc",
+    "name": "Kho vật tư Điện lực (Hồi tưởng năm 2010)",
+    "description": "Kho sắt kín âm u nơi hai thợ kỹ thuật cất giữ công tơ nhà 14/3 lần thứ ba với hai ổ khóa móc lớn rồi phát hiện ngăn đựng trống rỗng. Ánh đèn huỳnh quang trần lạnh lẽo chập chờn tạo viền sáng cho tủ lưới giữa phòng và tủ sắt góc phải.",
+    "theme": "modern_indoor",
+    "lighting": {
+      "sky_preset": "flickering_fluorescent",
+      "fog_density": 0.25,
+      "thunder_flash": false,
+      "weather": "none"
+    },
+    "environment_items": [
+      {
+        "asset_id": "structure_locked_storage_locker",
+        "slot": "center",
+        "scale": 1
+      },
+      {
+        "asset_id": "structure_metal_filing_cabinet",
+        "slot": "far_right",
+        "offsetX": -60,
+        "scale": 1
+      }
+    ],
+    "details": [
+      {
+        "id": "det_storage_lamp",
+        "asset_id": "detail_flickering_ceiling_lamp",
+        "slot": "air_center",
+        "offsetX": 0,
+        "offsetY": -40,
+        "scale": 1,
+        "zIndex": 7
+      },
+      {
+        "id": "det_storage_dust",
+        "asset_id": "detail_dust_motes_cobwebs",
+        "slot": "air_left",
+        "offsetX": 0,
+        "offsetY": 0,
+        "scale": 0.95,
+        "zIndex": 6
+      }
+    ]
+  },
+  {
+    "id": "env_phong_tro_khoi",
+    "name": "Phòng riêng của Khôi (Tối soi sổ & đối chiếu lịch 2017)",
+    "description": "Phòng trọ bình dân ban đêm (ánh vàng ấm dim_indoor_night kết hợp đèn trần góc trái). Giường gỗ ở far_left tách biệt với bàn gỗ nhỏ ở center (mặt bàn offsetY: -75 đặt máy điện thoại bàn để gọi chị Mai), ghế gỗ ở mid_right (offsetX: -180, facing left đón nhân vật ngồi pose_sitting với offsetY: 0). Tờ lịch treo tường 2017 đặt phía trên bàn để kiểm tra chu kỳ 28–30–31 ngày. Cảnh lật sổ ngược 2009–2017 và tính nhẩm 40W/3W dùng tabletop_topdown kèm prop_electric_meter_notebook và prop_calendar_calculation_sheet.",
+    "theme": "modern_indoor",
+    "lighting": {
+      "sky_preset": "dim_indoor_night",
+      "fog_density": 0.1,
+      "thunder_flash": false,
+      "weather": "none"
+    },
+    "environment_items": [
+      {
+        "asset_id": "structure_wooden_bed",
+        "slot": "far_left",
+        "offsetX": 80,
+        "scale": 1
+      },
+      {
+        "asset_id": "structure_small_wooden_table",
+        "slot": "center",
+        "offsetX": 40,
+        "scale": 1
+      },
+      {
+        "asset_id": "structure_wooden_chair",
+        "slot": "mid_right",
+        "offsetX": -180,
+        "facing": "left",
+        "scale": 1
+      }
+    ],
+    "details": [
+      {
+        "id": "det_room_phone",
+        "asset_id": "detail_landline_phone_base",
+        "slot": "center",
+        "offsetX": 20,
+        "offsetY": -75,
+        "scale": 0.9,
+        "zIndex": 14
+      },
+      {
+        "id": "det_room_calendar",
+        "asset_id": "detail_wall_calendar_2017",
+        "slot": "air_center",
+        "offsetX": 40,
+        "offsetY": 160,
+        "scale": 1,
+        "zIndex": 8
+      },
+      {
+        "id": "det_room_lamp",
+        "asset_id": "detail_flickering_ceiling_lamp",
+        "slot": "air_left",
+        "offsetX": 80,
+        "offsetY": -30,
+        "scale": 0.9,
+        "zIndex": 7
+      }
+    ]
+  },
+  {
+    "id": "env_chua_gui_tro_cot",
+    "name": "Gian gửi tro cốt trong chùa cuối đường",
+    "description": "Không gian sáng sớm thanh thản ấm áp sau đêm hóa giải. Dùng tường hộc gửi tro trung tính structure_clean_columbarium_wall (tuyệt đối không dùng structure_columbarium_wall dính số 42 của kịch bản khác) tại mid_right đặt sát nhau hai hũ gốm nhỏ (offsetY: -160) và hai bảng tên liền kề (offsetY: -120) cho bà Hạnh và anh Quân; bên trái (mid_left đúng allowed_slots của detail_incense_bowl) đặt bàn thờ gỗ nhỏ kèm bát hương nghi ngút (cần căn chỉnh offsetY quanh -85 tùy chiều cao mặt bàn thờ). Ánh nắng sớm xuyên chéo tạo sắc thái giải thoát bình yên.",
     "theme": "theme_vietnamese_temple_interior",
     "lighting": {
       "sky_preset": "morning_dawn",
-      "fog_density": 0.25,
-      "thunder_flash": false
+      "fog_density": 0.15,
+      "thunder_flash": false,
+      "weather": "none"
     },
     "environment_items": [
       {
         "asset_id": "structure_wooden_altar",
         "slot": "mid_left",
+        "offsetX": -120,
         "scale": 1
       },
       {
         "asset_id": "structure_clean_columbarium_wall",
         "slot": "mid_right",
-        "scale": 1.05
+        "offsetX": -20,
+        "scale": 1
       }
     ],
     "details": [
@@ -390,94 +384,98 @@
         "id": "det_temple_incense",
         "asset_id": "detail_incense_bowl",
         "slot": "mid_left",
-        "offsetX": 0,
-        "offsetY": -95,
-        "scale": 0.95,
+        "offsetX": -120,
+        "offsetY": -85,
+        "scale": 0.9,
         "zIndex": 14
       },
       {
         "id": "det_urn_ba_hanh",
         "asset_id": "detail_ceramic_ash_urn",
         "slot": "mid_right",
-        "offsetX": -45,
-        "offsetY": -135,
+        "offsetX": -65,
+        "offsetY": -160,
         "scale": 0.9,
-        "zIndex": 15
+        "zIndex": 14
       },
       {
         "id": "det_urn_anh_quan",
         "asset_id": "detail_ceramic_ash_urn",
         "slot": "mid_right",
-        "offsetX": 45,
-        "offsetY": -135,
+        "offsetX": 25,
+        "offsetY": -160,
         "scale": 0.9,
+        "zIndex": 14
+      },
+      {
+        "id": "det_plate_ba_hanh",
+        "asset_id": "detail_columbarium_nameplate",
+        "slot": "mid_right",
+        "offsetX": -65,
+        "offsetY": -120,
+        "scale": 0.95,
         "zIndex": 15
       },
       {
-        "id": "det_plaque_ba_hanh",
+        "id": "det_plate_anh_quan",
         "asset_id": "detail_columbarium_nameplate",
         "slot": "mid_right",
-        "offsetX": -45,
-        "offsetY": -110,
-        "scale": 0.8,
-        "zIndex": 16
-      },
-      {
-        "id": "det_plaque_anh_quan",
-        "asset_id": "detail_columbarium_nameplate",
-        "slot": "mid_right",
-        "offsetX": 45,
-        "offsetY": -110,
-        "scale": 0.8,
-        "zIndex": 16
+        "offsetX": 25,
+        "offsetY": -120,
+        "scale": 0.95,
+        "zIndex": 15
       }
     ]
   },
   {
     "id": "env_nha_me_ben_tre",
-    "name": "Gian nhà quê ở Bến Tre (Cảnh song song mẹ Khôi nghe điện thoại)",
-    "description": "Gian nhà lá mộc mạc bình yên miền Tây buổi chiều khi Khôi gọi về và mẹ nhấc máy ngay hồi chuông đầu tiên. Phân khu trái (mid_left): bàn gỗ nhỏ đặt máy điện thoại bàn và ghế tựa. Phân khu phải (far_right): cửa sổ gỗ đón ánh chiều tà.",
+    "name": "Gian nhà quê của mẹ Khôi ở Bến Tre",
+    "description": "Bối cảnh cắt cảnh chiều hoàng hôn khi Khôi từ đầu hẻm gọi điện về Bến Tre và mẹ nhấc máy ngay hồi chuông đầu. Phân khu ghế gỗ hướng phải (facing right đón mẹ Khôi pose_sitting, offsetY: 0) sát bàn gỗ nhỏ đặt máy điện thoại bàn và đèn dầu hột vịt (offsetY: -75); cửa sổ ván gỗ đặt ở far_right (đúng allowed_slots, không đặt center) hắt nắng chiều vàng ấm.",
     "theme": "thatched_house_interior",
     "lighting": {
       "sky_preset": "golden_sunset",
-      "fog_density": 0.2,
-      "thunder_flash": false
+      "fog_density": 0.1,
+      "thunder_flash": false,
+      "weather": "none"
     },
     "environment_items": [
       {
-        "asset_id": "structure_small_wooden_table",
+        "asset_id": "structure_wooden_chair",
         "slot": "mid_left",
+        "offsetX": 110,
+        "facing": "right",
         "scale": 1
       },
       {
-        "asset_id": "structure_wooden_chair",
-        "slot": "mid_left",
-        "offsetX": -85,
+        "asset_id": "structure_small_wooden_table",
+        "slot": "center",
+        "offsetX": -20,
         "scale": 1
       },
       {
         "asset_id": "structure_wooden_window",
         "slot": "far_right",
+        "offsetX": -40,
         "scale": 1
       }
     ],
     "details": [
       {
-        "id": "det_phone_ben_tre",
+        "id": "det_home_phone",
         "asset_id": "detail_landline_phone_base",
-        "slot": "mid_left",
-        "offsetX": 20,
+        "slot": "center",
+        "offsetX": -20,
         "offsetY": -75,
-        "scale": 0.95,
+        "scale": 0.9,
         "zIndex": 14
       },
       {
-        "id": "det_oil_lamp_ben_tre",
+        "id": "det_home_lamp",
         "asset_id": "detail_oil_lamp",
-        "slot": "mid_left",
-        "offsetX": -35,
+        "slot": "center",
+        "offsetX": 35,
         "offsetY": -75,
-        "scale": 0.85,
+        "scale": 0.88,
         "zIndex": 14
       }
     ]

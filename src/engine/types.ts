@@ -98,7 +98,8 @@ export type StructureId =
   | "structure_metal_filing_cabinet"
   | "structure_locked_storage_locker"
   | "structure_clean_columbarium_wall"
-  | "structure_utility_pole_transformer";
+  | "structure_utility_pole_transformer"
+  | "structure_frosted_glass_door";
 
 export type DetailId =
   | "detail_black_crow"
@@ -163,7 +164,8 @@ export type DetailId =
   | "detail_tiny_3watt_bulb"
   | "detail_dust_motes_cobwebs"
   | "detail_wall_calendar_2017"
-  | "detail_landline_phone_base";
+  | "detail_landline_phone_base"
+  | "detail_ghost_hand_gentle_pat";
 
 export type CharacterBaseId =
   | "male_adult"
@@ -600,7 +602,9 @@ export type TabletopPropId =
   | "prop_power_cutoff_report"
   | "prop_calendar_calculation_sheet"
   | "prop_hand_drawn_alley_map"
-  | "prop_meter_dial_closeup";
+  | "prop_meter_dial_closeup"
+  | "prop_krama_bundle_topdown"
+  | "prop_meter_dial_05352_closeup";
 
 export interface TabletopPropConfig {
   id: string;
