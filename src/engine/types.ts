@@ -487,7 +487,13 @@ export type CameraMotionType =
 
 export type CameraShakeIntensity = "none" | "subtle_handheld" | "creepy_tremor" | "heavy_jumpscare";
 
-export type CameraTransitionType = "cut" | "smooth";
+export type CameraTransitionType =
+  | "cut"
+  | "smooth"
+  | "fade_black"
+  | "dip_red"
+  | "vignette_close"
+  | "flash_white";
 
 export interface CameraMotionConfig {
   type: CameraMotionType;
@@ -643,15 +649,27 @@ export interface AudioSfxCue {
   volume?: number;
 }
 
+export type VoiceFxId =
+  | "auto"
+  | "normal"
+  | "ghost_reverb"
+  | "whisper_dark"
+  | "distant_muffled";
+
 export interface SceneAudioConfig {
   ambience?: AmbientSoundId;
   ambience_volume?: number;
   sfx?: AudioSfxCue[];
+  voiceFx?: VoiceFxId;
+  tensionRiser?: boolean;
+  suddenSilenceBeforeSfx?: boolean;
 }
 
 export interface DirectorSceneScript {
   scene_id: string;
   title?: string;
+  chapterTitle?: string;
+  transitionIn?: CameraTransitionType;
   duration_sec?: number;
   perspective?: ScenePerspective; // Mặc định "side_stage" (cảnh nhìn ngang); hỗ trợ "pov_handheld" & "tabletop_topdown"
   theme: ThemeId;

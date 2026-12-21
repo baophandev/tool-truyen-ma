@@ -386,6 +386,109 @@ export const SvgDefs: React.FC = () => {
         <stop offset="70%" stopColor="#080A10" stopOpacity="0.6" />
         <stop offset="100%" stopColor="#040508" stopOpacity="0.9" />
       </linearGradient>
+
+      {/* 11. CINEMATIC DEPTH OF FIELD BLUR (3-Layer Focus) */}
+      <filter id="depth-blur-bg" x="-5%" y="-5%" width="110%" height="110%">
+        <feGaussianBlur stdDeviation="1.3" />
+      </filter>
+      <filter id="depth-blur-fg" x="-8%" y="-8%" width="116%" height="116%">
+        <feGaussianBlur stdDeviation="2.6" />
+      </filter>
+
+      {/* 12. DYNAMIC RIM LIGHT FILTERS BY SKY PRESET */}
+      {[
+        { id: "rim-light-cold", color: "#BAE6FD", opacity: "0.42" },
+        { id: "rim-light-blood", color: "#EF4444", opacity: "0.48" },
+        { id: "rim-light-amber", color: "#FBBF24", opacity: "0.46" },
+        { id: "rim-light-cyan", color: "#67E8F9", opacity: "0.45" },
+        { id: "rim-light-emerald", color: "#34D399", opacity: "0.44" },
+      ].map((rim) => (
+        <filter key={rim.id} id={rim.id} x="-10%" y="-10%" width="120%" height="120%">
+          <feOffset in="SourceAlpha" dx="-1.6" dy="-1.2" result="shifted" />
+          <feComposite in="shifted" in2="SourceAlpha" operator="out" result="rimEdge" />
+          <feFlood floodColor={rim.color} floodOpacity={rim.opacity} result="rimColor" />
+          <feComposite in="rimColor" in2="rimEdge" operator="in" result="coloredRim" />
+          <feMerge>
+            <feMergeNode in="SourceGraphic" />
+            <feMergeNode in="coloredRim" />
+          </feMerge>
+        </filter>
+      ))}
+
+      {/* 13. VOLUMETRIC LIGHT RAYS GRADIENTS */}
+      <linearGradient id="volumetric-ray-cold" x1="15%" y1="0%" x2="75%" y2="100%">
+        <stop offset="0%" stopColor="#E0F2FE" stopOpacity="0.14" />
+        <stop offset="55%" stopColor="#94A3B8" stopOpacity="0.05" />
+        <stop offset="100%" stopColor="#94A3B8" stopOpacity="0" />
+      </linearGradient>
+      <linearGradient id="volumetric-ray-blood" x1="15%" y1="0%" x2="75%" y2="100%">
+        <stop offset="0%" stopColor="#FCA5A5" stopOpacity="0.14" />
+        <stop offset="55%" stopColor="#DC2626" stopOpacity="0.06" />
+        <stop offset="100%" stopColor="#7F1D1D" stopOpacity="0" />
+      </linearGradient>
+      <linearGradient id="volumetric-ray-amber" x1="15%" y1="0%" x2="75%" y2="100%">
+        <stop offset="0%" stopColor="#FDE68A" stopOpacity="0.15" />
+        <stop offset="55%" stopColor="#F59E0B" stopOpacity="0.06" />
+        <stop offset="100%" stopColor="#B45309" stopOpacity="0" />
+      </linearGradient>
+
+      {/* 14. SUBTLE 35MM FILM GRAIN FILTER (Preview Overlay) */}
+      <filter id="cinema-film-grain" x="0%" y="0%" width="100%" height="100%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.82" numOctaves="2" stitchTiles="stitch" result="noise" />
+        <feColorMatrix type="saturate" values="0" result="desaturated" />
+        <feComponentTransfer in="desaturated" result="faintGrain">
+          <feFuncA type="linear" slope="0.05" />
+        </feComponentTransfer>
+      </filter>
+
+      {/* 15. LOCAL LIGHT MASK HOLE & HALATION GRADIENTS */}
+      <radialGradient id="local-light-hole-grad" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stopColor="#000000" stopOpacity="1" />
+        <stop offset="55%" stopColor="#000000" stopOpacity="0.82" />
+        <stop offset="85%" stopColor="#000000" stopOpacity="0.32" />
+        <stop offset="100%" stopColor="#000000" stopOpacity="0" />
+      </radialGradient>
+
+      <linearGradient id="flashlight-cone-mask-grad" x1="0%" y1="50%" x2="100%" y2="50%">
+        <stop offset="0%" stopColor="#000000" stopOpacity="0.95" />
+        <stop offset="50%" stopColor="#000000" stopOpacity="0.72" />
+        <stop offset="100%" stopColor="#000000" stopOpacity="0" />
+      </linearGradient>
+
+      <radialGradient id="halation-blood-glow" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stopColor="#EF4444" stopOpacity="0.22" />
+        <stop offset="50%" stopColor="#991B1B" stopOpacity="0.09" />
+        <stop offset="100%" stopColor="#7F1D1D" stopOpacity="0" />
+      </radialGradient>
+
+      <radialGradient id="halation-amber-glow" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stopColor="#FBBF24" stopOpacity="0.24" />
+        <stop offset="50%" stopColor="#D97706" stopOpacity="0.1" />
+        <stop offset="100%" stopColor="#92400E" stopOpacity="0" />
+      </radialGradient>
+
+      {/* 16. FEAR CHROMATIC ABERRATION FILTER (Jumpscare / Tà khí nhiễu) */}
+      <filter id="fear-chromatic-glitch" x="-5%" y="-5%" width="110%" height="110%">
+        <feOffset in="SourceGraphic" dx="2.5" dy="0" result="redShift" />
+        <feOffset in="SourceGraphic" dx="-2.5" dy="0" result="cyanShift" />
+        <feColorMatrix
+          in="redShift"
+          type="matrix"
+          values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.55 0"
+          result="redOnly"
+        />
+        <feColorMatrix
+          in="cyanShift"
+          type="matrix"
+          values="0 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 0.55 0"
+          result="cyanOnly"
+        />
+        <feMerge>
+          <feMergeNode in="redOnly" />
+          <feMergeNode in="cyanOnly" />
+          <feMergeNode in="SourceGraphic" />
+        </feMerge>
+      </filter>
     </defs>
   );
 };

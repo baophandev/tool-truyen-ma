@@ -128,6 +128,15 @@ export function evaluateActorAtTime(
   const pose: CharacterPoseId =
     isMoving && motion.movingPose ? motion.movingPose : actor.pose;
 
+  // True Gait Bobbing: nhịp nhún trọng tâm tự nhiên khi nhân vật bước đi/leo cầu thang
+  if (
+    isMoving &&
+    (pose === "pose_walking" || pose === "pose_climbing_stairs" || pose === "pose_crawling")
+  ) {
+    const bobY = -Math.abs(Math.sin(currentTimeSec * 7.2)) * 4.2;
+    coords.y = Math.round((coords.y + bobY) * 10) / 10;
+  }
+
   return {
     coords,
     pointA,

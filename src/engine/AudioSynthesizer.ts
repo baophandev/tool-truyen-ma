@@ -1,4 +1,4 @@
-import type { AmbientSoundId, DirectorSceneScript, SoundEffectId } from "./types";
+import type { AmbientSoundId, DirectorSceneScript, SoundEffectId, VoiceFxId } from "./types";
 import {
   DEFAULT_TTS_VOICE,
   VOICE_LEAD_IN_SEC,
@@ -274,12 +274,104 @@ export async function renderFilmAudioBuffer(
       voiceSrc.buffer = voiceEntry.buffer;
 
       const vGain = offlineCtx.createGain();
-      vGain.gain.setValueAtTime(1.0, cursorSec + VOICE_LEAD_IN_SEC);
+      const vStart = cursorSec + VOICE_LEAD_IN_SEC;
+      vGain.gain.setValueAtTime(1.0, vStart);
 
-      voiceSrc.connect(vGain);
+      // Resolve Voice FX (explicit or auto-detected from ghost actors)
+      let voiceFx: VoiceFxId = seg.scene.audio?.voiceFx || "auto";
+      if (voiceFx === "auto") {
+        const hasGhostActor = (seg.scene as Partial<DirectorSceneScript>).actors?.some(
+          (a) => a.base === "ghost_wraith" || a.base === "demon_shadow" || a.base === "jiangshi_corpse"
+        );
+        voiceFx = hasGhostActor ? "ghost_reverb" : "normal";
+      }
+
+      if (voiceFx === "ghost_reverb") {
+        // Dry + eerie multi-tap delay reverb
+        const dryGain = offlineCtx.createGain();
+        dryGain.gain.setValueAtTime(0.85, vStart);
+        voiceSrc.connect(dryGain);
+        dryGain.connect(vGain);
+
+        const d1 = offlineCtx.createDelay(0.5);
+        d1.delayTime.setValueAtTime(0.11, vStart);
+        const d2 = offlineCtx.createDelay(0.5);
+        d2.delayTime.setValueAtTime(0.24, vStart);
+        const wetFilter = offlineCtx.createBiquadFilter();
+        wetFilter.type = "lowpass";
+        wetFilter.frequency.setValueAtTime(1900, vStart);
+        const wetGain = offlineCtx.createGain();
+        wetGain.gain.setValueAtTime(0.38, vStart);
+
+        voiceSrc.connect(d1);
+        d1.connect(wetFilter);
+        d1.connect(d2);
+        d2.connect(wetFilter);
+        wetFilter.connect(wetGain);
+        wetGain.connect(vGain);
+      } else if (voiceFx === "whisper_dark") {
+        const hp = offlineCtx.createBiquadFilter();
+        hp.type = "highpass";
+        hp.frequency.setValueAtTime(620, vStart);
+        const lp = offlineCtx.createBiquadFilter();
+        lp.type = "lowpass";
+        lp.frequency.setValueAtTime(3400, vStart);
+        voiceSrc.connect(hp);
+        hp.connect(lp);
+        lp.connect(vGain);
+      } else if (voiceFx === "distant_muffled") {
+        const lp = offlineCtx.createBiquadFilter();
+        lp.type = "lowpass";
+        lp.frequency.setValueAtTime(880, vStart);
+        vGain.gain.setValueAtTime(0.75, vStart);
+        voiceSrc.connect(lp);
+        lp.connect(vGain);
+      } else {
+        voiceSrc.connect(vGain);
+      }
+
       vGain.connect(masterGain);
       const maxPlayable = Math.max(0.1, dur - VOICE_LEAD_IN_SEC);
-      voiceSrc.start(cursorSec + VOICE_LEAD_IN_SEC, 0, Math.min(voiceEntry.durationSec, maxPlayable));
+      voiceSrc.start(vStart, 0, Math.min(voiceEntry.durationSec, maxPlayable));
+    }
+
+    // HORROR TENSION RISER & SUDDEN SILENCE BEFORE CLIMAX SFX
+    const sfxList = seg.scene.audio?.sfx || [];
+    const climaxCue = sfxList.find((c) =>
+      c.id === "sfx_scream_terror" || c.id === "sfx_thunder_crack" || c.id === "sfx_knife_slash" || c.id === "sfx_glass_shatter"
+    ) || sfxList[0];
+    const shouldUseRiser = Boolean(seg.scene.audio?.tensionRiser) || Boolean(
+      climaxCue && (climaxCue.id === "sfx_scream_terror" || climaxCue.id === "sfx_knife_slash") && climaxCue.atTimeSec >= 2.2
+    );
+
+    if (shouldUseRiser && dur >= 3.0) {
+      const impactTime = cursorSec + (climaxCue ? Math.max(1.8, Math.min(dur - 0.2, climaxCue.atTimeSec)) : dur - 0.45);
+      const silenceGap = seg.scene.audio?.suddenSilenceBeforeSfx !== false ? 0.32 : 0.04;
+      const riserEnd = Math.max(cursorSec + 0.5, impactTime - silenceGap);
+      const riserStart = Math.max(cursorSec + 0.1, riserEnd - 2.2);
+
+      if (riserEnd > riserStart + 0.4) {
+        const osc = offlineCtx.createOscillator();
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(46, riserStart);
+        osc.frequency.exponentialRampToValueAtTime(92, riserEnd);
+
+        const lp = offlineCtx.createBiquadFilter();
+        lp.type = "lowpass";
+        lp.frequency.setValueAtTime(160, riserStart);
+        lp.frequency.exponentialRampToValueAtTime(460, riserEnd);
+
+        const rGain = offlineCtx.createGain();
+        rGain.gain.setValueAtTime(0.0001, riserStart);
+        rGain.gain.linearRampToValueAtTime(0.22, riserEnd - 0.05);
+        rGain.gain.linearRampToValueAtTime(0.0001, riserEnd);
+
+        osc.connect(lp);
+        lp.connect(rGain);
+        rGain.connect(masterGain);
+        osc.start(riserStart);
+        osc.stop(riserEnd + 0.02);
+      }
     }
 
     for (const cue of seg.scene.audio?.sfx || []) {

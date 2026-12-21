@@ -702,8 +702,8 @@ export const SceneRenderer: React.FC<SceneRendererProps> = ({
           />
         </g>
 
-        {/* LAYER 1 (z-index 10): DISTANT BACKGROUND (Damped Parallax: 0.45) */}
-        <g id="layer-1-background" transform={cameraState.bgTransform}>
+        {/* LAYER 1 (z-index 10): DISTANT BACKGROUND (Damped Parallax: 0.45 + Depth Blur + Atmospheric Perspective) */}
+        <g id="layer-1-background" transform={cameraState.bgTransform} filter="url(#depth-blur-bg)" opacity={0.76}>
           <BackgroundLayer
             theme={theme}
             skyPreset={lighting.sky_preset}
@@ -711,9 +711,59 @@ export const SceneRenderer: React.FC<SceneRendererProps> = ({
         </g>
 
         {/* LAYER 2 (z-index 20): MAIN GROUND & MIDGROUND OBJECTS (Camera World Matrix: 1.0) */}
-        <g id="layer-2-ground-world" ref={worldLayerRef} transform={cameraState.worldTransform}>
+        <g
+          id="layer-2-ground-world"
+          ref={worldLayerRef}
+          transform={cameraState.worldTransform}
+          filter={
+            script.camera?.shake === "heavy_jumpscare" && (currentTime ?? 0) % 1.8 < 0.16
+              ? "url(#fear-chromatic-glitch)"
+              : undefined
+          }
+        >
           {/* Main Ground Surface */}
           <MainGroundLayer theme={theme} />
+
+          {/* WATER REFLECTION & SHIMMERING RIPPLES (Phản chiếu mặt nước dưới Y=800) */}
+          {(theme === "cursed_swamp" ||
+            details.some((d) => d.asset_id === "detail_muddy_water_puddle" || d.asset_id === "detail_fish_splash") ||
+            environment_items.some((e) => e.asset_id === "structure_wooden_sampan")) && (
+            <g id="water-reflection-layer" pointerEvents="none" opacity={0.55}>
+              {/* Mặt nước tối phản chiếu ánh trời */}
+              <rect x="0" y={GROUND_Y + 2} width={CANVAS_WIDTH} height="180" fill="#03060A" opacity="0.45" />
+              {/* Sóng ánh sáng lung linh */}
+              {[0, 1, 2, 3, 4, 5].map((i) => {
+                const t = currentTime ?? 0;
+                const wx = 180 + i * 290 + Math.sin(t * 1.4 + i) * 18;
+                const wy = GROUND_Y + 18 + (i % 3) * 26;
+                return (
+                  <ellipse
+                    key={`ripple-${i}`}
+                    cx={wx}
+                    cy={wy}
+                    rx={65 + (i % 2) * 35}
+                    ry={2.2}
+                    fill={lighting.sky_preset === "blood_moon" ? "#FCA5A5" : "#BAE6FD"}
+                    opacity={0.14 + Math.sin(t * 2.2 + i) * 0.05}
+                  />
+                );
+              })}
+              {/* Bóng phản chiếu lộn ngược mờ của nhân vật tiếp đất */}
+              {actors.map((act) => {
+                const ev = evaluateActorAtTime(act, currentTime, script.duration_sec || 6);
+                if (ev.coords.y < GROUND_Y - 25 || ev.coords.y > GROUND_Y + 25) return null;
+                return (
+                  <g
+                    key={`reflect-${act.id}`}
+                    transform={`translate(${ev.coords.x}, ${GROUND_Y + 6}) scale(${act.scale || 1}, -${(act.scale || 1) * 0.42})`}
+                    opacity={0.18}
+                  >
+                    <ellipse cx="0" cy="-120" rx="22" ry="95" fill="#05080F" />
+                  </g>
+                );
+              })}
+            </g>
+          )}
 
           {/* Interactive Click-Anywhere Ground Line Runway (underneath entities so drags always take priority) */}
           {interactiveDrag &&
@@ -839,25 +889,78 @@ export const SceneRenderer: React.FC<SceneRendererProps> = ({
                       />
                     )}
 
-                    {/* Character Rig */}
-                    <CharacterRig
-                      id={actor.id}
-                      base={actor.base}
-                      costume={actor.costume}
-                      face={actor.face}
-                      facialAction={actor.facialAction}
-                      pose={evaluated.pose}
-                      facing={evaluated.facing}
-                      scale={actor.scale || 1}
-                      opacity={actor.opacity !== undefined ? actor.opacity : 1}
-                      heldItem={actor.heldItem}
-                      heldHand={actor.heldHand}
-                      shoulderItem={actor.shoulderItem}
-                      headItem={actor.headItem}
-                      legItem={actor.legItem}
-                      showSockets={showGizmo || isSelected || isBeingDragged}
-                      currentTime={currentTime}
-                    />
+                    {/* Dynamic Ground Cast Shadow (Bóng đổ trên mặt đất Y=800) */}
+                    {evaluated.pose !== "pose_lying_ground" &&
+                      evaluated.pose !== "pose_floating_corpse" &&
+                      evaluated.pose !== "pose_hanging" &&
+                      evaluated.pose !== "pose_floating" &&
+                      evaluated.pose !== "pose_swimming" &&
+                      evaluated.pose !== "pose_drowning" && (
+                        <ellipse
+                          cx={evaluated.facing === "right" ? 18 : -18}
+                          cy={2}
+                          rx={48 * (actor.scale || 1)}
+                          ry={8 * (actor.scale || 1)}
+                          fill="#020203"
+                          opacity={0.52}
+                          pointerEvents="none"
+                        />
+                      )}
+
+                    {/* Character Rig with Dynamic Rim Light, Micro-life & Procedural Acting */}
+                    <g
+                      filter={
+                        lighting.sky_preset === "blood_moon"
+                          ? "url(#rim-light-blood)"
+                          : lighting.sky_preset === "golden_sunset" ||
+                            lighting.sky_preset === "morning_dawn" ||
+                            lighting.sky_preset === "dim_indoor_night"
+                          ? "url(#rim-light-amber)"
+                          : lighting.sky_preset === "flickering_fluorescent"
+                          ? "url(#rim-light-cyan)"
+                          : lighting.sky_preset === "eclipse_abyss"
+                          ? "url(#rim-light-emerald)"
+                          : "url(#rim-light-cold)"
+                      }
+                      className={
+                        evaluated.pose === "pose_lying_ground" ||
+                        evaluated.pose === "pose_floating_corpse" ||
+                        evaluated.pose === "pose_hanging"
+                          ? undefined
+                          : evaluated.pose === "pose_shivering" ||
+                            actor.face === "face_scared" ||
+                            actor.face === "face_screaming_gasp"
+                          ? "anim-fear-tremble"
+                          : script.dialogue && script.dialogue.trim()
+                          ? "anim-micro-breathe anim-speaking-nod"
+                          : "anim-micro-breathe"
+                      }
+                    >
+                      <CharacterRig
+                        id={actor.id}
+                        base={actor.base}
+                        costume={actor.costume}
+                        face={actor.face}
+                        facialAction={
+                          actor.facialAction && actor.facialAction !== "none"
+                            ? actor.facialAction
+                            : actor.face === "face_scared"
+                            ? "darting_eyes"
+                            : "blink_natural"
+                        }
+                        pose={evaluated.pose}
+                        facing={evaluated.facing}
+                        scale={actor.scale || 1}
+                        opacity={actor.opacity !== undefined ? actor.opacity : 1}
+                        heldItem={actor.heldItem}
+                        heldHand={actor.heldHand}
+                        shoulderItem={actor.shoulderItem}
+                        headItem={actor.headItem}
+                        legItem={actor.legItem}
+                        showSockets={showGizmo || isSelected || isBeingDragged}
+                        currentTime={currentTime}
+                      />
+                    </g>
 
                     {/* Label in Debug/Gizmo Mode */}
                     {(showGizmo || isSelected) && !isBeingDragged && (
@@ -1118,8 +1221,124 @@ export const SceneRenderer: React.FC<SceneRendererProps> = ({
           </g>
         )}
 
-        {/* LAYER 3 (z-index 30): FOREGROUND MIST, DRY BRANCHES (Foreground Parallax: 1.35) */}
-        <g id="layer-3-foreground" transform={cameraState.fgTransform}>
+        {/* VOLUMETRIC LIGHT RAYS, FLOATING DUST MOTES & HALATION */}
+        <g id="volumetric-light-rays" pointerEvents="none" opacity={lighting.sky_preset === "clear_day" ? 0.55 : 0.85}>
+          {(() => {
+            const rayGrad =
+              lighting.sky_preset === "blood_moon"
+                ? "url(#volumetric-ray-blood)"
+                : lighting.sky_preset === "golden_sunset" ||
+                  lighting.sky_preset === "morning_dawn" ||
+                  lighting.sky_preset === "dim_indoor_night"
+                ? "url(#volumetric-ray-amber)"
+                : "url(#volumetric-ray-cold)";
+            const t = currentTime ?? 0;
+            const dustColor =
+              lighting.sky_preset === "blood_moon"
+                ? "#FECACA"
+                : lighting.sky_preset === "dim_indoor_night" || lighting.sky_preset === "golden_sunset"
+                ? "#FDE68A"
+                : "#E0F2FE";
+            return (
+              <>
+                <polygon points="180,0 440,0 980,1080 560,1080" fill={rayGrad} />
+                <polygon points="1180,0 1390,0 1820,1080 1460,1080" fill={rayGrad} opacity="0.7" />
+                {/* Halation 35mm quanh vùng sáng gắt */}
+                {(lighting.sky_preset === "blood_moon" || lighting.sky_preset === "dim_indoor_night") && (
+                  <circle
+                    cx="1480"
+                    cy="210"
+                    r="240"
+                    fill={lighting.sky_preset === "blood_moon" ? "url(#halation-blood-glow)" : "url(#halation-amber-glow)"}
+                    style={{ mixBlendMode: "screen" }}
+                  />
+                )}
+                {/* Hạt bụi li ti trôi trong tia sáng */}
+                {Array.from({ length: 12 }).map((_, idx) => {
+                  const baseX = idx < 6 ? 380 + idx * 75 : 1240 + (idx - 6) * 72;
+                  const baseY = 140 + ((idx * 137) % 680);
+                  const dx = Math.sin(t * 0.7 + idx * 1.3) * 26;
+                  const dy = Math.cos(t * 0.55 + idx * 0.9) * 18;
+                  return (
+                    <circle
+                      key={`dust-${idx}`}
+                      cx={baseX + dx}
+                      cy={baseY + dy}
+                      r={1.3 + (idx % 3) * 0.55}
+                      fill={dustColor}
+                      opacity={0.28 + Math.sin(t * 1.5 + idx) * 0.14}
+                    />
+                  );
+                })}
+              </>
+            );
+          })()}
+        </g>
+
+        {/* DYNAMIC DARKNESS & LOCAL LIGHT MASK (Đèn pin / Đèn dầu / Đèn bão ban đêm) */}
+        {lighting.sky_preset !== "clear_day" &&
+          lighting.sky_preset !== "golden_sunset" &&
+          lighting.sky_preset !== "morning_dawn" &&
+          (() => {
+            const lightActors = actors.filter(
+              (a) =>
+                a.heldItem === "item_flashlight" ||
+                a.heldItem === "item_oil_lamp" ||
+                a.heldItem === "item_storm_lantern" ||
+                a.heldItem === "item_soul_candle"
+            );
+            if (lightActors.length === 0) return null;
+            const t = currentTime ?? 0;
+            return (
+              <g id="dynamic-local-darkness-overlay" pointerEvents="none">
+                <defs>
+                  <mask id="dynamic-local-darkness-mask">
+                    <rect x="0" y="0" width={CANVAS_WIDTH} height={CANVAS_HEIGHT} fill="#FFFFFF" />
+                    {lightActors.map((act) => {
+                      const ev = evaluateActorAtTime(act, currentTime, script.duration_sec || 6);
+                      const handX = ev.coords.x + (ev.facing === "right" ? 36 : -36);
+                      const handY = ev.coords.y - 115;
+                      const flicker = Math.sin(t * 7.5) * 10;
+                      if (act.heldItem === "item_flashlight") {
+                        const dir = ev.facing === "right" ? 1 : -1;
+                        return (
+                          <g key={`mask-light-${act.id}`}>
+                            <circle cx={handX} cy={handY} r={175} fill="url(#local-light-hole-grad)" />
+                            <polygon
+                              points={`${handX},${handY - 18} ${handX + dir * 680},${handY - 190} ${handX + dir * 680},${handY + 190} ${handX},${handY + 18}`}
+                              fill="url(#flashlight-cone-mask-grad)"
+                              transform={dir === -1 ? `translate(${handX * 2}, 0) scale(-1, 1)` : undefined}
+                            />
+                          </g>
+                        );
+                      }
+                      return (
+                        <circle
+                          key={`mask-light-${act.id}`}
+                          cx={handX}
+                          cy={handY}
+                          r={270 + flicker}
+                          fill="url(#local-light-hole-grad)"
+                        />
+                      );
+                    })}
+                  </mask>
+                </defs>
+                <rect
+                  x="0"
+                  y="0"
+                  width={CANVAS_WIDTH}
+                  height={CANVAS_HEIGHT}
+                  fill="#020306"
+                  opacity={0.78}
+                  mask="url(#dynamic-local-darkness-mask)"
+                />
+              </g>
+            );
+          })()}
+
+        {/* LAYER 3 (z-index 30): FOREGROUND MIST, DRY BRANCHES (Foreground Parallax: 1.35 + Depth Blur) */}
+        <g id="layer-3-foreground" transform={cameraState.fgTransform} filter="url(#depth-blur-fg)">
           <ForegroundLayer
             fogDensity={lighting.fog_density ?? 0}
             skyPreset={lighting.sky_preset}
@@ -1150,6 +1369,65 @@ export const SceneRenderer: React.FC<SceneRendererProps> = ({
             pointerEvents="none"
           />
         )}
+
+        {/* PACING TRANSITIONS OVERLAY (fade_black, dip_red, flash_white, vignette_close) */}
+        {script.transitionIn && script.transitionIn !== "cut" && script.transitionIn !== "smooth" && (() => {
+          const t = Math.max(0, currentTime ?? 0);
+          if (script.transitionIn === "fade_black" && t < 0.7) {
+            const op = Math.max(0, 1 - t / 0.7);
+            return <rect x="0" y="0" width={CANVAS_WIDTH} height={CANVAS_HEIGHT} fill="#000000" opacity={op} pointerEvents="none" />;
+          }
+          if (script.transitionIn === "dip_red" && t < 0.65) {
+            const op = Math.max(0, (1 - t / 0.65) * 0.72);
+            return <rect x="0" y="0" width={CANVAS_WIDTH} height={CANVAS_HEIGHT} fill="#7F1D1D" opacity={op} pointerEvents="none" />;
+          }
+          if (script.transitionIn === "flash_white" && t < 0.35) {
+            const op = Math.max(0, (1 - t / 0.35) * 0.9);
+            return <rect x="0" y="0" width={CANVAS_WIDTH} height={CANVAS_HEIGHT} fill="#F8FAFC" opacity={op} pointerEvents="none" />;
+          }
+          if (script.transitionIn === "vignette_close" && t < 0.9) {
+            const p = Math.min(1, t / 0.9);
+            const r = 240 + p * 980;
+            return (
+              <path
+                d={`M0,0 H${CANVAS_WIDTH} V${CANVAS_HEIGHT} H0 Z M960,540 m-${r},0 a${r},${r} 0 1,0 ${r * 2},0 a${r},${r} 0 1,0 -${r * 2},0`}
+                fill="#000000"
+                fillRule="evenodd"
+                opacity={Math.max(0, 1 - p * 0.85)}
+                pointerEvents="none"
+              />
+            );
+          }
+          return null;
+        })()}
+
+        {/* CHAPTER TITLE CARD OVERLAY (Thẻ hồi điện ảnh đầu cảnh) */}
+        {script.chapterTitle && script.chapterTitle.trim() && (currentTime ?? 0) < 2.8 && (() => {
+          const t = Math.max(0, currentTime ?? 0);
+          const fadeIn = Math.min(1, t / 0.45);
+          const fadeOut = t > 2.2 ? Math.max(0, 1 - (t - 2.2) / 0.6) : 1;
+          const op = Math.min(fadeIn, fadeOut);
+          return (
+            <g id="chapter-title-card" opacity={op} pointerEvents="none">
+              <rect x="0" y="0" width={CANVAS_WIDTH} height={CANVAS_HEIGHT} fill="#050507" opacity={0.42 * op} />
+              <line x1="660" y1="485" x2="1260" y2="485" stroke="#991B1B" strokeWidth="2" opacity="0.85" />
+              <text
+                x="960"
+                y="545"
+                textAnchor="middle"
+                fill="#F8FAFC"
+                fontSize="44"
+                fontWeight="bold"
+                letterSpacing="5"
+                fontFamily="Georgia, 'Times New Roman', serif"
+                style={{ filter: "drop-shadow(0 4px 14px rgba(0,0,0,0.95))" }}
+              >
+                {script.chapterTitle.trim().toUpperCase()}
+              </text>
+              <line x1="660" y1="575" x2="1260" y2="575" stroke="#991B1B" strokeWidth="2" opacity="0.85" />
+            </g>
+          );
+        })()}
 
         {/* DEBUG GIZMO OVERLAY: GROUND PLANE & ALLOWED/LOCKED SLOT MARKERS */}
         {perspective !== "tabletop_topdown" && (showGizmo || Boolean(dragSession) || (interactiveDrag && Boolean(activeRuleAllowedSlots))) && (

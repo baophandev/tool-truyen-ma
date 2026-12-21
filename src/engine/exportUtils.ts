@@ -13,8 +13,10 @@ import {
 } from "./subtitleUtils";
 import { renderFilmAudioBuffer } from "./AudioSynthesizer";
 
+export type VideoExportFormat = "landscape_16_9" | "shorts_9_16";
+
 export interface VideoExportSegment {
-  scene: Partial<Pick<DirectorSceneScript, "dialogue" | "audio" | "weather" | "lighting" | "theme">>;
+  scene: Partial<Pick<DirectorSceneScript, "dialogue" | "audio" | "weather" | "lighting" | "theme" | "actors">>;
   durationSec: number;
 }
 
@@ -74,6 +76,143 @@ export function drawCinemaSubtitle(
   ctx.shadowOffsetY = 2;
   ctx.fillText(activeCue.text.trim(), width / 2, height - 55);
   ctx.restore();
+}
+
+export interface YouTubeThumbnailOptions {
+  zoom?: number;
+  offsetX?: number;
+  offsetY?: number;
+  contrast?: number;
+  redVignette?: boolean;
+  hookText?: string;
+  badgeText?: string;
+  accentColor?: "yellow" | "red" | "white";
+}
+
+export async function renderYouTubeThumbnailCanvas(
+  svgElement: SVGSVGElement,
+  options: YouTubeThumbnailOptions = {}
+): Promise<HTMLCanvasElement> {
+  const width = 1280;
+  const height = 720;
+  const zoom = Math.max(1, Math.min(2.5, options.zoom ?? 1.15));
+  const offsetX = options.offsetX ?? 0;
+  const offsetY = options.offsetY ?? 0;
+  const contrast = options.contrast ?? 1.18;
+
+  const serializer = new XMLSerializer();
+  const source = serializer.serializeToString(svgElement);
+  const svgBlob = new Blob([source], { type: "image/svg+xml;charset=utf-8" });
+  const url = URL.createObjectURL(svgBlob);
+
+  const img = new Image();
+  await new Promise((resolve, reject) => {
+    img.onload = resolve;
+    img.onerror = reject;
+    img.src = url;
+  });
+
+  const canvas = document.createElement("canvas");
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) throw new Error("Could not create canvas 2d context");
+
+  ctx.fillStyle = "#050507";
+  ctx.fillRect(0, 0, width, height);
+
+  ctx.save();
+  ctx.filter = `contrast(${contrast}) saturate(1.1)`;
+  const drawW = width * zoom;
+  const drawH = height * zoom;
+  const dx = (width - drawW) / 2 + offsetX;
+  const dy = (height - drawH) / 2 + offsetY;
+  ctx.drawImage(img, dx, dy, drawW, drawH);
+  ctx.restore();
+  URL.revokeObjectURL(url);
+
+  // Vignette đỏ/đen kịch tính cho CTR cao
+  if (options.redVignette !== false) {
+    const grad = ctx.createRadialGradient(width * 0.5, height * 0.5, width * 0.18, width * 0.5, height * 0.5, width * 0.72);
+    grad.addColorStop(0, "rgba(0,0,0,0)");
+    grad.addColorStop(0.68, "rgba(30,0,0,0.42)");
+    grad.addColorStop(1, "rgba(127,29,29,0.78)");
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, width, height);
+  }
+
+  // Gradient tối ở đáy để chữ Hook nổi bật tuyệt đối
+  if (options.hookText?.trim()) {
+    const botGrad = ctx.createLinearGradient(0, height * 0.52, 0, height);
+    botGrad.addColorStop(0, "rgba(0,0,0,0)");
+    botGrad.addColorStop(1, "rgba(0,0,0,0.88)");
+    ctx.fillStyle = botGrad;
+    ctx.fillRect(0, height * 0.52, width, height * 0.48);
+  }
+
+  // Badge góc trên trái
+  if (options.badgeText?.trim()) {
+    const badge = options.badgeText.trim().toUpperCase();
+    ctx.save();
+    ctx.font = "900 28px system-ui, -apple-system, sans-serif";
+    const metrics = ctx.measureText(badge);
+    const padX = 22;
+    const bw = metrics.width + padX * 2;
+    ctx.fillStyle = "#DC2626";
+    ctx.shadowColor = "rgba(0,0,0,0.85)";
+    ctx.shadowBlur = 14;
+    ctx.fillRect(36, 34, bw, 52);
+    ctx.strokeStyle = "#FCA5A5";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(36, 34, bw, 52);
+    ctx.fillStyle = "#FFFFFF";
+    ctx.textBaseline = "middle";
+    ctx.fillText(badge, 36 + padX, 61);
+    ctx.restore();
+  }
+
+  // Chữ Hook lớn (2-5 từ) ở dưới cùng, đọc rõ cả trên màn hình điện thoại
+  if (options.hookText?.trim()) {
+    const hook = options.hookText.trim().toUpperCase();
+    const fill =
+      options.accentColor === "red"
+        ? "#EF4444"
+        : options.accentColor === "white"
+        ? "#F8FAFC"
+        : "#FACC15";
+
+    ctx.save();
+    ctx.font = "900 84px Impact, 'Arial Black', system-ui, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "bottom";
+    ctx.lineJoin = "round";
+    ctx.strokeStyle = "#000000";
+    ctx.lineWidth = 14;
+    ctx.shadowColor = "rgba(153, 27, 27, 0.9)";
+    ctx.shadowBlur = 22;
+    ctx.strokeText(hook, width / 2, height - 42, width - 80);
+    ctx.fillStyle = fill;
+    ctx.fillText(hook, width / 2, height - 42, width - 80);
+    ctx.restore();
+  }
+
+  return canvas;
+}
+
+export async function exportYouTubeThumbnailPng(
+  svgElement: SVGSVGElement,
+  filename: string,
+  options: YouTubeThumbnailOptions = {}
+): Promise<void> {
+  const canvas = await renderYouTubeThumbnailCanvas(svgElement, options);
+  await new Promise<void>((resolve) => {
+    canvas.toBlob((blob) => {
+      if (blob) {
+        downloadFile(blob, filename, "image/png");
+      }
+      resolve();
+    }, "image/png");
+  });
 }
 
 export async function exportPngSnapshot(
@@ -217,8 +356,34 @@ function resumeSvgAnimations(svgElement: SVGSVGElement | null) {
   }
 }
 
+let cachedGrainCanvas: HTMLCanvasElement | null = null;
+
+function getAnimatedFilmGrainPattern(ctx: CanvasRenderingContext2D): CanvasPattern | null {
+  if (!cachedGrainCanvas) {
+    const size = 128;
+    const c = document.createElement("canvas");
+    c.width = size;
+    c.height = size;
+    const gCtx = c.getContext("2d");
+    if (gCtx) {
+      const imgData = gCtx.createImageData(size, size);
+      const d = imgData.data;
+      for (let i = 0; i < d.length; i += 4) {
+        const v = Math.floor(Math.random() * 255);
+        d[i] = v;
+        d[i + 1] = v;
+        d[i + 2] = v;
+        d[i + 3] = 28;
+      }
+      gCtx.putImageData(imgData, 0, 0);
+    }
+    cachedGrainCanvas = c;
+  }
+  return ctx.createPattern(cachedGrainCanvas, "repeat");
+}
+
 /**
- * Helper: render an SVG element + subtitle onto a 1920x1080 2D canvas.
+ * Helper: render an SVG element + subtitle onto a 1920x1080 (or 1080x1920) 2D canvas.
  */
 async function renderSvgFrameToCanvas(
   svgElement: SVGSVGElement,
@@ -247,8 +412,39 @@ async function renderSvgFrameToCanvas(
 
     ctx.fillStyle = "#0A0A0C";
     ctx.fillRect(0, 0, width, height);
-    ctx.drawImage(img, 0, 0, width, height);
-    drawCinemaSubtitle(ctx, dialogue, width, height, localTimeSec, durationSec);
+    if (height > width) {
+      // Shorts 9:16 (1080x1920): Blurred atmospheric backdrop + crisp center crop / letterbox framing
+      ctx.save();
+      ctx.filter = "blur(22px) brightness(0.42)";
+      const bgScale = height / 1080;
+      const bgW = 1920 * bgScale;
+      ctx.drawImage(img, (width - bgW) / 2, 0, bgW, height);
+      ctx.restore();
+
+      // Main 16:9 stage centered + zoomed slightly (1.28x) for strong vertical presence
+      const fgW = width * 1.32;
+      const fgH = (fgW * 1080) / 1920;
+      const fgX = (width - fgW) / 2;
+      const fgY = (height - fgH) / 2 - 40;
+      ctx.drawImage(img, fgX, fgY, fgW, fgH);
+      drawCinemaSubtitle(ctx, dialogue, width, height - 220, localTimeSec, durationSec);
+    } else {
+      ctx.drawImage(img, 0, 0, width, height);
+      drawCinemaSubtitle(ctx, dialogue, width, height, localTimeSec, durationSec);
+    }
+
+    // Animated 35mm Film Grain (subtle texture across frames)
+    const grainPattern = getAnimatedFilmGrainPattern(ctx);
+    if (grainPattern) {
+      ctx.save();
+      const ox = Math.floor((localTimeSec * 97) % 128);
+      const oy = Math.floor((localTimeSec * 53) % 128);
+      ctx.globalAlpha = 0.22;
+      ctx.translate(ox, oy);
+      ctx.fillStyle = grainPattern;
+      ctx.fillRect(-ox, -oy, width + 128, height + 128);
+      ctx.restore();
+    }
   } finally {
     URL.revokeObjectURL(url);
   }
@@ -308,14 +504,15 @@ export async function recordScenesToVideo(
     sceneIndex: number,
     localTimeSec: number,
     globalTimeSec: number
-  ) => Promise<void> | void
+  ) => Promise<void> | void,
+  format: VideoExportFormat = "landscape_16_9"
 ): Promise<RecordedVideoResult> {
   if (segments.length === 0) {
     throw new Error("Không có cảnh nào để xuất video.");
   }
 
-  const width = 1920;
-  const height = 1080;
+  const width = format === "shorts_9_16" ? 1080 : 1920;
+  const height = format === "shorts_9_16" ? 1920 : 1080;
   const fps = 30;
   const normalizedSegments = segments.map((seg) => {
     const rawDur = Math.max(0.5, Number(seg.durationSec) || 6);

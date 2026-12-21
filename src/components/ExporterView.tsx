@@ -6,8 +6,13 @@ import {
   downloadJson,
   exportSvgFile,
   exportPngSnapshot,
+  exportYouTubeThumbnailPng,
+  renderYouTubeThumbnailCanvas,
   recordScenesToVideo,
+  type VideoExportFormat,
 } from "../engine/exportUtils";
+import { auditYouTubeRetention } from "../engine/retentionAudit";
+import { generateYouTubePackaging } from "../engine/youtubePackaging";
 import { validateDirectorScript } from "../engine/layoutRouter";
 import {
   loadGoogleDocsConfig,
@@ -74,6 +79,67 @@ export const ExporterView: React.FC<ExporterViewProps> = ({
 
   const [exportTime, setExportTime] = useState<number>(0);
   const [exportSceneIndex, setExportSceneIndex] = useState<number>(0);
+  const [exportFormat, setExportFormat] = useState<VideoExportFormat>("landscape_16_9");
+
+  // YouTube Thumbnail Studio State
+  const [thumbZoom, setThumbZoom] = useState<number>(1.2);
+  const [thumbOffsetX, setThumbOffsetX] = useState<number>(0);
+  const [thumbOffsetY, setThumbOffsetY] = useState<number>(0);
+  const [thumbHookText, setThumbHookText] = useState<string>("ĐỪNG QUAY LẠI");
+  const [thumbBadgeText, setThumbBadgeText] = useState<string>("TẬP MỚI");
+  const [thumbAccent, setThumbAccent] = useState<"yellow" | "red" | "white">("yellow");
+  const [thumbRedVignette, setThumbRedVignette] = useState<boolean>(true);
+  const [thumbPreviewUrl, setThumbPreviewUrl] = useState<string | null>(null);
+  const [copiedYtField, setCopiedYtField] = useState<string | null>(null);
+
+  const retentionReport = auditYouTubeRetention(sceneList);
+  const ytPackaging = generateYouTubePackaging(sceneList);
+
+  const copyYtText = (key: string, text: string) => {
+    navigator.clipboard.writeText(text);
+    setCopiedYtField(key);
+    setTimeout(() => setCopiedYtField(null), 1800);
+  };
+
+  const handleRefreshThumbPreview = async () => {
+    if (!svgElementRef.current) return;
+    try {
+      const canvas = await renderYouTubeThumbnailCanvas(svgElementRef.current, {
+        zoom: thumbZoom,
+        offsetX: thumbOffsetX,
+        offsetY: thumbOffsetY,
+        redVignette: thumbRedVignette,
+        hookText: thumbHookText,
+        badgeText: thumbBadgeText,
+        accentColor: thumbAccent,
+      });
+      setThumbPreviewUrl(canvas.toDataURL("image/png"));
+    } catch {
+      // Ignore preview error
+    }
+  };
+
+  const handleDownloadThumbnail = async () => {
+    if (!svgElementRef.current) return;
+    try {
+      await exportYouTubeThumbnailPng(
+        svgElementRef.current,
+        `${currentScene.scene_id || "youtube"}_thumbnail_1280x720.png`,
+        {
+          zoom: thumbZoom,
+          offsetX: thumbOffsetX,
+          offsetY: thumbOffsetY,
+          redVignette: thumbRedVignette,
+          hookText: thumbHookText,
+          badgeText: thumbBadgeText,
+          accentColor: thumbAccent,
+        }
+      );
+    } catch (err) {
+      console.error(err);
+      alert("Không thể xuất Thumbnail.");
+    }
+  };
 
   // Google Docs Sync State
   const [gdocsConfig, setGdocsConfig] = useState<GoogleDocsConfig>(() => loadGoogleDocsConfig());
@@ -173,14 +239,16 @@ export const ExporterView: React.FC<ExporterViewProps> = ({
             setExportSceneIndex(sceneIdx);
             setExportTime(localTimeSec);
           });
-        }
+        },
+        exportFormat
       );
 
       const totalSec = segments.reduce((sum, s) => sum + s.durationSec, 0);
+      const formatTag = exportFormat === "shorts_9_16" ? "_shorts9x16" : "";
       const filename =
         exportMode === "all_scenes" && sceneList.length > 1
-          ? `horror_film_full_${sceneList.length}canh_${totalSec}s.${extension}`
-          : `${currentScene.scene_id || "horror_film"}_${totalSec}s.${extension}`;
+          ? `horror_film_full_${sceneList.length}canh_${totalSec}s${formatTag}.${extension}`
+          : `${currentScene.scene_id || "horror_film"}_${totalSec}s${formatTag}.${extension}`;
 
       const url = URL.createObjectURL(videoBlob);
       const a = document.createElement("a");
@@ -380,6 +448,34 @@ HÃY XUẤT RA CHÍNH XÁC MỘT ĐOẠN JSON DUY NHẤT theo cấu trúc Direct
           </div>
 
           <div className="flex flex-col gap-3">
+            {/* Format Selector: 16:9 YouTube vs 9:16 Shorts */}
+            <div className="grid grid-cols-2 gap-1.5 bg-neutral-950/70 p-1 rounded-xl border border-neutral-800">
+              <button
+                type="button"
+                disabled={isRecording}
+                onClick={() => setExportFormat("landscape_16_9")}
+                className={`px-2 py-1 rounded-lg text-[10px] font-semibold transition-all ${
+                  exportFormat === "landscape_16_9"
+                    ? "bg-amber-600 text-white shadow"
+                    : "text-neutral-400 hover:text-neutral-200"
+                }`}
+              >
+                📺 16:9 (1920×1080)
+              </button>
+              <button
+                type="button"
+                disabled={isRecording}
+                onClick={() => setExportFormat("shorts_9_16")}
+                className={`px-2 py-1 rounded-lg text-[10px] font-semibold transition-all ${
+                  exportFormat === "shorts_9_16"
+                    ? "bg-amber-600 text-white shadow"
+                    : "text-neutral-400 hover:text-neutral-200"
+                }`}
+              >
+                📱 9:16 Shorts (1080×1920)
+              </button>
+            </div>
+
             {/* Export Mode Selector */}
             <div className="grid grid-cols-2 gap-1.5 bg-neutral-950/70 p-1 rounded-xl border border-neutral-800">
               <button
@@ -532,6 +628,205 @@ HÃY XUẤT RA CHÍNH XÁC MỘT ĐOẠN JSON DUY NHẤT theo cấu trúc Direct
               <span>Tải file scene_script.json</span>
             </button>
           </div>
+        </div>
+      </div>
+
+      {/* YOUTUBE PRODUCER SUITE: RETENTION AUDIT, PACKAGING & THUMBNAIL STUDIO */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        {/* Panel 1: Retention Audit */}
+        <div className="bg-neutral-900/70 border border-neutral-800/80 p-5 rounded-2xl flex flex-col gap-3">
+          <div className="flex items-center justify-between">
+            <h4 className="text-sm font-semibold text-neutral-100 flex items-center gap-2">
+              <AlertCircle className="w-4 h-4 text-amber-400" />
+              <span>Kiểm Tra Giữ Chân (Retention QA)</span>
+            </h4>
+            <span
+              className={`px-2.5 py-0.5 rounded-full text-xs font-bold font-mono ${
+                retentionReport.score >= 85
+                  ? "bg-emerald-950 text-emerald-300 border border-emerald-700/60"
+                  : retentionReport.score >= 65
+                  ? "bg-amber-950 text-amber-300 border border-amber-700/60"
+                  : "bg-red-950 text-red-300 border border-red-700/60"
+              }`}
+            >
+              {retentionReport.score}/100
+            </span>
+          </div>
+          <div className="grid grid-cols-2 gap-2 text-[11px] text-neutral-400 bg-neutral-950/60 p-2.5 rounded-xl border border-neutral-800/70">
+            <div>Hook 15s đầu: <b className={retentionReport.stats.hasStrongHook ? "text-emerald-400" : "text-red-400"}>{retentionReport.stats.hasStrongHook ? "Đạt" : "Yếu"}</b></div>
+            <div>Góc máy dùng: <b className="text-cyan-300">{retentionReport.stats.uniqueShotsCount}</b></div>
+            <div>Cảnh tĩnh &gt;9s: <b className={retentionReport.stats.staticLongScenes > 0 ? "text-amber-400" : "text-emerald-400"}>{retentionReport.stats.staticLongScenes}</b></div>
+            <div>Cảnh im lặng: <b className="text-neutral-200">{retentionReport.stats.silentScenes}</b></div>
+          </div>
+          <div className="flex flex-col gap-2 max-h-56 overflow-y-auto pr-1">
+            {retentionReport.issues.length === 0 ? (
+              <p className="text-xs text-emerald-400 bg-emerald-950/30 border border-emerald-800/50 rounded-xl p-3">
+                ✨ Nhịp điệu phim rất tốt! Hook mạnh, góc máy đa dạng và không có đoạn tĩnh gây tụt view.
+              </p>
+            ) : (
+              retentionReport.issues.map((issue, idx) => (
+                <div
+                  key={idx}
+                  className={`p-2.5 rounded-xl border text-[11px] leading-relaxed ${
+                    issue.severity === "high"
+                      ? "bg-red-950/30 border-red-800/60 text-red-200"
+                      : issue.severity === "medium"
+                      ? "bg-amber-950/30 border-amber-800/60 text-amber-200"
+                      : "bg-neutral-950/60 border-neutral-800 text-neutral-300"
+                  }`}
+                >
+                  <div className="font-semibold mb-0.5">{issue.title}</div>
+                  <div className="opacity-85">{issue.suggestion}</div>
+                </div>
+              ))
+            )}
+          </div>
+        </div>
+
+        {/* Panel 2: YouTube Packaging (Chapters, Titles, Description, Tags) */}
+        <div className="bg-neutral-900/70 border border-neutral-800/80 p-5 rounded-2xl flex flex-col gap-3">
+          <div className="flex items-center justify-between">
+            <h4 className="text-sm font-semibold text-neutral-100 flex items-center gap-2">
+              <Sparkles className="w-4 h-4 text-red-400" />
+              <span>Đóng Gói YouTube (Timestamps &amp; SEO)</span>
+            </h4>
+          </div>
+          <div className="text-[11px] text-neutral-400">
+            Tiêu đề gợi ý CTR cao:
+          </div>
+          <div className="flex flex-col gap-1.5 max-h-28 overflow-y-auto pr-1">
+            {ytPackaging.suggestedTitles.slice(0, 3).map((t, i) => (
+              <button
+                key={i}
+                type="button"
+                onClick={() => copyYtText(`title_${i}`, t)}
+                className="text-left text-[11px] text-neutral-200 bg-neutral-950/70 hover:bg-neutral-800 border border-neutral-800 rounded-lg px-2.5 py-1.5 flex items-center justify-between gap-2 transition-all"
+              >
+                <span className="truncate">{t}</span>
+                <span className="text-[10px] text-amber-400 shrink-0">
+                  {copiedYtField === `title_${i}` ? "Đã chép" : "Copy"}
+                </span>
+              </button>
+            ))}
+          </div>
+          <div className="text-[11px] text-neutral-400">
+            Mục lục Timestamps ({ytPackaging.chapters.length} mốc):
+          </div>
+          <pre className="text-[11px] font-mono text-cyan-300 bg-neutral-950/80 border border-neutral-800 rounded-xl p-2.5 max-h-28 overflow-y-auto whitespace-pre-wrap">
+            {ytPackaging.chaptersText}
+          </pre>
+          <div className="grid grid-cols-2 gap-2 mt-auto">
+            <button
+              type="button"
+              onClick={() => copyYtText("desc", ytPackaging.description)}
+              className="py-2 px-3 rounded-xl bg-neutral-800 hover:bg-neutral-700 text-xs font-semibold text-neutral-100 border border-neutral-700 flex items-center justify-center gap-1.5"
+            >
+              {copiedYtField === "desc" ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+              <span>{copiedYtField === "desc" ? "Đã chép Mô tả!" : "Copy Mô tả + Mốc"}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => copyYtText("tags", ytPackaging.tags)}
+              className="py-2 px-3 rounded-xl bg-neutral-800 hover:bg-neutral-700 text-xs font-semibold text-neutral-100 border border-neutral-700 flex items-center justify-center gap-1.5"
+            >
+              {copiedYtField === "tags" ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+              <span>{copiedYtField === "tags" ? "Đã chép Tags!" : "Copy Tags SEO"}</span>
+            </button>
+          </div>
+        </div>
+
+        {/* Panel 3: YouTube Thumbnail Studio (1280x720) */}
+        <div className="bg-neutral-900/70 border border-neutral-800/80 p-5 rounded-2xl flex flex-col gap-3">
+          <div className="flex items-center justify-between">
+            <h4 className="text-sm font-semibold text-neutral-100 flex items-center gap-2">
+              <ImageIcon className="w-4 h-4 text-yellow-400" />
+              <span>Studio Thumbnail (1280×720)</span>
+            </h4>
+            <button
+              type="button"
+              onClick={handleRefreshThumbPreview}
+              className="px-2 py-1 rounded-lg bg-neutral-800 hover:bg-neutral-700 text-[10px] font-semibold text-neutral-200 border border-neutral-700"
+            >
+              Xem thử
+            </button>
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            <input
+              type="text"
+              value={thumbHookText}
+              onChange={(e) => setThumbHookText(e.target.value)}
+              placeholder="Chữ Hook (2-4 từ)..."
+              className="bg-neutral-950 border border-neutral-800 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-yellow-500"
+            />
+            <input
+              type="text"
+              value={thumbBadgeText}
+              onChange={(e) => setThumbBadgeText(e.target.value)}
+              placeholder="Nhãn góc (TẬP MỚI)..."
+              className="bg-neutral-950 border border-neutral-800 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-red-500"
+            />
+          </div>
+          <div className="flex items-center gap-2 text-[11px] text-neutral-300">
+            <span>Zoom {thumbZoom.toFixed(2)}x</span>
+            <input
+              type="range"
+              min="1"
+              max="2.2"
+              step="0.05"
+              value={thumbZoom}
+              onChange={(e) => setThumbZoom(parseFloat(e.target.value))}
+              className="flex-1 accent-yellow-500"
+            />
+            <select
+              value={thumbAccent}
+              onChange={(e) => setThumbAccent(e.target.value as "yellow" | "red" | "white")}
+              className="bg-neutral-950 border border-neutral-800 rounded px-1.5 py-1 text-[11px] text-white"
+            >
+              <option value="yellow">Chữ Vàng</option>
+              <option value="red">Chữ Đỏ</option>
+              <option value="white">Chữ Trắng</option>
+            </select>
+          </div>
+          <div className="flex items-center justify-between gap-2 text-[11px] text-neutral-400">
+            <label className="flex items-center gap-1.5 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={thumbRedVignette}
+                onChange={(e) => setThumbRedVignette(e.target.checked)}
+                className="accent-red-600"
+              />
+              <span>Viền đỏ kinh dị</span>
+            </label>
+            <div className="flex items-center gap-1">
+              <span>X:</span>
+              <input
+                type="number"
+                value={thumbOffsetX}
+                onChange={(e) => setThumbOffsetX(Number(e.target.value) || 0)}
+                className="w-12 bg-neutral-950 border border-neutral-800 rounded px-1 py-0.5 text-[11px] text-white"
+              />
+              <span>Y:</span>
+              <input
+                type="number"
+                value={thumbOffsetY}
+                onChange={(e) => setThumbOffsetY(Number(e.target.value) || 0)}
+                className="w-12 bg-neutral-950 border border-neutral-800 rounded px-1 py-0.5 text-[11px] text-white"
+              />
+            </div>
+          </div>
+          {thumbPreviewUrl && (
+            <div className="rounded-xl overflow-hidden border border-neutral-700 bg-black">
+              <img src={thumbPreviewUrl} alt="Thumbnail Preview" className="w-full aspect-video object-cover" />
+            </div>
+          )}
+          <button
+            type="button"
+            onClick={handleDownloadThumbnail}
+            className="mt-auto w-full py-2.5 px-4 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-semibold flex items-center justify-center gap-2 transition-all shadow-lg shadow-amber-950/30"
+          >
+            <Download className="w-4 h-4" />
+            <span>Tải Thumbnail 1280×720 (.PNG)</span>
+          </button>
         </div>
       </div>
 

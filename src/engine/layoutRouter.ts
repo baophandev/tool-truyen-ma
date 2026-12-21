@@ -1318,11 +1318,16 @@ export function validateDirectorScript(script: any): { valid: boolean; errors: s
       })
       .sort((a: AudioSfxCue, b: AudioSfxCue) => a.atTimeSec - b.atTimeSec);
 
-    if (ambience !== "none" || sfx.length > 0) {
+    if (ambience !== "none" || sfx.length > 0 || script.audio?.voiceFx || script.audio?.tensionRiser !== undefined) {
       audio = {
         ambience,
         ambience_volume,
         ...(sfx.length > 0 ? { sfx } : {}),
+        ...(script.audio?.voiceFx ? { voiceFx: script.audio.voiceFx } : {}),
+        ...(script.audio?.tensionRiser !== undefined ? { tensionRiser: Boolean(script.audio.tensionRiser) } : {}),
+        ...(script.audio?.suddenSilenceBeforeSfx !== undefined
+          ? { suddenSilenceBeforeSfx: Boolean(script.audio.suddenSilenceBeforeSfx) }
+          : {}),
       };
     }
   }
@@ -1330,6 +1335,10 @@ export function validateDirectorScript(script: any): { valid: boolean; errors: s
   const normalized: DirectorSceneScript = {
     scene_id,
     title,
+    ...(typeof script.chapterTitle === "string" && script.chapterTitle.trim()
+      ? { chapterTitle: script.chapterTitle.trim() }
+      : {}),
+    ...(script.transitionIn ? { transitionIn: script.transitionIn } : {}),
     duration_sec,
     ...(perspective !== "side_stage" ? { perspective } : {}),
     theme,

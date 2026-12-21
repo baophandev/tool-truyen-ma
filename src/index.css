@@ -806,4 +806,65 @@
   animation: corpse-drift 4s ease-in-out infinite;
 }
 
+@keyframes micro-breathe {
+  0%, 100% {
+    transform: translateY(0px) scaleY(1);
+  }
+  50% {
+    transform: translateY(-1.6px) scaleY(1.012);
+  }
+}
+
+.anim-micro-breathe {
+  transform-box: fill-box;
+  transform-origin: bottom center;
+  animation: micro-breathe 3.6s ease-in-out infinite;
+}
+
+@keyframes fear-tremble {
+  0%, 100% { transform: translate(0px, 0px); }
+  20% { transform: translate(-1.1px, 0.4px); }
+  40% { transform: translate(1.2px, -0.5px); }
+  60% { transform: translate(-0.8px, -0.4px); }
+  80% { transform: translate(0.9px, 0.5px); }
+}
+
+.anim-fear-tremble {
+  animation: fear-tremble 0.22s linear infinite;
+}
+
+@keyframes light-flicker {
+  0%, 100% { opacity: 1; }
+  22% { opacity: 0.86; }
+  41% { opacity: 0.96; }
+  58% { opacity: 0.78; }
+  74% { opacity: 0.94; }
+  89% { opacity: 0.83; }
+}
+
+.anim-light-flicker {
+  animation: light-flicker 2.4s ease-in-out infinite;
+}
+
+@keyframes speaking-nod {
+  0%, 100% {
+    transform: rotate(0deg) translateY(0px);
+  }
+  25% {
+    transform: rotate(1.1deg) translateY(-1px);
+  }
+  55% {
+    transform: rotate(-0.7deg) translateY(0.4px);
+  }
+  80% {
+    transform: rotate(0.8deg) translateY(-0.6px);
+  }
+}
+
+.anim-speaking-nod {
+  transform-box: fill-box;
+  transform-origin: bottom center;
+  animation: speaking-nod 2.4s ease-in-out infinite;
+}
+
 
