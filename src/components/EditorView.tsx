@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import type {
+  MusicId,
   DirectorSceneScript,
   SlotId,
   GroundSlotId,
@@ -19,6 +20,8 @@ import type {
   ShoulderItemId,
   HeadItemId,
   LegItemId,
+  AccentColorId,
+  AccentPartId,
   EnvironmentItemConfig,
   DetailItemConfig,
   SelectedEntity,
@@ -33,6 +36,7 @@ import type {
   CameraTransitionType,
   SpaceDividerConfig,
   SpaceDividerStyle,
+  ArtStyleId,
   ScenePerspective,
   POVConfig,
   POVHandMode,
@@ -43,7 +47,11 @@ import type {
   TabletopPropId,
   TabletopPropConfig,
 } from "../engine/types";
+import { ACCENT_COLOR_CATALOG, DEFAULT_ART_STYLE } from "../engine/silhouette/style";
+import { ACCENT_PART_CATALOG } from "../engine/silhouette/wardrobe";
 import { CAMERA_SHOT_PRESETS } from "../engine/cameraUtils";
+import { CameraOperatorControls } from "./CameraOperatorControls";
+import { SceneSoundPanel } from "./SceneSoundPanel";
 import { generateTimedSubtitleCues } from "../engine/subtitleUtils";
 import { SceneRenderer, type DragSnapMode } from "../engine/SceneRenderer";
 import { ALL_SLOTS, GROUND_Y } from "../engine/constants";
@@ -117,6 +125,7 @@ import {
 interface EditorViewProps {
   scene: DirectorSceneScript;
   onChangeScene: (updated: DirectorSceneScript) => void;
+  onUseMusicForWholeFilm?: (music: MusicId, volume: number) => void;
   onResetScene: () => void;
   onOpenAiDirector?: (mode?: "pre_production" | "description_film" | "environments_manager" | "re_direct_scene" | "full_film" | "append_scene") => void;
   onDisableAllShake?: () => void;
@@ -127,6 +136,7 @@ interface EditorViewProps {
 export const EditorView: React.FC<EditorViewProps> = ({
   scene,
   onChangeScene,
+  onUseMusicForWholeFilm,
   onResetScene,
   onOpenAiDirector,
   onDisableAllShake,
@@ -1415,6 +1425,10 @@ export const EditorView: React.FC<EditorViewProps> = ({
                         onChange={(e) =>
                           updateActor(selectedActor.id, {
                             pose: e.target.value as CharacterPoseId,
+                            carried_by:
+                              e.target.value === "pose_piggyback_ride"
+                                ? scene.actors.find((a) => a.id !== selectedActor.id && !a.carried_by)?.id
+                                : undefined,
                           })
                         }
                         className="bg-black border border-neutral-800 rounded-lg p-2.5 text-xs text-neutral-200 focus:outline-none focus:border-red-600"
@@ -1426,6 +1440,10 @@ export const EditorView: React.FC<EditorViewProps> = ({
                         <option value="pose_holding">Cầm / Giơ đồ vật phía trước (pose_holding)</option>
                         <option value="pose_shivering">Run rẩy co ro (pose_shivering)</option>
                         <option value="pose_walking">Bước đi chậm rãi (pose_walking)</option>
+                        <option value="pose_running">Chạy (pose_running)</option>
+                        <option value="pose_hugging">Ôm người đứng trước mặt (pose_hugging)</option>
+                        <option value="pose_piggyback_carry">Cõng người khác (pose_piggyback_carry)</option>
+                        <option value="pose_piggyback_ride">Được cõng trên lưng (pose_piggyback_ride)</option>
                         <option value="pose_floating">Bay lơ lửng dập dềnh (pose_floating)</option>
                         <option value="pose_crawling">Bò trườn rạp sàn góc ngang (pose_crawling)</option>
                         <option value="pose_reaching">Vươn tay bắt hồn (pose_reaching)</option>
@@ -1443,6 +1461,21 @@ export const EditorView: React.FC<EditorViewProps> = ({
                         <option value="pose_riding_motorbike">Ngồi lái xe máy (pose_riding_motorbike)</option>
                         <option value="pose_driving_car">Lái xe hơi nhìn từ ngoài vào (pose_driving_car)</option>
                       </select>
+                      {selectedActor.pose === "pose_piggyback_ride" && (
+                        <label className="flex items-center gap-2 text-xs text-neutral-300">
+                          Người cõng:
+                          <select
+                            value={selectedActor.carried_by ?? ""}
+                            onChange={(e) => updateActor(selectedActor.id, { carried_by: e.target.value || undefined })}
+                            className="flex-1 bg-black border border-neutral-800 rounded-lg p-2 text-neutral-200 focus:outline-none focus:border-red-600"
+                          >
+                            <option value="">Chưa chọn</option>
+                            {scene.actors.filter((a) => a.id !== selectedActor.id && !a.carried_by).map((a) => (
+                              <option key={a.id} value={a.id}>{a.name || a.id}</option>
+                            ))}
+                          </select>
+                        </label>
+                      )}
                     </div>
 
                     {/* Facing Direction */}
@@ -1473,6 +1506,23 @@ export const EditorView: React.FC<EditorViewProps> = ({
                         </button>
                       </div>
                     </div>
+
+                    {/* Side / Back view (phong cách bóng đen) */}
+                    {(scene.artStyle ?? DEFAULT_ART_STYLE) === "silhouette" && (
+                      <div className="flex items-center justify-between pt-1">
+                        <span className="text-xs font-semibold text-neutral-300">Góc Thấy Nhân Vật:</span>
+                        <select
+                          value={selectedActor.view ?? "side"}
+                          onChange={(e) =>
+                            updateActor(selectedActor.id, { view: e.target.value === "back" ? "back" : undefined })
+                          }
+                          className="bg-black border border-neutral-800 rounded-lg px-2 py-1 text-xs text-neutral-200"
+                        >
+                          <option value="side">Nhìn ngang</option>
+                          <option value="back">Quay lưng về máy (đứng, cầm đồ, đi)</option>
+                        </select>
+                      </div>
+                    )}
 
                     {/* Handheld Prop / Hand Socket */}
                     <div className="flex flex-col gap-2 bg-amber-950/15 border border-amber-800/35 p-3 rounded-xl">
@@ -1581,6 +1631,44 @@ export const EditorView: React.FC<EditorViewProps> = ({
                           </option>
                         ))}
                       </select>
+                    </div>
+
+                    {/* Màu nhận dạng: phân biệt nhân vật khi tất cả đều là bóng đen */}
+                    <div className="flex flex-col gap-1.5 bg-violet-950/15 border border-violet-800/35 p-3 rounded-xl">
+                      <label className="text-xs font-semibold text-violet-200">
+                        10. Màu Nhận Dạng (giữ nguyên suốt phim):
+                      </label>
+                      <div className="grid grid-cols-2 gap-2">
+                        <select
+                          aria-label="Màu nhận dạng"
+                          value={selectedActor.accentColor || "none"}
+                          onChange={(e) =>
+                            updateActor(selectedActor.id, { accentColor: e.target.value as AccentColorId })
+                          }
+                          className="bg-black border border-neutral-800 rounded-lg p-2.5 text-xs text-neutral-200 focus:outline-none focus:border-violet-500"
+                        >
+                          {ACCENT_COLOR_CATALOG.map((c) => (
+                            <option key={c.id} value={c.id}>
+                              {c.name}
+                            </option>
+                          ))}
+                        </select>
+                        <select
+                          aria-label="Món đồ mang màu"
+                          value={selectedActor.accentPart || "auto"}
+                          disabled={!selectedActor.accentColor || selectedActor.accentColor === "none"}
+                          onChange={(e) =>
+                            updateActor(selectedActor.id, { accentPart: e.target.value as AccentPartId })
+                          }
+                          className="bg-black border border-neutral-800 rounded-lg p-2.5 text-xs text-neutral-200 focus:outline-none focus:border-violet-500 disabled:opacity-40"
+                        >
+                          {ACCENT_PART_CATALOG.map((p) => (
+                            <option key={p.id} value={p.id}>
+                              {p.name}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
                     </div>
                   </div>
 
@@ -2338,6 +2426,8 @@ export const EditorView: React.FC<EditorViewProps> = ({
                                   ) : (
                                     <>
                                       <option value="pose_walking">Bước đi (pose_walking)</option>
+                                      <option value="pose_running">Chạy (pose_running)</option>
+                                      <option value="pose_piggyback_carry">Cõng người khác đi (pose_piggyback_carry)</option>
                                       <option value="pose_sitting">Ngồi (pose_sitting)</option>
                                       <option value="pose_sitting_twisted_legs">Ngồi chân xoay ngược lơ lửng (pose_sitting_twisted_legs)</option>
                                       <option value="pose_holding">Cầm đồ vật giơ trước (pose_holding)</option>
@@ -3282,6 +3372,17 @@ export const EditorView: React.FC<EditorViewProps> = ({
                   Chuyển đổi giữa cảnh toàn nhìn ngang, góc nhìn thứ nhất cầm đồ, hoặc cảnh quay mặt bàn
                 </span>
               </div>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="text-xs font-semibold text-neutral-300">Phong Cách Hình (của phân cảnh này):</span>
+                <select
+                  value={scene.artStyle ?? DEFAULT_ART_STYLE}
+                  onChange={(e) => onChangeScene({ ...scene, artStyle: e.target.value as ArtStyleId })}
+                  className="bg-black border border-neutral-800 rounded-lg px-2 py-1 text-xs text-neutral-200"
+                >
+                  <option value="silhouette">Bóng đen viền sáng, nền sương (mặc định)</option>
+                  <option value="classic">Hình cũ có mặt mũi</option>
+                </select>
+              </div>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                 {(
                   [
@@ -3866,6 +3967,23 @@ export const EditorView: React.FC<EditorViewProps> = ({
               </div>
             </div>
 
+            {/* Section 3B: Người cầm máy (quán tính, khoảng trống, tiền cảnh, lấy nét) */}
+            <div className="bg-neutral-950 border border-neutral-800 p-4 rounded-xl flex flex-col gap-3">
+              <div>
+                <h4 className="text-xs font-bold text-white">Người Cầm Máy</h4>
+                <p className="text-[11px] text-neutral-400">
+                  Áp dụng cho cả cảnh. Từng góc máy ở mục 5 có thể đặt riêng.
+                </p>
+              </div>
+              <CameraOperatorControls
+                scene={scene}
+                value={scene.camera ?? {}}
+                shake={scene.camera?.shake}
+                duration={sceneDuration}
+                onChange={(patch) => onChangeScene({ ...scene, camera: { ...(scene.camera || { shot: "wide" }), ...patch } })}
+              />
+            </div>
+
             {/* Section 4: Dynamic Camera Motion over Time */}
             <div className="bg-neutral-950 border border-neutral-800 p-4 rounded-xl flex flex-col gap-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -4297,6 +4415,15 @@ export const EditorView: React.FC<EditorViewProps> = ({
                               <Trash2 className="w-3.5 h-3.5" />
                             </button>
                           )}
+
+                          <CameraOperatorControls
+                            perShot
+                            scene={scene}
+                            value={kf}
+                            shake={kf.shake}
+                            duration={sceneDuration}
+                            onChange={updateKf}
+                          />
                         </div>
                       );
                     })}
@@ -4510,6 +4637,8 @@ export const EditorView: React.FC<EditorViewProps> = ({
                   )}
                 </div>
               </div>
+
+              <SceneSoundPanel scene={scene} onChangeScene={onChangeScene} onUseMusicForWholeFilm={onUseMusicForWholeFilm} />
 
               <div className="flex flex-col gap-1.5">
                 <label className="text-xs font-semibold text-neutral-300">

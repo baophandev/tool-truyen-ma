@@ -20,6 +20,14 @@ export interface EvaluatedActorState {
   pose: CharacterPoseId;
   isMoving: boolean;
   progress: number;
+  /** Toạ độ chưa cộng nhịp nhún: bàn chân bám đúng mặt đất */
+  groundCoords: Point2D;
+  /** Quãng đường đã đi (px) và tốc độ trung bình (px/s) của cả đoạn: dùng để khớp bước chân, không trượt */
+  travelled?: number;
+  averageSpeed?: number;
+  /** Số giây kể từ lúc bắt đầu đi / từ lúc tới nơi: dùng để trộn tư thế */
+  sinceStart?: number;
+  sinceArrival?: number;
 }
 
 /**
@@ -65,6 +73,7 @@ export function evaluateActorAtTime(
       pose: actor.pose,
       isMoving: false,
       progress: 0,
+      groundCoords: pointA,
     };
   }
 
@@ -85,6 +94,7 @@ export function evaluateActorAtTime(
       pose: actor.pose,
       isMoving: false,
       progress: 0,
+      groundCoords: pointA,
     };
   }
 
@@ -128,10 +138,12 @@ export function evaluateActorAtTime(
   const pose: CharacterPoseId =
     isMoving && motion.movingPose ? motion.movingPose : actor.pose;
 
+  const groundCoords: Point2D = { ...coords };
+
   // True Gait Bobbing: nhịp nhún trọng tâm tự nhiên khi nhân vật bước đi/leo cầu thang
   if (
     isMoving &&
-    (pose === "pose_walking" || pose === "pose_climbing_stairs" || pose === "pose_crawling")
+    (pose === "pose_walking" || pose === "pose_running" || pose === "pose_climbing_stairs" || pose === "pose_crawling")
   ) {
     const bobY = -Math.abs(Math.sin(currentTimeSec * 7.2)) * 4.2;
     coords.y = Math.round((coords.y + bobY) * 10) / 10;
@@ -146,6 +158,11 @@ export function evaluateActorAtTime(
     pose,
     isMoving,
     progress: eased,
+    groundCoords,
+    travelled: isMoving ? Math.hypot(dx, dy) * eased : undefined,
+    averageSpeed: isMoving ? Math.hypot(dx, dy) / Math.max(0.1, endSec - startSec) : undefined,
+    sinceStart: rawProgress > 0 && rawProgress < 1 ? currentTimeSec - startSec : undefined,
+    sinceArrival: rawProgress >= 1 && endSec > startSec ? currentTimeSec - endSec : undefined,
   };
 }
 

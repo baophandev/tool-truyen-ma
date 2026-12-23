@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import type { DirectorSceneScript, ThemeId, SkyPresetId, CharacterBaseId, CostumeId, CharacterFaceId, CharacterPoseId, StructureId } from "./engine/types";
+import type { DirectorSceneScript, MusicId, ThemeId, SkyPresetId, CharacterBaseId, CostumeId, CharacterFaceId, CharacterPoseId, StructureId } from "./engine/types";
 import { DEFAULT_HORROR_SCENES } from "./engine/defaultScenes";
 import { resetStoredNamedEnvironments } from "./engine/environmentPresets";
 import { resetStoredNamedCharacters } from "./engine/characterPresets";
@@ -8,6 +8,7 @@ import {
   DEFAULT_TTS_VOICE,
   getCachedVoiceEntry,
 } from "./engine/ttsService";
+import { resolveSceneAmbience } from "./engine/AudioSynthesizer";
 import { PlayerView } from "./components/PlayerView";
 import { EditorView } from "./components/EditorView";
 import { ExporterView } from "./components/ExporterView";
@@ -181,6 +182,15 @@ export function App() {
       next[safeSceneIndex] = updated;
       return next;
     });
+  };
+
+  const handleUseMusicForWholeFilm = (music: MusicId, volume: number) => {
+    setScenes((prev) =>
+      prev.map((sc) => {
+        const { ambience, volume: ambience_volume } = resolveSceneAmbience(sc);
+        return { ...sc, audio: { ambience, ambience_volume, ...sc.audio, music, music_volume: volume } };
+      })
+    );
   };
 
   const handleDisableAllShake = () => {
@@ -568,6 +578,7 @@ export function App() {
           <EditorView
             scene={currentScene}
             onChangeScene={handleUpdateCurrentScene}
+            onUseMusicForWholeFilm={handleUseMusicForWholeFilm}
             onResetScene={handleResetCurrentScene}
             onOpenAiDirector={handleOpenAiDirector}
             onDisableAllShake={handleDisableAllShake}

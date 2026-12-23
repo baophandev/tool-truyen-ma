@@ -1835,6 +1835,7 @@ Hệ thống tổng hợp âm thanh thuần code bằng Web Audio API (hoạt đ
 - `"amb_rain_heavy"`: Mưa rào nặng hạt (hợp với `weather: "heavy_rain"` / `"storm_thunder"`).
 - `"amb_fluorescent_hum"`: Tiếng rè đèn tuýp cũ (hợp bệnh viện, hành lang, thang máy `modern_indoor`).
 - `"amb_swamp_night"`: Đầm lầy u minh tĩnh mịch về đêm.
+- Tiếng nền đời thường (`amb_countryside_day`, `amb_city_day`, `amb_stream`, `amb_night_crickets`, `amb_room_clock`) và nhạc nền `music`: xem phần 03 mục 8.
 
 ### 11.2. Hiệu Ứng Âm Thanh Tại Mốc Thời Gian (`audio.sfx[]`)
 Mỗi phần tử gồm `{ "id": SoundEffectId, "atTimeSec": number, "durationSec"?: number, "volume"?: number }`:

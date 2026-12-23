@@ -87,44 +87,6 @@ export function setStoredModel(model: string): void {
 }
 
 /**
- * Detects if user description or story explicitly asks for earthquake/shake/shock impact.
- */
-export function hasShakeKeywords(text: string | string[]): boolean {
-  if (!text) return false;
-  const str = Array.isArray(text) ? text.join(" ") : text;
-  return /động đất|earthquake|rung lắc|rung chuyển|chấn động|sập đổ|sụp đổ|nổ tung|jumpscare|vồ lấy|giật nảy|chấn kinh/i.test(str);
-}
-
-/**
- * Sanitizes camera shake: if user did not explicitly describe earthquake or violent shock,
- * enforce camera shake to "none" so scenes don't vibrate unintentionally.
- */
-export function sanitizeSceneShake(scene: DirectorSceneScript, sourceText: string | string[]): DirectorSceneScript {
-  if (!scene.camera) return scene;
-  const hasTopShake = Boolean(scene.camera.shake && scene.camera.shake !== "none");
-  const hasKfShake = Boolean(
-    scene.camera.keyframes?.some((kf) => kf.shake && kf.shake !== "none")
-  );
-  if ((hasTopShake || hasKfShake) && !hasShakeKeywords(sourceText)) {
-    return {
-      ...scene,
-      camera: {
-        ...scene.camera,
-        ...(hasTopShake ? { shake: "none" } : {}),
-        ...(scene.camera.keyframes
-          ? {
-              keyframes: scene.camera.keyframes.map((kf) =>
-                kf.shake && kf.shake !== "none" ? { ...kf, shake: "none" } : kf
-              ),
-            }
-          : {}),
-      },
-    };
-  }
-  return scene;
-}
-
-/**
  * 1-Click Horror Story Prompt Inspirations
  */
 export interface StoryPromptPreset {
@@ -305,7 +267,7 @@ Nhiệm vụ của bạn là nhận câu chuyện, kịch bản hoặc yêu cầ
 - Actor Facing (BẮT BUỘC có trên mỗi actor):
   * "facing": "left" | "right" (hướng mặt quay sang trái hoặc sang phải)
 - Actor Poses (Tư thế & Quy định vùng):
-  * "pose_standing", "pose_sitting", "pose_sitting_twisted_legs", "pose_sitting_bed", "pose_lying_down", "pose_lying_hammock", "pose_climbing_stairs", "pose_balancing_bridge", "pose_kneeling", "pose_squatting", "pose_holding", "pose_shivering", "pose_walking", "pose_crawling", "pose_reaching" -> BẮT BUỘC ở 5 Ground Slots
+  * "pose_standing", "pose_sitting", "pose_sitting_twisted_legs", "pose_sitting_bed", "pose_lying_down", "pose_lying_hammock", "pose_climbing_stairs", "pose_balancing_bridge", "pose_kneeling", "pose_squatting", "pose_holding", "pose_shivering", "pose_walking", "pose_running", "pose_hugging" (hai người cùng slot, quay vào nhau), "pose_piggyback_carry", "pose_piggyback_ride" (kèm "carried_by": id người cõng), "pose_crawling", "pose_reaching" -> BẮT BUỘC ở 5 Ground Slots
   * "pose_floating", "pose_hanging" -> BẮT BUỘC ở 3 Air Slots ("air_left" | "air_center" | "air_right")
   * QUY TẮC ĐẠO DIỄN TƯƠNG TÁC ĐỒ NỘI THẤT & CÔNG TRÌNH TRÊN CAO (GHẾ, GIƯỜNG, VÕNG, CẦU THANG, CẦU KHỈ):
     - Khi có Ghế ("structure_wooden_chair", "dining_table_chairs"): Đạo diễn nhân vật ngồi với "pose": "pose_sitting" (hoặc "pose_sitting_twisted_legs" cho ma), cùng slot với ghế, "offsetY": 0.
@@ -324,16 +286,25 @@ Nhiệm vụ của bạn là nhận câu chuyện, kịch bản hoặc yêu cầ
     - Khi nhân vật ngồi xổm / chồm hổm góc tối rình rập hoặc sợ hãi: "pose": "pose_squatting", "offsetY": 0.
     - Đứng / đi lại trên mặt đất bình thường: "offsetY": 0.
 - Actor Handheld Items (Đồ vật cầm tay qua Hand Socket):
-  * "heldItem": "none" | "item_storm_lantern" | "item_paper_lantern" | "item_soul_candle" | "item_peach_wood_sword" | "item_yellow_talisman" | "item_rusty_sickle" | "item_ritual_bell" | "item_tattered_doll" | "item_tattered_umbrella" | "item_flashlight" | "item_scalpel" | "item_smartphone" | "item_severed_head" | "item_mysterious_note" (Mẩu giấy / lá thư bí ẩn vương máu) | "item_offering_toys" (Nải chuối & đồ chơi đất nung cúng cô hồn) | "item_areca_palm_fan" (Quạt mo cau) | "item_fresh_ginger" (Lát gừng tươi giữ khí) | "item_oil_lamp" (Đèn dầu hột vịt cầm tay soi sáng) | "item_incense_sticks" (Ba nén nhang đang cháy cầm tay khấn vái) | "item_book" (Cuốn sách giấy bìa cũ mở đôi) | "item_betel_quid" (Miếng trầu têm cánh phượng) | "item_water_spinach_bundle" (Bó rau muống tươi mới hái buộc dây chuối) | "item_water_lily_flowers" (Bó bông súng và bông điên điển vàng mùa nước nổi)
+  * "heldItem": "none" | "item_storm_lantern" | "item_paper_lantern" | "item_soul_candle" | "item_peach_wood_sword" | "item_yellow_talisman" | "item_rusty_sickle" | "item_axe" | "item_golden_axe" | "item_silver_axe" | "item_ritual_bell" | "item_tattered_doll" | "item_tattered_umbrella" | "item_flashlight" | "item_scalpel" | "item_smartphone" | "item_severed_head" | "item_mysterious_note" (Mẩu giấy / lá thư bí ẩn vương máu) | "item_offering_toys" (Nải chuối & đồ chơi đất nung cúng cô hồn) | "item_areca_palm_fan" (Quạt mo cau) | "item_fresh_ginger" (Lát gừng tươi giữ khí) | "item_oil_lamp" (Đèn dầu hột vịt cầm tay soi sáng) | "item_incense_sticks" (Ba nén nhang đang cháy cầm tay khấn vái) | "item_book" (Cuốn sách giấy bìa cũ mở đôi) | "item_betel_quid" (Miếng trầu têm cánh phượng) | "item_water_spinach_bundle" (Bó rau muống tươi mới hái buộc dây chuối) | "item_water_lily_flowers" (Bó bông súng và bông điên điển vàng mùa nước nổi)
   * "heldHand": "right" (tay trước) | "left" (tay sau)
 - Actor Body Socket Items (Tương tác Vai, Đầu, Chân):
   * "shoulderItem" (Đồ vật vác / gánh trên vai): "none" | "shoulder_carrying_pole" (Đòn gánh tre hai thúng quang dầu đung đưa) | "shoulder_coffin_pole" (Đòn khiêng áo quan / đòn sóc quấn thừng) | "shoulder_hoe" (Cuốc cày rỉ sét vác vai) | "shoulder_sack" (Bao tải gai vác trĩu vai) | "shoulder_firewood_bundle" (Bó củi khô buộc lạt mây).
   * "headItem" (Đồ vật đội / quấn trên đầu): "none" | "head_conical_hat" (Nón lá chóp nhọn nan tre quai vải mềm) | "head_funeral_band" (Khăn tang trắng xô gai quấn đầu có vạt rủ) | "head_straw_hat" (Mũ cói / mũ rơm nông dân rách vành) | "head_talisman_mask" (Lá bùa vàng trấn yểm dán trán che mắt mũi) | "head_basket" (Thúng / mẹt tre đội đầu).
   * "legItem" (Đồ vật cùm / thương tích ở chân): "none" | "leg_iron_chains" (Cùm xích sắt rỉ ôm cổ chân lê loẹt quẹt) | "leg_wooden_shackles" (Gông cùm gỗ kẹp mắt cá chân) | "leg_bloody_bandage" (Băng vải trắng vấy máu quấn cẳng chân) | "leg_muddy_splatter" (Bùn sình lầy đầm lầy bám chân).
+- Màu nhận dạng: "accentColor": "none" | "red" | "yellow" | "blue" | "green" | "white" | "violet"; "accentPart": "scarf" | "hat" | "bag" | "headband". Mỗi nhân vật chính một màu, giữ nguyên suốt phim.
 - Chuyển động A -> B (motion tweening):
   * NẾU NHÂN VẬT ĐỨNG YÊN KHÔNG DI CHUYỂN: BỎ HẲN trường "motion" (TUYỆT ĐỐI KHÔNG để null hay {}).
   * CHỈ KHI nhân vật thực sự di chuyển từ điểm A sang điểm B mới thêm:
-    "motion": { "targetSlot": SlotId, "targetOffsetX": number, "targetOffsetY": number, "startTimeSec": number, "endTimeSec": number, "easing": "linear"|"ease_in_out"|"ease_in"|"ease_out", "autoFaceTarget": true, "movingPose": "pose_walking"|"pose_climbing_stairs"|"pose_balancing_bridge"|"pose_floating"|"pose_crawling"|"pose_reaching" }
+    "motion": { "targetSlot": SlotId, "targetOffsetX": number, "targetOffsetY": number, "startTimeSec": number, "endTimeSec": number, "easing": "linear"|"ease_in_out"|"ease_in"|"ease_out", "autoFaceTarget": true, "movingPose": "pose_walking"|"pose_running"|"pose_piggyback_carry"|"pose_climbing_stairs"|"pose_balancing_bridge"|"pose_floating"|"pose_crawling"|"pose_reaching" }
+
+2B. PHONG CÁCH HÌNH BẮT BUỘC (BÓNG ĐEN VIỀN SÁNG):
+- Engine tự vẽ mọi nhân vật, nhà cửa thành bóng đen có viền sáng, trên nền sương nhiều lớp. KHÔNG xuất "artStyle" (mặc định đã là "silhouette").
+- Nhân vật KHÔNG có mặt mũi trên hình: cảm xúc chỉ đọc được qua "pose", khoảng cách, hướng nhìn và đồ cầm tay. "face" chỉ làm đổi dáng (sợ: ngả người, co tay; già, buồn: cúi đầu) hoặc thêm một đốm sáng ở mắt ma.
+- Mỗi cảnh cần ĐÚNG 1 nguồn sáng chính (đèn, nến, cửa sổ, đèn pin hoặc trăng) và TỐI ĐA 1 đến 2 vật có màu. Viền sáng của nhân vật tự quay về phía đèn gần nhất, nên hãy đặt nhân vật cách đèn 150 đến 500px.
+- Mỗi cảnh 2 đến 4 công trình. Chừa ít nhất 1/3 khung hình trống để thấy sương. Không đặt nhân vật chồng lên công trình đặc màu; đặt trước hàng rào, cửa sổ sáng hoặc khoảng trống.
+- "view": "back" cho nhân vật quay lưng về máy (chỉ với pose_standing, pose_holding, pose_walking): dùng khi nhân vật đứng nhìn ngôi nhà, cánh cổng, bàn thờ.
+- Cỡ cảnh mặc định là "medium_wide" hoặc "medium" để nhân vật cao từ 1/3 đến 1/2 khung hình. "wide" chỉ dùng cho cảnh thiết lập không gian.
 
 3. QUY TẮC ĐẠO DIỄN GÓC MÁY ĐIỆN ẢNH (CINEMATIC CAMERA SYSTEM - BẮT BUỘC ĐẠO DIỄN SỬ DỤNG LINH HOẠT):
 Mỗi phân cảnh BẮT BUỘC có khối "camera" để điều phối góc nhìn điện ảnh, TUYỆT ĐỐI KHÔNG để toàn bộ các cảnh đều là "wide" đơn điệu! Khai thác triệt để độ phân giải vector vô hạn của SVG (không vỡ hạt khi zoom):
@@ -382,7 +353,8 @@ Ngoài cảnh toàn/trung/cận nhìn ngang mặc định ("perspective": "side_
 
 3.6. ÂM THANH NỀN & SOUND EFFECT TỰ ĐỘNG ("audio"):
 Mỗi phân cảnh nên kèm khối "audio" để dựng video có tiếng động khớp nhịp:
-- "ambience": "none"|"amb_eerie_drone"|"amb_night_wind"|"amb_rain_heavy"|"amb_fluorescent_hum"|"amb_swamp_night"
+- "ambience": "none"|"amb_eerie_drone"|"amb_night_wind"|"amb_rain_heavy"|"amb_fluorescent_hum"|"amb_swamp_night"|"amb_countryside_day"|"amb_city_day"|"amb_stream"|"amb_night_crickets"|"amb_room_clock" (năm tiếng cuối cho cảnh đời thường; amb_eerie_drone chỉ cho cảnh ma quái)
+- "music": "none"|"mus_warm"|"mus_sad"|"mus_wonder"|"mus_mystery"|"mus_chase"|"mus_playful"|"mus_dark"|"mus_hope", "music_volume": 0.3..0.5. Giữ một bản cho cả đoạn nhiều cảnh liền nhau.
 - "ambience_volume": 0.0..1.0 (ví dụ 0.25 để giảm âm lượng nền, nhường không gian cho SFX và lời thoại)
 - "sfx": [{ "id": "sfx_thunder_crack"|"sfx_heartbeat_fast"|"sfx_door_creak"|"sfx_footstep_wood"|"sfx_ritual_bell"|"sfx_knife_slash"|"sfx_glass_shatter"|"sfx_water_splash"|"sfx_ghost_whisper"|"sfx_scream_terror"|"sfx_wooden_knock"|"sfx_phone_buzz", "atTimeSec": number, "durationSec"?: number, "volume": 0.05..1.5 }]
 Đặt "atTimeSec" khớp đúng giây hành động xảy ra và dùng "durationSec" (ví dụ 2.9) để khóa chặt thời lượng SFX (cắt/fade-out đúng điểm dừng hoặc loop vừa khít trong khoảng thời gian đó).
@@ -698,12 +670,12 @@ Trả về một JSON ARRAY gồm đúng ${effectiveSceneCount} đối tượng 
 
       const val = validateDirectorScript(rawScene);
       if (val.valid && val.normalized) {
-        validScenes.push(sanitizeSceneShake(val.normalized, storyPrompt));
+        validScenes.push(val.normalized);
       } else {
         validationErrors.push(`Cảnh ${idx + 1}: ${val.errors.join("; ")}`);
         // If normalization is still salvageable, push it
         if (val.normalized) {
-          validScenes.push(sanitizeSceneShake(val.normalized, storyPrompt));
+          validScenes.push(val.normalized);
         }
       }
     });
@@ -791,9 +763,9 @@ Trả về CHÍNH XÁC MỘT JSON OBJECT duy nhất:`;
 
     const val = validateDirectorScript(targetObj);
     if (val.valid && val.normalized) {
-      return { success: true, scene: sanitizeSceneShake(val.normalized, userInstruction), rawText };
+      return { success: true, scene: val.normalized, rawText };
     } else if (val.normalized) {
-      return { success: true, scene: sanitizeSceneShake(val.normalized, userInstruction), rawText };
+      return { success: true, scene: val.normalized, rawText };
     }
 
     return {
@@ -870,7 +842,7 @@ NHIỆM VỤ CỦA BẠN:
    - Chọn đúng face: "face_calm" | "face_scared" | "face_creepy_smile" | "face_bleeding_eyes" | "face_old_wrinkled" | "face_rage_furious" | "face_pale_corpse" | "face_weeping_ghost" | "face_sewn_mouth" | "face_haggard_gaunt" | "face_faceless" | "face_glowing_hollow" | "face_talisman_covered" | "face_headless"
    - BẮT BUỘC có "facing": "left" | "right" (hướng mặt nhìn trái hoặc phải).
    - Chọn đúng pose và vị trí slot tiếp đất (offsetY = 0): "far_left" (250) | "mid_left" (600) | "center" (960) | "mid_right" (1320) | "far_right" (1670). (Nếu pose_floating/pose_hanging dùng air_left | air_center | air_right).
-   - Chọn đúng heldItem & heldHand: "item_storm_lantern" | "item_paper_lantern" | "item_soul_candle" | "item_peach_wood_sword" | "item_yellow_talisman" | "item_rusty_sickle" | "item_ritual_bell" | "item_tattered_doll" | "item_tattered_umbrella" | "item_flashlight" | "item_scalpel" | "item_smartphone" | "item_severed_head" | "item_mysterious_note" | "item_offering_toys" | "item_areca_palm_fan" | "item_fresh_ginger" | "item_oil_lamp" | "none".
+   - Chọn đúng heldItem & heldHand: "item_storm_lantern" | "item_paper_lantern" | "item_soul_candle" | "item_peach_wood_sword" | "item_yellow_talisman" | "item_rusty_sickle" | "item_axe" | "item_golden_axe" | "item_silver_axe" | "item_ritual_bell" | "item_tattered_doll" | "item_tattered_umbrella" | "item_flashlight" | "item_scalpel" | "item_smartphone" | "item_severed_head" | "item_mysterious_note" | "item_offering_toys" | "item_areca_palm_fan" | "item_fresh_ginger" | "item_oil_lamp" | "none".
    - Chọn đúng tương tác vai/đầu/chân (nếu có):
      + shoulderItem: "shoulder_carrying_pole" | "shoulder_coffin_pole" | "shoulder_hoe" | "shoulder_sack" | "shoulder_firewood_bundle" | "none".
      + headItem: "head_conical_hat" | "head_funeral_band" | "head_straw_hat" | "head_talisman_mask" | "head_basket" | "none".
@@ -956,7 +928,7 @@ TRẢ VỀ CHÍNH XÁC MỘT ĐỐI TƯỢNG JSON DUY NHẤT:
 
     const val = validateDirectorScript(targetObj);
     if (val.normalized) {
-      return { success: true, scene: sanitizeSceneShake(val.normalized, actionDescription), rawText };
+      return { success: true, scene: val.normalized, rawText };
     }
 
     return {
@@ -1070,11 +1042,11 @@ ${castSummary}
    - "base": "male_adult" | "female_adult" | "elder_hunched" | "brute_hulking" | "skeletal_emaciated" | "ghost_wraith" | "creepy_child" | "jiangshi_corpse" | "demon_shadow"
    - "costume": "outfit_tattered_tunic" | "outfit_flowing_ao_dai" | "outfit_shrouded_cloak" | "outfit_mandarin_court" | "outfit_monk_cassock" | "outfit_shredded_burial" | "outfit_ancient_armor" | "outfit_child_pajamas" | "outfit_doctor_coat" | "outfit_patient_gown" | "outfit_modern_casual" | "outfit_traditional_ba_ba" | "outfit_funeral_white"
    - "face": "face_calm" | "face_scared" | "face_creepy_smile" | "face_bleeding_eyes" | "face_old_wrinkled" | "face_rage_furious" | "face_pale_corpse" | "face_weeping_ghost" | "face_sewn_mouth" | "face_haggard_gaunt" | "face_faceless" | "face_glowing_hollow" | "face_talisman_covered" | "face_headless"
-   - "pose": "pose_standing" | "pose_sitting" | "pose_sitting_twisted_legs" | "pose_sitting_bed" | "pose_lying_down" | "pose_lying_hammock" | "pose_climbing_stairs" | "pose_balancing_bridge" | "pose_kneeling" | "pose_squatting" | "pose_holding" | "pose_shivering" | "pose_walking" | "pose_crawling" | "pose_reaching" (ở ground slots) | "pose_floating" | "pose_hanging" (ở air slots)
+   - "pose": "pose_standing" | "pose_sitting" | "pose_sitting_twisted_legs" | "pose_sitting_bed" | "pose_lying_down" | "pose_lying_hammock" | "pose_climbing_stairs" | "pose_balancing_bridge" | "pose_kneeling" | "pose_squatting" | "pose_holding" | "pose_shivering" | "pose_walking" | "pose_running" | "pose_hugging" | "pose_piggyback_carry" | "pose_piggyback_ride" | "pose_crawling" | "pose_reaching" (ở ground slots) | "pose_floating" | "pose_hanging" (ở air slots)
    - "slot": "far_left" | "mid_left" | "center" | "mid_right" | "far_right" (hoặc "air_left" | "air_center" | "air_right")
    - "offsetX": 0, "offsetY": 0 (Ngoại lệ bắt buộc: Đỉnh cầu thang "structure_wooden_stairs" thì offsetY = -180; Cầu khỉ tre "structure_monkey_bridge" thì offsetY = -115; Cầu gãy "broken_wooden_bridge" thì offsetY = -110; Nằm/ngồi trên giường "structure_wooden_bed" / "structure_bamboo_bed_net" thì offsetY = -80; Nằm trên võng "structure_hammock" thì offsetY = -60)
    - "interact_with": "structure_wooden_stairs" | "structure_monkey_bridge" | "broken_wooden_bridge" | "structure_wooden_bed" | "structure_bamboo_bed_net" | "structure_wooden_chair" | "structure_hammock" | "none" (khi tương tác công trình)
-   - "heldItem": "none" | "item_storm_lantern" | "item_paper_lantern" | "item_soul_candle" | "item_peach_wood_sword" | "item_yellow_talisman" | "item_rusty_sickle" | "item_ritual_bell" | "item_tattered_doll" | "item_tattered_umbrella" | "item_flashlight" | "item_scalpel" | "item_smartphone" | "item_severed_head" | "item_mysterious_note" | "item_offering_toys" | "item_areca_palm_fan" | "item_fresh_ginger" | "item_oil_lamp" | "item_incense_sticks" | "item_book" | "item_betel_quid" | "item_water_spinach_bundle" | "item_water_lily_flowers"
+   - "heldItem": "none" | "item_storm_lantern" | "item_paper_lantern" | "item_soul_candle" | "item_peach_wood_sword" | "item_yellow_talisman" | "item_rusty_sickle" | "item_axe" | "item_golden_axe" | "item_silver_axe" | "item_ritual_bell" | "item_tattered_doll" | "item_tattered_umbrella" | "item_flashlight" | "item_scalpel" | "item_smartphone" | "item_severed_head" | "item_mysterious_note" | "item_offering_toys" | "item_areca_palm_fan" | "item_fresh_ginger" | "item_oil_lamp" | "item_incense_sticks" | "item_book" | "item_betel_quid" | "item_water_spinach_bundle" | "item_water_lily_flowers"
    - "heldHand": "right" | "left"
    - "motion": NẾU NHÂN VẬT ĐỨNG YÊN THÌ BỎ HẲN TRƯỜNG NÀY (TUYỆT ĐỐI KHÔNG để null hay {}). Chỉ khi nhân vật di chuyển từ điểm A sang điểm B mới thêm khối: { "targetSlot": "mid_right", "targetOffsetX": 0, "targetOffsetY": 0 (hoặc -180 khi leo lên cầu thang gác), "startTimeSec": 0.2, "endTimeSec": 5, "easing": "ease_in_out", "autoFaceTarget": true, "movingPose": "pose_walking" | "pose_climbing_stairs" | "pose_balancing_bridge" }.
 5. Xuất ra một JSON ARRAY gồm đúng ${sceneSpecs.length} đối tượng DirectorSceneScript:
@@ -1172,10 +1144,7 @@ ${castSummary}
 
       const val = validateDirectorScript(sc);
       if (val.normalized) {
-        const spec = sceneSpecs[idx];
-        validScenes.push(
-          sanitizeSceneShake(val.normalized, [spec?.actionDescription || "", spec?.dialogue || ""])
-        );
+        validScenes.push(val.normalized);
       } else {
         validationErrors.push(`Cảnh ${idx + 1}: ${val.errors.join("; ")}`);
       }
@@ -1296,7 +1265,7 @@ DANH MỤC TÀI NGUYÊN HỆ THỐNG:
 - Khung nhân vật (base): "male_adult" | "female_adult" | "elder_hunched" | "brute_hulking" | "skeletal_emaciated" | "ghost_wraith" | "creepy_child" | "jiangshi_corpse" | "demon_shadow"
 - Trang phục (costume): "outfit_tattered_tunic" | "outfit_flowing_ao_dai" | "outfit_shrouded_cloak" | "outfit_mandarin_court" | "outfit_monk_cassock" | "outfit_shredded_burial" | "outfit_ancient_armor" | "outfit_child_pajamas" | "outfit_doctor_coat" | "outfit_patient_gown" | "outfit_modern_casual" | "outfit_traditional_ba_ba" | "outfit_funeral_white"
 - Biểu cảm (face): "face_calm" | "face_scared" | "face_creepy_smile" | "face_bleeding_eyes" | "face_old_wrinkled" | "face_rage_furious" | "face_pale_corpse" | "face_weeping_ghost" | "face_sewn_mouth" | "face_haggard_gaunt" | "face_faceless" | "face_glowing_hollow" | "face_talisman_covered" | "face_headless"
-- Đồ vật (defaultHeldItem): "none" | "item_storm_lantern" | "item_paper_lantern" | "item_soul_candle" | "item_peach_wood_sword" | "item_yellow_talisman" | "item_rusty_sickle" | "item_ritual_bell" | "item_tattered_doll" | "item_tattered_umbrella" | "item_flashlight" | "item_scalpel" | "item_smartphone" | "item_severed_head" | "item_mysterious_note" | "item_offering_toys" | "item_areca_palm_fan" | "item_fresh_ginger" | "item_oil_lamp"
+- Đồ vật (defaultHeldItem): "none" | "item_storm_lantern" | "item_paper_lantern" | "item_soul_candle" | "item_peach_wood_sword" | "item_yellow_talisman" | "item_rusty_sickle" | "item_axe" | "item_golden_axe" | "item_silver_axe" | "item_ritual_bell" | "item_tattered_doll" | "item_tattered_umbrella" | "item_flashlight" | "item_scalpel" | "item_smartphone" | "item_severed_head" | "item_mysterious_note" | "item_offering_toys" | "item_areca_palm_fan" | "item_fresh_ginger" | "item_oil_lamp"
 
 YÊU CẦU:
 Tạo một đối tượng JSON NamedCharacterPreset hợp lệ 100%:

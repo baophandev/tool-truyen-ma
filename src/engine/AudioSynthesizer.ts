@@ -1,4 +1,4 @@
-import type { AmbientSoundId, DirectorSceneScript, SoundEffectId, VoiceFxId } from "./types";
+import type { AmbientSoundId, DirectorSceneScript, MusicId, SoundEffectId, VoiceFxId } from "./types";
 import {
   DEFAULT_TTS_VOICE,
   VOICE_LEAD_IN_SEC,
@@ -169,17 +169,99 @@ export function resolveSceneAmbience(scene: DirectorSceneScript): {
   if (weather === "heavy_rain" || weather === "storm_thunder" || weather === "blood_rain") {
     return { ambience: "amb_rain_heavy", volume: 0.48 };
   }
+  const sky = scene.lighting?.sky_preset;
+  if (sky === "clear_day" || sky === "golden_sunset" || sky === "morning_dawn") {
+    return { ambience: "amb_countryside_day", volume: 0.4 };
+  }
   if (scene.theme === "modern_indoor" || scene.lighting?.sky_preset === "flickering_fluorescent") {
     return { ambience: "amb_fluorescent_hum", volume: 0.42 };
   }
   if (scene.theme === "cursed_swamp") {
     return { ambience: "amb_swamp_night", volume: 0.48 };
   }
-  return { ambience: "amb_eerie_drone", volume: 0.45 };
+  const spooky =
+    sky === "blood_moon" || sky === "eclipse_abyss" || sky === "stormy_dark" ||
+    scene.actors?.some((a) => /^(ghost|demon|jiangshi)/.test(a.base));
+  if (spooky) return { ambience: "amb_eerie_drone", volume: 0.45 };
+  if (scene.theme === "thatched_house_interior") return { ambience: "amb_room_clock", volume: 0.5 };
+  return { ambience: "amb_night_crickets", volume: 0.35 };
+}
+
+/** Nhạc nền của cảnh. Không ghi thì cảnh không có nhạc. */
+export function resolveSceneMusic(scene: DirectorSceneScript): { music: MusicId; volume: number } {
+  return { music: scene.audio?.music ?? "none", volume: scene.audio?.music_volume ?? 0.4 };
+}
+
+/** Khi có giọng đọc, tiếng nền và nhạc nhỏ lại còn bấy nhiêu lần để nghe rõ lời */
+const VOICE_DUCK = 0.28;
+
+interface BedPart {
+  id: string;
+  volume: number;
+  startSec: number;
+  endSec: number;
 }
 
 /**
- * Renders the full soundtrack (ambience + all scheduled SFX) for a sequence of scenes
+ * Trải một lớp âm thanh nền (tiếng nền hoặc nhạc) suốt phim.
+ * Các cảnh liền nhau dùng cùng một món được phát liền một mạch, đổi món thì chuyển dần qua nhau.
+ */
+function scheduleBed(
+  ctx: OfflineAudioContext,
+  destination: AudioNode,
+  parts: BedPart[],
+  buffers: Map<string, AudioBuffer>,
+  voiceSpans: Array<[number, number]>,
+  fadeSec: number
+) {
+  const filmEnd = parts.length ? parts[parts.length - 1].endSec : 0;
+  const runs: BedPart[][] = [];
+  for (const part of parts) {
+    const last = runs[runs.length - 1];
+    if (last && last[0].id === part.id) last.push(part);
+    else runs.push([part]);
+  }
+
+  for (const run of runs) {
+    const buffer = buffers.get(run[0].id);
+    if (!buffer || run.every((p) => p.volume <= 0)) continue;
+    const start = run[0].startSec;
+    const runEnd = run[run.length - 1].endSec;
+    // Ngân thêm sang cảnh sau để hai món chồng lên nhau lúc chuyển
+    const end = Math.min(filmEnd, runEnd + fadeSec);
+
+    const step = 0.05;
+    const count = Math.max(2, Math.ceil((end - start) / step) + 1);
+    const curve = new Float32Array(count);
+    let part = 0;
+    let level = -1;
+    for (let i = 0; i < count; i++) {
+      const t = start + (i / (count - 1)) * (end - start);
+      while (part < run.length - 1 && t >= run[part].endSec) part++;
+      const speaking = voiceSpans.some(([a, b]) => t >= a - 0.2 && t <= b);
+      const target = run[part].volume * (speaking ? VOICE_DUCK : 1);
+      // Hạ nhanh khi lời bắt đầu, dâng lên từ từ khi lời dứt
+      level = level < 0 ? target : level + (target - level) * (target < level ? 0.3 : 0.08);
+      const fadeIn = Math.min(1, (t - start) / fadeSec);
+      const fadeOut = Math.min(1, Math.max(0, (end - t) / Math.min(fadeSec, end - start)));
+      curve[i] = level * fadeIn * fadeOut;
+    }
+
+    const src = ctx.createBufferSource();
+    src.buffer = buffer;
+    src.loop = true;
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0, 0);
+    gain.gain.setValueCurveAtTime(curve, start, Math.max(0.01, end - start));
+    src.connect(gain);
+    gain.connect(destination);
+    src.start(start);
+    src.stop(end);
+  }
+}
+
+/**
+ * Renders the full soundtrack (ambience + music + voice + all scheduled SFX) for a sequence of scenes
  * into a stereo AudioBuffer using OfflineAudioContext for MP4 export.
  * Missing local files are cleanly skipped; returns null if no audio files exist at all.
  */
@@ -199,7 +281,9 @@ export async function renderFilmAudioBuffer(
   let hasAnyVoice = false;
   for (const seg of segments) {
     const { ambience } = resolveSceneAmbience(seg.scene);
+    const { music } = resolveSceneMusic(seg.scene);
     if (ambience !== "none") neededIds.add(ambience);
+    if (music !== "none") neededIds.add(music);
     for (const cue of seg.scene.audio?.sfx || []) {
       neededIds.add(cue.id);
     }
@@ -227,47 +311,33 @@ export async function renderFilmAudioBuffer(
 
   const masterGain = offlineCtx.createGain();
   masterGain.gain.setValueAtTime(0.9, 0);
-  masterGain.connect(offlineCtx.destination);
+  // Chặn đỉnh: nhạc, tiếng động và lời chồng lên nhau vẫn không vỡ tiếng.
+  // Bộ nén của trình duyệt tự nâng âm lượng khoảng 1.7 dB nên phải hạ lại đúng chừng đó.
+  const limiter = offlineCtx.createDynamicsCompressor();
+  limiter.threshold.value = -3;
+  limiter.knee.value = 0;
+  limiter.ratio.value = 20;
+  limiter.attack.value = 0.001;
+  limiter.release.value = 0.12;
+  const makeUp = offlineCtx.createGain();
+  makeUp.gain.value = 0.82;
+  masterGain.connect(limiter);
+  limiter.connect(makeUp);
+  makeUp.connect(offlineCtx.destination);
+
+  const ambienceParts: BedPart[] = [];
+  const musicParts: BedPart[] = [];
+  const voiceSpans: Array<[number, number]> = [];
 
   let cursorSec = 0;
   for (const seg of segments) {
     const dur = Math.max(0.5, seg.durationSec);
+    const span = { startSec: cursorSec, endSec: cursorSec + dur };
     const { ambience, volume } = resolveSceneAmbience(seg.scene);
-    const ambBuf = ambience !== "none" ? decodedMap.get(ambience) : undefined;
+    ambienceParts.push({ id: ambience, volume, ...span });
+    const { music, volume: musicVolume } = resolveSceneMusic(seg.scene);
+    musicParts.push({ id: music, volume: musicVolume, ...span });
     const voiceEntry = getCachedVoiceEntry(seg.scene, DEFAULT_TTS_VOICE);
-
-    if (ambBuf && volume > 0) {
-      const src = offlineCtx.createBufferSource();
-      src.buffer = ambBuf;
-      src.loop = true;
-
-      const bedGain = offlineCtx.createGain();
-      const baseVol = Math.max(0.01, volume);
-      const duckedVol = Math.max(0.005, baseVol * 0.28);
-      const fade = Math.min(0.35, dur * 0.25);
-
-      bedGain.gain.setValueAtTime(0.0001, cursorSec);
-      bedGain.gain.linearRampToValueAtTime(baseVol, cursorSec + fade);
-
-      if (voiceEntry) {
-        const vStart = cursorSec + VOICE_LEAD_IN_SEC;
-        const vEnd = Math.min(cursorSec + dur - 0.1, vStart + voiceEntry.durationSec);
-        if (vEnd > vStart) {
-          bedGain.gain.setValueAtTime(baseVol, Math.max(cursorSec + fade, vStart - 0.15));
-          bedGain.gain.linearRampToValueAtTime(duckedVol, vStart + 0.1);
-          bedGain.gain.setValueAtTime(duckedVol, Math.max(vStart + 0.1, vEnd - 0.1));
-          bedGain.gain.linearRampToValueAtTime(baseVol, Math.min(cursorSec + dur - fade, vEnd + 0.25));
-        }
-      }
-
-      bedGain.gain.setValueAtTime(baseVol, Math.max(cursorSec + fade, cursorSec + dur - fade));
-      bedGain.gain.linearRampToValueAtTime(0.0001, cursorSec + dur);
-
-      src.connect(bedGain);
-      bedGain.connect(masterGain);
-      src.start(cursorSec);
-      src.stop(cursorSec + dur + 0.05);
-    }
 
     if (voiceEntry) {
       const voiceSrc = offlineCtx.createBufferSource();
@@ -332,6 +402,7 @@ export async function renderFilmAudioBuffer(
 
       vGain.connect(masterGain);
       const maxPlayable = Math.max(0.1, dur - VOICE_LEAD_IN_SEC);
+      voiceSpans.push([vStart, vStart + Math.min(voiceEntry.durationSec, maxPlayable)]);
       voiceSrc.start(vStart, 0, Math.min(voiceEntry.durationSec, maxPlayable));
     }
 
@@ -414,7 +485,82 @@ export async function renderFilmAudioBuffer(
     cursorSec += dur;
   }
 
+  // Quãng nghỉ ngắn giữa hai câu thì giữ nhỏ luôn, khỏi phập phồng
+  const speech = voiceSpans.reduce<Array<[number, number]>>((merged, [a, b]) => {
+    const last = merged[merged.length - 1];
+    if (last && a - last[1] < 1.4) last[1] = b;
+    else merged.push([a, b]);
+    return merged;
+  }, []);
+  scheduleBed(offlineCtx, masterGain, ambienceParts, decodedMap, speech, 0.5);
+  scheduleBed(offlineCtx, masterGain, musicParts, decodedMap, speech, 1.6);
+
   return offlineCtx.startRendering();
+}
+
+/** Một lớp âm thanh nền phát lặp khi xem trực tiếp */
+class LiveBed {
+  private source: AudioBufferSourceNode | null = null;
+  private gain: GainNode | null = null;
+  private id = "";
+  private volume = 0;
+  private ducked = false;
+  private requestSeq = 0;
+
+  private get level() {
+    return Math.max(0.0001, this.volume * (this.ducked ? VOICE_DUCK : 1));
+  }
+
+  /** Cùng một món thì chỉ chỉnh to nhỏ và phát tiếp, không phát lại từ đầu */
+  public async play(
+    ctx: AudioContext,
+    destination: AudioNode,
+    id: string,
+    volume: number,
+    load: (id: string) => Promise<AudioBuffer | null>,
+    fadeSec: number
+  ) {
+    if (this.id === id) {
+      this.volume = volume;
+      this.gain?.gain.setTargetAtTime(this.level, ctx.currentTime, 0.2);
+      return;
+    }
+    this.stop(ctx, fadeSec);
+    this.id = id;
+    this.volume = volume;
+    const request = this.requestSeq;
+    const buffer = await load(id);
+    if (!buffer || request !== this.requestSeq) return;
+
+    const source = ctx.createBufferSource();
+    source.buffer = buffer;
+    source.loop = true;
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.0001, ctx.currentTime);
+    gain.gain.setTargetAtTime(this.level, ctx.currentTime, fadeSec / 3);
+    source.connect(gain);
+    gain.connect(destination);
+    source.start();
+    this.source = source;
+    this.gain = gain;
+  }
+
+  public duck(ctx: AudioContext, on: boolean) {
+    this.ducked = on;
+    this.gain?.gain.setTargetAtTime(this.level, ctx.currentTime, on ? 0.12 : 0.35);
+  }
+
+  public stop(ctx: AudioContext | null, fadeSec = 0.1) {
+    this.requestSeq++;
+    this.id = "";
+    if (this.source && this.gain && ctx) {
+      this.gain.gain.cancelScheduledValues(ctx.currentTime);
+      this.gain.gain.setTargetAtTime(0, ctx.currentTime, fadeSec / 3);
+      this.source.stop(ctx.currentTime + fadeSec + 0.05);
+    }
+    this.source = null;
+    this.gain = null;
+  }
 }
 
 class HorrorAudioEngine {
@@ -422,13 +568,10 @@ class HorrorAudioEngine {
   private isMuted: boolean = true;
   private masterGain: GainNode | null = null;
   private decodedCache = new Map<string, AudioBuffer | null>();
-  private activeAmbienceSource: AudioBufferSourceNode | null = null;
-  private activeAmbienceGain: GainNode | null = null;
-  private activeAmbienceBaseVolume = 0.5;
+  private ambienceBed = new LiveBed();
+  private musicBed = new LiveBed();
   private activeVoiceSource: AudioBufferSourceNode | null = null;
   private activeSfxSources = new Set<AudioBufferSourceNode>();
-  private currentAmbienceKey: string = "";
-  private ambienceRequestSeq = 0;
 
   private initContext() {
     if (!this.ctx) {
@@ -464,6 +607,7 @@ class HorrorAudioEngine {
     if (this.isMuted) {
       this.masterGain.gain.setTargetAtTime(0, this.ctx.currentTime, 0.08);
       this.stopSceneAmbience();
+      this.stopSceneMusic();
       this.stopSceneVoice();
     } else {
       const now = this.ctx.currentTime;
@@ -485,32 +629,23 @@ class HorrorAudioEngine {
     this.initContext();
     if (!this.ctx || !this.masterGain) return;
 
-    const key = `${ambience}:${volume.toFixed(2)}`;
-    if (this.currentAmbienceKey === key && this.activeAmbienceSource) return;
+    await this.ambienceBed.play(this.ctx, this.masterGain, ambience, volume, (id) => this.getRealtimeBuffer(id), 0.5);
+  }
 
-    const reqId = ++this.ambienceRequestSeq;
-    const buf = await this.getRealtimeBuffer(ambience);
-    if (reqId !== this.ambienceRequestSeq || this.isMuted) return;
+  public async setSceneMusic(music: MusicId, volume = 0.4) {
+    if (this.isMuted || music === "none" || volume <= 0) {
+      this.stopSceneMusic(1.6);
+      return;
+    }
+    this.initContext();
+    if (!this.ctx || !this.masterGain) return;
+    await this.musicBed.play(this.ctx, this.masterGain, music, volume, (id) => this.getRealtimeBuffer(id), 1.6);
+  }
 
-    this.stopSceneAmbience();
-    if (!buf || !this.ctx || !this.masterGain) return;
-
-    const src = this.ctx.createBufferSource();
-    src.buffer = buf;
-    src.loop = true;
-
-    const g = this.ctx.createGain();
-    g.gain.setValueAtTime(0.0001, this.ctx.currentTime);
-    g.gain.linearRampToValueAtTime(Math.max(0.01, volume), this.ctx.currentTime + 0.3);
-
-    src.connect(g);
-    g.connect(this.masterGain);
-    src.start(this.ctx.currentTime);
-
-    this.activeAmbienceSource = src;
-    this.activeAmbienceGain = g;
-    this.activeAmbienceBaseVolume = Math.max(0.01, volume);
-    this.currentAmbienceKey = key;
+  private duckBeds(on: boolean) {
+    if (!this.ctx) return;
+    this.ambienceBed.duck(this.ctx, on);
+    this.musicBed.duck(this.ctx, on);
   }
 
   public playSceneVoice(buffer: AudioBuffer, offsetSec = 0) {
@@ -529,25 +664,12 @@ class HorrorAudioEngine {
     src.connect(g);
     g.connect(this.masterGain);
 
-    // Auto-duck ambience while voice is playing
-    if (this.activeAmbienceGain) {
-      this.activeAmbienceGain.gain.setTargetAtTime(
-        Math.max(0.005, this.activeAmbienceBaseVolume * 0.28),
-        this.ctx.currentTime,
-        0.12
-      );
-    }
+    this.duckBeds(true);
 
     src.onended = () => {
       if (this.activeVoiceSource === src) {
         this.activeVoiceSource = null;
-        if (this.activeAmbienceGain && this.ctx && !this.isMuted) {
-          this.activeAmbienceGain.gain.setTargetAtTime(
-            this.activeAmbienceBaseVolume,
-            this.ctx.currentTime,
-            0.25
-          );
-        }
+        this.duckBeds(false);
       }
     };
 
@@ -566,35 +688,15 @@ class HorrorAudioEngine {
       }
       this.activeVoiceSource = null;
     }
-    if (this.activeAmbienceGain && this.ctx && !this.isMuted) {
-      this.activeAmbienceGain.gain.setTargetAtTime(
-        this.activeAmbienceBaseVolume,
-        this.ctx.currentTime,
-        0.2
-      );
-    }
+    this.duckBeds(false);
   }
 
   public stopSceneAmbience() {
-    this.ambienceRequestSeq++;
-    if (this.activeAmbienceSource) {
-      try {
-        this.activeAmbienceSource.stop();
-        this.activeAmbienceSource.disconnect();
-      } catch {
-        // Ignore already stopped
-      }
-      this.activeAmbienceSource = null;
-    }
-    if (this.activeAmbienceGain) {
-      try {
-        this.activeAmbienceGain.disconnect();
-      } catch {
-        // Ignore
-      }
-      this.activeAmbienceGain = null;
-    }
-    this.currentAmbienceKey = "";
+    this.ambienceBed.stop(this.ctx);
+  }
+
+  public stopSceneMusic(fadeSec = 0.1) {
+    this.musicBed.stop(this.ctx, fadeSec);
   }
 
   public async preloadScene(scene: DirectorSceneScript | undefined) {
@@ -603,6 +705,8 @@ class HorrorAudioEngine {
     const { ambience } = resolveSceneAmbience(scene);
     const ids = new Set<string>();
     if (ambience !== "none") ids.add(ambience);
+    const { music } = resolveSceneMusic(scene);
+    if (music !== "none") ids.add(music);
     for (const cue of scene.audio?.sfx || []) {
       ids.add(cue.id);
     }

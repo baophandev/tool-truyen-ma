@@ -404,13 +404,21 @@ const SeveredNeckStump: React.FC<{
   );
 };
 
+/** Hình cũ không có dáng riêng cho các tư thế này nên mượn dáng gần nhất */
+const CLASSIC_POSE: Partial<Record<CharacterPoseId, CharacterPoseId>> = {
+  pose_running: "pose_walking",
+  pose_hugging: "pose_reaching",
+  pose_piggyback_carry: "pose_walking",
+  pose_piggyback_ride: "pose_sitting",
+};
+
 export const CharacterRig: React.FC<CharacterRigProps> = ({
   id,
   base,
   costume,
   face,
   facialAction,
-  pose,
+  pose: requestedPose,
   facing,
   scale = 1,
   opacity = 1,
@@ -422,6 +430,7 @@ export const CharacterRig: React.FC<CharacterRigProps> = ({
   showSockets = false,
   currentTime = 0,
 }) => {
+  const pose = CLASSIC_POSE[requestedPose] ?? requestedPose;
   const activeCostume = costume || getDefaultCostumeForBase(base);
   const appearance = BASE_APPEARANCE[base];
   const palette = COSTUME_PALETTES[activeCostume];

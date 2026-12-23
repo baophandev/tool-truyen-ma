@@ -1,7 +1,19 @@
 {
-  "version": "1.4",
+  "version": "1.5",
   "name": "Silhouette Horror 2D Procedural Graphics Library - Extended Assets & Modern Indoor Environments",
   "style": "Silhouette Minimalist Horror (Limbo / Badland / U Linh Kỳ Truyện)",
+  "art_styles": {
+    "default": "silhouette",
+    "scene_field": "artStyle",
+    "values": ["silhouette", "classic"],
+    "actor_view_field": "view",
+    "actor_view_values": ["side", "back"],
+    "actor_accent_color_field": "accentColor",
+    "actor_accent_color_values": ["none", "red", "yellow", "blue", "green", "white", "violet"],
+    "actor_accent_part_field": "accentPart",
+    "actor_accent_part_values": ["auto", "scarf", "hat", "bag", "headband"],
+    "guide": "director_assets/GEMINI_DIRECTOR_ASSETS_03.md"
+  },
   "standard_resolution": {
     "viewBox": "0 0 1920 1080",
     "width": 1920,
@@ -1686,6 +1698,26 @@
         "id": "pose_driving_car",
         "type": "ground",
         "desc": "Nhân vật ngồi trong khoang lái xe hơi nhìn từ ngoài vào: lộ phần thân trên, đầu và tay cầm vô lăng qua cửa kính xe, bánh xe quay và đèn pha rọi sáng"
+      },
+      {
+        "id": "pose_running",
+        "type": "ground",
+        "desc": "Chạy: thân đổ tới, gối nhấc cao, gót đá sau, tay gập đánh mạnh. 260-450px/giây"
+      },
+      {
+        "id": "pose_hugging",
+        "type": "ground",
+        "desc": "Hai tay vòng ra trước ôm người đứng đối diện; công cụ tự kéo hai người vừa vòng tay"
+      },
+      {
+        "id": "pose_piggyback_carry",
+        "type": "ground",
+        "desc": "Khom lưng cõng người khác, hai tay vòng ra sau"
+      },
+      {
+        "id": "pose_piggyback_ride",
+        "type": "ground",
+        "desc": "Được cõng trên lưng; bắt buộc có carried_by là id người cõng"
       }
     ],
     "held_items": [
@@ -1716,6 +1748,18 @@
       {
         "id": "item_rusty_sickle",
         "name": "Liềm gỉ vương máu"
+      },
+      {
+        "id": "item_axe",
+        "name": "Rìu đốn củi"
+      },
+      {
+        "id": "item_golden_axe",
+        "name": "Rìu vàng"
+      },
+      {
+        "id": "item_silver_axe",
+        "name": "Rìu bạc"
       },
       {
         "id": "item_ritual_bell",
@@ -2789,8 +2833,15 @@
       "amb_night_wind",
       "amb_rain_heavy",
       "amb_fluorescent_hum",
-      "amb_swamp_night"
+      "amb_swamp_night",
+      "amb_countryside_day",
+      "amb_city_day",
+      "amb_stream",
+      "amb_night_crickets",
+      "amb_room_clock"
     ],
+    "music": ["none", "mus_warm", "mus_sad", "mus_wonder", "mus_mystery", "mus_chase", "mus_playful", "mus_dark", "mus_hope"],
+    "music_volume_range": "0.0..1.0 (mặc định 0.4)",
     "sound_effects": [
       "sfx_thunder_crack",
       "sfx_heartbeat_fast",

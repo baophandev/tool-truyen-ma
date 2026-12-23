@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import { flushSync } from "react-dom";
-import type { DirectorSceneScript } from "../engine/types";
+import type { DirectorSceneScript, FilmGenreId } from "../engine/types";
 import { SceneRenderer } from "../engine/SceneRenderer";
 import {
   downloadJson,
@@ -12,7 +12,7 @@ import {
   type VideoExportFormat,
 } from "../engine/exportUtils";
 import { auditYouTubeRetention } from "../engine/retentionAudit";
-import { generateYouTubePackaging } from "../engine/youtubePackaging";
+import { detectFilmGenre, generateYouTubePackaging, GENRE_PACKS } from "../engine/youtubePackaging";
 import { validateDirectorScript } from "../engine/layoutRouter";
 import {
   loadGoogleDocsConfig,
@@ -64,6 +64,7 @@ export const ExporterView: React.FC<ExporterViewProps> = ({
 }) => {
   const sceneList = scenes && scenes.length > 0 ? scenes : [currentScene];
   const totalFilmDuration = sceneList.reduce((sum, s) => sum + (s.duration_sec || 6), 0);
+  const seconds = (sec: number) => `${Math.round(sec * 10) / 10}s`;
 
   const svgElementRef = useRef<SVGSVGElement | null>(null);
   const [isRecording, setIsRecording] = useState<boolean>(false);
@@ -85,15 +86,24 @@ export const ExporterView: React.FC<ExporterViewProps> = ({
   const [thumbZoom, setThumbZoom] = useState<number>(1.2);
   const [thumbOffsetX, setThumbOffsetX] = useState<number>(0);
   const [thumbOffsetY, setThumbOffsetY] = useState<number>(0);
-  const [thumbHookText, setThumbHookText] = useState<string>("ĐỪNG QUAY LẠI");
+  const [thumbHookText, setThumbHookText] = useState<string>(GENRE_PACKS[detectFilmGenre(sceneList)].thumbnail.hook);
   const [thumbBadgeText, setThumbBadgeText] = useState<string>("TẬP MỚI");
   const [thumbAccent, setThumbAccent] = useState<"yellow" | "red" | "white">("yellow");
-  const [thumbRedVignette, setThumbRedVignette] = useState<boolean>(true);
+  const [thumbRedVignette, setThumbRedVignette] = useState<boolean>(GENRE_PACKS[detectFilmGenre(sceneList)].thumbnail.redVignette);
   const [thumbPreviewUrl, setThumbPreviewUrl] = useState<string | null>(null);
   const [copiedYtField, setCopiedYtField] = useState<string | null>(null);
 
   const retentionReport = auditYouTubeRetention(sceneList);
-  const ytPackaging = generateYouTubePackaging(sceneList);
+  const [genreChoice, setGenreChoice] = useState<FilmGenreId | null>(null);
+  const genre = genreChoice ?? detectFilmGenre(sceneList);
+  const ytPackaging = generateYouTubePackaging(sceneList, genre);
+
+  const handleChangeGenre = (next: FilmGenreId) => {
+    // Chữ ảnh bìa người dùng đã tự gõ thì không đè lên
+    if (thumbHookText === GENRE_PACKS[genre].thumbnail.hook) setThumbHookText(GENRE_PACKS[next].thumbnail.hook);
+    setThumbRedVignette(GENRE_PACKS[next].thumbnail.redVignette);
+    setGenreChoice(next);
+  };
 
   const copyYtText = (key: string, text: string) => {
     navigator.clipboard.writeText(text);
@@ -247,8 +257,8 @@ export const ExporterView: React.FC<ExporterViewProps> = ({
       const formatTag = exportFormat === "shorts_9_16" ? "_shorts9x16" : "";
       const filename =
         exportMode === "all_scenes" && sceneList.length > 1
-          ? `horror_film_full_${sceneList.length}canh_${totalSec}s${formatTag}.${extension}`
-          : `${currentScene.scene_id || "horror_film"}_${totalSec}s${formatTag}.${extension}`;
+          ? `phim_${sceneList.length}canh_${seconds(totalSec)}${formatTag}.${extension}`
+          : `${currentScene.scene_id || "canh_phim"}_${seconds(totalSec)}${formatTag}.${extension}`;
 
       const url = URL.createObjectURL(videoBlob);
       const a = document.createElement("a");
@@ -319,7 +329,7 @@ Hệ thống đồ họa 2D thuần code có các tài nguyên và tọa độ c
 - Actor Poses: "pose_standing" | "pose_sitting" | "pose_sitting_twisted_legs" | "pose_shivering" | "pose_walking" | "pose_floating" | "pose_crawling" | "pose_reaching" | "pose_hanging" | "pose_holding"
 - Actor Facing: "left" | "right"
 - Actor Handheld Items (Gắn vào Hand Socket):
-  "heldItem": "none" | "item_storm_lantern" | "item_paper_lantern" | "item_soul_candle" | "item_peach_wood_sword" | "item_yellow_talisman" | "item_rusty_sickle" | "item_ritual_bell" | "item_tattered_doll" | "item_tattered_umbrella" | "item_flashlight" | "item_scalpel" | "item_smartphone" | "item_severed_head" | "item_mysterious_note" | "item_offering_toys" | "item_areca_palm_fan" | "item_fresh_ginger" | "item_oil_lamp" | "item_incense_sticks" | "item_book" | "item_betel_quid" | "item_water_spinach_bundle" | "item_water_lily_flowers"
+  "heldItem": "none" | "item_storm_lantern" | "item_paper_lantern" | "item_soul_candle" | "item_peach_wood_sword" | "item_yellow_talisman" | "item_rusty_sickle" | "item_axe" | "item_golden_axe" | "item_silver_axe" | "item_ritual_bell" | "item_tattered_doll" | "item_tattered_umbrella" | "item_flashlight" | "item_scalpel" | "item_smartphone" | "item_severed_head" | "item_mysterious_note" | "item_offering_toys" | "item_areca_palm_fan" | "item_fresh_ginger" | "item_oil_lamp" | "item_incense_sticks" | "item_book" | "item_betel_quid" | "item_water_spinach_bundle" | "item_water_lily_flowers"
   "heldHand": "right" | "left" (mặc định "right")
 - Actor Motion (Tùy chọn di chuyển từ Điểm A -> Điểm B trong cảnh):
   "motion": { "targetSlot": SlotId, "targetOffsetX": number, "targetOffsetY": number, "startTimeSec": number, "endTimeSec": number, "easing": "linear"|"ease_in_out"|"ease_in"|"ease_out", "autoFaceTarget": true, "movingPose": CharacterPoseId }
@@ -374,6 +384,7 @@ HÃY XUẤT RA CHÍNH XÁC MỘT ĐOẠN JSON DUY NHẤT theo cấu trúc Direct
         setImportErrors(result.errors);
       } else if (result.normalized) {
         onImportScene(result.normalized);
+        setImportErrors(result.warnings);
         setImportSuccess(true);
         setTimeout(() => setImportSuccess(false), 3000);
       }
@@ -489,7 +500,7 @@ HÃY XUẤT RA CHÍNH XÁC MỘT ĐOẠN JSON DUY NHẤT theo cấu trúc Direct
                 }`}
                 title="Gộp toàn bộ các cảnh đang dàn dựng thành 1 video duy nhất"
               >
-                Gộp tất cả ({sceneList.length} cảnh · {totalFilmDuration}s)
+                Gộp tất cả ({sceneList.length} cảnh · {seconds(totalFilmDuration)})
               </button>
               <button
                 type="button"
@@ -502,7 +513,7 @@ HÃY XUẤT RA CHÍNH XÁC MỘT ĐOẠN JSON DUY NHẤT theo cấu trúc Direct
                 }`}
                 title="Chỉ xuất riêng cảnh hiện tại đang chọn"
               >
-                Cảnh hiện tại ({sceneDuration}s)
+                Cảnh hiện tại ({seconds(sceneDuration)})
               </button>
             </div>
 
@@ -521,7 +532,7 @@ HÃY XUẤT RA CHÍNH XÁC MỘT ĐOẠN JSON DUY NHẤT theo cấu trúc Direct
                       }`}
                       title={sec === sceneDuration ? "Đúng bằng duration_sec của cảnh hiện tại" : undefined}
                     >
-                      {sec === sceneDuration ? `Cảnh (${sec}s)` : `${sec}s`}
+                      {sec === sceneDuration ? `Cảnh (${seconds(sec)})` : `${sec}s`}
                     </button>
                   ))}
                 </div>
@@ -530,7 +541,7 @@ HÃY XUẤT RA CHÍNH XÁC MỘT ĐOẠN JSON DUY NHẤT theo cấu trúc Direct
               <div className="text-[11px] text-neutral-400 bg-neutral-950/50 border border-neutral-800/80 rounded-lg px-3 py-2 flex items-center justify-between">
                 <span>Tổng thời lượng gộp:</span>
                 <span className="font-mono font-semibold text-cyan-300">
-                  {sceneList.length} cảnh = {totalFilmDuration}s
+                  {sceneList.length} cảnh = {seconds(totalFilmDuration)}
                 </span>
               </div>
             )}
@@ -561,7 +572,7 @@ HÃY XUẤT RA CHÍNH XÁC MỘT ĐOẠN JSON DUY NHẤT theo cấu trúc Direct
                 {isRecording
                   ? "Đang xuất phim..."
                   : exportMode === "all_scenes"
-                  ? `Quay & Tải Phim Gộp (${totalFilmDuration}s)`
+                  ? `Quay & Tải Phim Gộp (${seconds(totalFilmDuration)})`
                   : `Quay & Tải Cảnh (${recordDuration}s)`}
               </span>
             </button>
@@ -690,6 +701,16 @@ HÃY XUẤT RA CHÍNH XÁC MỘT ĐOẠN JSON DUY NHẤT theo cấu trúc Direct
               <Sparkles className="w-4 h-4 text-red-400" />
               <span>Đóng Gói YouTube (Timestamps &amp; SEO)</span>
             </h4>
+            <select
+              value={genre}
+              onChange={(e) => handleChangeGenre(e.target.value as FilmGenreId)}
+              title="Thể loại phim: tên gợi ý, mô tả và thẻ sẽ viết theo thể loại này"
+              className="bg-black border border-neutral-700 rounded-lg px-2 py-1 text-[11px] text-neutral-200"
+            >
+              {Object.entries(GENRE_PACKS).map(([id, pack]) => (
+                <option key={id} value={id}>{pack.label}</option>
+              ))}
+            </select>
           </div>
           <div className="text-[11px] text-neutral-400">
             Tiêu đề gợi ý CTR cao:

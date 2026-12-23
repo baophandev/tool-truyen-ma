@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "assets:legacy": "node scripts/legacy-assets.mjs",
+    "build": "npm run assets:legacy && tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview"
   },

@@ -18,6 +18,8 @@ import {
   generateCameraShake,
   evaluateCameraAtTime,
   getCameraTransformMatrix,
+  focusBlurPx,
+  FOCUS_DEPTH,
 } from "./cameraUtils";
 import type { ActorConfig, DirectorCameraConfig } from "./types";
 import { CANVAS_WIDTH, CANVAS_HEIGHT, GROUND_Y } from "./constants";
@@ -100,7 +102,7 @@ export function runCameraUnitTests() {
     { shot: "close_up", target_actor_id: "ghost_1" },
     mockActors
   );
-  assertApprox(actorFocus.x, 1010, 1.0, "Actor-centric focus X tracks actor slot + offsetX (960 + 50 = 1010)");
+  assertApprox(actorFocus.x, 1010 - 47, 1.0, "Actor-centric focus X = slot + offsetX (1010), chừa 7% khung về phía nhân vật đang nhìn (trái)");
   assert(actorFocus.y < GROUND_Y, "Close-up target Y is raised above ground line to focus on head socket");
 
   // 4. Realtime Actor Tracking Synchronization
@@ -132,9 +134,59 @@ export function runCameraUnitTests() {
   const midState = evaluateCameraAtTime(camTrackingConfig, [movingActor], 5, 10);
   const endState = evaluateCameraAtTime(camTrackingConfig, [movingActor], 10, 10);
 
-  assertApprox(startState.target.x, 250, 2.0, "Tracking at t=0s is at starting slot X=250");
-  assertApprox(midState.target.x, 960, 5.0, "Tracking at t=5s (midpoint) smoothly tracks to midpoint X=960");
-  assertApprox(endState.target.x, 1670, 5.0, "Tracking at t=10s arrives at target slot X=1670");
+  // Khoảng trống trước mặt ở "medium": 10% bề ngang khung = 1920 * 0.1 / 1.9 = 101px
+  assertApprox(startState.target.x, 351, 2.0, "Máy bắt đầu ở nhân vật, chừa khoảng trống trước mặt");
+  // Đi 142px/giây, máy trễ 2/5 giây = 57px
+  assertApprox(midState.target.x, 960 + 101 - 57, 3.0, "Đang đi: máy theo sau một nhịp");
+  assert(endState.target.x < 1670 + 101 && endState.target.x > 1670, "Vừa tới nơi: máy còn đang trôi nốt, chưa dừng khựng");
+
+  const locked = evaluateCameraAtTime({ ...camTrackingConfig, follow: "locked", look_room: "none" }, [movingActor], 5, 10);
+  assertApprox(locked.target.x, 960, 1.0, "follow locked + look_room none: đúng như máy cũ");
+  const behind = evaluateCameraAtTime({ ...camTrackingConfig, look_room: "behind" }, [{ ...movingActor, slot: "center", motion: undefined }], 0, 10);
+  assertApprox(behind.target.x, 859, 2.0, "look_room behind: trống sau lưng");
+  const manual = evaluateCameraAtTime({ ...camTrackingConfig, pan_x: 60 }, [movingActor], 0, 10);
+  assertApprox(manual.target.x, 310, 2.0, "Có pan_x thì khoảng trống tự động nhường cho pan_x");
+
+  // Tua tới, tua lui hay chạy liên tục đều phải ra cùng một hình
+  const seek = [7, 2, 9, 5].map((t) => evaluateCameraAtTime(camTrackingConfig, [movingActor], t, 10).worldTransform);
+  assert(seek[3] === midState.worldTransform, "Kết quả chỉ phụ thuộc thời gian của cảnh");
+
+  // Máy không giật: vận tốc giữa hai khung liền nhau không đổi đột ngột
+  let worst = 0;
+  const xs = Array.from({ length: 301 }, (_, i) => evaluateCameraAtTime(camTrackingConfig, [movingActor], i / 30, 10).target.x);
+  for (let i = 2; i < xs.length; i++) worst = Math.max(worst, Math.abs(xs[i] - 2 * xs[i - 1] + xs[i - 2]));
+  assert(worst < 1, `Máy tăng tốc và hãm êm (thay đổi lớn nhất ${worst.toFixed(2)}px mỗi khung)`);
+
+  console.log("\n[Test Suite 4B: Tự sửa khung hình]");
+  for (const shot of ["wide", "extreme_wide", "medium_wide", "medium", "dutch_tilt"] as const) {
+    for (const aim of [{ target_actor_id: "walker" }, { target_slot: "center" as const }, {}]) {
+      const c = evaluateCameraAtTime({ shot, ...aim }, [movingActor], 1, 10).viewportBounds;
+      const ground = (c.minY + c.height - GROUND_Y) / c.height;
+      assert(ground <= 0.265 && ground >= 0, `${shot} ${JSON.stringify(aim)}: đất chiếm ${(ground * 100).toFixed(0)}% khung`);
+    }
+  }
+  const child: ActorConfig = { ...movingActor, id: "be", base: "creepy_child", motion: undefined };
+  const childShot = evaluateCameraAtTime({ shot: "close_up", target_actor_id: "be" }, [child], 1, 10);
+  assert(childShot.target.y > GROUND_Y - 190, "Cận cảnh trẻ con: máy tự hạ xuống ngang tầm");
+
+  console.log("\n[Test Suite 4C: Rung, nét, tiền cảnh]");
+  const hit: DirectorCameraConfig = {
+    shot: "medium",
+    keyframes: [
+      { startTimeSec: 0, shot: "medium" },
+      { startTimeSec: 4, shot: "close_up", target_actor_id: "walker", shake: "heavy_jumpscare" },
+    ],
+  };
+  const size = (t: number) => { const o = evaluateCameraAtTime(hit, [movingActor], t, 10).shakeOffset; return Math.hypot(o.x, o.y); };
+  assert(size(3.9) === 0 && size(4) > 12 && size(5.6) === 0, "Cú giật đập đúng lúc cắt rồi tắt hẳn");
+  const late = evaluateCameraAtTime({ shot: "wide", shake: "creepy_tremor", shakeAtSec: 3, shakeDurationSec: 2 }, [], 2.9, 10);
+  assert(late.shakeOffset.x === 0, "shakeAtSec: chưa tới giờ thì chưa rung");
+
+  const rack: DirectorCameraConfig = { shot: "medium", focus: { on: "walker", shift_to: "background", shiftAtSec: 3, shiftDurationSec: 1 } };
+  const depthOf = (id: string) => (id === "walker" ? 0 : FOCUS_DEPTH.background);
+  const blur = (t: number) => focusBlurPx(evaluateCameraAtTime(rack, [movingActor], t, 10).focus, { id: "walker", depth: 0, isActor: true }, depthOf);
+  assert(blur(2) === 0 && blur(3.5) > 0 && blur(3.5) < blur(4.5), "Đổi nét: nhân vật rõ rồi mờ dần");
+  assert(evaluateCameraAtTime({ shot: "medium" }, [movingActor], 1, 10).focus.length === 0, "JSON cũ không có focus: không món nào bị làm mờ thêm");
 
   // 5. Dynamic Camera Motion Interpolation (Push In / Dolly In)
   console.log("\n[Test Suite 5: Camera Motion & Easing]");
@@ -187,7 +239,7 @@ export function runCameraUnitTests() {
   assert(evaluated.skyTransform !== evaluated.worldTransform, "Sky parallax transform is damped differently from world layer");
 
   console.log("\n========================================================");
-  console.log("🎉 ALL 18 UNIT TESTS COMPLETED WITH 100% SUCCESS!");
+  console.log("🎉 ALL UNIT TESTS COMPLETED WITH 100% SUCCESS!");
   console.log("========================================================\n");
 }
 

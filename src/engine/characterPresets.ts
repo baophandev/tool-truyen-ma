@@ -372,6 +372,9 @@ export function extractCharacterFromActor(actor: ActorConfig, customName?: strin
     defaultShoulderItem,
     defaultHeadItem,
     defaultLegItem,
+    ...(actor.accentColor && actor.accentColor !== "none"
+      ? { defaultAccentColor: actor.accentColor, defaultAccentPart: actor.accentPart ?? "auto" }
+      : {}),
     scale,
   };
 }
@@ -391,5 +394,8 @@ export function applyCharacterToActor(actor: ActorConfig, char: NamedCharacterPr
     shoulderItem: char.defaultShoulderItem && char.defaultShoulderItem !== "none" ? char.defaultShoulderItem : actor.shoulderItem,
     headItem: char.defaultHeadItem && char.defaultHeadItem !== "none" ? char.defaultHeadItem : actor.headItem,
     legItem: char.defaultLegItem && char.defaultLegItem !== "none" ? char.defaultLegItem : actor.legItem,
+    // Màu là danh tính của nhân vật: đổi người thì bỏ luôn màu của người cũ
+    accentColor: char.defaultAccentColor && char.defaultAccentColor !== "none" ? char.defaultAccentColor : undefined,
+    accentPart: char.defaultAccentPart,
   };
 }

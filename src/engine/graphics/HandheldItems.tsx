@@ -16,6 +16,9 @@ export const HELD_ITEM_CATALOG: HeldItemMeta[] = [
   { id: "item_peach_wood_sword", name: "Kiếm gỗ đào trừ tà", desc: "Kiếm đạo sĩ khắc ấn chú & tua chỉ đỏ" },
   { id: "item_yellow_talisman", name: "Lá bùa vàng trấn yểm", desc: "Bùa giấy vàng viết chữ chu sa giơ tay" },
   { id: "item_rusty_sickle", name: "Liềm gỉ vương máu", desc: "Lưỡi liềm rỉ sét sắc lạnh mang dấu máu" },
+  { id: "item_axe", name: "Rìu đốn củi", desc: "Rìu lưỡi sắt cán gỗ của tiều phu" },
+  { id: "item_golden_axe", name: "Rìu vàng", desc: "Rìu lưỡi vàng sáng rực trong truyện cổ tích" },
+  { id: "item_silver_axe", name: "Rìu bạc", desc: "Rìu lưỡi bạc ánh sáng lạnh" },
   { id: "item_ritual_bell", name: "Chuông đồng triệu hồn", desc: "Chuông Tam Thanh dùng trong nghi lễ gọi hồn" },
   { id: "item_tattered_doll", name: "Búp bê vải rách kinh dị", desc: "Búp bê mất đầu bằng vải bố khâu vá" },
   { id: "item_tattered_umbrella", name: "Ô giấy dầu cổ rách nát", desc: "Cây dù cổ rách tơi tả che sương đêm" },
@@ -1124,6 +1127,18 @@ function renderHeldItemSvg(itemId: Exclude<HeldItemId, "none">) {
           <rect x="-14" y="-16" width="26" height="32" rx="1.5" fill="#78350F" stroke="#292524" strokeWidth="1.1" opacity="0.92" />
         </g>
       );
+
+    case "item_axe":
+    case "item_golden_axe":
+    case "item_silver_axe": {
+      const metal = itemId === "item_golden_axe" ? "#EAB308" : itemId === "item_silver_axe" ? "#CBD5E1" : "#64748B";
+      return (
+        <g className="held-axe" transform="rotate(12)">
+          <rect x="-2.5" y="-64" width="5" height="96" rx="2" fill="#78350F" stroke="#0F172A" strokeWidth="1.2" />
+          <path d="M-4,-60L11,-62C20,-69 27,-72 34,-72C38,-60 38,-44 33,-32C26,-36 19,-40 10,-43L-4,-45Z" fill={metal} stroke="#0F172A" strokeWidth="1.2" />
+        </g>
+      );
+    }
 
     case "item_wrench":
       return (

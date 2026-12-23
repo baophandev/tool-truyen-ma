@@ -4,7 +4,6 @@ import type {
   NamedEnvironmentPreset,
   NamedCharacterPreset,
 } from "../engine/types";
-import { sanitizeSceneShake } from "../engine/geminiDirector";
 import { validateDirectorScript } from "../engine/layoutRouter";
 import {
   loadStoredNamedEnvironments,
@@ -55,6 +54,12 @@ interface ParsedRaccordData {
   summary: string;
   characters: NamedCharacterPreset[];
   environments: NamedEnvironmentPreset[];
+}
+
+/** Những món trong một cảnh mà công cụ không có nên đã bỏ hoặc thay */
+interface SceneWarnings {
+  label: string;
+  items: string[];
 }
 
 interface AiDirectorModalProps {
@@ -163,6 +168,8 @@ export const AiDirectorModal: React.FC<AiDirectorModalProps> = ({
   const [scenesNotice, setScenesNotice] = useState<string | null>(null);
   const scenesFileInputRef = useRef<HTMLInputElement | null>(null);
 
+  const [sceneWarnings, setSceneWarnings] = useState<SceneWarnings[]>([]);
+  const [warningsCopied, setWarningsCopied] = useState<boolean>(false);
   const [copyFeedback, setCopyFeedback] = useState<boolean>(false);
 
   if (!isOpen) return null;
@@ -178,7 +185,7 @@ export const AiDirectorModal: React.FC<AiDirectorModalProps> = ({
 
   const extractScenesFromParsed = (
     parsed: any
-  ): { scenes: DirectorSceneScript[]; errors: string[] } => {
+  ): { scenes: DirectorSceneScript[]; errors: string[]; warnings: SceneWarnings[] } => {
     let rawScenes: any[] = [];
     if (Array.isArray(parsed)) {
       rawScenes = parsed;
@@ -192,6 +199,7 @@ export const AiDirectorModal: React.FC<AiDirectorModalProps> = ({
 
     const validScenes: DirectorSceneScript[] = [];
     const errors: string[] = [];
+    const warnings: SceneWarnings[] = [];
 
     rawScenes.forEach((s, idx) => {
       const cloned = { ...s };
@@ -203,15 +211,16 @@ export const AiDirectorModal: React.FC<AiDirectorModalProps> = ({
       }
       const val = validateDirectorScript(cloned);
       if (val.normalized) {
-        validScenes.push(
-          sanitizeSceneShake(val.normalized, cloned.dialogue || cloned.title || "")
-        );
+        validScenes.push(val.normalized);
+        if (val.warnings.length > 0) {
+          warnings.push({ label: `Cảnh ${idx + 1}. ${val.normalized.title || val.normalized.scene_id}`, items: val.warnings });
+        }
       } else {
         errors.push(`Cảnh ${idx + 1}: ${val.errors.join("; ")}`);
       }
     });
 
-    return { scenes: validScenes, errors };
+    return { scenes: validScenes, errors, warnings };
   };
 
   // --- STEP 0 HANDLERS (JSON RACCORD) ---
@@ -233,9 +242,10 @@ export const AiDirectorModal: React.FC<AiDirectorModalProps> = ({
       parsed.length > 0 &&
       (parsed[0].theme || parsed[0].actors || parsed[0].scene_id);
     if (looksLikeScenesArray || (parsed.scenes && Array.isArray(parsed.scenes))) {
-      const { scenes, errors } = extractScenesFromParsed(parsed);
+      const { scenes, errors, warnings } = extractScenesFromParsed(parsed);
       if (scenes.length > 0) {
         setParsedScenes(scenes);
+        setSceneWarnings(warnings);
         setScenesInput(rawText);
         setScenesNotice(
           `✨ Đã nhận diện JSON Cảnh Quay (${scenes.length} cảnh) và tự động chuyển sang Bước 1.`
@@ -398,7 +408,7 @@ export const AiDirectorModal: React.FC<AiDirectorModalProps> = ({
       return;
     }
 
-    const { scenes, errors } = extractScenesFromParsed(parsed);
+    const { scenes, errors, warnings } = extractScenesFromParsed(parsed);
     if (scenes.length === 0) {
       setScenesError(
         errors.length > 0
@@ -409,6 +419,7 @@ export const AiDirectorModal: React.FC<AiDirectorModalProps> = ({
     }
 
     setParsedScenes(scenes);
+    setSceneWarnings(warnings);
     const warningSuffix =
       errors.length > 0 ? ` (Bỏ qua ${errors.length} cảnh lỗi: ${errors.join("; ")})` : "";
     setScenesNotice(
@@ -445,6 +456,19 @@ export const AiDirectorModal: React.FC<AiDirectorModalProps> = ({
       }
     } catch {
       // ignore clipboard errors
+    }
+  };
+
+  const handleCopyWarnings = async () => {
+    const report = sceneWarnings.map((w) => `${w.label}\n${w.items.map((i) => `- ${i}`).join("\n")}`).join("\n\n");
+    try {
+      await navigator.clipboard.writeText(
+        `Công cụ báo những chỗ sau trong JSON không dùng được. Hãy sửa lại các cảnh này, chỉ dùng tên có trong từ điển asset, và trả lại JSON đầy đủ của những cảnh đã sửa:\n\n${report}`
+      );
+      setWarningsCopied(true);
+      setTimeout(() => setWarningsCopied(false), 2000);
+    } catch {
+      // Trình duyệt không cho chép thì người dùng vẫn đọc được danh sách trên màn hình
     }
   };
 
@@ -907,6 +931,38 @@ export const AiDirectorModal: React.FC<AiDirectorModalProps> = ({
                 <div className="p-3.5 bg-emerald-950/60 border border-emerald-600/60 rounded-xl text-xs text-emerald-200 flex items-center gap-2">
                   <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
                   <span>{scenesNotice}</span>
+                </div>
+              )}
+
+              {parsedScenes && sceneWarnings.length > 0 && (
+                <div className="p-4 bg-amber-950/50 border border-amber-600/70 rounded-xl text-xs text-amber-100 flex flex-col gap-2.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-bold flex items-center gap-2">
+                      <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0" />
+                      {sceneWarnings.reduce((n, w) => n + w.items.length, 0)} chỗ trong {sceneWarnings.length} cảnh sẽ khác với JSON
+                    </span>
+                    <button
+                      type="button"
+                      onClick={handleCopyWarnings}
+                      className="px-3 py-1.5 rounded-lg bg-amber-800/60 hover:bg-amber-700/70 font-semibold flex items-center gap-1.5"
+                    >
+                      {warningsCopied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                      {warningsCopied ? "Đã chép" : "Chép để gửi Gemini sửa"}
+                    </button>
+                  </div>
+                  <div className="max-h-52 overflow-y-auto flex flex-col gap-2 pr-1">
+                    {sceneWarnings.map((w) => (
+                      <div key={w.label}>
+                        <div className="font-semibold text-amber-300">{w.label}</div>
+                        <ul className="list-disc pl-5 m-0 text-amber-100/90">
+                          {w.items.map((item) => <li key={item}>{item}</li>)}
+                        </ul>
+                      </div>
+                    ))}
+                  </div>
+                  <span className="text-[11px] text-amber-200/70">
+                    Vẫn áp dụng phim được. Muốn đúng ý thì sửa các chỗ này trong JSON rồi nạp lại.
+                  </span>
                 </div>
               )}
 

@@ -283,7 +283,11 @@ export type CharacterPoseId =
   | "pose_drowning"
   | "pose_floating_corpse"
   | "pose_riding_motorbike"
-  | "pose_driving_car";
+  | "pose_driving_car"
+  | "pose_running"            // Chạy hết sức (đuổi, trốn, chạy ùa tới)
+  | "pose_hugging"            // Hai tay vòng ôm người đứng sát phía trước
+  | "pose_piggyback_carry"    // Khom lưng, hai tay vòng ra sau cõng người khác
+  | "pose_piggyback_ride";    // Được cõng: ôm vai, chân kẹp hông người cõng
 
 export type HeldItemId =
   | "none"
@@ -293,6 +297,9 @@ export type HeldItemId =
   | "item_peach_wood_sword"
   | "item_yellow_talisman"
   | "item_rusty_sickle"
+  | "item_axe"                // Rìu đốn củi lưỡi sắt cán gỗ
+  | "item_golden_axe"         // Rìu vàng sáng rực
+  | "item_silver_axe"         // Rìu bạc sáng lạnh
   | "item_ritual_bell"
   | "item_tattered_doll"
   | "item_tattered_umbrella"
@@ -365,6 +372,12 @@ export type LegItemId =
   | "leg_muddy_splatter"           // Vệt bùn sình lầy đen ngòm bám quanh cổ chân lội kênh rạch
   | "leg_wheelchair";              // Xe lăn y tế bánh lớn cho người bệnh sau tai biến
 
+/** Màu nhận dạng: một mảng màu nhỏ, cố định suốt phim, để phân biệt các nhân vật khi tất cả đều là bóng đen */
+export type AccentColorId = "none" | "red" | "yellow" | "blue" | "green" | "white" | "violet";
+
+/** Nơi mang màu. "auto": mũ, rồi túi, rồi khăn cổ, tuỳ nhân vật đang có món nào */
+export type AccentPartId = "auto" | "scarf" | "hat" | "bag" | "headband";
+
 export type HeldHand = "right" | "left";
 
 export type FacingDirection = "left" | "right";
@@ -422,9 +435,11 @@ export interface ActorConfig {
   facialAction?: FacialActionId; // Dynamic facial action (blinking, eye darting, weeping, laughing, etc.)
   pose: CharacterPoseId;
   facing: FacingDirection;
+  view?: "side" | "back"; // Phong cách silhouette: "back" = quay lưng về máy quay (đứng, cầm đồ, bước đi)
   slot: SlotId;
   offsetX?: number; // Optional fine-tuning in px
   offsetY?: number; // Optional fine-tuning in px (-80 for beds, -60 for hammock, 0 for ground/chair)
+  carried_by?: string; // id của người đang cõng mình: vị trí, hướng và quãng đường tự bám theo người đó
   interact_with?: StructureId | "none" | null; // Optional special interactive structure docked to (bed, chair, hammock)
   scale?: number;   // Optional scaling factor
   opacity?: number; // e.g. 0.0 - 1.0 for spectral ghost
@@ -433,6 +448,8 @@ export interface ActorConfig {
   shoulderItem?: ShoulderItemId; // Modular prop anchored to Shoulder Socket (e.g. đòn gánh, cuốc, bao tải)
   headItem?: HeadItemId;         // Modular prop anchored to Head Socket (e.g. nón lá, khăn tang, bùa dán)
   legItem?: LegItemId;           // Modular prop anchored to Leg/Feet Socket (e.g. cùm xích sắt, gông cùm, băng bó máu)
+  accentColor?: AccentColorId;   // Màu nhận dạng của nhân vật (chỉ phong cách silhouette)
+  accentPart?: AccentPartId;     // Món đồ mang màu nhận dạng (mặc định "auto")
   motion?: ActorMotionConfig; // Optional A -> B keyframe movement
   zIndex?: number;  // Độ sâu lớp hiển thị (ai trên ai dưới - số càng lớn càng ở phía trên)
 }
@@ -497,6 +514,39 @@ export type CameraTransitionType =
   | "vignette_close"
   | "flash_white";
 
+/** Cách máy bám nhân vật: trễ nhẹ như người cầm máy | trễ nhiều, lững lờ | dính cứng */
+export type CameraFollowStyle = "smooth" | "loose" | "locked";
+
+/** Khoảng trống trong khung: tự động (trước mặt) | trước mặt | sau lưng | nhân vật ở chính giữa */
+export type CameraLookRoom = "auto" | "front" | "behind" | "none";
+
+/** Vật ở sát ống kính mà máy nhìn xuyên qua */
+export type CameraForegroundType = "none" | "iron_bars" | "door_gap" | "window_frame" | "leaves" | "shoulder";
+
+export interface CameraForegroundConfig {
+  type: CameraForegroundType;
+  side?: "left" | "right";  // leaves, shoulder: nằm bên nào. Bỏ trống thì máy tự chọn bên không che nhân vật
+  actor_id?: string;        // shoulder: vai của nhân vật nào (giữ đúng tóc, mũ, màu nhận dạng)
+}
+
+export interface CameraFocusConfig {
+  on: string;               // id nhân vật, id đạo cụ, asset_id công trình, "foreground", "background" hoặc "all"
+  shift_to?: string;        // Đổi nét sang đây (cùng kiểu giá trị với `on`)
+  shiftAtSec?: number;      // Giây trong cảnh bắt đầu đổi nét (mặc định: giữa góc máy)
+  shiftDurationSec?: number; // Mặc định 0.8
+  strength?: number;        // Độ mờ của phần ngoài nét, 0.3 đến 2 (mặc định 1)
+}
+
+/** Các tính năng máy quay đặt được ở camera (cho cả cảnh) hoặc trong từng keyframe (riêng góc đó, được ưu tiên) */
+export interface CameraOperatorOptions {
+  follow?: CameraFollowStyle;           // Mặc định "smooth"
+  look_room?: CameraLookRoom;           // Mặc định "auto"; có pan_x thì "auto" nhường cho pan_x
+  foreground?: CameraForegroundConfig;
+  focus?: CameraFocusConfig;
+  shakeAtSec?: number;                  // Giây trong cảnh bắt đầu rung
+  shakeDurationSec?: number;            // Rung bao lâu
+}
+
 export interface CameraMotionConfig {
   type: CameraMotionType;
   endShot?: CameraShotType;
@@ -509,7 +559,7 @@ export interface CameraMotionConfig {
   easing?: EasingType;    // Default: "ease_in_out"
 }
 
-export interface CameraKeyframe {
+export interface CameraKeyframe extends CameraOperatorOptions {
   startTimeSec: number;                 // Mốc thời gian bắt đầu góc máy này (giây, >= 0)
   transition?: CameraTransitionType;    // "cut" (cắt máy dứt khoát - mặc định) | "smooth" (lướt mượt từ góc trước)
   transitionDurationSec?: number;       // Thời lượng lướt khi transition === "smooth" (mặc định 1.0s)
@@ -525,7 +575,7 @@ export interface CameraKeyframe {
   motion?: CameraMotionConfig;          // Chuyển động máy quay cục bộ trong đoạn góc máy này
 }
 
-export interface DirectorCameraConfig {
+export interface DirectorCameraConfig extends CameraOperatorOptions {
   shot?: CameraShotType;              // Cỡ cảnh chuẩn (dùng khi chỉ có 1 góc máy, hoặc làm gốc)
   target_slot?: SlotId;               // Điểm ngắm theo slot
   target_actor_id?: string;           // Khóa mục tiêu theo nhân vật
@@ -630,7 +680,27 @@ export type AmbientSoundId =
   | "amb_night_wind"
   | "amb_rain_heavy"
   | "amb_fluorescent_hum"
-  | "amb_swamp_night";
+  | "amb_swamp_night"
+  | "amb_countryside_day"   // Ban ngày ở quê: chim hót, lá xào xạc
+  | "amb_city_day"          // Đường phố ban ngày
+  | "amb_stream"            // Suối, bờ sông, giếng nước
+  | "amb_night_crickets"    // Đêm yên bình có dế kêu
+  | "amb_room_clock";       // Trong nhà yên ắng, đồng hồ tích tắc
+
+/** Nhạc nền. Cảnh liền nhau dùng cùng một bản thì nhạc chạy liền mạch, không phát lại từ đầu. */
+export type MusicId =
+  | "none"
+  | "mus_warm"      // Ấm áp, gia đình, quê nhà
+  | "mus_sad"       // Buồn, chia ly, tiếc nuối
+  | "mus_wonder"    // Cổ tích, phép màu, thiên nhiên
+  | "mus_mystery"   // Trinh thám, điều tra, nghi ngờ
+  | "mus_chase"     // Rượt đuổi, gấp gáp
+  | "mus_playful"   // Vui nhộn, hài hước, trẻ con
+  | "mus_dark"      // Ma quái, bất an
+  | "mus_hope";     // Hy vọng, đoàn tụ, kết phim sáng
+
+/** Thể loại phim: quyết định tên phim, mô tả và thẻ gợi ý khi đăng YouTube */
+export type FilmGenreId = "horror" | "drama" | "fairy_tale" | "detective" | "comedy" | "adventure";
 
 export type SoundEffectId =
   | "sfx_thunder_crack"
@@ -663,18 +733,25 @@ export type VoiceFxId =
 export interface SceneAudioConfig {
   ambience?: AmbientSoundId;
   ambience_volume?: number;
+  music?: MusicId;
+  music_volume?: number; // Mặc định 0.4; tự nhỏ lại khi có giọng đọc
   sfx?: AudioSfxCue[];
   voiceFx?: VoiceFxId;
   tensionRiser?: boolean;
   suddenSilenceBeforeSfx?: boolean;
 }
 
+/** "silhouette" (mặc định): bóng đen viền sáng, nền sương nhiều lớp. "classic": hình cũ có mặt mũi. */
+export type ArtStyleId = "silhouette" | "classic";
+
 export interface DirectorSceneScript {
   scene_id: string;
+  genre?: FilmGenreId; // Chỉ cần ghi ở cảnh đầu phim
   title?: string;
   chapterTitle?: string;
   transitionIn?: CameraTransitionType;
   duration_sec?: number;
+  artStyle?: ArtStyleId; // Mặc định "silhouette"
   perspective?: ScenePerspective; // Mặc định "side_stage" (cảnh nhìn ngang); hỗ trợ "pov_handheld" & "tabletop_topdown"
   theme: ThemeId;
   weather?: WeatherEffectId; // Hiệu ứng thời tiết cấp phân cảnh (none, heavy_rain, storm_thunder, haunted_mist...)
@@ -723,6 +800,8 @@ export interface NamedCharacterPreset {
   defaultShoulderItem?: ShoulderItemId; // Vật thể vác vai mặc định (e.g. shoulder_carrying_pole)
   defaultHeadItem?: HeadItemId;         // Vật thể đội đầu mặc định (e.g. head_conical_hat)
   defaultLegItem?: LegItemId;           // Vật thể chân mặc định (e.g. leg_iron_chains)
+  defaultAccentColor?: AccentColorId;   // Màu nhận dạng cố định suốt phim
+  defaultAccentPart?: AccentPartId;     // Món đồ mang màu nhận dạng
   scale?: number; // Tỷ lệ co giãn (mặc định 1.0)
 }
 

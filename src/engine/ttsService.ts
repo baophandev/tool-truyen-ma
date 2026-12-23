@@ -1,4 +1,4 @@
-import type { DirectorSceneScript } from "./types";
+import type { CameraMotionConfig, CameraOperatorOptions, DirectorSceneScript } from "./types";
 import { estimateVoiceDurationSec } from "./voicePacingUtils";
 import type { WhisperWordTimestamp } from "./whisperWorker";
 import { alignDialoguesToWhisperWords } from "./whisperAligner";
@@ -662,12 +662,43 @@ export function rescaleSceneToVoiceDuration(
 
   const round2 = (n: number) => Math.round(n * 100) / 100;
 
+  const rescaleTransition = (sec: number) => round2(Math.min(2.0, Math.max(0.2, sec * ratio)));
+
+  /** Lấy nét và rung máy cũng phải dời theo, nếu không sẽ lệch khỏi câu đọc và tiếng động */
+  const rescaleOperatorTimes = (shot: CameraOperatorOptions): CameraOperatorOptions => {
+    const { focus, shakeAtSec, shakeDurationSec } = shot;
+    const newShakeAt = shakeAtSec !== undefined ? round2(Math.min(newDuration - 0.1, shakeAtSec * ratio)) : undefined;
+    return {
+      ...(focus
+        ? {
+            focus: {
+              ...focus,
+              ...(focus.shiftAtSec !== undefined ? { shiftAtSec: round2(Math.min(newDuration, focus.shiftAtSec * ratio)) } : {}),
+              ...(focus.shiftDurationSec !== undefined ? { shiftDurationSec: rescaleTransition(focus.shiftDurationSec) } : {}),
+            },
+          }
+        : {}),
+      ...(newShakeAt !== undefined ? { shakeAtSec: newShakeAt } : {}),
+      // Một cú rung dài bao nhiêu là do tiếng động gây ra nó, nên giữ nguyên độ dài như SFX
+      ...(shakeDurationSec !== undefined
+        ? { shakeDurationSec: round2(Math.min(shakeDurationSec, Math.max(0.2, newDuration - (newShakeAt ?? 0)))) }
+        : {}),
+    };
+  };
+  const rescaleCameraMotion = (motion: CameraMotionConfig): CameraMotionConfig => ({
+    ...motion,
+    ...(motion.startTimeSec !== undefined ? { startTimeSec: round2(motion.startTimeSec * ratio) } : {}),
+    ...(motion.endTimeSec !== undefined ? { endTimeSec: round2(Math.min(newDuration, motion.endTimeSec * ratio)) } : {}),
+  });
+
   const rescaledActors = (scene.actors || []).map((actor) => {
     if (!actor.motion) return actor;
     const mStart = round2(Math.max(0, (actor.motion.startTimeSec ?? 0.2) * ratio));
     const rawEnd = round2((actor.motion.endTimeSec ?? Math.max(0.5, oldDuration - 1.5)) * ratio);
-    // Preserve at least 1.2s at the end for the 2-beat destination pose when possible
-    const maxEnd = newDuration > 2.2 ? newDuration - 1.2 : newDuration - 0.3;
+    // Đang đi cho tới hết cảnh (rượt đuổi, đi ra khỏi khung) thì cứ đi tiếp, không khựng lại giữa đường.
+    const movesUntilCut = (actor.motion.endTimeSec ?? 0) >= oldDuration - 0.35;
+    // Còn lại: đi tới nơi rồi mới diễn, nên chừa ít nhất 1.2s cho tư thế ở điểm đến
+    const maxEnd = movesUntilCut ? newDuration : newDuration > 2.2 ? newDuration - 1.2 : newDuration - 0.3;
     const mEnd = round2(Math.max(mStart + 0.25, Math.min(maxEnd, rawEnd)));
     return {
       ...actor,
@@ -682,29 +713,16 @@ export function rescaleSceneToVoiceDuration(
   const rescaledCamera = scene.camera
     ? {
         ...scene.camera,
+        ...rescaleOperatorTimes(scene.camera),
+        ...(scene.camera.motion ? { motion: rescaleCameraMotion(scene.camera.motion) } : {}),
         keyframes: scene.camera.keyframes?.map((kf) => ({
           ...kf,
           startTimeSec: round2(Math.min(newDuration - 0.2, Math.max(0, kf.startTimeSec * ratio))),
           ...(kf.transitionDurationSec !== undefined
-            ? {
-                transitionDurationSec: round2(
-                  Math.min(2.0, Math.max(0.2, kf.transitionDurationSec * ratio))
-                ),
-              }
+            ? { transitionDurationSec: rescaleTransition(kf.transitionDurationSec) }
             : {}),
-          ...(kf.motion
-            ? {
-                motion: {
-                  ...kf.motion,
-                  ...(kf.motion.startTimeSec !== undefined
-                    ? { startTimeSec: round2(kf.motion.startTimeSec * ratio) }
-                    : {}),
-                  ...(kf.motion.endTimeSec !== undefined
-                    ? { endTimeSec: round2(Math.min(newDuration, kf.motion.endTimeSec * ratio)) }
-                    : {}),
-                },
-              }
-            : {}),
+          ...rescaleOperatorTimes(kf),
+          ...(kf.motion ? { motion: rescaleCameraMotion(kf.motion) } : {}),
         })),
       }
     : undefined;

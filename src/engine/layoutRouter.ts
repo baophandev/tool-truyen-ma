@@ -1,3 +1,4 @@
+import { attachCarriedActors, settleHugs } from "./pairPoses";
 import { ALL_SLOTS, GROUND_SLOTS, AIR_SLOTS, GROUND_Y } from "./constants";
 import type {
   DirectorSceneScript,
@@ -15,6 +16,8 @@ import type {
   ShoulderItemId,
   HeadItemId,
   LegItemId,
+  AccentColorId,
+  AccentPartId,
   StructureId,
   ThemeId,
   SkyPresetId,
@@ -30,6 +33,10 @@ import type {
   CameraShotType,
   CameraMotionType,
   CameraShakeIntensity,
+  CameraFollowStyle,
+  CameraForegroundType,
+  CameraLookRoom,
+  CameraOperatorOptions,
   CameraTransitionType,
   EasingType,
   ScenePerspective,
@@ -42,6 +49,8 @@ import type {
   TabletopPropId,
   TabletopPropConfig,
   AmbientSoundId,
+  FilmGenreId,
+  MusicId,
   SoundEffectId,
   SceneAudioConfig,
   AudioSfxCue,
@@ -241,7 +250,7 @@ const VALID_COSTUMES: CostumeId[] = [
   "outfit_faded_purple_ba_ba",
   "outfit_plaid_elder_blouse",
 ];
-const VALID_FACES: CharacterFaceId[] = [
+export const VALID_FACES: CharacterFaceId[] = [
   "face_calm",
   "face_scared",
   "face_screaming_gasp",
@@ -288,7 +297,7 @@ export const VALID_FACIAL_ACTIONS: FacialActionId[] = [
   "terrified_scream",
   "talking_jaw",
 ];
-const VALID_POSES: CharacterPoseId[] = [
+export const VALID_POSES: CharacterPoseId[] = [
   "pose_standing",
   "pose_sitting",
   "pose_sitting_twisted_legs",
@@ -313,8 +322,12 @@ const VALID_POSES: CharacterPoseId[] = [
   "pose_floating_corpse",
   "pose_riding_motorbike",
   "pose_driving_car",
+  "pose_running",
+  "pose_hugging",
+  "pose_piggyback_carry",
+  "pose_piggyback_ride",
 ];
-const VALID_HELD_ITEMS: HeldItemId[] = [
+export const VALID_HELD_ITEMS: HeldItemId[] = [
   "none",
   "item_storm_lantern",
   "item_paper_lantern",
@@ -322,6 +335,9 @@ const VALID_HELD_ITEMS: HeldItemId[] = [
   "item_peach_wood_sword",
   "item_yellow_talisman",
   "item_rusty_sickle",
+  "item_axe",
+  "item_golden_axe",
+  "item_silver_axe",
   "item_ritual_bell",
   "item_tattered_doll",
   "item_tattered_umbrella",
@@ -394,6 +410,9 @@ export const VALID_LEG_ITEMS: LegItemId[] = [
   "leg_muddy_splatter",
   "leg_wheelchair",
 ];
+export const VALID_ACCENT_COLORS: AccentColorId[] = ["none", "red", "yellow", "blue", "green", "white", "violet"];
+export const VALID_ACCENT_PARTS: AccentPartId[] = ["auto", "scarf", "hat", "bag", "headband"];
+
 const VALID_HELD_HANDS: HeldHand[] = ["right", "left"];
 const VALID_DETAILS: DetailId[] = [
   "detail_black_crow",
@@ -494,6 +513,12 @@ export const VALID_CAMERA_MOTIONS: CameraMotionType[] = [
   "follow_actor",
 ];
 
+export const VALID_CAMERA_FOLLOWS: CameraFollowStyle[] = ["smooth", "loose", "locked"];
+export const VALID_CAMERA_LOOK_ROOMS: CameraLookRoom[] = ["auto", "front", "behind", "none"];
+export const VALID_CAMERA_FOREGROUNDS: CameraForegroundType[] = [
+  "none", "iron_bars", "door_gap", "window_frame", "leaves", "shoulder",
+];
+
 export const VALID_CAMERA_SHAKES: CameraShakeIntensity[] = [
   "none",
   "subtle_handheld",
@@ -578,7 +603,26 @@ export const VALID_AMBIENT_SOUNDS: AmbientSoundId[] = [
   "amb_rain_heavy",
   "amb_fluorescent_hum",
   "amb_swamp_night",
+  "amb_countryside_day",
+  "amb_city_day",
+  "amb_stream",
+  "amb_night_crickets",
+  "amb_room_clock",
 ];
+
+export const VALID_MUSIC: MusicId[] = [
+  "none",
+  "mus_warm",
+  "mus_sad",
+  "mus_wonder",
+  "mus_mystery",
+  "mus_chase",
+  "mus_playful",
+  "mus_dark",
+  "mus_hope",
+];
+
+export const VALID_GENRES: FilmGenreId[] = ["horror", "drama", "fairy_tale", "detective", "comedy", "adventure"];
 
 export const VALID_SOUND_EFFECTS: SoundEffectId[] = [
   "sfx_thunder_crack",
@@ -599,11 +643,29 @@ export const VALID_SOUND_EFFECTS: SoundEffectId[] = [
  * Rigorous validator and self-healing normalizer for DirectorSceneScript JSON
  * Guarantees that minor LLM quirks (e.g. missing facing, motion: null, out-of-range fog)
  * are cleanly sanitized and auto-repaired so valid, glitch-free scenes are always produced.
+ *
+ * `warnings` kể lại từng món trong JSON mà công cụ không có và đã bỏ hoặc thay bằng món khác,
+ * để người làm phim biết hình sẽ khác với JSON ở chỗ nào.
  */
-export function validateDirectorScript(script: any): { valid: boolean; errors: string[]; normalized?: DirectorSceneScript } {
+export function validateDirectorScript(script: any): {
+  valid: boolean;
+  errors: string[];
+  warnings: string[];
+  normalized?: DirectorSceneScript;
+} {
   if (!script || typeof script !== "object") {
-    return { valid: false, errors: ["Script phải là một JSON Object hợp lệ"] };
+    return { valid: false, errors: ["Script phải là một JSON Object hợp lệ"], warnings: [] };
   }
+
+  const warnings: string[] = [];
+  const warn = (message: string) => {
+    if (!warnings.includes(message)) warnings.push(message);
+  };
+  /** Ghi lại khi JSON có điền giá trị nhưng công cụ không có giá trị đó */
+  const checkKnown = (what: string, raw: unknown, known: readonly string[], result: string) => {
+    if (raw === undefined || raw === null || raw === "" || raw === "none") return;
+    if (!known.includes(raw as string)) warn(`${what} "${String(raw)}" không có trong công cụ, ${result}`);
+  };
 
   // 1. Scene ID, Title & Duration
   const scene_id =
@@ -626,6 +688,7 @@ export function validateDirectorScript(script: any): { valid: boolean; errors: s
   const theme: ThemeId = VALID_THEMES.includes(script.theme)
     ? script.theme
     : "rural_graveyard";
+  checkKnown("Bối cảnh", script.theme, VALID_THEMES, `đã thay bằng "${theme}"`);
 
   // 3. Lighting
   const lightingRaw = script.lighting && typeof script.lighting === "object" ? script.lighting : {};
@@ -633,7 +696,10 @@ export function validateDirectorScript(script: any): { valid: boolean; errors: s
     ? lightingRaw.sky_preset
     : (theme === "modern_indoor" || theme === "vehicle_interior" ? "flickering_fluorescent" : theme === "thatched_house_interior" ? "dim_indoor_night" : "foggy_night");
 
+  checkKnown("Bầu trời", lightingRaw.sky_preset, VALID_SKY_PRESETS, `đã thay bằng "${sky_preset}"`);
+
   const rawWeather = script.weather || lightingRaw.weather;
+  checkKnown("Thời tiết", rawWeather, VALID_WEATHER_EFFECTS, "đã bỏ");
   const weather: WeatherEffectId = VALID_WEATHER_EFFECTS.includes(rawWeather)
     ? rawWeather
     : (sky_preset === "stormy_dark" ? "storm_thunder" : "none");
@@ -678,14 +744,19 @@ export function validateDirectorScript(script: any): { valid: boolean; errors: s
       if (item.asset_id === "hammock" || item.asset_id === "wooden_hammock" || item.asset_id === "bamboo_hammock") {
         item.asset_id = "structure_hammock";
       }
-      if (!VALID_STRUCTURES.includes(item.asset_id)) return;
+      if (!VALID_STRUCTURES.includes(item.asset_id)) {
+        warn(`Công trình "${item.asset_id}" không có trong công cụ, đã bỏ khỏi cảnh`);
+        return;
+      }
 
       const structId = item.asset_id as StructureId;
       const rule = STRUCTURE_RULES[structId];
       let rawSlot = typeof item.slot === "string" ? item.slot.trim().replace(/^ground_/, "").replace(/^air_slot_/, "air_") : "center";
       let slot: GroundSlotId = rawSlot as GroundSlotId;
       if (!rule.allowedSlots.includes(slot)) {
+        const wanted = slot;
         slot = rule.allowedSlots[0] || "center";
+        warn(`Công trình "${structId}" không đặt được ở "${wanted}", đã chuyển sang "${slot}"`);
       }
 
       const isShaking = Boolean(item.isShaking || item.shaking);
@@ -719,6 +790,10 @@ export function validateDirectorScript(script: any): { valid: boolean; errors: s
       ? rawCostume
       : getDefaultCostumeForBase(base);
     const face: CharacterFaceId = VALID_FACES.includes(actor.face) ? actor.face : "face_calm";
+    const who = `Nhân vật "${id}"`;
+    checkKnown(`${who}: dáng người`, actor.base, VALID_BASES, `đã thay bằng "${base}"`);
+    checkKnown(`${who}: trang phục`, rawCostume, VALID_COSTUMES, `đã thay bằng "${costume}"`);
+    checkKnown(`${who}: nét mặt`, actor.face, VALID_FACES, `đã thay bằng "${face}"`);
     const facialAction: FacialActionId | undefined = VALID_FACIAL_ACTIONS.includes(actor.facialAction)
       ? actor.facialAction
       : undefined;
@@ -727,6 +802,7 @@ export function validateDirectorScript(script: any): { valid: boolean; errors: s
       rawPose = "pose_standing";
     }
     const pose: CharacterPoseId = VALID_POSES.includes(rawPose) ? rawPose : "pose_standing";
+    checkKnown(`${who}: tư thế`, rawPose, VALID_POSES, "đã cho đứng yên");
 
     const actorRule = getAllowedSlotsForActor({ base, pose });
 
@@ -737,6 +813,7 @@ export function validateDirectorScript(script: any): { valid: boolean; errors: s
       const fallbackInitialSlot = isAirPose(pose) ? "air_center" : "center";
       const curCoord = getSlotCoordinates(VALID_SLOTS.includes(slot) ? slot : fallbackInitialSlot);
       const nearest = findNearestAllowedSlot(curCoord.x, curCoord.y, actorRule.allowedSlots);
+      if (actor.slot) warn(`${who} không đứng được ở "${slot}" với tư thế "${pose}", đã chuyển sang "${nearest.slot.id}"`);
       slot = nearest.slot.id;
     }
 
@@ -792,6 +869,10 @@ export function validateDirectorScript(script: any): { valid: boolean; errors: s
       rawHeldItem = "item_oil_lamp";
     }
     const heldItem: HeldItemId = VALID_HELD_ITEMS.includes(rawHeldItem) ? rawHeldItem : "none";
+    checkKnown(`${who}: đồ cầm tay`, rawHeldItem, VALID_HELD_ITEMS, "đã để tay không");
+    checkKnown(`${who}: đồ trên vai`, actor.shoulderItem, VALID_SHOULDER_ITEMS, "đã bỏ");
+    checkKnown(`${who}: đồ trên đầu`, actor.headItem, VALID_HEAD_ITEMS, "đã bỏ");
+    checkKnown(`${who}: đồ ở chân`, actor.legItem, VALID_LEG_ITEMS, "đã bỏ");
     const heldHand: HeldHand = VALID_HELD_HANDS.includes(actor.heldHand) ? actor.heldHand : "right";
 
     const shoulderItem: ShoulderItemId = VALID_SHOULDER_ITEMS.includes(actor.shoulderItem)
@@ -813,6 +894,10 @@ export function validateDirectorScript(script: any): { valid: boolean; errors: s
     const rawTargetOffsetX = Number(rawMotion?.targetOffsetX) || 0;
     const rawTargetOffsetY = Number(rawMotion?.targetOffsetY) || 0;
     const isMovingSameSlot = rawTargetSlot === slot && (rawTargetOffsetX !== offsetX || rawTargetOffsetY !== offsetY);
+    if (rawTargetSlot && !VALID_SLOTS.includes(rawTargetSlot as SlotId)) {
+      warn(`${who}: chỗ đi tới "${rawTargetSlot}" không có trong công cụ, nhân vật sẽ đứng yên`);
+    }
+    checkKnown(`${who}: tư thế khi di chuyển`, rawMotion?.movingPose, VALID_POSES, "đã thay bằng đi bộ");
     if (
       rawMotion &&
       typeof rawMotion === "object" &&
@@ -895,9 +980,11 @@ export function validateDirectorScript(script: any): { valid: boolean; errors: s
       ...(facialAction ? { facialAction } : {}),
       pose,
       facing,
+      ...(actor.view === "back" ? { view: "back" as const } : {}),
       slot,
       offsetX,
       offsetY,
+      ...(typeof actor.carried_by === "string" && actor.carried_by.trim() ? { carried_by: actor.carried_by.trim() } : {}),
       ...(interact_with ? { interact_with } : {}),
       scale,
       opacity,
@@ -906,13 +993,43 @@ export function validateDirectorScript(script: any): { valid: boolean; errors: s
       ...(shoulderItem !== "none" ? { shoulderItem } : {}),
       ...(headItem !== "none" ? { headItem } : {}),
       ...(legItem !== "none" ? { legItem } : {}),
+      ...(actor.accentColor !== "none" && VALID_ACCENT_COLORS.includes(actor.accentColor)
+        ? {
+            accentColor: actor.accentColor as AccentColorId,
+            ...(VALID_ACCENT_PARTS.includes(actor.accentPart) ? { accentPart: actor.accentPart as AccentPartId } : {}),
+          }
+        : {}),
       ...(motion ? { motion } : {}),
       ...(actor.zIndex !== undefined && !isNaN(Number(actor.zIndex)) ? { zIndex: Number(actor.zIndex) } : {}),
     });
   });
 
-  // Guarantee at least 1 actor exists
-  if (actors.length === 0) {
+  // Cõng: nối người được cõng với người cõng, thiếu thông tin nào suy ra được thì tự điền
+  const carriers = actors.filter((a) => a.pose === "pose_piggyback_carry" || a.motion?.movingPose === "pose_piggyback_carry");
+  actors.forEach((rider) => {
+    if (rider.pose !== "pose_piggyback_ride" && !rider.carried_by) return;
+    const carrier =
+      actors.find((a) => a.id === rider.carried_by && a !== rider && !a.carried_by) ??
+      (carriers.length === 1 && carriers[0] !== rider ? carriers[0] : undefined);
+    if (!carrier) {
+      delete rider.carried_by;
+      if (rider.pose === "pose_piggyback_ride") rider.pose = "pose_standing";
+      warn(`Nhân vật "${rider.id}" được cõng nhưng không rõ ai cõng (carried_by), đã cho đứng dưới đất`);
+      return;
+    }
+    rider.carried_by = carrier.id;
+    carrier.pose = "pose_piggyback_carry";
+    carrier.view = undefined;
+    if (carrier.motion) carrier.motion.movingPose = "pose_piggyback_carry";
+  });
+  attachCarriedActors(actors).forEach((a, i) => (actors[i] = a));
+  settleHugs(actors, (s) => getSlotCoordinates(s).x).forEach((id) =>
+    warn(`Nhân vật "${id}" dang tay ôm nhưng không có ai đứng gần`)
+  );
+
+  // JSON quên hẳn phần nhân vật thì thêm một người. Ghi rõ "actors": [] nghĩa là cảnh cố ý không có ai.
+  if (actors.length === 0 && !Array.isArray(script.actors)) {
+    warn("Cảnh không có phần nhân vật (actors), đã thêm một người đứng giữa khung");
     actors.push({
       id: "actor_main",
       base: "male_adult",
@@ -935,14 +1052,19 @@ export function validateDirectorScript(script: any): { valid: boolean; errors: s
   if (Array.isArray(script.details)) {
     script.details.forEach((dt: any, dIdx: number) => {
       if (!dt || typeof dt !== "object") return;
-      if (!VALID_DETAILS.includes(dt.asset_id)) return;
+      if (!VALID_DETAILS.includes(dt.asset_id)) {
+        warn(`Đồ vật "${dt.asset_id}" không có trong công cụ, đã bỏ khỏi cảnh`);
+        return;
+      }
 
       const detailId = dt.asset_id as DetailId;
       const rule = DETAIL_RULES[detailId];
       let rawSlot = typeof dt.slot === "string" ? dt.slot.trim().replace(/^ground_/, "").replace(/^air_slot_/, "air_") : "center";
       let slot: SlotId = rawSlot as SlotId;
       if (!VALID_SLOTS.includes(slot) || !isSlotAllowed(slot, rule.allowedSlots)) {
+        const wanted = slot;
         slot = rule.allowedSlots[0] || "center";
+        if (dt.slot) warn(`Đồ vật "${detailId}" không đặt được ở "${wanted}", đã chuyển sang "${slot}"`);
       }
 
       details.push({
@@ -1018,6 +1140,50 @@ export function validateDirectorScript(script: any): { valid: boolean; errors: s
           : defaultEndSec,
       easing,
     };
+  };
+
+  // Tên hợp lệ để lấy nét: id nhân vật, id đạo cụ, asset_id công trình
+  const focusable = new Set<string>([
+    "foreground", "background", "all",
+    ...actors.map((a) => a.id),
+    ...details.map((d) => d.id),
+    ...environment_items.map((e) => e.asset_id),
+  ]);
+  const sanitizeOperatorOptions = (raw: any): CameraOperatorOptions => {
+    const out: CameraOperatorOptions = {};
+    const num = (v: any, min: number, max: number): number | undefined =>
+      typeof v === "number" && Number.isFinite(v) ? Math.max(min, Math.min(max, v)) : undefined;
+    if (VALID_CAMERA_FOLLOWS.includes(raw.follow)) out.follow = raw.follow;
+    if (VALID_CAMERA_LOOK_ROOMS.includes(raw.look_room)) out.look_room = raw.look_room;
+
+    const fg = typeof raw.foreground === "string" ? { type: raw.foreground } : raw.foreground;
+    if (fg && VALID_CAMERA_FOREGROUNDS.includes(fg.type)) {
+      out.foreground = {
+        type: fg.type,
+        ...(fg.side === "left" || fg.side === "right" ? { side: fg.side } : {}),
+        ...(fg.type === "shoulder" && actors.some((a) => a.id === fg.actor_id) ? { actor_id: fg.actor_id } : {}),
+      };
+    }
+
+    const fc = typeof raw.focus === "string" ? { on: raw.focus } : raw.focus;
+    if (fc && focusable.has(fc.on)) {
+      const shiftAtSec = num(fc.shiftAtSec, 0, duration_sec);
+      const shiftDurationSec = num(fc.shiftDurationSec, 0.1, 4);
+      const strength = num(fc.strength, 0.3, 2);
+      out.focus = {
+        on: fc.on,
+        ...(focusable.has(fc.shift_to) && fc.shift_to !== fc.on ? { shift_to: fc.shift_to } : {}),
+        ...(shiftAtSec !== undefined ? { shiftAtSec } : {}),
+        ...(shiftDurationSec !== undefined ? { shiftDurationSec } : {}),
+        ...(strength !== undefined ? { strength } : {}),
+      };
+    }
+
+    const shakeAtSec = num(raw.shakeAtSec, 0, duration_sec);
+    const shakeDurationSec = num(raw.shakeDurationSec, 0.2, duration_sec);
+    if (shakeAtSec !== undefined) out.shakeAtSec = shakeAtSec;
+    if (shakeDurationSec !== undefined) out.shakeDurationSec = shakeDurationSec;
+    return out;
   };
 
   let camera: DirectorCameraConfig | undefined = undefined;
@@ -1116,6 +1282,7 @@ export function validateDirectorScript(script: any): { valid: boolean; errors: s
           ...(kfPanY !== undefined ? { pan_y: kfPanY } : {}),
           ...(kfDutch !== undefined ? { dutch_angle: kfDutch } : {}),
           ...(kfShake ? { shake: kfShake } : {}),
+          ...sanitizeOperatorOptions(rawKf),
           ...(rawKf.motion ? { motion: rawKf.motion } : {}),
         });
       });
@@ -1166,6 +1333,7 @@ export function validateDirectorScript(script: any): { valid: boolean; errors: s
       dutch_angle,
       shake,
       motion,
+      ...sanitizeOperatorOptions(rawCam),
       ...(keyframes && keyframes.length > 0 ? { keyframes } : {}),
     };
   }
@@ -1220,6 +1388,7 @@ export function validateDirectorScript(script: any): { valid: boolean; errors: s
     const held_item: HeldItemId = VALID_HELD_ITEMS.includes(rawPov.held_item)
       ? rawPov.held_item
       : "item_flashlight";
+    checkKnown("Đồ cầm tay ở góc nhìn thứ nhất", rawPov.held_item, VALID_HELD_ITEMS, `đã thay bằng "${held_item}"`);
     const hand_mode: POVHandMode = VALID_POV_HAND_MODES.includes(rawPov.hand_mode)
       ? rawPov.hand_mode
       : held_item === "item_book" || held_item === "item_mysterious_note" || held_item === "item_offering_toys"
@@ -1261,7 +1430,9 @@ export function validateDirectorScript(script: any): { valid: boolean; errors: s
     const surface: TabletopSurfaceId = VALID_TABLETOP_SURFACES.includes(rawTbl.surface)
       ? rawTbl.surface
       : "old_wood_table";
+    checkKnown("Mặt bàn", rawTbl.surface, VALID_TABLETOP_SURFACES, `đã thay bằng "${surface}"`);
     const rawProps = Array.isArray(rawTbl.props) ? rawTbl.props : [];
+    rawProps.forEach((p: any) => checkKnown("Đồ trên bàn", p?.asset_id, VALID_TABLETOP_PROPS, "đã bỏ khỏi cảnh"));
     const props: TabletopPropConfig[] = rawProps
       .filter((p: any) => p && typeof p === "object" && VALID_TABLETOP_PROPS.includes(p.asset_id))
       .map((p: any, idx: number) => ({
@@ -1297,7 +1468,15 @@ export function validateDirectorScript(script: any): { valid: boolean; errors: s
       typeof rawAudio.ambience_volume === "number" && !isNaN(rawAudio.ambience_volume)
         ? Math.max(0.0, Math.min(1.0, Math.round(rawAudio.ambience_volume * 100) / 100))
         : 0.6;
+    const music: MusicId = VALID_MUSIC.includes(rawAudio.music) ? rawAudio.music : "none";
+    const music_volume =
+      typeof rawAudio.music_volume === "number" && !isNaN(rawAudio.music_volume)
+        ? Math.max(0, Math.min(1, Math.round(rawAudio.music_volume * 100) / 100))
+        : undefined;
+    checkKnown("Tiếng nền", rawAudio.ambience, VALID_AMBIENT_SOUNDS, "cảnh sẽ không có tiếng nền");
+    checkKnown("Nhạc nền", rawAudio.music, VALID_MUSIC, "cảnh sẽ không có nhạc");
     const rawSfx = Array.isArray(rawAudio.sfx) ? rawAudio.sfx : [];
+    rawSfx.forEach((c: any) => checkKnown("Tiếng động", c?.id, VALID_SOUND_EFFECTS, "đã bỏ"));
     const sfx: AudioSfxCue[] = rawSfx
       .filter((c: any) => c && typeof c === "object" && VALID_SOUND_EFFECTS.includes(c.id))
       .map((c: any) => {
@@ -1322,10 +1501,11 @@ export function validateDirectorScript(script: any): { valid: boolean; errors: s
       })
       .sort((a: AudioSfxCue, b: AudioSfxCue) => a.atTimeSec - b.atTimeSec);
 
-    if (ambience !== "none" || sfx.length > 0 || script.audio?.voiceFx || script.audio?.tensionRiser !== undefined) {
+    if (ambience !== "none" || music !== "none" || sfx.length > 0 || script.audio?.voiceFx || script.audio?.tensionRiser !== undefined) {
       audio = {
         ambience,
         ambience_volume,
+        ...(music !== "none" ? { music, ...(music_volume !== undefined ? { music_volume } : {}) } : {}),
         ...(sfx.length > 0 ? { sfx } : {}),
         ...(script.audio?.voiceFx ? { voiceFx: script.audio.voiceFx } : {}),
         ...(script.audio?.tensionRiser !== undefined ? { tensionRiser: Boolean(script.audio.tensionRiser) } : {}),
@@ -1338,12 +1518,14 @@ export function validateDirectorScript(script: any): { valid: boolean; errors: s
 
   const normalized: DirectorSceneScript = {
     scene_id,
+    ...(VALID_GENRES.includes(script.genre) ? { genre: script.genre } : {}),
     title,
     ...(typeof script.chapterTitle === "string" && script.chapterTitle.trim()
       ? { chapterTitle: script.chapterTitle.trim() }
       : {}),
     ...(script.transitionIn ? { transitionIn: script.transitionIn } : {}),
     duration_sec,
+    ...(script.artStyle === "classic" || script.artStyle === "silhouette" ? { artStyle: script.artStyle } : {}),
     ...(perspective !== "side_stage" ? { perspective } : {}),
     theme,
     weather,
@@ -1368,5 +1550,5 @@ export function validateDirectorScript(script: any): { valid: boolean; errors: s
     narrative_note,
   };
 
-  return { valid: true, errors: [], normalized };
+  return { valid: true, errors: [], warnings, normalized };
 }

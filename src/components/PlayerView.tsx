@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import type { DirectorSceneScript } from "../engine/types";
 import { SceneRenderer } from "../engine/SceneRenderer";
-import { soundEngine, resolveSceneAmbience } from "../engine/AudioSynthesizer";
+import { soundEngine, resolveSceneAmbience, resolveSceneMusic } from "../engine/AudioSynthesizer";
 import {
   DEFAULT_TTS_VOICE,
   VOICE_LEAD_IN_SEC,
@@ -98,12 +98,15 @@ export const PlayerView: React.FC<PlayerViewProps> = ({
   useEffect(() => {
     if (!activeScene || isMuted || !isPlaying) {
       soundEngine.stopSceneAmbience();
+      soundEngine.stopSceneMusic();
       soundEngine.stopSceneVoice();
       voiceStartedRef.current = false;
       return;
     }
     const { ambience, volume } = resolveSceneAmbience(activeScene);
     void soundEngine.setSceneAmbience(ambience, volume);
+    const { music, volume: musicVolume } = resolveSceneMusic(activeScene);
+    void soundEngine.setSceneMusic(music, musicVolume);
   }, [activeScene, isMuted, isPlaying]);
 
   useEffect(() => {
@@ -147,6 +150,7 @@ export const PlayerView: React.FC<PlayerViewProps> = ({
   useEffect(() => {
     return () => {
       soundEngine.stopSceneAmbience();
+      soundEngine.stopSceneMusic();
       soundEngine.stopSceneVoice();
     };
   }, []);

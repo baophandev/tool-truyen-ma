@@ -86,6 +86,9 @@ function raccordStoragePlugin(): Plugin {
 
 // https://vite.dev/config/
 export default defineConfig({
+  // Bộ nhận giọng chỉ được nạp khi bấm "Tải 1 Audio Chung". Không chuẩn bị trước thì Vite gặp nó giữa chừng,
+  // tự tải lại trang và mất hết cảnh đang làm.
+  optimizeDeps: { include: ['@huggingface/transformers'] },
   plugins: [
     tailwindcss(),
     react(),

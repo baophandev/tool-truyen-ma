@@ -2,6 +2,8 @@
 > **Tài liệu chuẩn dành riêng cho Mô hình Ngôn ngữ Lớn (LLM AI Director)**  
 > Dùng để cấp vào Prompt Context, System Instruction hoặc RAG Knowledge Base giúp LLM hiểu 100% ngữ nghĩa kho tài nguyên, tuân thủ nghiêm ngặt hệ tọa độ và sinh kịch bản JSON (`DirectorSceneScript`) hợp lệ tuyệt đối, không bao giờ bị lỗi vị trí hay sai cấu trúc.
 
+> **BẮT BUỘC ĐỌC THÊM** `director_assets/GEMINI_DIRECTOR_ASSETS_03.md`: phong cách hình mặc định (bóng đen viền sáng) và luật dàn cảnh. Khi hai tài liệu nói khác nhau về màu sắc, cỡ cảnh hay biểu cảm thì theo phần 03.
+
 ---
 
 ## 1. NGUYÊN TẮC HỆ THỐNG CỐT LÕI (CORE HARD RULES)
