@@ -1179,6 +1179,7 @@ export function applyEnvironmentToScene(
   return {
     ...scene,
     theme: env.theme,
+    place: env.place,
     lighting: JSON.parse(JSON.stringify(env.lighting)),
     environment_items: JSON.parse(JSON.stringify(env.environment_items)),
     details: env.details ? JSON.parse(JSON.stringify(env.details)) : [],
@@ -1199,6 +1200,7 @@ export function extractEnvironmentFromScene(
     name: name.trim() || `Bối Cảnh Tùy Chỉnh (${new Date().toLocaleTimeString("vi-VN")})`,
     description: description?.trim() || `Trích xuất từ cảnh "${scene.title || scene.scene_id}"`,
     theme: scene.theme,
+    ...(scene.place ? { place: scene.place } : {}),
     lighting: JSON.parse(JSON.stringify(scene.lighting)),
     environment_items: JSON.parse(JSON.stringify(scene.environment_items)),
     details: scene.details ? JSON.parse(JSON.stringify(scene.details)) : [],

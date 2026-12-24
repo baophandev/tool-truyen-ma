@@ -121,6 +121,50 @@ export function resolveSubtitleStyle(
   }
 }
 
+/**
+ * Hình dáng phụ đề, đơn vị px trên khung 1920x1080. Bản xem trước và bản xuất MP4 cùng đọc từ đây.
+ * Chữ cao 5% khung hình: xem trên điện thoại cầm dọc vẫn đọc được.
+ */
+export const SUBTITLE_LOOK = {
+  size: 54,
+  weight: 600,
+  lineHeight: 1.26,
+  /** Từ đáy khung tới đáy dòng cuối */
+  bottom: 52,
+  /** Viền tối quanh chữ, để chữ đọc được trên cả vệt sáng */
+  outline: 4,
+  /** Dài hơn thì xuống dòng */
+  lineChars: 44,
+  /** Video dọc 1080x1920 */
+  verticalSize: 62,
+  verticalLineChars: 27,
+  font: "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
+};
+
+/** Ngắt câu thành các dòng dài gần bằng nhau, ưu tiên ngắt sau dấu câu. */
+export function wrapSubtitle(text: string, maxChars: number): string[] {
+  const words = text.trim().split(/\s+/);
+  const total = words.join(" ").length;
+  const count = Math.ceil(total / maxChars);
+  if (count <= 1) return [words.join(" ")];
+  const lines: string[] = [];
+  let rest = words;
+  for (let left = count; left > 1 && rest.length > 1; left--) {
+    const length = rest.join(" ").length;
+    const ideal = length / left;
+    let best = { at: 1, cost: Infinity };
+    let run = 0;
+    for (let i = 1; i < rest.length; i++) {
+      run += rest[i - 1].length + (i > 1 ? 1 : 0);
+      const cost = Math.abs(run - ideal) + (run > maxChars ? 40 : 0) + (length - run - 1 > maxChars * (left - 1) ? 40 : 0) - (/[,;:.!?…]$/.test(rest[i - 1]) ? 7 : 0);
+      if (cost < best.cost) best = { at: i, cost };
+    }
+    lines.push(rest.slice(0, best.at).join(" "));
+    rest = rest.slice(best.at);
+  }
+  return [...lines, rest.join(" ")];
+}
+
 export interface TimedSubtitleCue {
   index: number;
   text: string;

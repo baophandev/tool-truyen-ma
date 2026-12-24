@@ -1,10 +1,13 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useMemo, useRef } from "react";
 import type {
   DirectorSceneScript,
   NamedEnvironmentPreset,
   NamedCharacterPreset,
 } from "../engine/types";
 import { validateDirectorScript } from "../engine/layoutRouter";
+import { dressFilm } from "../engine/places";
+import { fillFilm } from "../engine/autoDirect";
+import { FilmCheckPanel } from "./FilmCheckPanel";
 import {
   loadStoredNamedEnvironments,
   resetStoredNamedEnvironments,
@@ -72,6 +75,11 @@ interface AiDirectorModalProps {
   onApplySingleScene: (updatedScene: DirectorSceneScript) => void;
   onAppendScene: (newScene: DirectorSceneScript) => void;
   onAppendScenes?: (newScenes: DirectorSceneScript[]) => void;
+  /** Mã các cảnh đang có trong phim, để biết JSON vừa nạp là bản sửa của cảnh cũ */
+  currentSceneIds?: string[];
+  onReplaceScenes?: (newScenes: DirectorSceneScript[]) => void;
+  /** Các cảnh đang có trong phim: lượt sau nối vào thì giữ cùng tông màu */
+  filmScenes?: DirectorSceneScript[];
   initialMode?: AiModalMode;
 }
 
@@ -140,6 +148,9 @@ export const AiDirectorModal: React.FC<AiDirectorModalProps> = ({
   totalScenesCount,
   onApplyNewFilm,
   onAppendScenes,
+  currentSceneIds,
+  onReplaceScenes,
+  filmScenes,
   initialMode = "pre_production",
 }) => {
   const [mode, setMode] = useState<StepMode>(() => normalizeStepMode(initialMode));
@@ -171,6 +182,19 @@ export const AiDirectorModal: React.FC<AiDirectorModalProps> = ({
   const [sceneWarnings, setSceneWarnings] = useState<SceneWarnings[]>([]);
   const [warningsCopied, setWarningsCopied] = useState<boolean>(false);
   const [copyFeedback, setCopyFeedback] = useState<boolean>(false);
+
+  // Bù chỗ thiếu: bật sẵn, tắt được cả phim, từng cảnh hoặc từng chỗ
+  const [fill, setFill] = useState<boolean>(true);
+  const [skipFill, setSkipFill] = useState<Set<string>>(new Set());
+  // Nơi chốn, phía ánh sáng, tông màu: điền từ Rắc-co và lời kể cho cảnh nào JSON chưa ghi
+  const dressed = useMemo(() => dressFilm(parsedScenes ?? [], namedEnvironments), [parsedScenes, namedEnvironments]);
+  const film = useMemo(() => fillFilm(dressed, skipFill), [dressed, skipFill]);
+  const readyScenes = fill ? film.scenes : dressed;
+  /** Nối tiếp hoặc thay cảnh trong phim đang có: tông màu theo phim đó. Thay cả phim thì không dính gì tới phim cũ. */
+  const joiningScenes = () => {
+    const joined = dressFilm(parsedScenes ?? [], namedEnvironments, filmScenes);
+    return fill ? fillFilm(joined, skipFill).scenes : joined;
+  };
 
   if (!isOpen) return null;
 
@@ -418,7 +442,17 @@ export const AiDirectorModal: React.FC<AiDirectorModalProps> = ({
       return;
     }
 
+    // Gemini gửi lại vài cảnh đã sửa: thay đúng cảnh trùng mã, giữ nguyên các cảnh khác
+    const ids = new Set(scenes.map((s) => s.scene_id));
+    if (parsedScenes && scenes.length < parsedScenes.length && ids.size === scenes.length && scenes.every((s) => parsedScenes.some((p) => p.scene_id === s.scene_id))) {
+      setParsedScenes(parsedScenes.map((p) => scenes.find((s) => s.scene_id === p.scene_id) ?? p));
+      setSceneWarnings(warnings);
+      setScenesNotice(`✅ Đã thay ${scenes.length} cảnh vừa sửa vào đúng chỗ. Cả lượt vẫn là ${parsedScenes.length} cảnh.`);
+      return;
+    }
+
     setParsedScenes(scenes);
+    setSkipFill(new Set());
     setSceneWarnings(warnings);
     const warningSuffix =
       errors.length > 0 ? ` (Bỏ qua ${errors.length} cảnh lỗi: ${errors.join("; ")})` : "";
@@ -472,14 +506,31 @@ export const AiDirectorModal: React.FC<AiDirectorModalProps> = ({
     }
   };
 
+  // Đưa vào phim rồi thì lần dán sau so với phim đang có, không so với JSON cũ
+  const clearParsed = () => {
+    setParsedScenes(null);
+    setSceneWarnings([]);
+    setScenesNotice(null);
+    setScenesInput("");
+  };
+
   const handleConfirmApplyFilm = () => {
     if (!parsedScenes || parsedScenes.length === 0) return;
-    onApplyNewFilm(parsedScenes);
+    onApplyNewFilm(readyScenes);
+    clearParsed();
   };
+
+  // Mọi cảnh vừa nạp đều đã có trong phim và mỗi mã chỉ có một cảnh: đây là bản sửa, thay đúng chỗ
+  const isRepair = Boolean(
+    onReplaceScenes && parsedScenes?.length && currentSceneIds &&
+      new Set(parsedScenes.map((s) => s.scene_id)).size === parsedScenes.length &&
+      parsedScenes.every((s) => currentSceneIds.filter((id) => id === s.scene_id).length === 1)
+  );
 
   const handleConfirmAppendFilm = () => {
     if (!parsedScenes || parsedScenes.length === 0 || !onAppendScenes) return;
-    onAppendScenes(parsedScenes);
+    onAppendScenes(joiningScenes());
+    clearParsed();
   };
 
   const totalParsedDuration = (parsedScenes || []).reduce(
@@ -966,6 +1017,10 @@ export const AiDirectorModal: React.FC<AiDirectorModalProps> = ({
                 </div>
               )}
 
+              {parsedScenes && parsedScenes.length > 0 && (
+                <FilmCheckPanel scenes={parsedScenes} filled={readyScenes} added={film.added} fill={fill} onToggleFill={setFill} skip={skipFill} onChangeSkip={setSkipFill} />
+              )}
+
               {/* PREVIEW PARSED SCENES & APPLY */}
               {parsedScenes && parsedScenes.length > 0 && (
                 <div className="bg-neutral-900/90 border border-emerald-700/50 rounded-2xl p-5 flex flex-col gap-4">
@@ -1010,6 +1065,16 @@ export const AiDirectorModal: React.FC<AiDirectorModalProps> = ({
                   </div>
 
                   <div className="flex flex-wrap items-center gap-2.5 pt-1">
+                    {isRepair && (
+                      <button
+                        type="button"
+                        onClick={() => { onReplaceScenes?.(joiningScenes()); clearParsed(); }}
+                        className="w-full py-3 px-4 rounded-xl bg-amber-600 hover:bg-amber-500 text-black text-xs font-extrabold flex items-center justify-center gap-2 transition-all shadow-lg"
+                      >
+                        <Check className="w-4 h-4" />
+                        <span>Thay đúng {parsedScenes.length} cảnh trùng mã trong phim, giữ nguyên các cảnh khác</span>
+                      </button>
+                    )}
                     {onAppendScenes && totalScenesCount > 0 && (
                       <button
                         type="button"

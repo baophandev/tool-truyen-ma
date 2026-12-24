@@ -8,7 +8,7 @@ Mỗi khi thêm mới hoặc chỉnh sửa bất kỳ asset nào (Công trình, 
    - **Không nhồi thêm vào file cũ** khi file đã dài: luôn ghi các asset mới vào file số thứ tự mới nhất (hoặc tạo file số thứ tự kế tiếp, ví dụ `GEMINI_DIRECTOR_ASSETS_03.md`), kèm đầy đủ: ID chuẩn, Tên tiếng Việt, Vai trò ngữ nghĩa và Slot cho phép để Gemini Web đọc trọn vẹn không bị cắt bớt.
    - Giữ `GEMINI_DIRECTOR_ASSETS.md` ở thư mục gốc đồng bộ chỉ mục (hoặc cập nhật khi cần).
 2. **`src/engine/types.ts`**: Khai báo Union Type / Enum tương ứng.
-3. **`src/engine/silhouette/`** *(phong cách mặc định, bắt buộc)*: Vẽ asset dạng bóng đen theo mục 5 và 6 của Skill `asset-management`. Nhân vật dùng khung xương trong `skeleton.ts`, trang phục trong `wardrobe.ts`, công trình và đạo cụ trong `SilhouetteAssets.tsx`, nền trong `SilhouetteWorld.tsx`.
+3. **`src/engine/silhouette/`** *(phong cách mặc định, bắt buộc)*: Vẽ asset dạng bóng đen theo mục 5 và 6 của Skill `asset-management`. Nhân vật dùng khung xương trong `skeleton.ts`, trang phục trong `wardrobe.ts`, công trình và đạo cụ trong `SilhouetteAssets.tsx`, nền ngoài trời trong `SilhouetteWorld.tsx`, phòng trong nhà trong `Scenery.tsx`, luồng sáng và bóng đổ trong `SetLight.tsx`.
    **`src/engine/graphics/`** *(bản cũ, `artStyle: "classic"`)*: Dựng hình bằng procedural SVG JSX thuần code (100% pure code, không dùng ảnh PNG/JPG ngoài).
 4. **`src/engine/placementRules.ts`**: Định nghĩa quy tắc vùng cho phép (`allowedSlots`) và lý do ngữ nghĩa.
 5. **`src/engine/layoutRouter.ts`**: Đưa vào mảng `VALID_*` tương ứng và cập nhật hàm `validateDirectorScript` để script chứa asset mới hợp lệ.

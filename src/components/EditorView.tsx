@@ -50,9 +50,12 @@ import type {
 import { ACCENT_COLOR_CATALOG, DEFAULT_ART_STYLE } from "../engine/silhouette/style";
 import { ACCENT_PART_CATALOG } from "../engine/silhouette/wardrobe";
 import { CAMERA_SHOT_PRESETS } from "../engine/cameraUtils";
+import { ActingPanel } from "./ActingPanel";
 import { CameraOperatorControls } from "./CameraOperatorControls";
 import { SceneSoundPanel } from "./SceneSoundPanel";
 import { generateTimedSubtitleCues } from "../engine/subtitleUtils";
+import { KEY_LIGHT_NAMES, PLACES, placeOf, TONES, VALID_KEY_LIGHTS, VALID_PLACES, VALID_TONES } from "../engine/places";
+import type { FilmToneId, KeyLightId, KeySideId, PlaceId } from "../engine/types";
 import { SceneRenderer, type DragSnapMode } from "../engine/SceneRenderer";
 import { ALL_SLOTS, GROUND_Y } from "../engine/constants";
 import { HELD_ITEM_CATALOG } from "../engine/graphics/HandheldItems";
@@ -192,7 +195,9 @@ export const EditorView: React.FC<EditorViewProps> = ({
   const updateSceneDuration = (rawSec: number) => {
     if (Number.isNaN(rawSec)) return;
     const clamped = Math.max(1, Math.min(60, Math.round(rawSec * 2) / 2));
-    const adjustedActors = scene.actors.map((ac) => {
+    const fit = <T extends { atSec: number }>(list: T[] | undefined) => list?.map((x) => (x.atSec > clamped - 0.3 ? { ...x, atSec: Math.max(0, clamped - 0.3) } : x));
+    const adjustedActors = scene.actors.map((raw) => {
+      const ac = raw.actions ? { ...raw, actions: fit(raw.actions) } : raw;
       if (!ac.motion) return ac;
       const start = Math.min(ac.motion.startTimeSec ?? 0, Math.max(0, clamped - 0.5));
       const end = Math.min(clamped, Math.max(start + 0.3, ac.motion.endTimeSec ?? clamped));
@@ -208,7 +213,7 @@ export const EditorView: React.FC<EditorViewProps> = ({
     if (previewTime !== null && previewTime > clamped) {
       setPreviewTime(clamped);
     }
-    onChangeScene({ ...scene, duration_sec: clamped, actors: adjustedActors });
+    onChangeScene({ ...scene, duration_sec: clamped, actors: adjustedActors, ...(scene.events ? { events: fit(scene.events) } : {}) });
   };
 
   // Reset timeline preview & motion handle when changing scenes
@@ -2165,6 +2170,18 @@ export const EditorView: React.FC<EditorViewProps> = ({
                   </div>
                 </div>
 
+                <ActingPanel
+                  scene={scene}
+                  actor={selectedActor}
+                  duration={sceneDuration}
+                  onChangeActor={(patch) => updateActor(selectedActor.id, patch)}
+                  onChangeScene={onChangeScene}
+                  onPreview={(atSec) => {
+                    setPreviewTime(atSec);
+                    setIsPreviewPlaying(true);
+                  }}
+                />
+
                 {/* FULL-WIDTH A -> B MOTION KEYFRAME CARD */}
                 <div className="bg-cyan-950/20 border border-cyan-800/50 rounded-2xl p-4 flex flex-col gap-4">
                   <div className="flex flex-wrap items-center justify-between gap-3">
@@ -2608,6 +2625,7 @@ export const EditorView: React.FC<EditorViewProps> = ({
                         <option value="structure_clean_columbarium_wall">Tường hộc gửi tro cốt chùa trung tính (structure_clean_columbarium_wall)</option>
                         <option value="structure_utility_pole_transformer">Cột điện bê tông & trạm biến áp đầu hẻm (structure_utility_pole_transformer)</option>
                         <option value="structure_frosted_glass_door">Cửa chính kính mờ kéo rèm kín (góc nhìn trong nhà) (structure_frosted_glass_door)</option>
+                        <option value="structure_shipping_container">Thùng công ten nơ thép 12m (BN-8402) (structure_shipping_container)</option>
                       </select>
                     </div>
 
@@ -3207,6 +3225,54 @@ export const EditorView: React.FC<EditorViewProps> = ({
                       <option value="theme_abandoned_saigon_house_interior">Nội thất nhà phố 1 trệt 1 lầu bỏ hoang Sài Gòn (theme_abandoned_saigon_house_interior)</option>
                       <option value="theme_vietnamese_temple_interior">Không gian gian gửi tro cốt chùa Việt Nam (theme_vietnamese_temple_interior)</option>
                     </select>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <label className="flex flex-col gap-1.5 text-xs font-semibold text-neutral-300">
+                      Nơi chốn (tường, cửa sổ, đồ treo):
+                      <select
+                        value={scene.place ?? ""}
+                        onChange={(e) => onChangeScene({ ...scene, place: (e.target.value || undefined) as PlaceId | undefined })}
+                        className="bg-black border border-neutral-800 rounded-lg p-2.5 text-xs text-neutral-200 focus:outline-none focus:border-red-600"
+                      >
+                        <option value="">Tự chọn ({PLACES[placeOf({ ...scene, place: undefined })].name})</option>
+                        {VALID_PLACES.map((id) => <option key={id} value={id}>{PLACES[id].name}</option>)}
+                      </select>
+                    </label>
+                    <label className="flex flex-col gap-1.5 text-xs font-semibold text-neutral-300">
+                      Tông màu phim:
+                      <select
+                        value={scene.tone ?? ""}
+                        onChange={(e) => onChangeScene({ ...scene, tone: (e.target.value || undefined) as FilmToneId | undefined })}
+                        className="bg-black border border-neutral-800 rounded-lg p-2.5 text-xs text-neutral-200 focus:outline-none focus:border-red-600"
+                      >
+                        <option value="">Theo bầu trời</option>
+                        {VALID_TONES.map((id) => <option key={id} value={id}>{TONES[id].name}</option>)}
+                      </select>
+                    </label>
+                    <label className="flex flex-col gap-1.5 text-xs font-semibold text-neutral-300">
+                      Luồng sáng trong phòng:
+                      <select
+                        value={scene.lighting.key_light ?? ""}
+                        onChange={(e) => onChangeScene({ ...scene, lighting: { ...scene.lighting, key_light: (e.target.value || undefined) as KeyLightId | undefined } })}
+                        className="bg-black border border-neutral-800 rounded-lg p-2.5 text-xs text-neutral-200 focus:outline-none focus:border-red-600"
+                      >
+                        <option value="">Tự chọn theo nơi chốn</option>
+                        {VALID_KEY_LIGHTS.map((id) => <option key={id} value={id}>{KEY_LIGHT_NAMES[id]}</option>)}
+                      </select>
+                    </label>
+                    <label className="flex flex-col gap-1.5 text-xs font-semibold text-neutral-300">
+                      Ánh sáng vào từ bên:
+                      <select
+                        value={scene.lighting.key_side ?? ""}
+                        onChange={(e) => onChangeScene({ ...scene, lighting: { ...scene.lighting, key_side: (e.target.value || undefined) as KeySideId | undefined } })}
+                        className="bg-black border border-neutral-800 rounded-lg p-2.5 text-xs text-neutral-200 focus:outline-none focus:border-red-600"
+                      >
+                        <option value="">Tự chọn bên trống</option>
+                        <option value="left">Trái</option>
+                        <option value="right">Phải</option>
+                      </select>
+                    </label>
                   </div>
 
                 <div className="flex flex-col gap-1.5">
@@ -4071,6 +4137,10 @@ export const EditorView: React.FC<EditorViewProps> = ({
                       <option value="pan_right">Lia Ống Kính Sang Phải</option>
                       <option value="tilt_up">Lia Ngước Lên Trời (Tilt Up)</option>
                       <option value="tilt_down">Lia Chúc Xuống Đất (Tilt Down)</option>
+                      <option value="crash_zoom">Lao Vào Rồi Dừng Khựng (Crash Zoom)</option>
+                      <option value="dolly_zoom">Nền Phình Ra, Choáng Váng (Dolly Zoom)</option>
+                      <option value="arc">Vòng Quanh Nhân Vật (Arc)</option>
+                      <option value="drift">Trôi Ngang Rất Chậm (Drift)</option>
                       <option value="follow_actor">Bám Theo Nhân Vật Di Chuyển</option>
                     </select>
                   </div>
@@ -4322,6 +4392,8 @@ export const EditorView: React.FC<EditorViewProps> = ({
                             #{idx + 1} • {kf.startTimeSec.toFixed(1)}s–{segEnd.toFixed(1)}s
                           </button>
 
+                          {kf.auto && <span title="Công cụ tự thêm góc máy này vì JSON thiếu góc" className="px-1.5 py-0.5 rounded bg-cyan-950 border border-cyan-800 text-[10px] text-cyan-300">tự bù</span>}
+
                           {/* Start time */}
                           <div className="flex items-center gap-1">
                             <span className="text-[10px] text-neutral-400">Từ:</span>
@@ -4359,18 +4431,27 @@ export const EditorView: React.FC<EditorViewProps> = ({
 
                           {/* Target Actor */}
                           <select
-                            value={kf.target_actor_id || ""}
-                            onChange={(e) =>
-                              updateKf({
-                                target_actor_id: e.target.value || undefined,
-                              })
-                            }
+                            value={kf.target_actor_id || (kf.target_prop ? `prop:${kf.target_prop}` : "")}
+                            onChange={(e) => {
+                              const prop = e.target.value.startsWith("prop:") ? e.target.value.slice(5) : undefined;
+                              updateKf({ target_actor_id: prop ? undefined : e.target.value || undefined, target_prop: prop });
+                            }}
                             className="bg-black border border-neutral-700 rounded px-2 py-1 text-[11px] text-neutral-200"
                           >
                             <option value="">Toàn cảnh / Tâm</option>
                             {scene.actors.map((a) => (
                               <option key={a.id} value={a.id}>
                                 Bám: {a.id}
+                              </option>
+                            ))}
+                            {(scene.details ?? []).map((d) => (
+                              <option key={d.id} value={`prop:${d.id}`}>
+                                Cận: {d.id}
+                              </option>
+                            ))}
+                            {[...new Set(scene.environment_items.map((e) => e.asset_id))].map((id) => (
+                              <option key={id} value={`prop:${id}`}>
+                                Cận: {id}
                               </option>
                             ))}
                           </select>
@@ -4391,6 +4472,8 @@ export const EditorView: React.FC<EditorViewProps> = ({
                             >
                               <option value="cut">⚡ Cắt dứt khoát (Cut)</option>
                               <option value="smooth">🌊 Lướt mượt (Smooth)</option>
+                              <option value="whip">Quất máy (Whip)</option>
+                              <option value="blink">Chớp mắt (Blink)</option>
                             </select>
                           )}
 

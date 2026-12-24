@@ -1062,6 +1062,16 @@
         "width": 170,
         "height": 310,
         "anchor": "bottom-center"
+      },
+      {
+        "id": "structure_shipping_container",
+        "name": "Thùng công ten nơ thép 12m (BN-8402)",
+        "semantic_role": "Thùng công ten nơ thép hình hộp chữ nhật dài ngang khoảng 440px, cao 210px đặt tiếp đất Y=800px, vách tôn sóng dọc, đầu phải có hai cánh cửa sắt kèm thanh gài dọc và dây chì niêm phong nhỏ ở chính giữa.",
+        "allowed_slots": ["far_left", "mid_left", "center", "mid_right", "far_right"],
+        "layer": "midground",
+        "width": 440,
+        "height": 210,
+        "anchor": "bottom-center"
       }
     ]
   },
@@ -2823,7 +2833,8 @@
       "prop_hand_drawn_alley_map",
       "prop_meter_dial_closeup",
       "prop_krama_bundle_topdown",
-      "prop_meter_dial_05352_closeup"
+      "prop_meter_dial_05352_closeup",
+      "prop_four_seal_clearance_order"
     ]
   },
   "audio_assets": {

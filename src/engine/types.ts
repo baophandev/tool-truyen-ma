@@ -31,6 +31,19 @@ export type ThemeId =
   | "theme_abandoned_saigon_house_interior"
   | "theme_vietnamese_temple_interior";
 
+/** Nơi chốn cụ thể: chọn tường, cửa sổ, đồ treo, sàn và vật sát máy. Chi tiết ở places.ts */
+export type PlaceId =
+  | "office" | "guard_hut" | "living_room" | "bedroom" | "kitchen" | "classroom" | "hospital"
+  | "warehouse" | "container" | "shop" | "corridor" | "thatched_house" | "temple" | "vehicle"
+  | "alley" | "city" | "port" | "highway" | "village" | "field" | "forest" | "graveyard" | "riverside";
+
+/** Tông màu chung của cả phim. Đèn, lửa vẫn ấm nên lúc có đèn sẽ nổi hẳn lên */
+export type FilmToneId = "teal" | "indigo" | "moss" | "amber" | "rose" | "ash";
+
+/** Luồng sáng chính trong phòng */
+export type KeyLightId = "window" | "blinds" | "top" | "doorway" | "headlights" | "none";
+export type KeySideId = "left" | "right";
+
 export type SkyPresetId =
   | "blood_moon"
   | "foggy_night"
@@ -99,7 +112,8 @@ export type StructureId =
   | "structure_locked_storage_locker"
   | "structure_clean_columbarium_wall"
   | "structure_utility_pole_transformer"
-  | "structure_frosted_glass_door";
+  | "structure_frosted_glass_door"
+  | "structure_shipping_container";
 
 export type DetailId =
   | "detail_black_crow"
@@ -165,7 +179,11 @@ export type DetailId =
   | "detail_dust_motes_cobwebs"
   | "detail_wall_calendar_2017"
   | "detail_landline_phone_base"
-  | "detail_ghost_hand_gentle_pat";
+  | "detail_ghost_hand_gentle_pat"
+  | ItemDetailId;
+
+/** Món cầm tay cũng đặt được lên bàn, lên sàn như một đạo cụ */
+export type ItemDetailId = Exclude<HeldItemId, "none">;
 
 export type CharacterBaseId =
   | "male_adult"
@@ -426,12 +444,67 @@ export interface ActorMotionConfig {
   movingPose?: CharacterPoseId; // Optional pose override while actively moving (e.g. pose_walking / pose_floating)
 }
 
+/** Động tác có mốc giờ. Danh sách và cách diễn nằm ở acting.ts */
+export type ActorActionId =
+  // Đi: cần toSlot
+  | "walk" | "run" | "back_away" | "sneak" | "stagger" | "limp"
+  // Đổi dáng nền
+  | "stand_up" | "sit_down" | "crouch" | "kneel" | "fall"
+  | "turn" | "idle"
+  // Tay làm việc
+  | "type" | "write" | "drag" | "search" | "read" | "raise" | "reach" | "reach_up" | "knock" | "point" | "push" | "pull"
+  | "give" | "pick_up" | "put_down" | "light_lighter" | "drink" | "phone" | "pray" | "wave"
+  // Cảm xúc
+  | "lean_in" | "lean_back" | "think" | "hold_head" | "cover_face" | "clutch_chest" | "startle" | "recoil" | "freeze" | "shiver"
+  // Đầu và lời nói
+  | "look_up" | "look_down" | "look_back" | "look_around" | "nod" | "shake_head" | "talk" | "talk_low" | "look_at" | "feel"
+  | "laugh" | "sob" | "sigh" | "yawn" | "cough" | "listen" | "cover_mouth" | "wipe_tears" | "rub_eyes" | "bow"
+  // Thân người
+  | "shrug" | "cross_arms" | "hands_on_hips" | "hug_self" | "fix_clothes" | "check_watch" | "peek" | "stumble" | "jump" | "dodge"
+  // Tay làm việc, chạm người
+  | "touch" | "comfort" | "grab" | "slam" | "throw" | "punch" | "beckon" | "halt" | "open_door" | "unlock" | "eat" | "pour" | "smoke" | "take_photo" | "pace";
+
+/** Cảm xúc của nhân vật: đổi mắt, miệng, vai, nhịp thở */
+export type MoodId =
+  | "neutral" | "sad" | "crying" | "afraid" | "shocked" | "angry" | "happy" | "suspicious" | "determined" | "tired" | "pain" | "cold";
+
+export interface ActorAction {
+  do: ActorActionId;
+  atSec: number;            // Giây trong cảnh. JSON thô được ghi "onWords" (vài chữ của dialogue), công cụ tự đổi ra giây
+  lastsSec?: number;        // Kéo dài bao lâu; bỏ trống thì theo mặc định của động tác, hoặc giữ tới động tác sau
+  toSlot?: SlotId;          // walk, run, back_away
+  toOffsetX?: number;
+  facing?: FacingDirection; // Quay mặt sang phía này lúc bắt đầu động tác
+  hold?: HeldItemId;        // Đổi món trên tay ("none" = buông ra)
+  mood?: MoodId;            // Từ lúc này nhân vật mang cảm xúc này
+  on?: string;              // id nhân vật, id đạo cụ hoặc mã công trình: tay chạm vào đó, mắt nhìn vào đó
+  /** Đích của `on`, SceneRenderer tự điền lúc vẽ. Không ghi vào JSON */
+  onPoint?: { x: number; y: number };
+  onActor?: ActorConfig;
+  /** Mặt chạm trên sân khấu (contacts.ts tự điền lúc vẽ): mặt bàn cao `y`, hoặc mặt trước một món từ y0 tới y1 */
+  touch?: { kind: "surface" | "point" | "person"; x0: number; x1: number; y: number; y0?: number; y1?: number; grip?: "one" | "two"; low?: boolean };
+  /** Nhấc món nào, đặt món đang cầm xuống đâu (contacts.ts tự điền lúc vẽ) */
+  lift?: { id: string; asset: DetailId; scale: number; x: number; y: number };
+  place?: { x: number; y: number };
+  auto?: boolean;           // Công cụ tự thêm vì JSON thiếu
+}
+
+/** Trên tay có gì, từ lúc nào. `carry` là đạo cụ của cảnh đang được nhấc theo tay */
+export interface HandState {
+  at: number;
+  item: HeldItemId;
+  carry?: { id: string; grip: "one" | "two" };
+}
+
 export interface ActorConfig {
+  /** carry.ts tự điền lúc vẽ, thay cho chuỗi `hold`. Không ghi vào JSON */
+  hands?: HandState[];
   id: string;
   name?: string; // Optional character display name
   base: CharacterBaseId;
   costume?: CostumeId; // Modular Clothing / Outfit Asset
   face: CharacterFaceId;
+  mood?: MoodId; // Cảm xúc lúc mở cảnh
   facialAction?: FacialActionId; // Dynamic facial action (blinking, eye darting, weeping, laughing, etc.)
   pose: CharacterPoseId;
   facing: FacingDirection;
@@ -451,7 +524,25 @@ export interface ActorConfig {
   accentColor?: AccentColorId;   // Màu nhận dạng của nhân vật (chỉ phong cách silhouette)
   accentPart?: AccentPartId;     // Món đồ mang màu nhận dạng (mặc định "auto")
   motion?: ActorMotionConfig; // Optional A -> B keyframe movement
+  actions?: ActorAction[];    // Diễn xuất theo mốc giờ. Bỏ trống thì công cụ tự cho vài cử động nhỏ
+  idle?: "alive" | "still";   // "still": đứng im hoàn toàn khi không có động tác
   zIndex?: number;  // Độ sâu lớp hiển thị (ai trên ai dưới - số càng lớn càng ở phía trên)
+}
+
+export type SceneEventId =
+  | "lights_off" | "lights_on" | "flicker" | "flash" | "screen" | "show" | "hide" | "shake" | "open" | "close" | "move";
+export type ScreenState = "on" | "static" | "white" | "gray" | "alert" | "off";
+
+/** Thứ thay đổi giữa cảnh mà không phải người. Cách vẽ nằm ở sceneEvents.ts */
+export interface SceneEvent {
+  do: SceneEventId;
+  atSec: number;
+  lastsSec?: number;
+  target?: string;      // id đạo cụ, id đồ trên bàn, id nhân vật (show, hide) hoặc asset_id công trình. Bỏ trống = cả căn phòng
+  state?: ScreenState;  // Chỉ cho "screen"
+  toOffsetX?: number;   // Chỉ cho "move": dịch bao nhiêu px so với chỗ cũ
+  toOffsetY?: number;
+  auto?: boolean;       // Công cụ tự thêm vì JSON thiếu
 }
 
 export type WeatherEffectId =
@@ -469,6 +560,8 @@ export interface DirectorLightingConfig {
   ambient_tint?: string;
   thunder_flash?: boolean;
   weather?: WeatherEffectId;
+  key_light?: KeyLightId; // Bỏ trống thì lấy theo nơi chốn
+  key_side?: KeySideId; // Luồng sáng vào từ bên nào
 }
 
 export type SubtitleStyleId =
@@ -492,9 +585,18 @@ export type CameraShotType =
   | "medium"           // Trung cảnh (từ thắt lưng lên, hành động vũ khí/bùa chú)
   | "close_up"         // Cận cảnh (từ ngực lên mặt, biểu cảm rùng rợn)
   | "extreme_close_up" // Đặc tả (chỉ thấy đôi mắt rỉ máu, nụ cười quái dị)
-  | "dutch_tilt";      // Góc nghiêng ma mị (tâm lý bất an, tà khí)
+  | "dutch_tilt"       // Góc nghiêng ma mị (tâm lý bất an, tà khí)
+  // Cận một phần cơ thể, luôn bám đúng chỗ đó khi nhân vật cử động. Cần target_actor_id
+  | "bust" | "face" | "eyes" | "hands" | "feet";
+
+/** Máy đặt thấp ngước lên, hay đặt cao nhìn xuống */
+export type CameraAngle = "eye" | "low" | "high";
 
 export type CameraMotionType =
+  | "crash_zoom"       // Lao vào trong chớp mắt rồi dừng khựng
+  | "dolly_zoom"       // Người đứng yên, nền phình ra: choáng váng
+  | "arc"              // Vòng quanh nhân vật
+  | "drift"            // Trôi ngang rất chậm
   | "static"           // Máy quay cố định
   | "pan_left"         // Lia máy sang trái
   | "pan_right"        // Lia máy sang phải
@@ -509,6 +611,8 @@ export type CameraShakeIntensity = "none" | "subtle_handheld" | "creepy_tremor" 
 export type CameraTransitionType =
   | "cut"
   | "smooth"
+  | "whip"          // Giữa hai góc máy: quất máy sang, hình nhoè đi
+  | "blink"         // Giữa hai góc máy: chớp mắt một cái
   | "fade_black"
   | "dip_red"
   | "vignette_close"
@@ -521,7 +625,7 @@ export type CameraFollowStyle = "smooth" | "loose" | "locked";
 export type CameraLookRoom = "auto" | "front" | "behind" | "none";
 
 /** Vật ở sát ống kính mà máy nhìn xuyên qua */
-export type CameraForegroundType = "none" | "iron_bars" | "door_gap" | "window_frame" | "leaves" | "shoulder";
+export type CameraForegroundType = "none" | "iron_bars" | "door_gap" | "window_frame" | "leaves" | "shoulder" | "eyelids" | "peephole" | "binoculars";
 
 export interface CameraForegroundConfig {
   type: CameraForegroundType;
@@ -539,6 +643,7 @@ export interface CameraFocusConfig {
 
 /** Các tính năng máy quay đặt được ở camera (cho cả cảnh) hoặc trong từng keyframe (riêng góc đó, được ưu tiên) */
 export interface CameraOperatorOptions {
+  angle?: CameraAngle;                  // Mặc định "eye": ngang tầm mắt
   follow?: CameraFollowStyle;           // Mặc định "smooth"
   look_room?: CameraLookRoom;           // Mặc định "auto"; có pan_x thì "auto" nhường cho pan_x
   foreground?: CameraForegroundConfig;
@@ -559,7 +664,13 @@ export interface CameraMotionConfig {
   easing?: EasingType;    // Default: "ease_in_out"
 }
 
-export interface CameraKeyframe extends CameraOperatorOptions {
+/** Ngắm vào một món đồ: cận màn hình, cận tay nắm cửa */
+export interface CameraPropAim {
+  target_prop?: string;                 // id đạo cụ hoặc asset_id công trình có trong cảnh
+  target_point?: { x: number; y: number };               // Toạ độ của món đó, SceneRenderer tự tính lúc vẽ. Không ghi vào JSON
+}
+
+export interface CameraKeyframe extends CameraOperatorOptions, CameraPropAim {
   startTimeSec: number;                 // Mốc thời gian bắt đầu góc máy này (giây, >= 0)
   transition?: CameraTransitionType;    // "cut" (cắt máy dứt khoát - mặc định) | "smooth" (lướt mượt từ góc trước)
   transitionDurationSec?: number;       // Thời lượng lướt khi transition === "smooth" (mặc định 1.0s)
@@ -573,9 +684,10 @@ export interface CameraKeyframe extends CameraOperatorOptions {
   dutch_angle?: number;                 // Góc xoay nghiêng (-25 đến 25 độ)
   shake?: CameraShakeIntensity;         // Rung lắc ống kính riêng cho nhịp này
   motion?: CameraMotionConfig;          // Chuyển động máy quay cục bộ trong đoạn góc máy này
+  auto?: boolean;                       // Công cụ tự thêm vì JSON thiếu
 }
 
-export interface DirectorCameraConfig extends CameraOperatorOptions {
+export interface DirectorCameraConfig extends CameraOperatorOptions, CameraPropAim {
   shot?: CameraShotType;              // Cỡ cảnh chuẩn (dùng khi chỉ có 1 góc máy, hoặc làm gốc)
   target_slot?: SlotId;               // Điểm ngắm theo slot
   target_actor_id?: string;           // Khóa mục tiêu theo nhân vật
@@ -654,7 +766,8 @@ export type TabletopPropId =
   | "prop_hand_drawn_alley_map"
   | "prop_meter_dial_closeup"
   | "prop_krama_bundle_topdown"
-  | "prop_meter_dial_05352_closeup";
+  | "prop_meter_dial_05352_closeup"
+  | "prop_four_seal_clearance_order";
 
 export interface TabletopPropConfig {
   id: string;
@@ -721,6 +834,7 @@ export interface AudioSfxCue {
   atTimeSec: number;
   durationSec?: number; // Khóa chặt thời lượng phát SFX (giây); nếu ngắn hơn file sẽ cắt fade-out, nếu dài hơn sẽ loop trong đúng khoảng thời gian này
   volume?: number;
+  auto?: boolean; // Công cụ tự thêm, không có trong JSON gốc
 }
 
 export type VoiceFxId =
@@ -754,12 +868,15 @@ export interface DirectorSceneScript {
   artStyle?: ArtStyleId; // Mặc định "silhouette"
   perspective?: ScenePerspective; // Mặc định "side_stage" (cảnh nhìn ngang); hỗ trợ "pov_handheld" & "tabletop_topdown"
   theme: ThemeId;
+  place?: PlaceId; // Nơi chốn cụ thể, bỏ trống thì công cụ tự đoán
+  tone?: FilmToneId; // Tông màu của phim, bỏ trống thì theo sky_preset
   weather?: WeatherEffectId; // Hiệu ứng thời tiết cấp phân cảnh (none, heavy_rain, storm_thunder, haunted_mist...)
   lighting: DirectorLightingConfig;
   camera?: DirectorCameraConfig;
   environment_items: EnvironmentItemConfig[];
   actors: ActorConfig[];
   details?: DetailItemConfig[];
+  events?: SceneEvent[]; // Đèn, màn hình, cửa, đồ vật thay đổi giữa cảnh
   space_divider?: SpaceDividerConfig | boolean | GroundSlotId; // Cột / Vách ngăn kiến trúc chia 2 không gian độc lập
   pov_config?: POVConfig;
   tabletop_config?: TabletopConfig;
@@ -779,6 +896,7 @@ export interface NamedEnvironmentPreset {
   name: string; // Tên bối cảnh (ví dụ: "Bãi Tha Ma Đêm Ba Mươi", "Miếu Hoang Trăng Máu")
   description?: string; // Ghi chú mô tả bối cảnh
   theme: ThemeId;
+  place?: PlaceId;
   lighting: DirectorLightingConfig;
   environment_items: EnvironmentItemConfig[];
   details?: DetailItemConfig[];

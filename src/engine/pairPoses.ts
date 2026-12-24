@@ -28,6 +28,7 @@ export function attachCarriedActors(actors: ActorConfig[]): ActorConfig[] {
         targetOffsetY: (carrier.motion.targetOffsetY ?? 0) - lift,
         movingPose: "pose_piggyback_ride",
       },
+      actions: [],
     };
   });
 }

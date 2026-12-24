@@ -1,6 +1,18 @@
 import { attachCarriedActors, settleHugs } from "./pairPoses";
-import { ALL_SLOTS, GROUND_SLOTS, AIR_SLOTS, GROUND_Y } from "./constants";
+import { ACTION_IDS, MOVES } from "./acting";
+import { MOOD_IDS } from "./silhouette/expression";
+import { EVENT_IDS, SCREEN_STATES } from "./sceneEvents";
+import { resolveOnWords } from "./speechTiming";
+import { ITEM_REST } from "./itemRest";
+import { VALID_KEY_LIGHTS, VALID_PLACES, VALID_TONES } from "./places";
+import { ALL_SLOTS, GROUND_SLOTS, AIR_SLOTS, GROUND_Y, MAX_ZOOM } from "./constants";
 import type {
+  MoodId,
+  CameraPropAim,
+  ActorAction,
+  ActorActionId,
+  SceneEvent,
+  SceneEventId,
   DirectorSceneScript,
   SlotId,
   GroundSlotId,
@@ -55,7 +67,7 @@ import type {
   SceneAudioConfig,
   AudioSfxCue,
 } from "./types";
-import {
+import { getSlotType,
   DETAIL_RULES,
   STRUCTURE_RULES,
   getAllowedSlotsForActor,
@@ -204,6 +216,7 @@ const VALID_STRUCTURES: StructureId[] = [
   "structure_clean_columbarium_wall",
   "structure_utility_pole_transformer",
   "structure_frosted_glass_door",
+  "structure_shipping_container",
 ];
 const VALID_BASES: CharacterBaseId[] = [
   "male_adult",
@@ -415,6 +428,7 @@ export const VALID_ACCENT_PARTS: AccentPartId[] = ["auto", "scarf", "hat", "bag"
 
 const VALID_HELD_HANDS: HeldHand[] = ["right", "left"];
 const VALID_DETAILS: DetailId[] = [
+  ...(Object.keys(ITEM_REST) as DetailId[]),
   "detail_black_crow",
   "detail_will_o_wisp",
   "detail_blood_lantern",
@@ -500,7 +514,16 @@ export const VALID_CAMERA_SHOTS: CameraShotType[] = [
   "close_up",
   "extreme_close_up",
   "dutch_tilt",
+  "bust",
+  "face",
+  "eyes",
+  "hands",
+  "feet",
 ];
+const SHOT_ALIASES: Record<string, CameraShotType> = {
+  face_close_up: "face", close_up_face: "face", hand: "hands", hands_close_up: "hands", insert_hands: "hands", foot: "feet", eye: "eyes",
+  medium_close_up: "bust", full: "wide", full_shot: "wide", long_shot: "wide",
+};
 
 export const VALID_CAMERA_MOTIONS: CameraMotionType[] = [
   "static",
@@ -511,12 +534,16 @@ export const VALID_CAMERA_MOTIONS: CameraMotionType[] = [
   "push_in",
   "pull_out",
   "follow_actor",
+  "crash_zoom",
+  "dolly_zoom",
+  "arc",
+  "drift",
 ];
 
 export const VALID_CAMERA_FOLLOWS: CameraFollowStyle[] = ["smooth", "loose", "locked"];
 export const VALID_CAMERA_LOOK_ROOMS: CameraLookRoom[] = ["auto", "front", "behind", "none"];
 export const VALID_CAMERA_FOREGROUNDS: CameraForegroundType[] = [
-  "none", "iron_bars", "door_gap", "window_frame", "leaves", "shoulder",
+  "none", "iron_bars", "door_gap", "window_frame", "leaves", "shoulder", "eyelids", "peephole", "binoculars",
 ];
 
 export const VALID_CAMERA_SHAKES: CameraShakeIntensity[] = [
@@ -594,6 +621,7 @@ export const VALID_TABLETOP_PROPS: TabletopPropId[] = [
   "prop_meter_dial_closeup",
   "prop_krama_bundle_topdown",
   "prop_meter_dial_05352_closeup",
+  "prop_four_seal_clearance_order",
 ];
 
 export const VALID_AMBIENT_SOUNDS: AmbientSoundId[] = [
@@ -638,6 +666,15 @@ export const VALID_SOUND_EFFECTS: SoundEffectId[] = [
   "sfx_wooden_knock",
   "sfx_phone_buzz",
 ];
+
+/** Cách gọi khác mà AI hay viết */
+const ACTION_ALIASES: Record<string, ActorActionId> = {
+  typing: "type", writing: "write", reading: "read", stand: "stand_up", standing: "stand_up", sit: "sit_down", sitting: "sit_down",
+  squat: "crouch", squatting: "crouch", kneeling: "kneel", walking: "walk", walk_to: "walk", running: "run", run_to: "run", step_back: "back_away",
+  cry: "sob", weep: "sob", inhale: "sigh", surprised: "startle", tiptoe: "sneak", creep: "sneak", whispering: "talk_low", hit_table: "slam", hug_knees: "hug_self", cover_mouth_shock: "cover_mouth", open: "open_door", take_picture: "take_photo", photograph: "take_photo", smoking: "smoke", listen_in: "listen", look: "look_at", stare: "look_at",
+  look_behind: "look_back", turn_around: "turn", reaching: "reach", crying: "cover_face", shivering: "shiver", tremble: "shiver",
+  pointing: "point", talking: "talk", whisper: "talk_low", stop: "freeze", pause: "freeze", collapse: "fall", holding: "raise",
+};
 
 /**
  * Rigorous validator and self-healing normalizer for DirectorSceneScript JSON
@@ -684,6 +721,10 @@ export function validateDirectorScript(script: any): {
       ? Math.round(rawDuration)
       : 6;
 
+  // Mốc giờ ghi bằng chữ ("onWords") đổi ra giây trước khi đọc các phần còn lại
+  script = { ...script };
+  resolveOnWords(script, duration_sec).forEach((words) => warn(`Không tìm thấy "${words}" trong lời kể của cảnh (onWords), nên không canh được giờ`));
+
   // 2. Theme
   const theme: ThemeId = VALID_THEMES.includes(script.theme)
     ? script.theme
@@ -714,6 +755,9 @@ export function validateDirectorScript(script: any): {
       : (weather === "haunted_mist" ? 0.65 : sky_preset === "foggy_night" ? 0.35 : 0.0);
   const thunder_flash = Boolean(lightingRaw.thunder_flash || weather === "storm_thunder");
   const ambient_tint = lightingRaw.ambient_tint;
+  checkKnown("Nơi chốn", script.place, VALID_PLACES, "công cụ sẽ tự chọn nơi hợp nhất");
+  checkKnown("Tông màu", script.tone, VALID_TONES, "đã bỏ");
+  checkKnown("Luồng sáng", lightingRaw.key_light, VALID_KEY_LIGHTS, "công cụ sẽ tự chọn theo nơi chốn");
 
   // 4. Environment Items (Structures)
   const environment_items: DirectorSceneScript["environment_items"] = [];
@@ -971,6 +1015,53 @@ export function validateDirectorScript(script: any): {
       }
     }
 
+    // Diễn xuất theo mốc giờ. Bỏ trống hẳn thì công cụ tự cho vài cử động nhỏ
+    let actions: ActorAction[] | undefined;
+    if (Array.isArray(actor.actions)) {
+      let cursor = 0.3;
+      actions = [];
+      for (const raw of actor.actions) {
+        if (!raw || typeof raw !== "object") continue;
+        const said = String(raw.do ?? raw.action ?? "").replace(/^(action|pose)_/, "");
+        const doing = (ACTION_ALIASES[said] ?? said) as ActorActionId;
+        if (!ACTION_IDS.includes(doing)) {
+          warn(`${who}: động tác "${said}" không có trong công cụ, đã bỏ`);
+          continue;
+        }
+        const seconds = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : undefined);
+        const atSec = Math.max(0, seconds(raw.atSec) ?? seconds(raw.startTimeSec) ?? cursor);
+        if (atSec >= duration_sec) {
+          warn(`${who}: động tác "${doing}" ở giây ${atSec} nằm sau khi cảnh đã hết, đã bỏ`);
+          continue;
+        }
+        const mood = MOOD_IDS.includes(raw.mood) ? (raw.mood as MoodId) : undefined;
+        checkKnown(`${who}: cảm xúc`, raw.mood, MOOD_IDS, "đã bỏ");
+        if (doing === "feel" && !mood) continue;
+        const on = typeof raw.on === "string" && raw.on.trim() ? raw.on.trim() : undefined;
+        const lastsSec = seconds(raw.lastsSec) ?? seconds(raw.durationSec);
+        const toSlot = typeof raw.toSlot === "string" ? raw.toSlot.trim() : undefined;
+        if (MOVES[doing] && (!toSlot || !VALID_SLOTS.includes(toSlot) || getSlotType(toSlot) === "air")) {
+          warn(`${who}: động tác "${doing}" cần toSlot là một chỗ trên mặt đất, đã bỏ`);
+          continue;
+        }
+        const hold = VALID_HELD_ITEMS.includes(raw.hold) ? (raw.hold as HeldItemId) : undefined;
+        checkKnown(`${who}: món đổi trên tay`, raw.hold, VALID_HELD_ITEMS, "đã bỏ");
+        actions.push({
+          do: doing,
+          atSec,
+          ...(lastsSec !== undefined && lastsSec > 0 ? { lastsSec: Math.max(0.2, lastsSec) } : {}),
+          ...(MOVES[doing] ? { toSlot: toSlot as SlotId, toOffsetX: Number(raw.toOffsetX) || 0 } : {}),
+          ...(VALID_FACINGS.includes(raw.facing) ? { facing: raw.facing as FacingDirection } : {}),
+          ...(hold ? { hold } : {}),
+          ...(mood ? { mood } : {}),
+          ...(on ? { on } : {}),
+          ...(raw.auto === true ? { auto: true } : {}),
+        });
+        cursor = atSec + (lastsSec ?? 1.4);
+      }
+      actions.sort((a, b) => a.atSec - b.atSec);
+    }
+
     actors.push({
       id,
       ...(name ? { name } : {}),
@@ -1000,6 +1091,9 @@ export function validateDirectorScript(script: any): {
           }
         : {}),
       ...(motion ? { motion } : {}),
+      ...(actions ? { actions } : {}),
+      ...(MOOD_IDS.includes(actor.mood) ? { mood: actor.mood as MoodId } : {}),
+      ...(actor.idle === "still" ? { idle: "still" as const } : {}),
       ...(actor.zIndex !== undefined && !isNaN(Number(actor.zIndex)) ? { zIndex: Number(actor.zIndex) } : {}),
     });
   });
@@ -1123,7 +1217,7 @@ export function validateDirectorScript(script: any): {
     return {
       type: rawMot.type as CameraMotionType,
       endShot: VALID_CAMERA_SHOTS.includes(rawMot.endShot) ? rawMot.endShot : undefined,
-      endZoom: typeof rawMot.endZoom === "number" && !isNaN(rawMot.endZoom) ? Math.max(0.5, Math.min(6.0, rawMot.endZoom)) : undefined,
+      endZoom: typeof rawMot.endZoom === "number" && !isNaN(rawMot.endZoom) ? Math.max(0.5, Math.min(MAX_ZOOM, rawMot.endZoom)) : undefined,
       endPanX: typeof rawMot.endPanX === "number" && !isNaN(rawMot.endPanX) ? rawMot.endPanX : undefined,
       endPanY: typeof rawMot.endPanY === "number" && !isNaN(rawMot.endPanY) ? rawMot.endPanY : undefined,
       endDutchAngle:
@@ -1149,10 +1243,16 @@ export function validateDirectorScript(script: any): {
     ...details.map((d) => d.id),
     ...environment_items.map((e) => e.asset_id),
   ]);
-  const sanitizeOperatorOptions = (raw: any): CameraOperatorOptions => {
-    const out: CameraOperatorOptions = {};
+  const propIds = new Set<string>([...details.flatMap((d) => [d.id, d.asset_id]), ...environment_items.map((e) => e.asset_id)]);
+  const sanitizeOperatorOptions = (raw: any): CameraOperatorOptions & CameraPropAim => {
+    const out: CameraOperatorOptions & CameraPropAim = {};
     const num = (v: any, min: number, max: number): number | undefined =>
       typeof v === "number" && Number.isFinite(v) ? Math.max(min, Math.min(max, v)) : undefined;
+    if (typeof raw.target_prop === "string" && raw.target_prop.trim()) {
+      if (propIds.has(raw.target_prop.trim())) out.target_prop = raw.target_prop.trim();
+      else warn(`Máy quay không tìm thấy món "${raw.target_prop}" trong cảnh (target_prop), đã bỏ`);
+    }
+    if (raw.angle === "low" || raw.angle === "high" || raw.angle === "eye") out.angle = raw.angle;
     if (VALID_CAMERA_FOLLOWS.includes(raw.follow)) out.follow = raw.follow;
     if (VALID_CAMERA_LOOK_ROOMS.includes(raw.look_room)) out.look_room = raw.look_room;
 
@@ -1189,8 +1289,9 @@ export function validateDirectorScript(script: any): {
   let camera: DirectorCameraConfig | undefined = undefined;
   if (script.camera && typeof script.camera === "object") {
     const rawCam = script.camera;
-    const rawShotValid = VALID_CAMERA_SHOTS.includes(rawCam.shot);
-    let shot: CameraShotType = rawShotValid ? rawCam.shot : "wide";
+    const shotOf = (s: any) => SHOT_ALIASES[s] ?? s;
+    const rawShotValid = VALID_CAMERA_SHOTS.includes(shotOf(rawCam.shot));
+    let shot: CameraShotType = rawShotValid ? shotOf(rawCam.shot) : "wide";
     const target_slot = VALID_SLOTS.includes(rawCam.target_slot) ? rawCam.target_slot : undefined;
     const target_actor_id =
       typeof rawCam.target_actor_id === "string" && rawCam.target_actor_id.trim()
@@ -1199,7 +1300,7 @@ export function validateDirectorScript(script: any): {
 
     const zoom =
       typeof rawCam.zoom === "number" && !isNaN(rawCam.zoom)
-        ? Math.max(0.5, Math.min(6.0, rawCam.zoom))
+        ? Math.max(0.5, Math.min(MAX_ZOOM, rawCam.zoom))
         : undefined;
     const pan_x = typeof rawCam.pan_x === "number" && !isNaN(rawCam.pan_x) ? rawCam.pan_x : undefined;
     const pan_y = typeof rawCam.pan_y === "number" && !isNaN(rawCam.pan_y) ? rawCam.pan_y : undefined;
@@ -1226,7 +1327,9 @@ export function validateDirectorScript(script: any): {
 
       rawKfList.forEach((rawKf: any, kIdx: number) => {
         if (!rawKf || typeof rawKf !== "object") return;
-        const kfShot: CameraShotType = VALID_CAMERA_SHOTS.includes(rawKf.shot) ? rawKf.shot : "wide";
+        const kfShot: CameraShotType = VALID_CAMERA_SHOTS.includes(shotOf(rawKf.shot)) ? shotOf(rawKf.shot) : "wide";
+        if (rawKf.shot && !VALID_CAMERA_SHOTS.includes(shotOf(rawKf.shot))) warn(`Cỡ cảnh "${String(rawKf.shot)}" không có trong công cụ, đã thay bằng "wide"`);
+        if (["bust", "face", "eyes", "hands", "feet"].includes(kfShot) && !actors.some((a) => a.id === rawKf.target_actor_id)) warn(`Góc "${kfShot}" ở giây ${rawKf.startTimeSec ?? 0} chưa ghi đúng target_actor_id, máy sẽ ngắm người đầu tiên`);
         const rawTime = Number(rawKf.startTimeSec ?? rawKf.timeSec ?? rawKf.start_sec);
         const startTimeSec =
           !isNaN(rawTime)
@@ -1234,7 +1337,7 @@ export function validateDirectorScript(script: any): {
             : Math.round(((kIdx / rawKfList.length) * duration_sec) * 10) / 10;
 
         const transition: CameraTransitionType =
-          rawKf.transition === "smooth" ? "smooth" : "cut";
+          ["smooth", "whip", "blink"].includes(rawKf.transition) ? rawKf.transition : "cut";
         const rawTransDur = Number(rawKf.transitionDurationSec);
         const transitionDurationSec =
           transition === "smooth" && !isNaN(rawTransDur)
@@ -1259,7 +1362,7 @@ export function validateDirectorScript(script: any): {
             : undefined;
         const kfZoom =
           typeof rawKf.zoom === "number" && !isNaN(rawKf.zoom)
-            ? Math.max(0.5, Math.min(6.0, rawKf.zoom))
+            ? Math.max(0.5, Math.min(MAX_ZOOM, rawKf.zoom))
             : undefined;
         const kfPanX = typeof rawKf.pan_x === "number" && !isNaN(rawKf.pan_x) ? rawKf.pan_x : undefined;
         const kfPanY = typeof rawKf.pan_y === "number" && !isNaN(rawKf.pan_y) ? rawKf.pan_y : undefined;
@@ -1276,13 +1379,14 @@ export function validateDirectorScript(script: any): {
           ...(kfEasing ? { easing: kfEasing } : {}),
           shot: kfShot,
           ...(kfTargetSlot ? { target_slot: kfTargetSlot } : {}),
-          ...(kfTargetActorId ? { target_actor_id: kfTargetActorId } : {}),
+          ...(kfTargetActorId && !propIds.has(rawKf.target_prop) ? { target_actor_id: kfTargetActorId } : {}),
           ...(kfZoom !== undefined ? { zoom: kfZoom } : {}),
           ...(kfPanX !== undefined ? { pan_x: kfPanX } : {}),
           ...(kfPanY !== undefined ? { pan_y: kfPanY } : {}),
           ...(kfDutch !== undefined ? { dutch_angle: kfDutch } : {}),
           ...(kfShake ? { shake: kfShake } : {}),
           ...sanitizeOperatorOptions(rawKf),
+          ...(rawKf.auto === true ? { auto: true } : {}),
           ...(rawKf.motion ? { motion: rawKf.motion } : {}),
         });
       });
@@ -1457,6 +1561,51 @@ export function validateDirectorScript(script: any): {
     };
   }
 
+  // `on` phải trỏ tới người hoặc món có thật trong cảnh
+  const touchable = new Set<string>([...actors.map((a) => a.id), ...details.flatMap((d) => [d.id, d.asset_id]), ...environment_items.map((e) => e.asset_id)]);
+  for (const a of actors) {
+    a.actions = a.actions?.filter((x) => {
+      if (!x.on || x.on === "none" || (x.on === "ground" && x.do === "put_down") || (touchable.has(x.on) && x.on !== a.id)) return true;
+      warn(`Động tác "${x.do}" của "${a.id}" không tìm thấy "${x.on}" trong cảnh (on)`);
+      delete x.on;
+      return x.do !== "look_at";
+    });
+    if (!a.actions) delete a.actions;
+  }
+
+  // Sự kiện giữa cảnh (đèn, màn hình, cửa, đồ vật)
+  const events: SceneEvent[] = [];
+  if (Array.isArray(script.events)) {
+    const targets = new Set<string>([
+      ...actors.map((a) => a.id),
+      ...details.flatMap((d) => [d.id, d.asset_id]),
+      ...environment_items.map((e) => e.asset_id),
+      ...(tabletop_config?.props ?? []).flatMap((p) => [p.id, p.asset_id]),
+    ]);
+    const roomWide: SceneEventId[] = ["lights_off", "lights_on", "flicker", "flash"];
+    script.events.forEach((raw: any) => {
+      if (!raw || typeof raw !== "object") return;
+      const doing = raw.do as SceneEventId;
+      if (!EVENT_IDS.includes(doing)) return warn(`Sự kiện "${String(raw.do)}" không có trong công cụ, đã bỏ`);
+      const target = typeof raw.target === "string" && raw.target.trim() && raw.target !== "room" ? raw.target.trim() : undefined;
+      if (target ? !targets.has(target) : !roomWide.includes(doing)) {
+        return warn(`Sự kiện "${doing}" không tìm thấy "${target ?? "(chưa ghi target)"}" trong cảnh, đã bỏ`);
+      }
+      const atSec = Number(raw.atSec);
+      const lastsSec = Number(raw.lastsSec);
+      events.push({
+        do: doing,
+        atSec: Number.isFinite(atSec) ? Math.max(0, Math.min(duration_sec, atSec)) : 0,
+        ...(raw.auto === true ? { auto: true } : {}),
+        ...(lastsSec > 0 ? { lastsSec } : {}),
+        ...(target ? { target } : {}),
+        ...(doing === "screen" ? { state: SCREEN_STATES.includes(raw.state) ? raw.state : "static" } : {}),
+        ...(doing === "move" ? { toOffsetX: Number(raw.toOffsetX) || 0, toOffsetY: Number(raw.toOffsetY) || 0 } : {}),
+      });
+    });
+    events.sort((a, b) => a.atSec - b.atSec);
+  }
+
   // Audio & SFX Normalization
   let audio: SceneAudioConfig | undefined = undefined;
   if (script.audio && typeof script.audio === "object") {
@@ -1497,6 +1646,7 @@ export function validateDirectorScript(script: any): {
             typeof c.volume === "number" && !isNaN(c.volume)
               ? Math.max(0.05, Math.min(1.5, Math.round(c.volume * 100) / 100))
               : 1.0,
+          ...(c.auto === true ? { auto: true } : {}),
         };
       })
       .sort((a: AudioSfxCue, b: AudioSfxCue) => a.atTimeSec - b.atTimeSec);
@@ -1528,6 +1678,8 @@ export function validateDirectorScript(script: any): {
     ...(script.artStyle === "classic" || script.artStyle === "silhouette" ? { artStyle: script.artStyle } : {}),
     ...(perspective !== "side_stage" ? { perspective } : {}),
     theme,
+    ...(VALID_PLACES.includes(script.place) ? { place: script.place } : {}),
+    ...(VALID_TONES.includes(script.tone) ? { tone: script.tone } : {}),
     weather,
     lighting: {
       sky_preset,
@@ -1535,11 +1687,14 @@ export function validateDirectorScript(script: any): {
       thunder_flash,
       ambient_tint,
       weather,
+      ...(VALID_KEY_LIGHTS.includes(lightingRaw.key_light) ? { key_light: lightingRaw.key_light } : {}),
+      ...(lightingRaw.key_side === "left" || lightingRaw.key_side === "right" ? { key_side: lightingRaw.key_side } : {}),
     },
     camera,
     environment_items,
     actors,
     details,
+    ...(events.length ? { events } : {}),
     ...(space_divider ? { space_divider } : {}),
     ...(pov_config ? { pov_config } : {}),
     ...(tabletop_config ? { tabletop_config } : {}),

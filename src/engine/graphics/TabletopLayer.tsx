@@ -57,6 +57,7 @@ export const TABLETOP_PROP_CATALOG: TabletopPropMeta[] = [
   { id: "prop_meter_dial_closeup", name: "Cận cảnh mặt kính công tơ cơ & vòng lau ướt", desc: "Đặc tả mặt kính tròn công tơ điện cơ lộ đĩa nhôm, vạch đỏ, dãy số nhảy và vòng hơi nước lau ướt" },
   { id: "prop_krama_bundle_topdown", name: "Gói khăn rằn buộc nút chết (Top-Down)", desc: "Cận cảnh mặt gỗ sạch bóng tương phản viền bụi, chính giữa là bọc khăn rằn caro đen-trắng buộc nút chết (hỗ trợ nhãn 'mở'/'open' lộ hũ tro cốt)" },
   { id: "prop_meter_dial_05352_closeup", name: "Đặc tả mặt công tơ điện tháng 12 khô ráo số 05352", desc: "Mặt kính tròn công tơ cơ khô sạch bóng hiển thị dãy số 05352 và đĩa nhôm vạch đỏ quay cực chậm" },
+  { id: "prop_four_seal_clearance_order", name: "Tờ lệnh thông quan bốn con dấu (con dấu xám 407)", desc: "Tờ giấy lệnh gấp tư vuốt phẳng top-down, phía dưới chia 4 ô vuông thẳng hàng đóng dấu; ô thứ tư ngoài cùng bên phải là khung chữ nhật mờ nhạt màu xám tro ghi 407 kèm hai nét gạch chéo song song cực mảnh" },
 ];
 
 export const TableSurfaceLayer: React.FC<{
@@ -206,16 +207,25 @@ export const TableSurfaceLayer: React.FC<{
 
 export const TabletopEdgeHandsLayer: React.FC<{
   edgeHands: TabletopConfig["edge_hands"];
-}> = ({ edgeHands = "none" }) => {
+  time?: number;
+}> = ({ edgeHands = "none", time = 0 }) => {
   if (!edgeHands || edgeHands === "none") return null;
   const showLeft = edgeHands === "left_resting" || edgeHands === "both_resting";
   const showRight = edgeHands === "right_resting" || edgeHands === "both_resting";
+  // Tay sống: nhịp thở nhẹ, thỉnh thoảng nhích tới món đồ rồi rụt về. Hai tay lệch nhịp nhau
+  const live = (phase: number) => {
+    const c = (time + phase) % 4.6;
+    const reach = Math.max(0, Math.sin(Math.min(1, Math.max(0, (c - 1.4) / 1.9)) * Math.PI)) ** 1.5;
+    return { x: Math.sin(time * 0.9 + phase) * 5 + reach * 62, y: Math.sin(time * 1.3 + phase) * 4 - reach * 96, r: Math.sin(time * 0.8 + phase) * 1.6 + reach * 7 };
+  };
+  const l = live(2.1);
+  const r = live(0);
 
   return (
     <g id="layer-tabletop-edge-hands" pointerEvents="none">
       {showLeft && (
-        <g transform="translate(460, 1020) rotate(12)">
-          <path d="M -60 110 L -38 -15 L 38 -15 L 65 110 Z" fill="#13131A" stroke="#27272F" strokeWidth="3" />
+        <g transform={`translate(${(460 + l.x).toFixed(1)}, ${(1020 + l.y).toFixed(1)}) rotate(${(12 + l.r).toFixed(1)})`}>
+          <path d="M -90 260 L -38 -15 L 38 -15 L 95 260 Z" fill="#13131A" stroke="#27272F" strokeWidth="3" />
           <path
             d="M -38 -15 C -46 -65, -34 -95, -18 -95 C -6 -95, -4 -60, -4 -40 C -4 -75, 8 -102, 22 -100 C 36 -98, 34 -55, 34 -35 C 44 -60, 56 -72, 66 -58 C 72 -48, 52 -15, 38 -15 Z"
             fill="#1D1A21"
@@ -225,8 +235,8 @@ export const TabletopEdgeHandsLayer: React.FC<{
         </g>
       )}
       {showRight && (
-        <g transform="translate(1460, 1020) rotate(-12) scale(-1, 1)">
-          <path d="M -60 110 L -38 -15 L 38 -15 L 65 110 Z" fill="#13131A" stroke="#27272F" strokeWidth="3" />
+        <g transform={`translate(${(1460 - r.x).toFixed(1)}, ${(1020 + r.y).toFixed(1)}) rotate(${(-12 - r.r).toFixed(1)}) scale(-1, 1)`}>
+          <path d="M -90 260 L -38 -15 L 38 -15 L 95 260 Z" fill="#13131A" stroke="#27272F" strokeWidth="3" />
           <path
             d="M -38 -15 C -46 -65, -34 -95, -18 -95 C -6 -95, -4 -60, -4 -40 C -4 -75, 8 -102, 22 -100 C 36 -98, 34 -55, 34 -35 C 44 -60, 56 -72, 66 -58 C 72 -48, 52 -15, 38 -15 Z"
             fill="#1D1A21"
@@ -898,6 +908,51 @@ function renderTabletopPropSvg(assetId: TabletopPropId, label?: string, currentT
           </g>
           {/* Clean dry glass specular highlight */}
           <path d="M -68 -52 L -24 -88 M -52 -42 L -16 -72" stroke="#F8FAFC" strokeWidth="2" strokeLinecap="round" opacity="0.16" />
+        </g>
+      );
+
+    case "prop_four_seal_clearance_order":
+      return (
+        <g className="prop-four-seal-clearance-order" transform="rotate(-2)">
+          {/* Quarter-folded clearance order sheet smoothed flat */}
+          <path d="M -114 -148 L 112 -146 L 114 148 L -112 146 Z" fill="#D8D5CC" stroke="#475569" strokeWidth="2.5" />
+          {/* Quarter-fold crease lines */}
+          <line x1="0" y1="-146" x2="0" y2="146" stroke="#94A3B8" strokeWidth="1.2" strokeDasharray="4 3" opacity="0.45" />
+          <line x1="-112" y1="0" x2="112" y2="0" stroke="#94A3B8" strokeWidth="1.2" strokeDasharray="4 3" opacity="0.45" />
+          {/* Document header */}
+          <text x="0" y="-114" textAnchor="middle" fill="#1E293B" fontSize="13" fontWeight="bold" fontFamily="serif" letterSpacing="0.8">
+            LỆNH THÔNG QUAN
+          </text>
+          <text x="0" y="-94" textAnchor="middle" fill="#475569" fontSize="9" fontFamily="monospace">
+            Số: BN-8402 / HẢI QUAN
+          </text>
+          <line x1="-86" y1="-82" x2="86" y2="-82" stroke="#475569" strokeWidth="1.3" opacity="0.6" />
+          {/* Body lines */}
+          <line x1="-84" y1="-56" x2="82" y2="-56" stroke="#334155" strokeWidth="1.5" opacity="0.5" />
+          <line x1="-84" y1="-34" x2="74" y2="-34" stroke="#334155" strokeWidth="1.5" opacity="0.5" />
+          <line x1="-84" y1="-12" x2="62" y2="-12" stroke="#334155" strokeWidth="1.5" opacity="0.5" />
+          <line x1="-84" y1="14" x2="78" y2="14" stroke="#334155" strokeWidth="1.5" opacity="0.45" />
+          {/* Four aligned square seal boxes at bottom */}
+          {[-90, -42, 6].map((bx, idx) => (
+            <g key={idx} transform={`translate(${bx}, 48)`}>
+              <rect x="0" y="0" width="40" height="44" fill="none" stroke="#334155" strokeWidth="1.3" opacity="0.7" />
+              <circle cx="20" cy="22" r="14" fill="none" stroke="#991B1B" strokeWidth="1.8" opacity="0.78" />
+              <circle cx="20" cy="22" r="9.5" fill="none" stroke="#DC2626" strokeWidth="0.9" opacity="0.65" />
+              <text x="20" y="24.5" textAnchor="middle" fill="#991B1B" fontSize="6" fontFamily="monospace" fontWeight="bold" opacity="0.82">
+                {idx === 0 ? "KIỂM" : idx === 1 ? "KHO" : "CẢNG"}
+              </text>
+            </g>
+          ))}
+          {/* 4th box (outermost right): faint ash-gray rectangular frame with 407 and two ultra-thin parallel slashes */}
+          <g transform="translate(54, 48)">
+            <rect x="0" y="0" width="40" height="44" fill="none" stroke="#334155" strokeWidth="1.3" opacity="0.7" />
+            <rect x="5" y="10" width="30" height="24" fill="none" stroke="#64748B" strokeWidth="1.2" opacity="0.52" />
+            <text x="20" y="26" textAnchor="middle" fill="#64748B" fontSize="10" fontFamily="monospace" fontWeight="bold" opacity="0.62">
+              {label ? label.slice(0, 6) : "407"}
+            </text>
+            <line x1="8" y1="36" x2="26" y2="8" stroke="#64748B" strokeWidth="0.7" opacity="0.55" />
+            <line x1="14" y1="36" x2="32" y2="8" stroke="#64748B" strokeWidth="0.7" opacity="0.55" />
+          </g>
         </g>
       );
   }

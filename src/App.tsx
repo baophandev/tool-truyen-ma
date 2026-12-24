@@ -237,6 +237,15 @@ export function App() {
     setIsAiModalOpen(false);
   };
 
+  const handleReplaceScenes = (newScenes: DirectorSceneScript[]) => {
+    const first = scenes.findIndex((s) => newScenes.some((n) => n.scene_id === s.scene_id));
+    if (first < 0) return;
+    setScenes((prev) => prev.map((s) => newScenes.find((n) => n.scene_id === s.scene_id) ?? s));
+    setCurrentSceneIndex(first);
+    setActiveTab("player");
+    setIsAiModalOpen(false);
+  };
+
   const handleApplySingleScene = (updatedScene: DirectorSceneScript) => {
     handleUpdateCurrentScene(updatedScene);
     setActiveTab("player");
@@ -611,6 +620,9 @@ export function App() {
         onApplySingleScene={handleApplySingleScene}
         onAppendScene={handleAppendScene}
         onAppendScenes={handleAppendScenes}
+        currentSceneIds={scenes.map((s) => s.scene_id)}
+        onReplaceScenes={handleReplaceScenes}
+        filmScenes={scenes}
         initialMode={aiModalMode}
       />
 

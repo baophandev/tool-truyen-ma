@@ -1,22 +1,28 @@
 import type {
   ActorConfig,
+  CameraAngle,
   CameraForegroundConfig,
   CameraKeyframe,
   CameraLookRoom,
   CameraOperatorOptions,
   CameraShakeIntensity,
   CameraShotType,
+  DetailItemConfig,
   DirectorCameraConfig,
+  EnvironmentItemConfig,
 } from "./types";
-import { CANVAS_WIDTH, CANVAS_HEIGHT, GROUND_Y } from "./constants";
+import { CANVAS_WIDTH, CANVAS_HEIGHT, GROUND_Y, MAX_ZOOM } from "./constants";
 import { getSlotCoordinates } from "./layoutRouter";
 import { applyEasing, evaluateActorAtTime, type Point2D } from "./motionUtils";
+import { bodyPartAt, type BodyPart } from "./silhouette/actorPose";
 import { BODY_PROFILES, getPoseTargets, RIG_SCALE, solveSkeleton } from "./silhouette/skeleton";
 import type { CharacterBaseId, CharacterPoseId } from "./types";
 
 /** Vật sát ống kính, đã tính xong vị trí trên màn hình */
 export interface EvaluatedForeground {
   config: CameraForegroundConfig;
+  /** Giây kể từ đầu góc máy */
+  age: number;
   opacity: number;
   /** Quãng dịch trên màn hình so với đầu góc máy: vật gần trôi nhanh hơn cảnh */
   shiftX: number;
@@ -42,6 +48,12 @@ export interface EvaluatedCameraState {
   shot: CameraShotType;
   motionProgress: number;
   isMoving: boolean;
+  /** -1 máy thấp, 0 ngang tầm mắt, 1 máy cao */
+  pitch: number;
+  /** Nhoè ngang khi quất máy (px) */
+  whipBlur: number;
+  /** 0 mở mắt, 1 nhắm hẳn */
+  eyelid: number;
   foregrounds: EvaluatedForeground[];
   /** Rỗng = cảnh không dùng nét, mọi thứ rõ như bình thường */
   focus: FocusWeight[];
@@ -50,6 +62,8 @@ export interface EvaluatedCameraState {
   // Multi-shot metadata (populated when camera.keyframes has entries)
   activeShotIndex?: number;
   totalShots?: number;
+  /** Lớp nền phình thêm bao nhiêu so với bình thường (dolly zoom) */
+  bgZoom: number;
   // Parallax transform strings ready to inject into SVG <g>
   worldTransform: string;
   skyTransform: string;
@@ -122,7 +136,15 @@ export const CAMERA_SHOT_PRESETS: Record<CameraShotType, CameraShotPresetInfo> =
     yOffset: -140,
     defaultDutch: -7.5,
   },
+  bust: { name: "Bán thân (Medium Close-Up)", description: "Từ ngực lên đầu, thấy vai và bắt đầu thấy mắt", defaultZoom: 5.6, yOffset: -220, defaultDutch: 0 },
+  face: { name: "Cận mặt", description: "Khuôn mặt chiếm khung: mắt, mày, miệng, nước mắt", defaultZoom: 10.5, yOffset: -240, defaultDutch: 0 },
+  eyes: { name: "Đặc tả mắt", description: "Chỉ còn đôi mắt: ánh nhìn, cái chớp, giọt nước mắt", defaultZoom: 19, yOffset: -245, defaultDutch: 0 },
+  hands: { name: "Cận bàn tay", description: "Bàn tay đang làm việc: gõ phím, vặn khoá, siết lại", defaultZoom: 8.6, yOffset: -150, defaultDutch: 0 },
+  feet: { name: "Cận bàn chân", description: "Bước chân đi, chân lùi, chân khựng", defaultZoom: 4.8, yOffset: -30, defaultDutch: 0 },
 };
+
+const PART_SHOTS: ReadonlySet<CameraShotType> = new Set<BodyPart>(["bust", "face", "eyes", "hands", "feet"]);
+export const isPartShot = (shot: CameraShotType | undefined): shot is BodyPart => shot !== undefined && PART_SHOTS.has(shot);
 
 export const SHAKE_AMPLITUDES: Record<CameraShakeIntensity, number> = {
   none: 0,
@@ -184,7 +206,7 @@ export function clampCameraFocus(
   zoom: number,
   margin = 40
 ): Point2D {
-  const safeZoom = Math.max(0.5, Math.min(6.0, zoom));
+  const safeZoom = Math.max(0.5, Math.min(MAX_ZOOM, zoom));
   const halfW = (CANVAS_WIDTH / safeZoom) / 2;
   const halfH = (CANVAS_HEIGHT / safeZoom) / 2;
 
@@ -212,8 +234,12 @@ const NO_TARGET_SHOTS: ReadonlySet<CameraShotType> = new Set(["wide", "extreme_w
 const MAX_GROUND_SHARE = 0.26;
 
 /** Đường ngang giữa khung sao cho mặt đất chiếm đúng MAX_GROUND_SHARE. Ở zoom 1 là 541, trùng tâm sân khấu. */
-const groundLimitY = (zoom: number): number =>
-  GROUND_Y - (0.5 - MAX_GROUND_SHARE) * (CANVAS_HEIGHT / Math.max(0.5, zoom));
+const groundLimitY = (zoom: number, share = MAX_GROUND_SHARE): number =>
+  GROUND_Y - (0.5 - share) * (CANVAS_HEIGHT / Math.max(0.5, zoom));
+
+/** Máy thấp: đất chỉ còn một dải mỏng, người sừng sững. Máy cao: đất tràn khung, người nhỏ lại. Luôn chừa đủ chỗ cho cái đầu */
+const angledY = (angle: CameraAngle, zoom: number): number =>
+  angle === "low" ? groundLimitY(zoom, 0.07) : groundLimitY(zoom, Math.max(0.2, Math.min(0.5, 1 - (330 * zoom) / CANVAS_HEIGHT)));
 
 const headCache = new Map<string, Point2D>();
 /** Vị trí đầu so với chân (px, nhìn sang phải) theo vóc người và tư thế. */
@@ -239,6 +265,11 @@ const LOOK_ROOM: Record<CameraShotType, number> = {
   close_up: 0.07,
   extreme_close_up: 0,
   dutch_tilt: 0.08,
+  bust: 0.12,
+  face: 0.05,
+  eyes: 0,
+  hands: 0.04,
+  feet: 0.06,
 };
 
 /** Độ nhạy của máy (1/giây). Máy tới nơi trễ khoảng 2 / độ nhạy giây. */
@@ -281,6 +312,20 @@ function trackActor(
   const room = wantedRoom === "auto" ? (panX ? "none" : "front") : wantedRoom;
   const roomPx =
     room === "none" || actor.view === "back" ? 0 : (LOOK_ROOM[shot] * CANVAS_WIDTH) / zoom * (room === "behind" ? -1 : 1);
+  if (isPartShot(shot)) {
+    const t0 = currentTimeSec ?? 0;
+    // Tay cử động nhanh nên máy bám lỏng hơn, để thấy bàn tay động trong khung chứ không phải khung động theo tay
+    const response = shot === "hands" ? 2.2 : shot === "feet" ? 6 : 4;
+    const memo = new Map<number, Point2D>();
+    const part = (t: number) => {
+      let p = memo.get(t);
+      if (!p) memo.set(t, (p = bodyPartAt(actor, shot, t, durationSec)));
+      return p;
+    };
+    const lookX = (t: number) => part(t).x + (evaluateActorAtTime(actor, t, durationSec).facing === "left" ? -roomPx : roomPx);
+    if (config.follow === "locked") return { x: lookX(t0) + panX, y: part(t0).y + panY };
+    return { x: smoothOverPast(lookX, t0, response) + panX, y: smoothOverPast((t) => part(t).y, t0, response) + panY };
+  }
   const adultHead = headOffset("male_adult", "pose_standing").y;
 
   const at = (t: number | undefined) => evaluateActorAtTime(actor, t, durationSec);
@@ -334,12 +379,22 @@ export function resolveTargetPoint(
   if (flat) return { x: CANVAS_WIDTH / 2 + panX, y: CANVAS_HEIGHT / 2 + panY };
 
   // Không để nửa dưới khung là đất trống. pan_y dương là cố ý nhìn xuống (dấu chân, vật rơi) nên được giữ nguyên
-  const frame = (p: Point2D): Point2D => (panY > 0 ? p : { x: p.x, y: Math.min(p.y, groundLimitY(zoom)) });
+  const angle = cameraConfig?.angle;
+  if (isPartShot(shot)) {
+    const subject = actors.find((a) => a.id === cameraConfig?.target_actor_id) ?? (cameraConfig?.target_point ? undefined : actors[0]);
+    if (subject) return trackActor(subject, cameraConfig!, shot, zoom, currentTimeSec, durationSec);
+  }
+  const frame = (p: Point2D): Point2D => (angle && angle !== "eye" ? { x: p.x, y: angledY(angle, zoom) + panY } : panY > 0 ? p : { x: p.x, y: Math.min(p.y, groundLimitY(zoom)) });
 
   // 1. Target by Specific Actor (Dynamic Tracking)
   if (cameraConfig?.target_actor_id) {
     const actor = actors.find((a) => a.id === cameraConfig.target_actor_id);
     if (actor) return frame(trackActor(actor, cameraConfig, shot, zoom, currentTimeSec, durationSec));
+  }
+
+  // Ngắm món đồ: đặt nó đúng giữa khung
+  if (cameraConfig?.target_point) {
+    return { x: cameraConfig.target_point.x + panX, y: cameraConfig.target_point.y + panY };
   }
 
   // 2. Target by Specific Slot
@@ -356,7 +411,7 @@ export function resolveTargetPoint(
   // 4. Default: giữa sân khấu, đường chân trời tự giữ nguyên chỗ khi zoom
   const limit = groundLimitY(zoom);
   const y = NO_TARGET_SHOTS.has(shot) ? (Math.abs(zoom - 1) < 0.001 ? CANVAS_HEIGHT / 2 : limit) : Math.min(limit, GROUND_Y + preset.yOffset);
-  return { x: CANVAS_WIDTH / 2 + panX, y: y + panY };
+  return { x: CANVAS_WIDTH / 2 + panX, y: angle && angle !== "eye" ? angledY(angle, zoom) + panY : y + panY };
 }
 
 /**
@@ -373,7 +428,8 @@ export function buildLayerTransform(
   dutchAngle: number,
   shakeOffset: Point2D,
   shakeAngle: number,
-  parallaxFactor: number = 1.0
+  parallaxFactor: number = 1.0,
+  extra: { zoom?: number; shiftX?: number; squash?: number } = {}
 ): string {
   const cx = CANVAS_WIDTH / 2;
   const cy = CANVAS_HEIGHT / 2;
@@ -383,13 +439,14 @@ export function buildLayerTransform(
   const effTargetY = cy + (target.y - cy) * parallaxFactor;
 
   // Parallax also softly scales zoom (distant skies zoom less)
-  const effZoom = 1 + (zoom - 1) * Math.min(1.0, parallaxFactor * 1.1);
+  const effZoom = (1 + (zoom - 1) * Math.min(1.0, parallaxFactor * 1.1)) * (extra.zoom ?? 1);
+  const scale = extra.squash && extra.squash !== 1 ? `${effZoom}, ${effZoom * extra.squash}` : `${effZoom}`;
 
   const finalDutch = dutchAngle + shakeAngle * parallaxFactor;
   const finalShakeX = shakeOffset.x * parallaxFactor;
   const finalShakeY = shakeOffset.y * parallaxFactor;
 
-  return `translate(${cx + finalShakeX}, ${cy + finalShakeY}) rotate(${finalDutch}) scale(${effZoom}) translate(${-effTargetX}, ${-effTargetY})`;
+  return `translate(${cx + finalShakeX}, ${cy + finalShakeY}) rotate(${finalDutch}) scale(${scale}) translate(${-effTargetX - (extra.shiftX ?? 0)}, ${-effTargetY})`;
 }
 
 /**
@@ -398,6 +455,10 @@ export function buildLayerTransform(
 export const getCameraTransformMatrix = buildLayerTransform;
 
 interface SingleShotEval {
+  pitch: number;
+  /** Nền xa co giãn và trôi riêng: dùng cho dolly_zoom và arc */
+  bgZoom: number;
+  bgShift: number;
   target: Point2D;
   zoom: number;
   dutchAngle: number;
@@ -474,7 +535,8 @@ function evaluateForeground(
   config: CameraForegroundConfig | undefined,
   now: { target: Point2D; zoom: number },
   start: { target: Point2D; zoom: number },
-  subjectWorldX: number | undefined
+  subjectWorldX: number | undefined,
+  age: number
 ): EvaluatedForeground[] {
   if (!config || config.type === "none") return [];
   const free = config.type === "iron_bars"; // song sắt lặp vô tận nên không cần giới hạn
@@ -483,6 +545,7 @@ function evaluateForeground(
   return [
     {
       config,
+      age,
       opacity: 1,
       shiftX: free ? rawX : EASY_LIMIT(rawX, config.type === "leaves" ? 420 : 130),
       shiftY: EASY_LIMIT(rawY, 120),
@@ -516,6 +579,7 @@ function evaluateSingleShot(
   const options: CameraOperatorOptions = {
     follow: shotConfig?.follow ?? scene?.follow,
     look_room: shotConfig?.look_room ?? scene?.look_room,
+    angle: shotConfig?.angle ?? scene?.angle,
     foreground: shotConfig?.foreground ?? scene?.foreground,
     focus: shotConfig?.focus ?? scene?.focus,
     shakeAtSec: shakeSource?.shakeAtSec,
@@ -524,7 +588,12 @@ function evaluateSingleShot(
   const shot = shotConfig?.shot || "wide";
   const preset = CAMERA_SHOT_PRESETS[shot] || CAMERA_SHOT_PRESETS.wide;
 
-  const baseZoom = shotConfig?.zoom ?? preset.defaultZoom;
+  // Đồ vật nhỏ hơn người nhiều, cùng một cỡ cảnh thì máy phải vào gần hơn mới thấy rõ
+  const propZoom = shotConfig?.target_point && !shotConfig.target_actor_id ? 1.55 : 1;
+  const subject = actors.find((a) => a.id === shotConfig?.target_actor_id) ?? (shotConfig?.target_point ? undefined : actors[0]);
+  // Trẻ con, người thấp thì cận mặt phải vào gần hơn mới đầy khung
+  const partZoom = isPartShot(shot) && subject ? 1 / Math.max(0.6, Math.min(1.3, (BODY_PROFILES[subject.base]?.stature ?? 1) * (subject.scale ?? 1) * (shot === "face" || shot === "eyes" ? BODY_PROFILES[subject.base]?.headScale ?? 1 : 1))) : 1;
+  const baseZoom = shotConfig?.zoom ?? Math.min(isPartShot(shot) ? MAX_ZOOM : 6, preset.defaultZoom * propZoom * partZoom);
   const baseDutch = shotConfig?.dutch_angle ?? preset.defaultDutch;
 
   const motion = shotConfig?.motion;
@@ -535,6 +604,8 @@ function evaluateSingleShot(
   let currentDutch = baseDutch;
   let motionProgress = 0;
   let isMoving = false;
+  let bgZoom = 1;
+  let bgShift = 0;
 
   if (motion && motion.type !== "static") {
     const defaultStart = windowStartSec;
@@ -568,8 +639,30 @@ function evaluateSingleShot(
 
     switch (motion.type) {
       case "push_in": {
-        const targetZoom = endZoom ?? Math.min(4.5, baseZoom * 1.6);
+        const targetZoom = endZoom ?? (isPartShot(shot) ? baseZoom * 1.18 : Math.min(propZoom > 1 ? 6 : 4.5, baseZoom * (propZoom > 1 ? 1.3 : 1.6)));
         currentZoom = baseZoom + (targetZoom - baseZoom) * easedProgress;
+        break;
+      }
+      case "crash_zoom": {
+        // Lao vào trong một phần tư giây, quá tay một chút rồi giật về
+        const u = Math.max(0, currentTime - startSec) / 0.26;
+        const k = u <= 0 ? 0 : u < 1 ? 1 - (1 - u) ** 3 : 1 + 0.07 * Math.exp(-(u - 1) * 2.2) * Math.sin((u - 1) * 5);
+        currentZoom = baseZoom + ((endZoom ?? Math.min(MAX_ZOOM, baseZoom * 2)) - baseZoom) * k;
+        break;
+      }
+      case "dolly_zoom": {
+        currentZoom = baseZoom * (1 + 0.1 * easedProgress);
+        bgZoom = 1 + 0.95 * easedProgress;
+        break;
+      }
+      case "arc": {
+        currentZoom = baseZoom * (1 + 0.06 * Math.sin(easedProgress * Math.PI));
+        bgShift = (motion.endPanX ?? 420) * (easedProgress - 0.5);
+        currentDutch = baseDutch + (easedProgress - 0.5) * 2.4;
+        break;
+      }
+      case "drift": {
+        panShift.x = ((motion.endPanX ?? 90) / Math.max(1, baseZoom * 0.6)) * (rawProgress - 0.5);
         break;
       }
       case "pull_out": {
@@ -613,7 +706,7 @@ function evaluateSingleShot(
 
   // Tính điểm ngắm SAU khi biết zoom, để khoảng trống trước mặt và đường chân trời luôn đúng với khung đang thấy
   const base = resolveTargetPoint(
-    shotConfig ? { ...shotConfig, follow: options.follow, look_room: options.look_room } : undefined,
+    shotConfig ? { ...shotConfig, follow: options.follow, look_room: options.look_room, angle: options.angle } : undefined,
     actors, currentTimeSec, sceneDurationSec, currentZoom, flat
   );
   const target = clampCameraFocus({ x: base.x + panShift.x, y: base.y + panShift.y }, currentZoom);
@@ -623,21 +716,27 @@ function evaluateSingleShot(
     const start = evaluateSingleShot(
       shotConfig, actors, windowStartSec, sceneDurationSec, windowStartSec, windowEndSec, scene, flat, true
     );
-    const subject = actors.find((a) => a.id === shotConfig?.target_actor_id) ?? actors[0];
     foregrounds = evaluateForeground(
       options.foreground, { target, zoom: currentZoom }, start,
-      subject && evaluateActorAtTime(subject, windowStartSec, sceneDurationSec).groundCoords.x
+      actors.length ? evaluateActorAtTime(subject ?? actors[0], windowStartSec, sceneDurationSec).groundCoords.x : undefined,
+      currentTime - windowStartSec
     );
   }
 
+  // Cận mặt, cận tay thì nền tự mờ như ống kính thật
+  let focusNow = flat ? [] : evaluateFocus(options, currentTime, windowStartSec, windowEndSec);
+  if (!flat && !options.focus && subject && isPartShot(shot) && shot !== "feet") focusNow = [{ on: subject.id, strength: shot === "bust" ? 0.55 : 0.8, weight: 1 }];
   return {
+    pitch: options.angle === "low" ? -1 : options.angle === "high" ? 1 : 0,
+    bgZoom,
+    bgShift,
     target,
     zoom: currentZoom,
     dutchAngle: currentDutch,
     shot,
     ...evaluateShake(ownShake, scene?.shake, options, currentTime, windowStartSec, scene !== undefined),
     foregrounds,
-    focus: flat ? [] : evaluateFocus(options, currentTime, windowStartSec, windowEndSec),
+    focus: focusNow,
     motionProgress,
     isMoving,
   };
@@ -696,6 +795,34 @@ export function focusBlurPx(
   return Math.min(18, px);
 }
 
+/** Chỗ để nhìn vào, chạm vào của một món đồ */
+function propPoint(id: string | undefined, details: DetailItemConfig[], structures: EnvironmentItemConfig[]): Point2D | undefined {
+  if (!id) return undefined;
+  const d = details.find((x) => x.id === id) ?? details.find((x) => x.asset_id === id);
+  if (d) {
+    const c = getSlotCoordinates(d.slot, d.offsetX, d.offsetY);
+    return { x: c.x, y: c.y - 34 * (d.scale ?? 1) };
+  }
+  const s = structures.find((x) => x.asset_id === id);
+  if (!s) return undefined;
+  const c = getSlotCoordinates(s.slot, s.offsetX, s.offsetY);
+  return { x: c.x, y: c.y - 150 * (s.scale ?? 1) };
+}
+
+/** Điền toạ độ cho các góc máy ngắm đồ vật, theo chỗ món đồ đang đứng lúc này */
+export function aimAtProps<T extends DirectorCameraConfig | undefined>(
+  camera: T,
+  details: DetailItemConfig[] = [],
+  structures: EnvironmentItemConfig[] = []
+): T {
+  if (!camera || !(camera.target_prop || camera.keyframes?.some((k) => k.target_prop))) return camera;
+  return {
+    ...camera,
+    target_point: propPoint(camera.target_prop, details, structures),
+    keyframes: camera.keyframes?.map((k) => (k.target_prop ? { ...k, target_point: propPoint(k.target_prop, details, structures) } : k)),
+  };
+}
+
 /**
  * Computes the full evaluated camera state at a given playback timestamp.
  * Supports both classic single-shot DirectorCameraConfig and Multi-Shot camera.keyframes timelines.
@@ -713,6 +840,8 @@ export function evaluateCameraAtTime(
   let evalState: SingleShotEval;
   let activeShotIndex: number | undefined;
   let totalShots: number | undefined;
+  let whipBlur = 0;
+  let eyelid = 0;
 
   const rawKeyframes = cameraConfig?.keyframes;
   if (rawKeyframes && rawKeyframes.length > 0) {
@@ -734,6 +863,11 @@ export function evaluateCameraAtTime(
     const segStart = Math.max(0, activeKf.startTimeSec);
     const segEnd = idx < sorted.length - 1 ? Math.max(segStart, sorted[idx + 1].startTimeSec) : safeDuration;
 
+    // Chớp mắt: nhắm ngay trước cú cắt, mở ngay sau
+    if (sorted[idx + 1]?.transition === "blink") eyelid = Math.max(0, 1 - (segEnd - currentTime) / 0.12);
+    if (idx > 0 && activeKf.transition === "blink") eyelid = Math.max(eyelid, 1 - (currentTime - segStart) / 0.24);
+    eyelid = Math.min(1, eyelid);
+
     const currentEval = evaluateSingleShot(
       activeKf,
       actors,
@@ -746,8 +880,9 @@ export function evaluateCameraAtTime(
     );
 
     // Smooth camera transition from previous keyframe when transition === "smooth"
-    if (idx > 0 && activeKf.transition === "smooth") {
-      const transDur = Math.max(0.15, Math.min(activeKf.transitionDurationSec ?? 1.0, Math.max(0.15, segEnd - segStart)));
+    if (idx > 0 && (activeKf.transition === "smooth" || activeKf.transition === "whip")) {
+      const whip = activeKf.transition === "whip";
+      const transDur = Math.max(0.15, Math.min(whip ? 0.34 : activeKf.transitionDurationSec ?? 1.0, Math.max(0.15, segEnd - segStart)));
       const elapsed = currentTime - segStart;
 
       if (elapsed >= 0 && elapsed < transDur) {
@@ -765,7 +900,12 @@ export function evaluateCameraAtTime(
         );
 
         const t = applyEasing(elapsed / transDur, activeKf.easing ?? "ease_in_out");
+        if (whip) whipBlur = Math.sin((elapsed / transDur) * Math.PI) * 60;
+        const mix = (a: number, b: number) => a + (b - a) * t;
         evalState = {
+          pitch: mix(prevEval.pitch, currentEval.pitch),
+          bgZoom: mix(prevEval.bgZoom, currentEval.bgZoom),
+          bgShift: mix(prevEval.bgShift, currentEval.bgShift),
           target: {
             x: prevEval.target.x + (currentEval.target.x - prevEval.target.x) * t,
             y: prevEval.target.y + (currentEval.target.y - prevEval.target.y) * t,
@@ -817,9 +957,9 @@ export function evaluateCameraAtTime(
   // Background: 0.45 (distant mountains / bamboo groves)
   // World: 1.0 (main ground line, structures, actors, details)
   // Foreground: 1.35 (fog waves, creeping branches move faster)
-  const skyTransform = buildLayerTransform(currentTarget, currentZoom, currentDutch, shake.offset, shake.angle, 0.15);
-  const bgTransform = buildLayerTransform(currentTarget, currentZoom, currentDutch, shake.offset, shake.angle, 0.45);
-  const worldTransform = buildLayerTransform(currentTarget, currentZoom, currentDutch, shake.offset, shake.angle, 1.0);
+  const skyTransform = buildLayerTransform(currentTarget, currentZoom, currentDutch, shake.offset, shake.angle, 0.15, { zoom: 1 + (evalState.bgZoom - 1) * 0.6, shiftX: evalState.bgShift * 0.5 });
+  const bgTransform = buildLayerTransform(currentTarget, currentZoom, currentDutch, shake.offset, shake.angle, 0.45, { zoom: evalState.bgZoom, shiftX: evalState.bgShift });
+  const worldTransform = buildLayerTransform(currentTarget, currentZoom, currentDutch, shake.offset, shake.angle, 1.0, { squash: evalState.pitch > 0 ? 1 - 0.09 * evalState.pitch : 1 - 0.09 * evalState.pitch });
   const fgTransform = buildLayerTransform(currentTarget, currentZoom, currentDutch, shake.offset, shake.angle, 1.35);
 
   // Viewport bounds in world coordinate system
@@ -841,11 +981,15 @@ export function evaluateCameraAtTime(
     shot: evalState.shot,
     motionProgress: evalState.motionProgress,
     isMoving: evalState.isMoving,
+    pitch: evalState.pitch,
+    whipBlur,
+    eyelid,
     foregrounds: evalState.foregrounds,
     focus: evalState.focus,
     isImpact: evalState.isImpact,
     activeShotIndex,
     totalShots,
+    bgZoom: evalState.bgZoom,
     worldTransform,
     skyTransform,
     bgTransform,

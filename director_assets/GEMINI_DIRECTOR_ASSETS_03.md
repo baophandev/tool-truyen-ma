@@ -27,8 +27,8 @@
 
 ---
 
-## 3. Diễn bằng dáng, không bằng mặt
-Bóng đen không có mắt mũi. Muốn người xem hiểu cảm xúc, hãy chọn `pose`, hướng nhìn, khoảng cách và đồ cầm tay.
+## 3. Xa diễn bằng dáng, gần diễn bằng mắt
+Máy ở xa thì chỉ thấy bóng: cảm xúc nằm ở `pose`, `actions`, hướng nhìn, khoảng cách và đồ cầm tay. Máy vào gần (`bust`, `face`, `eyes`) thì mắt, mày, miệng hiện ra theo `mood` (mục 8.5d).
 
 | Cảm xúc hoặc ý | Cách dàn |
 | :--- | :--- |
@@ -57,8 +57,12 @@ Mỗi nhân vật chính nên có **một màu nhận dạng và một dấu nh�
 | :--- | :--- | :--- |
 | `follow` | `"smooth"` (mặc định), `"loose"`, `"locked"` | Quán tính khi bám `target_actor_id` |
 | `look_room` | `"auto"` (mặc định), `"front"`, `"behind"`, `"none"` | Khoảng trống trước mặt hay sau lưng. Có `pan_x` thì `"auto"` nhường cho `pan_x` |
-| `foreground` | `{ "type", "side"?, "actor_id"? }` | `type`: `none`, `iron_bars`, `door_gap`, `window_frame`, `leaves`, `shoulder`. `side`: `left`, `right`, cho `leaves` và `shoulder`. `actor_id` chỉ cho `shoulder` |
+| `foreground` | `{ "type", "side"?, "actor_id"? }` | `type`: `none`, `iron_bars`, `door_gap`, `window_frame`, `leaves`, `shoulder`, `eyelids`, `peephole`, `binoculars`. `side`: `left`, `right`, cho `leaves` và `shoulder`. `actor_id` chỉ cho `shoulder` |
 | `focus` | `{ "on", "shift_to"?, "shiftAtSec"?, "shiftDurationSec"?, "strength"? }` | `on`, `shift_to`: `id` nhân vật, `id` đạo cụ, `asset_id` công trình, `foreground`, `background`, `all` |
+| `angle` | `"eye"` (mặc định), `"low"`, `"high"` | Máy ngang tầm mắt, sát đất nhìn lên, trên cao nhìn xuống |
+| `shot` (thêm) | `bust`, `face`, `eyes`, `hands`, `feet` | Cận ngực, mặt, mắt, tay, chân. Bắt buộc `target_actor_id`, máy tự tìm và bám, không ghi `zoom`, `pan_x`, `pan_y` |
+| `motion.type` (thêm) | `drift`, `arc`, `crash_zoom`, `dolly_zoom` | Trôi nhẹ, lượn quanh, lao vào nhanh, nền giãn ra |
+| `transition` của keyframe (thêm) | `whip`, `blink` | Lia vụt có nhòe, tối đi như chớp mắt |
 | `shakeAtSec`, `shakeDurationSec` | giây | Rung bắt đầu lúc nào, bao lâu. `shake` được giữ đúng như JSON, không cần từ khóa trong lời thoại |
 
 Máy tự giữ mặt đất dưới 1/4 khung và tự hạ xuống ngang tầm trẻ con, người ngồi, nên không cần `pan_y` để sửa hai việc đó. Mỗi góc máy chỉ nên dùng một thủ pháp. Cách dùng chi tiết nằm ở Phần 5 của file Đạo diễn.
@@ -90,6 +94,8 @@ Máy tự giữ mặt đất dưới 1/4 khung và tự hạ xuống ngang tầm
     "duration_sec": 7,
     "dialogue": "Bảy năm rồi, ngọn đèn trong miếu vẫn chưa tắt.",
     "theme": "rural_graveyard",
+    "place": "graveyard",
+    "tone": "teal",
     "lighting": {"sky_preset": "foggy_night", "fog_density": 0.55, "thunder_flash": false, "weather": "haunted_mist"},
     "environment_items": [
       {"asset_id": "haunted_gallows_tree", "slot": "far_left", "offsetX": 120, "scale": 1.1},
@@ -140,6 +146,8 @@ Máy tự giữ mặt đất dưới 1/4 khung và tự hạ xuống ngang tầm
     "duration_sec": 5,
     "dialogue": "",
     "theme": "abandoned_village",
+    "place": "village",
+    "tone": "teal",
     "lighting": {"sky_preset": "blood_moon", "fog_density": 0.6, "thunder_flash": false, "weather": "haunted_mist"},
     "environment_items": [{"asset_id": "creepy_banyan_tree", "slot": "far_right", "offsetX": -40, "scale": 1.2}],
     "actors": [
@@ -210,9 +218,9 @@ Những món dưới đây chưa được vẽ riêng cho phong cách bóng đen
 - Mỗi cảnh nên có ít nhất một công trình không nằm trong danh sách này, khi bối cảnh cho phép.
 
 <!-- ban-cu:start (tự sinh bởi npm run build, đừng sửa tay) -->
-**Công trình bản cũ (36):** `broken_wooden_bridge`, `scarecrow_of_the_damned`, `hospital_operating_bed`, `hotel_reception_desk`, `supermarket_shelf_aisle`, `creepy_elevator_doors`, `dining_table_chairs`, `bus_interior`, `creepy_bathtub`, `market_stall_tent`, `abandoned_subway_station`, `rusty_train_tracks_tunnel`, `structure_old_apartment_gate`, `structure_wooden_sampan`, `structure_monkey_bridge`, `structure_wooden_coffin`, `structure_bamboo_bed_net`, `structure_rural_passenger_bus`, `structure_coconut_banana_grove`, `structure_wooden_bed`, `structure_hammock`, `structure_wooden_stairs`, `structure_overgrown_ruins`, `structure_grocery_counter`, `structure_rolling_shutter_door`, `structure_columbarium_wall`, `structure_wooden_altar`, `structure_wooden_wardrobe`, `structure_hospital_ward_bed`, `structure_grocery_shelves`, `structure_car_exterior`, `structure_mechanic_repair_stall`, `structure_office_desk_files`, `structure_metal_filing_cabinet`, `structure_locked_storage_locker`, `structure_clean_columbarium_wall`.
+**Công trình bản cũ (35):** `broken_wooden_bridge`, `scarecrow_of_the_damned`, `hospital_operating_bed`, `hotel_reception_desk`, `supermarket_shelf_aisle`, `creepy_elevator_doors`, `dining_table_chairs`, `bus_interior`, `creepy_bathtub`, `market_stall_tent`, `abandoned_subway_station`, `rusty_train_tracks_tunnel`, `structure_old_apartment_gate`, `structure_wooden_sampan`, `structure_monkey_bridge`, `structure_wooden_coffin`, `structure_bamboo_bed_net`, `structure_rural_passenger_bus`, `structure_coconut_banana_grove`, `structure_wooden_bed`, `structure_hammock`, `structure_wooden_stairs`, `structure_overgrown_ruins`, `structure_grocery_counter`, `structure_rolling_shutter_door`, `structure_columbarium_wall`, `structure_wooden_altar`, `structure_wooden_wardrobe`, `structure_hospital_ward_bed`, `structure_grocery_shelves`, `structure_car_exterior`, `structure_mechanic_repair_stall`, `structure_metal_filing_cabinet`, `structure_locked_storage_locker`, `structure_clean_columbarium_wall`.
 
-**Đạo cụ bản cũ (33):** `detail_black_crow`, `detail_incense_bowl`, `detail_skull_pile`, `detail_iv_drip_stand`, `detail_shopping_cart`, `detail_surveillance_camera`, `detail_flickering_ceiling_lamp`, `detail_broken_mirror`, `detail_muddy_water_puddle`, `detail_vintage_radio`, `detail_water_hyacinth`, `detail_child_sandals`, `detail_offering_tray_toys`, `detail_matchbox`, `detail_porridge_bowl`, `detail_fish_splash`, `detail_falling_coconut`, `detail_rooster_crowing`, `detail_water_spinach_garden`, `detail_wooden_abacus`, `detail_cctv_monitor`, `detail_cookie_tin_box`, `detail_vintage_framed_photo`, `detail_ceiling_fan`, `detail_sweet_soup_pot`, `detail_motorbike_parked`, `detail_small_stone_plaque`, `detail_coal_stove_alley`, `detail_vegetable_basket`, `detail_beer_table_glasses`, `detail_columbarium_nameplate`, `detail_wall_calendar_2017`, `detail_landline_phone_base`.
+**Đạo cụ bản cũ (32):** `detail_black_crow`, `detail_incense_bowl`, `detail_skull_pile`, `detail_iv_drip_stand`, `detail_shopping_cart`, `detail_surveillance_camera`, `detail_flickering_ceiling_lamp`, `detail_broken_mirror`, `detail_muddy_water_puddle`, `detail_vintage_radio`, `detail_water_hyacinth`, `detail_child_sandals`, `detail_offering_tray_toys`, `detail_matchbox`, `detail_porridge_bowl`, `detail_fish_splash`, `detail_falling_coconut`, `detail_rooster_crowing`, `detail_water_spinach_garden`, `detail_wooden_abacus`, `detail_cookie_tin_box`, `detail_vintage_framed_photo`, `detail_ceiling_fan`, `detail_sweet_soup_pot`, `detail_motorbike_parked`, `detail_small_stone_plaque`, `detail_coal_stove_alley`, `detail_vegetable_basket`, `detail_beer_table_glasses`, `detail_columbarium_nameplate`, `detail_wall_calendar_2017`, `detail_landline_phone_base`.
 
 **Bóng mờ và vật phát sáng (20), không tính là bản cũ, dùng thoải mái:** `detail_will_o_wisp`, `detail_blood_lantern`, `detail_hanging_talisman`, `detail_water_droplets`, `detail_npc_silhouette_standing`, `detail_npc_silhouette_walking`, `detail_npc_crowd_group`, `detail_npc_crowd_walking`, `detail_wet_footprints`, `detail_peeking_shadow_door`, `detail_distant_mist_figure`, `detail_shadow_hand_reach`, `detail_eerie_glowing_eyes`, `detail_faceless_hair_ghost`, `detail_ghost_aura_cold_mist`, `detail_ghost_aura_blood_curse`, `detail_ghost_aura_void_vortex`, `detail_glass_wiping_condensation`, `detail_dust_motes_cobwebs`, `detail_ghost_hand_gentle_pat`.
 <!-- ban-cu:end -->
@@ -224,7 +232,7 @@ Những món dưới đây chưa được vẽ riêng cho phong cách bóng đen
 - Có đúng một nguồn sáng chính? Không quá 3 nhân vật và 2 đồ vật có màu? Màu của từng người có giữ nguyên từ cảnh trước?
 - Có bóng nào dính vào bóng khác không?
 - Có cảnh `close_up` nào lấy một món bản cũ (mục 7) làm hình chính không?
-- Cảm xúc đã nằm trong `pose` chưa, hay còn trông cậy vào `face`?
+- Cảm xúc đã nằm trong `mood` và `actions` chưa, hay còn trông cậy vào `face`? Có góc cận nào cho người xem thấy nó không?
 
 ## 8. Mã mới
 Dùng được ngay như mọi mã trong phần 01 và 02.
@@ -273,5 +281,93 @@ Nhạc do chính công cụ tổng hợp ra, không lấy từ bản thu nào. C
 | :--- | :--- | :--- |
 | `genre` | gốc của cảnh đầu phim | `horror`, `drama`, `fairy_tale`, `detective`, `comedy`, `adventure`. Quyết định tên phim, mô tả và thẻ gợi ý khi đăng YouTube |
 | `carried_by` | trong `actors[]` | `id` của người đang cõng nhân vật này |
+
+| `actions` | trong `actors[]` | chuỗi động tác theo giờ, xem 8.5b |
+| `mood` | trong `actors[]` và `actors[].actions[]` | tâm trạng, xem 8.5d |
+| `on` | trong `actors[].actions[]` | chạm hoặc nhìn vào: `id` nhân vật, `id` trong `details`, mã công trình có trong cảnh. `"none"`: cố ý không chạm vào đâu. Bỏ trống thì công cụ tự tìm bàn, cửa gần nhất. `put_down` nhận thêm `"ground"`: đặt xuống sàn |
+| `idle` | trong `actors[]` | `"still"`: đứng im như tượng. Bỏ trống: tự thở, dồn chân, nhìn quanh |
+| `events` | gốc của cảnh | đèn, màn hình, cửa, đồ vật thay đổi giữa cảnh, xem 8.5c |
+| `target_prop` | trong `camera`, `camera.keyframes[]` | cận vào một món: `id` trong `details` hoặc mã công trình có trong cảnh |
+| `onWords`, `shiftSec` | trong `actions[]`, `events[]`, `camera.keyframes[]`, `audio.sfx[]` | thay cho số giây: vài chữ nguyên văn trong `dialogue`, công cụ tự tính lúc chữ đó được đọc |
+
+Mọi mã đồ cầm tay (`item_...`) dùng được làm `asset_id` trong `details`: món đó nằm trên bàn, trên sàn, và nhấc lên được bằng `pick_up` có `on` là `id` của nó.
+
+### 8.5a. Nơi chốn, tông màu, luồng sáng
+Công cụ tự vẽ phông xa, tường, cửa sổ, đồ treo và vật mờ sát ống kính theo `place`. Nhân vật và công trình tự đổ bóng theo `key_light`. Cách dùng để kể chuyện nằm ở lời nhắc Đạo diễn, mục 7.1.
+
+| Trường | Nơi đặt | Giá trị |
+| :--- | :--- | :--- |
+| `place` | gốc của cảnh, gốc của mỗi `environment` | một mã trong bảng dưới. Bỏ trống thì công cụ đoán từ tên bối cảnh, lời kể và công trình |
+| `tone` | gốc của mọi cảnh, cả phim một giá trị | `teal` xanh két, bí ẩn; `indigo` chàm, cô độc; `moss` rêu, ẩm cũ; `amber` hổ phách, hoài niệm; `rose` hồng đất, buồn; `ash` tro xám, nặng |
+| `key_light` | trong `lighting` | `window` qua cửa sổ, `blinds` sọc rèm lá, `top` chụp đèn trần, `doorway` cửa hé, `headlights` đèn xe quét, `none` không có |
+| `key_side` | trong `lighting` | `left`, `right`: bên có luồng sáng, giữ nguyên cho cùng một nơi |
+
+| `place` | Nơi chốn | Loại | `key_light` khi bỏ trống |
+| :--- | :--- | :--- | :--- |
+| `office` | Phòng làm việc, đồn, cơ quan | Trong nhà | `blinds` |
+| `guard_hut` | Chòi gác, chòi tôn | Trong nhà | `window` |
+| `living_room` | Phòng khách nhà phố, nhà cũ | Trong nhà | `window` |
+| `bedroom` | Phòng ngủ | Trong nhà | `window` |
+| `kitchen` | Nhà bếp | Trong nhà | `window` |
+| `classroom` | Lớp học | Trong nhà | `window` |
+| `hospital` | Bệnh viện, trạm xá | Trong nhà | `window` |
+| `warehouse` | Nhà kho, xưởng | Trong nhà | `window` |
+| `container` | Trong thùng công ten nơ | Trong nhà | `doorway` |
+| `shop` | Cửa hàng, quán | Trong nhà | `window` |
+| `corridor` | Hành lang chung cư, khách sạn | Trong nhà | `doorway` |
+| `thatched_house` | Trong nhà lá, nhà tranh | Trong nhà | `window` |
+| `temple` | Trong chùa, đền | Trong nhà | `doorway` |
+| `vehicle` | Trong khoang xe, tàu | Trong nhà | `headlights` |
+| `alley` | Hẻm phố, khu xóm | Ngoài trời | `none` |
+| `city` | Đường phố lớn | Ngoài trời | `none` |
+| `port` | Bến cảng, bãi công ten nơ | Ngoài trời | `none` |
+| `highway` | Đường lớn, cầu vượt | Ngoài trời | `none` |
+| `village` | Đường làng | Ngoài trời | `none` |
+| `field` | Đồng ruộng | Ngoài trời | `none` |
+| `forest` | Rừng cây | Ngoài trời | `none` |
+| `graveyard` | Nghĩa địa | Ngoài trời | `none` |
+| `riverside` | Bến sông, đầm nước | Ngoài trời | `none` |
+
+Trong nhà mà ghi `weather: "heavy_rain"` thì mưa chảy trên kính cửa sổ, không rơi trong phòng. Phụ đề to, tối đa hai dòng, chiếm sát đáy khung.
+
+### 8.5b. Động tác (`actors[].actions[].do`)
+Mỗi mục: `do`, `atSec` hoặc `onWords`, và nếu cần `lastsSec`, `facing`, `hold` (món trên tay từ lúc đó).
+
+| Nhóm | Mã |
+| :--- | :--- |
+| Đi, cần `toSlot` (slot đất), `toOffsetX` | `walk`, `run`, `back_away`, `sneak`, `stagger`, `limp`, `pace` |
+| Đổi dáng | `stand_up`, `sit_down`, `crouch`, `kneel`, `fall` |
+| Quay, nghỉ | `turn`, `idle`, `feel` (chỉ đổi `mood`) |
+| Tại bàn | `type`, `write`, `drag`, `search` |
+| Với, chạm | `reach`, `reach_up`, `knock`, `push`, `pull`, `give`, `pick_up`, `put_down`, `touch`, `open_door`, `unlock` |
+| Mạnh | `grab`, `slam`, `throw`, `punch`, `jump`, `dodge`, `stumble` |
+| Với người khác | `comfort`, `beckon`, `halt` |
+| Cầm, xem | `read`, `raise`, `phone`, `drink`, `light_lighter`, `eat`, `pour`, `smoke`, `take_photo` |
+| Chỉ, chào | `point`, `wave`, `nod`, `shake_head`, `bow`, `shrug`, `pray` |
+| Nhìn, nghe | `look_at`, `look_up`, `look_down`, `look_back`, `look_around`, `peek`, `listen` |
+| Thân người | `lean_in`, `lean_back`, `think`, `cross_arms`, `hands_on_hips`, `check_watch`, `fix_clothes`, `rub_eyes`, `yawn` |
+| Phản ứng | `freeze`, `startle`, `recoil`, `shiver`, `clutch_chest`, `hold_head`, `cover_mouth`, `hug_self`, `cough` |
+| Khóc, cười, thở | `cover_face`, `sob`, `wipe_tears`, `sigh`, `laugh` |
+| Nói | `talk`, `talk_low` |
+
+### 8.5d. Tâm trạng (`mood`)
+`neutral`, `sad`, `crying`, `afraid`, `shocked`, `angry`, `happy`, `suspicious`, `determined`, `tired`, `pain`, `cold`. Bỏ trống thì công cụ đoán theo `face`. Mã khác bị bỏ qua. Ma quỷ và người bị che mặt giữ mắt riêng của `face`.
+
+### 8.5c. Sự kiện (`events[].do`)
+Mỗi mục: `do`, `atSec` hoặc `onWords`, `target` (bỏ trống ở nhóm đèn = cả phòng), và nếu cần `lastsSec`.
+
+| Mã | Dùng với |
+| :--- | :--- |
+| `lights_off`, `lights_on`, `flicker` | cả phòng, hoặc `detail_oil_lamp`, `detail_alley_street_lamp`, `detail_tiny_3watt_bulb` |
+| `flash` | cả phòng |
+| `screen` kèm `state`: `on`, `static`, `white`, `gray`, `alert`, `off` | `detail_cctv_monitor` |
+| `open`, `close` | `structure_frosted_glass_door`, `structure_wooden_latch_door` |
+| `show`, `hide`, `shake`, `move` (`toOffsetX`, `toOffsetY`) | mọi đạo cụ, công trình, đồ trên mặt bàn. `show`, `hide` dùng được cho cả nhân vật |
+
+### 8.6. Công trình & đạo cụ mới
+| Mã | Tên tiếng Việt | Bóng trông thế nào | Slot | Cách dùng |
+| :--- | :--- | :--- | :--- | :--- |
+| `structure_shipping_container` | Thùng công ten nơ thép 12m (BN-8402) | Khối hộp chữ nhật dài ~440px cao 210px, vách tôn sóng dọc, đầu phải có hai cánh cửa sắt kèm thanh gài dọc và dây chì niêm phong nhỏ chính giữa | Đất (`ALL_GROUND_SLOT_IDS`) | Đặt ngoài sân bãi cảng, kho hàng, bãi container |
+| `prop_four_seal_clearance_order` | Tờ lệnh thông quan bốn con dấu (con dấu xám 407) | Tờ giấy lệnh gấp tư vuốt phẳng top-down, phía dưới chia 4 ô vuông thẳng hàng; 3 ô đầu đóng dấu đỏ, ô thứ 4 bên phải là khung chữ nhật mờ màu xám tro ghi `407` kèm hai nét gạch chéo song song mảnh | Tabletop (`tabletop.props[]`) | Đặt trên mặt bàn trong cảnh đặc tả `tabletop` |
 
 `"actors": []` nghĩa là cảnh không có người: công cụ để trống, không tự thêm ai.

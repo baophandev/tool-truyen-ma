@@ -45,7 +45,7 @@ export function auditYouTubeRetention(scenes: DirectorSceneScript[]): RetentionA
     const hasCamMotion =
       (s.camera?.keyframes && s.camera.keyframes.length > 1) ||
       (s.camera?.motion && s.camera.motion.type !== "static");
-    const hasActorMotion = s.actors?.some((a) => Boolean(a.motion));
+    const hasActorMotion = Boolean(s.events?.length) || s.actors?.some((a) => Boolean(a.motion) || Boolean(a.actions?.length));
     const hasSfx = (s.audio?.sfx?.length || 0) > 0;
     const hasShake = s.camera?.shake && s.camera.shake !== "none";
     if (hasCamMotion || hasActorMotion || hasSfx || hasShake) {
@@ -98,7 +98,7 @@ export function auditYouTubeRetention(scenes: DirectorSceneScript[]): RetentionA
     const hasCamMotion =
       (s.camera?.keyframes && s.camera.keyframes.length > 1) ||
       (s.camera?.motion && s.camera.motion.type !== "static");
-    const hasActorMotion = s.actors?.some((a) => Boolean(a.motion));
+    const hasActorMotion = Boolean(s.events?.length) || s.actors?.some((a) => Boolean(a.motion) || Boolean(a.actions?.length));
     const hasSfx = (s.audio?.sfx?.length || 0) > 0;
     const hasDialogue = Boolean(s.dialogue && s.dialogue.trim().length > 0);
 
@@ -113,6 +113,27 @@ export function auditYouTubeRetention(scenes: DirectorSceneScript[]): RetentionA
       });
     }
 
+    // Phim khác tranh ở chỗ này: người phải làm gì đó, và máy phải đổi góc
+    const people = (s.actors ?? []).filter((a) => a.idle !== "still");
+    if (dur >= 6 && people.length > 0 && !people.some((a) => a.motion || a.actions?.length)) {
+      penalty += 5;
+      issues.push({
+        severity: "medium",
+        sceneIndex: idx,
+        title: `Cảnh ${idx + 1} (${dur}s): nhân vật không được giao việc gì`,
+        suggestion: "Mở tab Nhân vật, thêm 2 đến 4 động tác khớp với lời kể (gõ phím, ngoảnh lại, đứng dậy, bước tới cửa).",
+      });
+    }
+    if (dur >= 8 && (s.camera?.keyframes?.length ?? 0) < 2) {
+      penalty += 4;
+      issues.push({
+        severity: "medium",
+        sceneIndex: idx,
+        title: `Cảnh ${idx + 1} dài ${dur}s mà chỉ có một góc máy`,
+        suggestion: "Cắt thêm 1 đến 2 góc: cận món đồ đang được nhắc tới, rồi cận phản ứng của nhân vật.",
+      });
+    }
+
     if (dur > 6 && !hasDialogue && !hasSfx) {
       silentScenes += 1;
       penalty += 6;
@@ -121,6 +142,21 @@ export function auditYouTubeRetention(scenes: DirectorSceneScript[]): RetentionA
         sceneIndex: idx,
         title: `Cảnh ${idx + 1} (${dur}s) không có thoại và không có SFX`,
         suggestion: "Nếu là cảnh im lặng lấy không khí, hãy cân nhắc thêm tiếng bước chân, tiếng gió hoặc rút ngắn xuống 3–4s.",
+      });
+    }
+  });
+
+  // Chuỗi cảnh không có bóng người
+  let empty = 0;
+  scenes.forEach((s, idx) => {
+    empty = (s.actors?.length ?? 0) === 0 && s.perspective !== "pov_handheld" && !(s.tabletop_config?.edge_hands && s.tabletop_config.edge_hands !== "none") ? empty + 1 : 0;
+    if (empty === 3) {
+      penalty += 5;
+      issues.push({
+        severity: "medium",
+        sceneIndex: idx,
+        title: `Ba cảnh liền không có người (Cảnh ${idx - 1}–${idx + 1})`,
+        suggestion: "Chèn lại nhân vật đang nhìn hoặc đang chạm vào những món đó, để người xem còn có ai mà theo dõi.",
       });
     }
   });

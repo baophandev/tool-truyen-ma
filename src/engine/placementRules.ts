@@ -1,5 +1,7 @@
 import { ALL_SLOTS, GROUND_SLOTS, AIR_SLOTS } from "./constants";
+import { HELD_ITEM_CATALOG } from "./graphics/HandheldItems";
 import type {
+  ItemDetailId,
   ActorConfig,
   CharacterPoseId,
   DetailId,
@@ -312,6 +314,11 @@ export const STRUCTURE_RULES: Record<StructureId, StructureRule> = {
     allowedSlots: ALL_GROUND_SLOT_IDS,
     reason: "Khung cửa chính hai cánh kính mờ nhà phố Sài Gòn thập niên 90–2000 có rèm xám đục hé khe sáng đèn đường ngoài hẻm, neo Ground Y=800px.",
   },
+  structure_shipping_container: {
+    name: "Thùng công ten nơ thép 12m (BN-8402)",
+    allowedSlots: ALL_GROUND_SLOT_IDS,
+    reason: "Thùng công ten nơ thép dài hình hộp chữ nhật đặt tiếp đất tại bãi cảng/sân bê tông, vách tôn sóng dọc, đầu phải có hai cánh cửa sắt kèm thanh gài dọc và dây chì niêm phong nhỏ ở chính giữa, neo Ground Y=800px.",
+  },
 };
 
 export interface DetailRule {
@@ -320,7 +327,12 @@ export interface DetailRule {
   reason: string;
 }
 
+const ITEM_RULES = Object.fromEntries(
+  HELD_ITEM_CATALOG.filter((m) => m.id !== "none").map((m) => [m.id, { name: m.name, allowedSlots: ALL_GROUND_SLOT_IDS, reason: "Đồ cầm tay đặt trên sàn, hoặc dùng offsetY âm để đặt trên mặt bàn." }])
+) as Record<ItemDetailId, DetailRule>;
+
 export const DETAIL_RULES: Record<DetailId, DetailRule> = {
+  ...ITEM_RULES,
   detail_black_crow: {
     name: "Quạ đen mắt trắng",
     allowedSlots: ALL_SLOT_IDS,

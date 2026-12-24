@@ -1,16 +1,16 @@
 import React from "react";
-import type { SkyPresetId } from "../types";
-import { getPalette, INK, KRAMA, LAMP, LAMP_CORE } from "./style";
+import type { FilmToneId, SkyPresetId } from "../types";
+import { getPalette, INK, KRAMA, LAMP, LAMP_CORE, outsideColor } from "./style";
 
 /** Viền sáng một phía: phần bóng nhô ra khi dịch hình đi vài pixel. */
-const Rim: React.FC<{ id: string; color: string; dx: number }> = ({ id, color, dx }) => (
+const Rim: React.FC<{ id: string; color: string; dx: number; k: number }> = ({ id, color, dx, k }) => (
   <filter id={id} x="-30%" y="-20%" width="160%" height="140%" colorInterpolationFilters="sRGB">
     {/* Bỏ quầng sáng bán trong suốt, chỉ lấy khối đặc */}
     <feComponentTransfer in="SourceAlpha" result="solid">
-      <feFuncA type="linear" slope="20" intercept="-17" />
+      <feFuncA type="linear" slope={k < 1 ? 4 : 20} intercept={k < 1 ? -3 : -17} />
     </feComponentTransfer>
-    <feOffset in="solid" dx={dx} dy="2" result="moved" />
-    <feGaussianBlur in="moved" stdDeviation="0.8" result="soft" />
+    <feOffset in="solid" dx={dx * k} dy={2 * k} result="moved" />
+    <feGaussianBlur in="moved" stdDeviation={0.8 * k} result="soft" />
     <feComposite in="solid" in2="soft" operator="out" result="edge" />
     <feFlood floodColor={color} />
     <feComposite in2="edge" operator="in" result="rim" />
@@ -21,8 +21,11 @@ const Rim: React.FC<{ id: string; color: string; dx: number }> = ({ id, color, d
   </filter>
 );
 
-export const SilhouetteDefs: React.FC<{ sky: SkyPresetId }> = ({ sky }) => {
-  const p = getPalette(sky);
+export const SilhouetteDefs: React.FC<{ sky: SkyPresetId; tone?: FilmToneId; zoom?: number }> = ({ sky, tone, zoom = 1 }) => {
+  // Máy vào gần thì viền sáng mảnh lại, nếu không nó nuốt mất mũi và môi
+  const k = Math.max(1, zoom / 2.4) ** -0.65;
+  const p = getPalette(sky, tone);
+  const key = outsideColor(sky);
   return (
     <defs>
       <linearGradient id="sil-sky" x1="0" y1="0" x2="0" y2="1">
@@ -52,6 +55,29 @@ export const SilhouetteDefs: React.FC<{ sky: SkyPresetId }> = ({ sky }) => {
         <stop offset="0.3" stopColor="#A9C9D6" stopOpacity="0.22" />
         <stop offset="1" stopColor="#A9C9D6" stopOpacity="0" />
       </radialGradient>
+      {/* Luồng sáng chính của phòng: quầng quanh cửa sổ, vệt trên sàn, vũng sáng dưới chụp đèn */}
+      <radialGradient id="sil-key-glow">
+        <stop offset="0" stopColor={key} stopOpacity="0.5" />
+        <stop offset="0.45" stopColor={key} stopOpacity="0.16" />
+        <stop offset="1" stopColor={key} stopOpacity="0" />
+      </radialGradient>
+      <linearGradient id="sil-floor-light" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stopColor={key} stopOpacity="0.62" />
+        <stop offset="1" stopColor={key} stopOpacity="0.16" />
+      </linearGradient>
+      <radialGradient id="sil-pool">
+        <stop offset="0" stopColor={LAMP_CORE} stopOpacity="0.6" />
+        <stop offset="0.55" stopColor={LAMP} stopOpacity="0.24" />
+        <stop offset="1" stopColor={LAMP} stopOpacity="0" />
+      </radialGradient>
+      <linearGradient id="sil-set-top" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0.3" stopColor={p.skyTop} stopOpacity="0.85" />
+        <stop offset="1" stopColor={p.skyTop} stopOpacity="0" />
+      </linearGradient>
+      <linearGradient id="sil-set-foot" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stopColor={p.groundTop} stopOpacity="0" />
+        <stop offset="1" stopColor={p.groundTop} stopOpacity="0.8" />
+      </linearGradient>
       <linearGradient id="sil-beam" x1="0" x2="1">
         <stop offset="0" stopColor={LAMP_CORE} stopOpacity="0.62" />
         <stop offset="0.45" stopColor={LAMP_CORE} stopOpacity="0.2" />
@@ -77,6 +103,11 @@ export const SilhouetteDefs: React.FC<{ sky: SkyPresetId }> = ({ sky }) => {
       </pattern>
       <filter id="sil-blur-far" x="-2%" y="-10%" width="104%" height="120%">
         <feGaussianBlur stdDeviation="3" />
+      </filter>
+      {/* Bóng đổ: chỉ giữ hình dáng, tô mực đen rồi làm nhoè */}
+      <filter id="sil-shadow" x="-30%" y="-30%" width="160%" height="160%">
+        <feColorMatrix values="0 0 0 0 0.01  0 0 0 0 0.015  0 0 0 0 0.02  0 0 0 1 0" />
+        <feGaussianBlur stdDeviation="5" />
       </filter>
       <filter id="sil-blur-near" x="-30%" y="-30%" width="160%" height="160%">
         <feGaussianBlur stdDeviation="9" />
@@ -123,10 +154,10 @@ export const SilhouetteDefs: React.FC<{ sky: SkyPresetId }> = ({ sky }) => {
           <feMergeNode in="red" />
         </feMerge>
       </filter>
-      <Rim id="sil-rim-right" color={p.rim} dx={-2} />
-      <Rim id="sil-rim-left" color={p.rim} dx={2} />
-      <Rim id="sil-rim-warm-right" color={LAMP} dx={-2} />
-      <Rim id="sil-rim-warm-left" color={LAMP} dx={2} />
+      <Rim id="sil-rim-right" color={p.rim} dx={-2} k={k} />
+      <Rim id="sil-rim-left" color={p.rim} dx={2} k={k} />
+      <Rim id="sil-rim-warm-right" color={LAMP} dx={-2} k={k} />
+      <Rim id="sil-rim-warm-left" color={LAMP} dx={2} k={k} />
     </defs>
   );
 };

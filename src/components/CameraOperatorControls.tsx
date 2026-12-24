@@ -17,6 +17,7 @@ const FOLLOW = { smooth: "Trễ nhẹ, dừng êm", loose: "Lững lờ, trễ n
 const ROOM = { auto: "Tự động", front: "Trống trước mặt", behind: "Trống sau lưng (bất an)", none: "Nhân vật ở giữa" };
 const FOREGROUND: Record<CameraForegroundType, string> = {
   none: "Không có", iron_bars: "Song sắt", door_gap: "Khe cửa", window_frame: "Khung cửa sổ", leaves: "Tán lá", shoulder: "Qua vai người",
+  eyelids: "Mí mắt mở ra (tỉnh dậy)", peephole: "Lỗ nhòm cửa", binoculars: "Ống nhòm",
 };
 
 export const CameraOperatorControls: React.FC<Props> = ({ scene, value, shake, duration, perShot = false, onChange }) => {
@@ -62,6 +63,14 @@ export const CameraOperatorControls: React.FC<Props> = ({ scene, value, shake, d
         <select className={box} value={value.look_room ?? (perShot ? "" : "auto")} onChange={(e) => onChange({ look_room: (e.target.value || undefined) as CameraOperatorOptions["look_room"] })}>
           {inherit && <option value="">{inherit}</option>}
           {Object.entries(ROOM).map(([k, name]) => <option key={k} value={k}>{name}</option>)}
+        </select>
+      ))}
+      {field("Đặt máy", (
+        <select className={box} value={value.angle ?? (perShot ? "" : "eye")} onChange={(e) => onChange({ angle: (e.target.value || undefined) as CameraOperatorOptions["angle"] })}>
+          {inherit && <option value="">{inherit}</option>}
+          <option value="eye">Ngang tầm mắt</option>
+          <option value="low">Thấp, ngước lên</option>
+          <option value="high">Cao, nhìn xuống</option>
         </select>
       ))}
       {field("Quay xuyên qua", (

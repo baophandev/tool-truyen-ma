@@ -58,6 +58,8 @@ export interface PoseTargets {
   /** [x, độ cao gót, góc xoay bàn chân] */
   footF: [number, number, number];
   footB: [number, number, number];
+  /** Vai nhô lên (dương) hoặc xụi xuống (âm) */
+  shrug?: number;
 }
 
 const STAND: PoseTargets = {
@@ -241,6 +243,7 @@ export function blendPose(a: PoseTargets, b: PoseTargets, k: number): PoseTarget
     lean: lerp(a.lean, b.lean, k), nod: lerp(a.nod, b.nod, k),
     handF: v(a.handF, b.handF), handB: v(a.handB, b.handB),
     footF: v(a.footF, b.footF), footB: v(a.footB, b.footB),
+    shrug: lerp(a.shrug ?? 0, b.shrug ?? 0, k),
   };
 }
 
@@ -311,7 +314,7 @@ export function solveSkeleton(p: PoseTargets, body: BodyProfile): SolvedSkeleton
   const neck = at(chest, p.lean + hunch * 62, seg);
   const headDeg = p.lean + p.nod + hunch * 14;
   const head = at(neck, p.lean + hunch * 44 + p.nod * 0.5 + 9, 50 * body.neck + 12);
-  const shoulder = { x: lerp(chest.x, neck.x, 0.72), y: lerp(chest.y, neck.y, 0.72) + 4 };
+  const shoulder = { x: lerp(chest.x, neck.x, 0.72), y: lerp(chest.y, neck.y, 0.72) + 4 - (p.shrug ?? 0) };
 
   const ua = UPPER_ARM * body.armLength;
   const fa = FOREARM * body.armLength;

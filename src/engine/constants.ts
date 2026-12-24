@@ -9,6 +9,8 @@ import type {
 
 export const CANVAS_WIDTH = 1920;
 export const CANVAS_HEIGHT = 1080;
+/** Cận mắt cần vào rất gần. Hình vẽ bằng nét nên phóng to vẫn sắc */
+export const MAX_ZOOM = 22;
 export const GROUND_Y = 800;
 
 export const COLOR_PALETTE = {

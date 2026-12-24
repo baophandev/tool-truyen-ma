@@ -39,14 +39,20 @@ import {
 } from "./graphics/TabletopLayer";
 import { soundEngine } from "./AudioSynthesizer";
 import { evaluateActorAtTime } from "./motionUtils";
-import { evaluateCameraAtTime, CAMERA_SHOT_PRESETS, depthFromZIndex, FOCUS_DEPTH, focusBlurPx } from "./cameraUtils";
-import { CameraForeground } from "./graphics/CameraForeground";
+import { poseActor } from "./silhouette/actorPose";
+import { propsNow, settleScene } from "./contacts";
+import { aimAtProps, evaluateCameraAtTime, CAMERA_SHOT_PRESETS, depthFromZIndex, FOCUS_DEPTH, focusBlurPx } from "./cameraUtils";
+import { CameraForeground, Eyelids } from "./graphics/CameraForeground";
 import {
   generateTimedSubtitleCues,
   getActiveSubtitleCue,
+  SUBTITLE_LOOK,
+  wrapSubtitle,
 } from "./subtitleUtils";
 
-import { DEFAULT_ART_STYLE, LIGHT_SOURCES } from "./silhouette/style";
+import { DEFAULT_ART_STYLE, isIndoor, LIGHT_SOURCES } from "./silhouette/style";
+import { keyLightOf, keySideOf, placeOf } from "./places";
+import { backdropToWorld, castShadow, FloorLight, keyPower, LightShaft, resolveKeyLight } from "./silhouette/SetLight";
 import { SilhouetteDefs } from "./silhouette/SilhouetteDefs";
 import {
   SilhouetteBackdrop,
@@ -58,6 +64,7 @@ import {
 import { SilhouetteDetail, SilhouetteStructure } from "./silhouette/SilhouetteAssets";
 import { SilhouetteCharacter } from "./silhouette/SilhouetteCharacter";
 import { attachCarriedActors } from "./pairPoses";
+import { propStateAt, roomLightAt } from "./sceneEvents";
 
 export type DragSnapMode = "strict_slot" | "allowed_offset";
 
@@ -124,12 +131,27 @@ export const SceneRenderer: React.FC<SceneRendererProps> = ({
   onUpdateTabletopPropPosition,
   svgRef: externalSvgRef,
 }) => {
-  const { theme, lighting, environment_items = [], details = [], dialogue } = script;
+  const { theme, lighting, environment_items = [], dialogue } = script;
   // Kéo người cõng đi đâu thì người trên lưng theo tới đó
-  const actors = useMemo(() => attachCarriedActors(script.actors ?? []), [script.actors]);
+  const placed = useMemo(() => attachCarriedActors(script.actors ?? []), [script.actors]);
+  // Đang chạy phim: dời chỗ, quay người, đặt tay cho chạm đúng vật. Đang sửa thì giữ nguyên chỗ người dùng đặt
+  const playing = currentTime !== undefined;
+  const settled = useMemo(
+    () => (playing ? settleScene({ actors: placed, details: script.details, environment_items: script.environment_items ?? [], events: script.events, duration_sec: script.duration_sec }, placed) : undefined),
+    [playing, placed, script.details, script.environment_items, script.events, script.duration_sec]
+  );
+  const actors = settled?.actors ?? placed;
+  // Món đang được nhấc thì ở trên tay, món đã đặt thì ở chỗ mới. Máy quay, ánh sáng, hình vẽ cùng dùng danh sách này
+  const props = settled && settled.tracks.length ? propsNow(settled, script.details ?? [], currentTime!, script.duration_sec || 6) : undefined;
+  const details = props?.details ?? script.details ?? [];
   const perspective = script.perspective || "side_stage";
   const isSilhouette = (script.artStyle ?? DEFAULT_ART_STYLE) === "silhouette";
   const sceneTime = currentTime ?? 0;
+  const sceneDuration = script.duration_sec || 6;
+  // Đang sửa vị trí (không có đồng hồ) thì hiện đủ mọi món, kể cả món sẽ xuất hiện sau
+  const events = settled?.events;
+  const liveState = (...ids: (string | undefined)[]) => propStateAt(events, ids, sceneTime);
+  const roomLight = roomLightAt(events, sceneTime, isSilhouette && currentTime !== undefined && lighting.sky_preset === "flickering_fluorescent");
 
   // Nguồn sáng thật trong cảnh: viền sáng của mỗi bóng đen quay về phía nguồn gần nhất
   const lightXs = useMemo(
@@ -139,11 +161,17 @@ export const SceneRenderer: React.FC<SceneRendererProps> = ({
         .map((it) => getSlotCoordinates(it.slot, it.offsetX, it.offsetY).x),
     [environment_items, details]
   );
+  // Nơi chốn và luồng sáng chính của phong cách bóng đen
+  const place = placeOf(script);
+  const indoor = isIndoor(place);
+  const keySide = keySideOf(script);
+  const keyLight = isSilhouette && indoor ? resolveKeyLight(place, keyLightOf(script), keySide, lighting) : null;
   const rimFilterAt = (x: number): string => {
     const nearest = lightXs.length ? lightXs.reduce((a, b) => (Math.abs(b - x) < Math.abs(a - x) ? b : a)) : null;
     if (nearest !== null && Math.abs(nearest - x) < 620) {
       return nearest >= x ? "sil-rim-warm-right" : "sil-rim-warm-left";
     }
+    if (keyLight && keyLight.id !== "top") return keyLight.x >= x ? "sil-rim-right" : "sil-rim-left";
     // Không có đèn gần: sáng theo trăng ở bên phải khung hình
     return x <= 1420 ? "sil-rim-right" : "sil-rim-left";
   };
@@ -153,7 +181,7 @@ export const SceneRenderer: React.FC<SceneRendererProps> = ({
 
   // Realtime Evaluated Camera State
   const cameraState = evaluateCameraAtTime(
-    script.camera,
+    aimAtProps(script.camera, details, script.environment_items),
     actors,
     currentTime,
     script.duration_sec || 6,
@@ -182,9 +210,16 @@ export const SceneRenderer: React.FC<SceneRendererProps> = ({
   /** Người đang được quay qua vai thì không đứng thêm một lần nữa trong cảnh */
   const shoulderOpacity = (id: string) =>
     foregrounds.reduce((o, f) => (f.config.type === "shoulder" && f.config.actor_id === id ? Math.max(0, o - f.opacity) : o), 1);
-  /** Mảng tối có sẵn ở mép trái không được lấn quá 230px khi máy ngắm sang trái */
-  const edgeRight = CANVAS_WIDTH / 2 - (CANVAS_WIDTH / 2 + (cameraState.target.x - CANVAS_WIDTH / 2) * 1.35) * cameraState.zoom;
-  const edgeShift = Math.max(0, (edgeRight - 230) / cameraState.zoom);
+  const toWorld = backdropToWorld(cameraState, cameraState.bgZoom);
+  // Đèn trong phòng tắt thì chụp đèn trần tắt theo, còn trăng ngoài cửa sổ vẫn sáng
+  const shaftPower = keyLight ? keyPower(keyLight, sceneTime, Boolean(lighting.thunder_flash)) * (keyLight.id === "top" ? 1 - roomLight.dark : 1) : 0;
+  /** Bóng của một vật ngả ra xa ngọn đèn gần nhất, không có đèn thì theo cửa sổ hoặc trăng */
+  const shadowAt = (x: number) => {
+    const lamp = lightXs.length ? lightXs.reduce((a, b) => (Math.abs(b - x) < Math.abs(a - x) ? b : a)) : null;
+    const source = lamp !== null && Math.abs(lamp - x) > 24 && Math.abs(lamp - x) < 620 ? { x: lamp, y: GROUND_Y - 260 } : keyLight ?? (indoor ? null : { x: 1900, y: 60 });
+    const s = castShadow(x, source);
+    return { ...s, alpha: s.alpha * (1 - 0.6 * roomLight.dark) };
+  };
 
   // Realtime Timed Subtitle Cues (Splits long paragraph into bite-sized sequential 1-line cues)
   const subtitleCues = React.useMemo(() => {
@@ -703,7 +738,7 @@ export const SceneRenderer: React.FC<SceneRendererProps> = ({
       >
         {/* COMMON SVG DEFINITIONS */}
         <SvgDefs />
-        {isSilhouette && <SilhouetteDefs sky={lighting.sky_preset} />}
+        {isSilhouette && <SilhouetteDefs sky={lighting.sky_preset} tone={script.tone} zoom={cameraState.zoom} />}
         {focus.length > 0 && (
           <defs>
             <filter id="cam-backdrop-blur" x="-5%" y="-5%" width="110%" height="110%">
@@ -717,6 +752,14 @@ export const SceneRenderer: React.FC<SceneRendererProps> = ({
           </defs>
         )}
 
+        {cameraState.whipBlur > 1 && (
+          <defs>
+            <filter id="cam-whip" filterUnits="userSpaceOnUse" x="0" y="0" width={CANVAS_WIDTH} height={CANVAS_HEIGHT}>
+              <feGaussianBlur stdDeviation={`${cameraState.whipBlur.toFixed(0)} 0`} />
+            </filter>
+          </defs>
+        )}
+        <g filter={cameraState.whipBlur > 1 ? "url(#cam-whip)" : undefined}>
         {perspective === "tabletop_topdown" ? (
           <g id="layer-tabletop-world" ref={worldLayerRef} transform={cameraState.worldTransform}>
             <TableSurfaceLayer
@@ -732,11 +775,17 @@ export const SceneRenderer: React.FC<SceneRendererProps> = ({
                   dragSession?.type === "tabletop_prop" && dragSession.id === prop.id;
                 const displayX = isBeingDragged ? dragSession.currentCoords.x : prop.x;
                 const displayY = isBeingDragged ? dragSession.currentCoords.y : prop.y;
+                const live = liveState(prop.id, prop.asset_id);
+                // Vừa được đặt lên bàn: trượt vào từ mép gần nhất rồi nằm yên
+                const slide = live.arrived < 0.7 ? (1 - live.arrived / 0.7) ** 3 : 0;
+                const fromX = Math.abs(prop.x - 960) < 160 ? 0 : prop.x < 960 ? -900 : 900;
+                const jitter = live.shake ? Math.sin(sceneTime * 60) * 3 * live.shake : 0;
 
                 return (
                   <g
                     key={`tprop-${prop.id}`}
-                    transform={`translate(${displayX}, ${displayY}) rotate(${prop.rotation || 0})`}
+                    opacity={live.arrived === Infinity ? live.opacity : 1}
+                    transform={`translate(${displayX + live.dx + fromX * slide + jitter}, ${displayY + live.dy + (fromX ? 0 : 760 * slide)}) rotate(${(prop.rotation || 0) + slide * 14})`}
                     className={`${interactiveDrag ? "cursor-grab active:cursor-grabbing" : "cursor-pointer"}`}
                     onPointerDown={(e) => handleTabletopPropPointerDown(e, prop.id)}
                   >
@@ -764,14 +813,17 @@ export const SceneRenderer: React.FC<SceneRendererProps> = ({
                   </g>
                 );
               })}
-            <TabletopEdgeHandsLayer edgeHands={script.tabletop_config?.edge_hands || "none"} />
+            <TabletopEdgeHandsLayer edgeHands={script.tabletop_config?.edge_hands || "none"} time={sceneTime} />
+            {(roomLight.dark > 0 || roomLight.flash > 0) && (
+              <rect x="-960" y="-540" width="3840" height="2160" fill={roomLight.flash > 0 ? "#F1F7F8" : "#030609"} opacity={roomLight.flash || roomLight.dark * 0.86} pointerEvents="none" />
+            )}
           </g>
         ) : (
           <>
         {/* LAYER 0 (z-index 0): SKY, MOON, CLOUDS, THUNDER (Damped Parallax: 0.15) */}
         <g id="layer-0-sky" transform={cameraState.skyTransform}>
           {isSilhouette ? (
-            <SilhouetteSky theme={theme} lighting={lighting} time={sceneTime} />
+            <SilhouetteSky place={place} tone={script.tone} lighting={lighting} time={sceneTime} />
           ) : (
             <SkyLayer
               skyPreset={lighting.sky_preset}
@@ -784,7 +836,7 @@ export const SceneRenderer: React.FC<SceneRendererProps> = ({
         {/* LAYER 1 (z-index 10): DISTANT BACKGROUND (Damped Parallax: 0.45 + Depth Blur + Atmospheric Perspective) */}
         <g id="layer-1-background" transform={cameraState.bgTransform} filter={focus.length ? "url(#cam-backdrop-blur)" : "url(#depth-blur-bg)"} opacity={isSilhouette ? 1 : 0.76}>
           {isSilhouette ? (
-            <SilhouetteBackdrop theme={theme} lighting={lighting} lightX={lightXs[0]} />
+            <SilhouetteBackdrop place={place} tone={script.tone} lighting={lighting} time={sceneTime} lightX={lightXs[0]} lit={1 - roomLight.dark} flip={keySide === "left"} />
           ) : (
             <BackgroundLayer
               theme={theme}
@@ -805,10 +857,13 @@ export const SceneRenderer: React.FC<SceneRendererProps> = ({
           }
         >
           {/* Main Ground Surface */}
-          {isSilhouette ? <SilhouetteGround theme={theme} /> : <MainGroundLayer theme={theme} />}
+          {isSilhouette ? <SilhouetteGround place={place} tone={script.tone} lighting={lighting} time={sceneTime} /> : <MainGroundLayer theme={theme} />}
+
+          {keyLight && <FloorLight place={place} keyLight={keyLight} time={sceneTime} power={shaftPower} />}
+          {keyLight && <LightShaft keyLight={keyLight} time={sceneTime} power={shaftPower} toWorld={toWorld} zoom={cameraState.zoom} />}
 
           {/* WATER REFLECTION & SHIMMERING RIPPLES (Phản chiếu mặt nước dưới Y=800) */}
-          {(theme === "cursed_swamp" ||
+          {(theme === "cursed_swamp" || (isSilhouette && place === "riverside") ||
             details.some((d) => d.asset_id === "detail_muddy_water_puddle" || d.asset_id === "detail_fish_splash") ||
             environment_items.some((e) => e.asset_id === "structure_wooden_sampan")) && (
             <g id="water-reflection-layer" pointerEvents="none" opacity={0.55}>
@@ -873,11 +928,13 @@ export const SceneRenderer: React.FC<SceneRendererProps> = ({
                 const isSelected =
                   effectiveSelection?.type === "structure" && effectiveSelection.index === index;
                 const isBeingDragged = dragSession?.type === "structure" && dragSession.index === index;
-                const displayCoords = isBeingDragged ? dragSession.currentCoords : coords;
+                const live = liveState(item.asset_id);
+                const displayCoords = isBeingDragged ? dragSession.currentCoords : { x: coords.x + live.dx, y: coords.y + live.dy };
 
                 return (
                   <g
                     key={`struct-${item.asset_id}-${index}`}
+                    opacity={live.opacity}
                     filter={focusFilter(depthFromZIndex(item.zIndex ?? 10), item.asset_id)}
                     transform={`translate(${displayCoords.x}, ${displayCoords.y})`}
                     className={`${interactiveDrag ? "cursor-grab active:cursor-grabbing" : "cursor-pointer"}`}
@@ -886,6 +943,15 @@ export const SceneRenderer: React.FC<SceneRendererProps> = ({
                     {interactiveDrag && (
                       <rect x="-130" y="-280" width="260" height="290" fill="transparent" />
                     )}
+
+                    {isSilhouette && !LIGHT_SOURCES.has(item.asset_id) && (() => {
+                      const cast = shadowAt(displayCoords.x);
+                      return (
+                        <g transform={`skewX(${cast.skew.toFixed(1)}) scale(1,${(-cast.length * 0.7).toFixed(2)})`} opacity={cast.alpha * 0.8} filter="url(#sil-shadow)" pointerEvents="none">
+                          <SilhouetteStructure id={item.asset_id} scale={item.scale || 1} facing={item.facing} time={0} />
+                        </g>
+                      );
+                    })()}
 
                     {/* Selection / Drag Highlight Ring */}
                     {(isSelected || isBeingDragged) && (
@@ -917,6 +983,7 @@ export const SceneRenderer: React.FC<SceneRendererProps> = ({
                         showAnchor={showGizmo || isSelected || isBeingDragged}
                         time={sceneTime}
                         rimFilter={rimFilterAt(displayCoords.x)}
+                        live={live}
                       />
                     ) : (
                       <StructureRenderer
@@ -962,7 +1029,7 @@ export const SceneRenderer: React.FC<SceneRendererProps> = ({
                   <g
                     key={`actor-${actor.id}`}
                     filter={focusFilter(depthFromZIndex(actor.zIndex ?? 20), actor.id, true)}
-                    opacity={shoulderOpacity(actor.id)}
+                    opacity={shoulderOpacity(actor.id) * liveState(actor.id).opacity}
                     transform={`translate(${displayCoords.x}, ${displayCoords.y})`}
                     className={`${interactiveDrag ? "cursor-grab active:cursor-grabbing" : "cursor-pointer"}`}
                     onPointerDown={(e) => handleActorPointerDown(e, actor.id)}
@@ -992,6 +1059,17 @@ export const SceneRenderer: React.FC<SceneRendererProps> = ({
                       />
                     )}
 
+                    {/* Bóng người đổ dài trên sàn, ngả ra xa nguồn sáng. Máy đặt cao thì thấy rõ hơn */}
+                    {isSilhouette && !isGhost && (() => {
+                      const cast = shadowAt(displayCoords.x);
+                      const high = Math.max(0, cameraState.pitch);
+                      return (
+                        <g transform={`skewX(${cast.skew.toFixed(1)}) scale(1,${(-cast.length - 0.15 * high).toFixed(2)})`} opacity={cast.alpha + 0.12 * high} filter="url(#sil-shadow)" pointerEvents="none">
+                          <SilhouetteCharacter actor={{ ...actor, opacity: 1, accentColor: undefined, accentPart: undefined, heldItem: "none" }} state={evaluated} time={sceneTime} duration={currentTime === undefined ? undefined : sceneDuration} />
+                        </g>
+                      );
+                    })()}
+
                     {/* Dynamic Ground Cast Shadow (Bóng đổ trên mặt đất Y=800) */}
                     {!(isSilhouette && isGhost) &&
                       evaluated.pose !== "pose_lying_ground" &&
@@ -1018,6 +1096,8 @@ export const SceneRenderer: React.FC<SceneRendererProps> = ({
                         actor={actor}
                         state={evaluated}
                         time={sceneTime}
+                        duration={currentTime === undefined ? undefined : sceneDuration}
+                        faceDetail={Math.max(0, Math.min(1, (cameraState.zoom * (actor.scale ?? 1) - 1.7) / 1.4))}
                         rimFilter={rimFilterAt(displayCoords.x)}
                       />
                     ) : (
@@ -1065,7 +1145,7 @@ export const SceneRenderer: React.FC<SceneRendererProps> = ({
                         facing={evaluated.facing}
                         scale={actor.scale || 1}
                         opacity={actor.opacity !== undefined ? actor.opacity : 1}
-                        heldItem={actor.heldItem}
+                        heldItem={evaluated.heldItem ?? actor.heldItem}
                         heldHand={actor.heldHand}
                         shoulderItem={actor.shoulderItem}
                         headItem={actor.headItem}
@@ -1097,14 +1177,18 @@ export const SceneRenderer: React.FC<SceneRendererProps> = ({
 
               if (entity.type === "detail") {
                 const { detail } = entity;
+                if (props?.hidden.has(detail.id)) return null;
                 const coords = getSlotCoordinates(detail.slot, detail.offsetX, detail.offsetY);
                 const isSelected = effectiveSelection?.type === "detail" && effectiveSelection.id === detail.id;
                 const isBeingDragged = dragSession?.type === "detail" && dragSession.id === detail.id;
-                const displayCoords = isBeingDragged ? dragSession.currentCoords : coords;
+                const live = liveState(detail.id, detail.asset_id);
+                const jitter = live.shake ? Math.sin(sceneTime * 55) * 2.5 * live.shake : 0;
+                const displayCoords = isBeingDragged ? dragSession.currentCoords : { x: coords.x + live.dx + jitter, y: coords.y + live.dy };
 
                 return (
                   <g
                     key={`detail-${detail.id}`}
+                    opacity={live.opacity}
                     filter={focusFilter(depthFromZIndex(detail.zIndex ?? 30), detail.id)}
                     transform={`translate(${displayCoords.x}, ${displayCoords.y})`}
                     className={`${interactiveDrag ? "cursor-grab active:cursor-grabbing" : "cursor-pointer"}`}
@@ -1141,6 +1225,7 @@ export const SceneRenderer: React.FC<SceneRendererProps> = ({
                         showAnchor={showGizmo || isSelected || isBeingDragged}
                         time={sceneTime}
                         height={GROUND_Y - displayCoords.y}
+                        live={live}
                       />
                     ) : (
                       <DetailRenderer
@@ -1171,6 +1256,60 @@ export const SceneRenderer: React.FC<SceneRendererProps> = ({
               return null;
             })}
           </g>
+
+          {/* TẮT ĐÈN: bóng tối phủ cả phòng, chừa lại quanh thứ đang tự phát sáng */}
+          {roomLight.dark > 0 && (
+            <g id="room-darkness" pointerEvents="none">
+              <mask id="room-darkness-mask" maskUnits="userSpaceOnUse" x="-2000" y="-1500" width="6000" height="4000">
+                <rect x="-2000" y="-1500" width="6000" height="4000" fill="#FFFFFF" />
+                {details.map((d) => {
+                  const live = liveState(d.id, d.asset_id);
+                  const screen = d.asset_id === "detail_cctv_monitor";
+                  if (live.opacity < 0.5 || (screen ? live.screen === "off" : !LIGHT_SOURCES.has(d.asset_id) || live.lit < 0.5)) return null;
+                  const c = getSlotCoordinates(d.slot, d.offsetX, d.offsetY);
+                  return <circle key={d.id} cx={c.x} cy={c.y - 34} r={screen ? 130 : 260} fill="url(#local-light-hole-grad)" />;
+                })}
+                {environment_items.map((item, i) => {
+                  if (!LIGHT_SOURCES.has(item.asset_id)) return null;
+                  const c = getSlotCoordinates(item.slot, item.offsetX, item.offsetY);
+                  return <circle key={i} cx={c.x} cy={c.y - 150} r="280" fill="url(#local-light-hole-grad)" />;
+                })}
+                {/* Trăng ngoài cửa sổ không tắt theo đèn phòng */}
+                {keyLight?.win && (() => {
+                  const [x0, y0] = toWorld(keyLight.win.x, keyLight.win.y);
+                  const [x1, y1] = toWorld(keyLight.win.x + keyLight.win.w, keyLight.win.y + keyLight.win.h);
+                  return (
+                    <>
+                      <ellipse cx={(x0 + x1) / 2} cy={(y0 + y1) / 2} rx={(x1 - x0) * 1.5} ry={(y1 - y0) * 1.25} fill="url(#local-light-hole-grad)" opacity="0.8" />
+                      <rect x={x0} y={y0} width={x1 - x0} height={y1 - y0} fill="#000000" opacity="0.6" filter="url(#sil-blur-near)" />
+                      <LightShaft keyLight={keyLight} time={sceneTime} power={shaftPower} toWorld={toWorld} zoom={cameraState.zoom} cut />
+                    </>
+                  );
+                })()}
+                {actors.map((a) => {
+                  const ev = evaluateActorAtTime(a, currentTime, sceneDuration);
+                  const item = ev.heldItem ?? a.heldItem;
+                  if (!item || !["item_flashlight", "item_oil_lamp", "item_storm_lantern", "item_soul_candle", "item_smartphone"].includes(item)) return null;
+                  // Lỗ sáng nằm đúng bàn tay cầm đèn và chĩa đúng hướng đèn đang chĩa
+                  const { sk, size, heldFront } = poseActor(a, ev, currentTime ?? 0, sceneDuration);
+                  const dir = (ev.flip ?? (ev.facing === "left" ? -1 : 1)) < 0 ? -1 : 1;
+                  const hand = heldFront ? sk.handF : sk.handB;
+                  const elbow = heldFront ? sk.elbowF : sk.elbowB;
+                  const aim = (Math.atan2(hand.y - elbow.y, hand.x - elbow.x) * 180) / Math.PI;
+                  return (
+                    <g key={a.id} transform={`translate(${ev.groundCoords.x + hand.x * dir * size},${ev.groundCoords.y + hand.y * size})`}>
+                      <circle r={item === "item_flashlight" || item === "item_smartphone" ? 90 : 240} fill="url(#local-light-hole-grad)" />
+                      {item === "item_flashlight" && <path transform={`scale(${dir},1) rotate(${aim.toFixed(1)})`} d="M0,-6L760,-170V170L0,6Z" fill="url(#flashlight-cone-mask-grad)" filter="url(#sil-blur-near)" />}
+                    </g>
+                  );
+                })}
+              </mask>
+              <rect x="-2000" y="-1500" width="6000" height="4000" fill="#030609" opacity={0.76 * roomLight.dark} mask="url(#room-darkness-mask)" />
+            </g>
+          )}
+
+          {keyLight && roomLight.dark > 0.01 && <FloorLight place={place} keyLight={keyLight} time={sceneTime} power={shaftPower * roomLight.dark * 0.7} />}
+          {keyLight && <LightShaft keyLight={keyLight} time={sceneTime} power={shaftPower} toWorld={toWorld} zoom={cameraState.zoom} front />}
 
           {/* Motion Trajectories (A -> B Path Lines in Editor/Gizmo Mode) */}
           {(interactiveDrag || showGizmo) && (
@@ -1345,7 +1484,7 @@ export const SceneRenderer: React.FC<SceneRendererProps> = ({
 
         {/* PROCEDURAL WEATHER & ATMOSPHERIC PARTICLE LAYER (Rain, Blood Rain, Embers, Ash, Haunted Mist) */}
         {((lighting.weather && lighting.weather !== "none") || lighting.sky_preset === "stormy_dark") &&
-          !(isSilhouette && lighting.weather === "haunted_mist") && (
+          !(isSilhouette && (lighting.weather === "haunted_mist" || (indoor && ["heavy_rain", "storm_thunder", undefined].includes(lighting.weather)))) && (
           <g id="layer-weather-atmospheric" pointerEvents="none">
             <WeatherLayer
               weather={lighting.weather || (lighting.sky_preset === "stormy_dark" ? "storm_thunder" : "none")}
@@ -1356,7 +1495,7 @@ export const SceneRenderer: React.FC<SceneRendererProps> = ({
         )}
 
         {/* VOLUMETRIC LIGHT RAYS, FLOATING DUST MOTES & HALATION */}
-        {isSilhouette && lighting.sky_preset === "dim_indoor_night" && <SilhouetteDust time={sceneTime} />}
+        {isSilhouette && lighting.sky_preset === "dim_indoor_night" && !keyLight && <SilhouetteDust time={sceneTime} />}
         {!isSilhouette && (
         <g id="volumetric-light-rays" pointerEvents="none" opacity={lighting.sky_preset === "clear_day" ? 0.55 : 0.85}>
           {(() => {
@@ -1478,7 +1617,7 @@ export const SceneRenderer: React.FC<SceneRendererProps> = ({
         {/* LAYER 3 (z-index 30): FOREGROUND MIST, DRY BRANCHES (Foreground Parallax: 1.35 + Depth Blur) */}
         <g id="layer-3-foreground" transform={cameraState.fgTransform} filter="url(#depth-blur-fg)">
           {isSilhouette ? (
-            <SilhouetteForeground theme={theme} lighting={lighting} time={sceneTime} edgeShift={edgeShift} showEdge={foregrounds.length === 0} />
+            <SilhouetteForeground place={place} tone={script.tone} lighting={lighting} time={sceneTime} zoom={cameraState.zoom} showEdge={foregrounds.length === 0} />
           ) : (
             <ForegroundLayer
               fogDensity={lighting.fog_density ?? 0}
@@ -1508,6 +1647,13 @@ export const SceneRenderer: React.FC<SceneRendererProps> = ({
             time={sceneTime}
             blurPx={focus.length ? Math.max(1.5, blurOf(FOCUS_DEPTH.foreground, "foreground")) : 8}
           />
+        )}
+
+        </g>
+        {cameraState.eyelid > 0 && <Eyelids closed={cameraState.eyelid} />}
+
+        {roomLight.flash > 0.01 && perspective !== "tabletop_topdown" && (
+          <rect width={CANVAS_WIDTH} height={CANVAS_HEIGHT} fill="#F1F7F8" opacity={roomLight.flash} pointerEvents="none" />
         )}
 
         {/* SCREEN-SPACE CINEMATIC VIGNETTE (Tối 4 góc điện ảnh, neo cố định toàn màn hình 1920x1080) */}
@@ -1996,20 +2142,26 @@ export const SceneRenderer: React.FC<SceneRendererProps> = ({
         )}
       </svg>
 
-      {/* BASIC CLEAN WHITE CINEMATIC SUBTITLE OVERLAY (SLICED BY TIMED CUES) */}
+      {/* PHỤ ĐỀ: cùng cỡ chữ, cùng chỗ xuống dòng với bản xuất MP4 (SUBTITLE_LOOK) */}
       {showSubtitles && activeCue && (
-        <div className="absolute bottom-6 md:bottom-8 inset-x-0 flex justify-center pointer-events-none px-6 z-20">
+        <div className="absolute inset-0 pointer-events-none z-20" style={{ containerType: "inline-size" }}>
           <p
             key={activeCue.index}
-            className="max-w-4xl text-center text-white text-xs sm:text-sm md:text-base font-normal tracking-wide select-none leading-relaxed transition-all duration-200"
+            className="absolute inset-x-0 m-0 text-center text-white select-none"
             style={{
-              fontFamily:
-                "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
-              textShadow:
-                "0 1px 2px #000000, 0 0 4px #000000, 0 0 8px rgba(0,0,0,0.95)",
+              bottom: `${(SUBTITLE_LOOK.bottom / CANVAS_WIDTH) * 100}cqw`,
+              fontSize: `${(SUBTITLE_LOOK.size / CANVAS_WIDTH) * 100}cqw`,
+              lineHeight: SUBTITLE_LOOK.lineHeight,
+              fontWeight: SUBTITLE_LOOK.weight,
+              fontFamily: SUBTITLE_LOOK.font,
+              WebkitTextStroke: `${((SUBTITLE_LOOK.outline * 2) / CANVAS_WIDTH) * 100}cqw rgba(4,7,10,0.88)`,
+              paintOrder: "stroke fill",
+              textShadow: "0 0.08em 0.3em rgba(0,0,0,0.85)",
             }}
           >
-            {activeCue.text}
+            {wrapSubtitle(activeCue.text, SUBTITLE_LOOK.lineChars).map((line, i) => (
+              <span key={i} className="block">{line}</span>
+            ))}
           </p>
         </div>
       )}

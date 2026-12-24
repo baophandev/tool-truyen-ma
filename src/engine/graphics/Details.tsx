@@ -1,3 +1,5 @@
+import { HandheldItemRenderer } from "./HandheldItems";
+import { isItem, ITEM_REST } from "../itemRest";
 import React from "react";
 import type { DetailId } from "../types";
 import { COLOR_PALETTE } from "../constants";
@@ -15,6 +17,7 @@ export const DetailRenderer: React.FC<DetailRendererProps> = ({
 }) => {
   return (
     <g className={`detail-${id}`} transform={`scale(${scale})`}>
+      {isItem(id) && <g transform={`translate(0,${-ITEM_REST[id][5]}) scale(1,${ITEM_REST[id][1]}) rotate(${ITEM_REST[id][0]})`}><HandheldItemRenderer itemId={id} /></g>}
       {id === "detail_black_crow" && <BlackCrow />}
       {id === "detail_will_o_wisp" && <WillOWisp />}
       {id === "detail_blood_lantern" && <BloodLantern />}

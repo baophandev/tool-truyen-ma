@@ -111,6 +111,30 @@ const Shoulder: React.FC<{ f: EvaluatedForeground; actors: ActorConfig[]; time: 
   );
 };
 
+const FULL = `M-900,-900H${CANVAS_WIDTH + 900}V${CANVAS_HEIGHT + 900}H-900Z`;
+
+/** Mí mắt của chính người đang nhìn: nặng nề mở ra, sụp xuống một lần rồi mở hẳn */
+export const Eyelids: React.FC<{ closed: number }> = ({ closed }) => {
+  const half = (1 - Math.max(0, Math.min(1, closed))) * 900;
+  const cx = CANVAS_WIDTH / 2;
+  const cy = CANVAS_HEIGHT / 2;
+  return half > 890 ? null : <path fill={NEAR} fillRule="evenodd" d={`${FULL}M${cx - 1300},${cy}Q${cx},${cy - half * 2} ${cx + 1300},${cy}Q${cx},${cy + half * 2} ${cx - 1300},${cy}Z`} />;
+};
+const wakeUp = (age: number) => {
+  const k = age < 0.7 ? 0.42 * Math.sin((Math.min(age, 0.7) / 0.7) * Math.PI) : Math.min(1, (age - 0.7) / 0.9) ** 1.6;
+  return 1 - k;
+};
+
+const Scope: React.FC<{ holes: number[]; r: number; f: EvaluatedForeground }> = ({ holes, r, f }) => (
+  <>
+    <mask id="cam-scope">
+      <path d={FULL} fill="#FFFFFF" />
+      {holes.map((x) => <circle key={x} cx={CANVAS_WIDTH / 2 + x + f.shiftX * 0.3} cy={CANVAS_HEIGHT / 2 + f.shiftY * 0.3} r={r} fill="#000000" />)}
+    </mask>
+    <path d={FULL} fill={NEAR} mask="url(#cam-scope)" />
+  </>
+);
+
 export const CameraForeground: React.FC<{ foregrounds: EvaluatedForeground[]; actors: ActorConfig[]; time: number; blurPx: number }> = ({
   foregrounds, actors, time, blurPx,
 }) => (
@@ -126,6 +150,9 @@ export const CameraForeground: React.FC<{ foregrounds: EvaluatedForeground[]; ac
         {f.config.type === "door_gap" && <DoorGap f={f} />}
         {f.config.type === "window_frame" && <WindowFrame f={f} />}
         {f.config.type === "leaves" && <Leaves f={f} time={time} />}
+        {f.config.type === "eyelids" && <Eyelids closed={wakeUp(f.age)} />}
+        {f.config.type === "peephole" && <Scope holes={[0]} r={440} f={f} />}
+        {f.config.type === "binoculars" && <Scope holes={[-330, 330]} r={450} f={f} />}
         {f.config.type === "shoulder" && <Shoulder f={f} actors={actors} time={time} />}
       </g>
     ))}

@@ -10,6 +10,8 @@ import type { DirectorSceneScript } from "./types";
 import {
   generateTimedSubtitleCues,
   getActiveSubtitleCue,
+  SUBTITLE_LOOK,
+  wrapSubtitle,
 } from "./subtitleUtils";
 import { renderFilmAudioBuffer } from "./AudioSynthesizer";
 
@@ -66,15 +68,26 @@ export function drawCinemaSubtitle(
   if (!activeCue || !activeCue.text.trim()) return;
 
   ctx.save();
-  ctx.font = "normal 30px system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
+  const vertical = width < 1200;
+  const size = vertical ? SUBTITLE_LOOK.verticalSize : (SUBTITLE_LOOK.size * width) / 1920;
+  const lines = wrapSubtitle(activeCue.text, vertical ? SUBTITLE_LOOK.verticalLineChars : SUBTITLE_LOOK.lineChars);
+  const step = size * SUBTITLE_LOOK.lineHeight;
+  ctx.font = `${SUBTITLE_LOOK.weight} ${size}px ${SUBTITLE_LOOK.font}`;
   ctx.textAlign = "center";
-  ctx.textBaseline = "bottom";
-  ctx.fillStyle = "#FFFFFF";
-  ctx.shadowColor = "#000000";
-  ctx.shadowBlur = 8;
-  ctx.shadowOffsetX = 0;
-  ctx.shadowOffsetY = 2;
-  ctx.fillText(activeCue.text.trim(), width / 2, height - 55);
+  ctx.textBaseline = "middle";
+  ctx.lineJoin = "round";
+  ctx.lineWidth = (SUBTITLE_LOOK.outline * 2 * size) / SUBTITLE_LOOK.size;
+  lines.forEach((line, i) => {
+    const y = height - (SUBTITLE_LOOK.bottom * size) / SUBTITLE_LOOK.size - step * (lines.length - 0.5 - i);
+    ctx.shadowColor = "rgba(0,0,0,0.85)";
+    ctx.shadowBlur = size * 0.3;
+    ctx.shadowOffsetY = size * 0.08;
+    ctx.strokeStyle = "rgba(4,7,10,0.88)";
+    ctx.strokeText(line, width / 2, y);
+    ctx.shadowColor = "transparent";
+    ctx.fillStyle = "#FFFFFF";
+    ctx.fillText(line, width / 2, y);
+  });
   ctx.restore();
 }
 

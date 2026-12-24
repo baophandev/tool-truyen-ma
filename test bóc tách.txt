@@ -17,7 +17,7 @@ JSON mẫu trong từ điển chỉ để tra cách viết trường. Không l�
 
 ## NGUYÊN TẮC HÌNH: MỌI THỨ LÀ BÓNG ĐEN
 
-Người xem không thấy màu áo, họa tiết vải, nếp nhăn hay nét mặt. Họ nhận ra nhân vật chỉ bằng **đường viền**: vóc người, tóc, mũ, thứ đeo trên vai, thứ cầm trên tay, độ dài tà áo. Hãy chọn mọi thứ theo câu hỏi: *tô đen hết thì còn phân biệt được không?*
+Người xem không thấy màu áo, họa tiết vải, hay nếp nhăn. Mắt và miệng chỉ hiện khi máy vào rất gần. Họ nhận ra nhân vật chỉ bằng **đường viền**: vóc người, tóc, mũ, thứ đeo trên vai, thứ cầm trên tay, độ dài tà áo. Hãy chọn mọi thứ theo câu hỏi: *tô đen hết thì còn phân biệt được không?*
 
 Ngoại lệ duy nhất là **màu nhận dạng**: mỗi nhân vật chính có một mảng màu nhỏ, giữ nguyên suốt phim (mục 2.4).
 
@@ -112,7 +112,7 @@ Cả phim chỉ có một giọng đọc, nên người xem nhận ra ai đang n
 Viết ba ý, mỗi ý một câu ngắn, vì bước Đạo diễn sẽ đọc:
 1. Vai trong truyện và mong muốn của người đó.
 2. `Nhận dạng:` màu và món mang màu, cộng hai dấu nhìn ra khi tô đen.
-3. `Cách diễn:` thói quen cơ thể để diễn mà không cần mặt. Ví dụ: "luôn đứng lệch một bước sau người khác", "nói thì quay đi".
+3. `Cách diễn:` một thói quen cơ thể, một tâm trạng thường trực và một tâm trạng khi mất bình tĩnh. Ví dụ: "luôn đứng lệch một bước sau người khác, ngày thường mệt mỏi, khi sợ thì mặt trơ ra nhưng tay chỉnh áo liên tục".
 
 ---
 
@@ -121,6 +121,11 @@ Viết ba ý, mỗi ý một câu ngắn, vì bước Đạo diễn sẽ đọc:
 ### 3.1. Đủ nơi chốn
 - Mỗi không gian khác nhau là một `environment`: nơi chính, nơi hồi tưởng, giấc mơ, nơi song song. Cùng một nơi thì dùng chung một `id`, kể cả khác ngày. Khác giờ hay khác thời tiết thì ghi vào `description`, bước sau tự đổi ánh sáng.
 - Một nhà có hai không gian quay riêng (ngoài sân và trong nhà) là hai bối cảnh.
+
+- Mỗi bối cảnh ghi thêm **`place`**: nơi chốn cụ thể. Công cụ dựa vào đó vẽ sẵn tường, cửa sổ, đồ treo, dãy nhà xa và vật mờ sát ống kính, nên không cần khai thêm công trình để lấp chỗ trống. Chọn đúng một mã:
+  - Trong nhà: `office` văn phòng, đồn; `guard_hut` chòi gác, chòi tôn; `living_room` phòng khách; `bedroom` phòng ngủ; `kitchen` bếp; `classroom` lớp học; `hospital` bệnh viện; `warehouse` nhà kho; `container` trong thùng công ten nơ; `shop` cửa hàng, quán; `corridor` hành lang; `thatched_house` nhà lá; `temple` chùa, đền; `vehicle` trong xe, tàu.
+  - Ngoài trời: `alley` hẻm; `city` phố lớn; `port` bến cảng; `highway` đường lớn, cầu vượt; `village` đường làng; `field` đồng ruộng; `forest` rừng; `graveyard` nghĩa địa; `riverside` bờ sông, đầm.
+- `place` và `theme` phải cùng trong nhà hoặc cùng ngoài trời. Không có mã nào đúng hẳn thì lấy mã gần nhất, không tự đặt mã mới.
 
 ### 3.2. Bố cục cho người diễn
 - **2 đến 4 công trình.** Chừa ít nhất 1/3 bề ngang trống.
@@ -140,6 +145,8 @@ File `03` mục 7 liệt kê các asset **bản cũ**: hợp tông nhưng đư�
 - Mỗi bối cảnh **một nguồn sáng chính**, có thật trong cảnh. Ghi rõ nguồn đó trong `description`.
 - Các món làm viền nhân vật ngả màu đèn: `structure_wooden_stool_hanging_bulb`, `structure_ancestor_altar`, `structure_wooden_altar`, `abandoned_shrine`, `detail_oil_lamp`, `detail_blood_lantern`, `detail_alley_street_lamp`, `detail_warm_lit_frosted_window`, `detail_tiny_3watt_bulb`, `detail_flickering_ceiling_lamp`. Ngoài trời không có món nào thì trăng (góc trên bên phải) làm nguồn sáng.
 - Chọn `sky_preset` theo giờ và cảm giác: `foggy_night`, `stormy_dark`, `blood_moon`, `eclipse_abyss`, `clear_day`, `golden_sunset`, `morning_dawn` cho ngoài trời; `dim_indoor_night` cho nhà có đèn, nến; `flickering_fluorescent` cho văn phòng, bệnh viện. Đừng để cả phim một màu trời.
+- `key_light` trong `lighting`: luồng sáng của nơi đó. `window` trăng hoặc nắng qua cửa sổ, `blinds` sọc sáng qua rèm lá, `top` một chụp đèn rọi từ trần, `doorway` vệt sáng từ cửa hé, `headlights` đèn xe quét ngang, `none` không có. Chọn thứ có thật trong truyện. Bỏ trống thì công cụ tự chọn theo `place`.
+- `key_side`: `left` hoặc `right`, bên có luồng sáng. Đặt ở bên **không** có tủ, cửa ra vào. Đã chọn thì giữ nguyên cả phim, vì cửa sổ không tự đổi chỗ.
 - `fog_density`: ngoài trời 0.3 đến 0.65, trong nhà 0.1 đến 0.3.
 
 ### 3.5. Đạo cụ
@@ -152,7 +159,7 @@ File `03` mục 7 liệt kê các asset **bản cũ**: hợp tông nhưng đư�
 
 ## BƯỚC 4. KIỂM KÊ ASSET THIẾU
 
-**Động tác:** công cụ có sẵn đi, chạy, ôm, cõng, quỳ, ngồi, nằm, với tay, bơi, lái xe, leo thang. Không khai những việc đó là asset thiếu. Người cõng ai thì không đeo đồ trên vai và không cầm đồ trong cảnh đó, nên đừng gán túi hay gánh làm dấu nhận dạng duy nhất của họ.
+**Động tác:** công cụ có sẵn đi, chạy, ôm, cõng, quỳ, ngồi, nằm, với tay, bơi, lái xe, leo thang. Cũng có sẵn các việc tay và đầu: gõ phím, viết, kéo, lục tìm, đọc, giơ lên soi, gõ cửa, chỉ, đẩy, kéo, đưa, nhặt, đặt, bật lửa, uống, nghe điện thoại, chắp tay, ôm đầu, ôm mặt, ôm ngực, giật mình, run, khựng, ngoái lại, nhìn quanh, ngã, rón rén, loạng choạng, đi cà nhắc, đi qua đi lại, vấp, nhảy, né, đập bàn, chộp, ném, đấm, mở cửa, tra chìa, ăn, rót, hút thuốc, chụp ảnh, khoanh tay, xem đồng hồ, dụi mắt, bịt miệng, khóc nấc, lau nước mắt, cười, thở dài, cúi chào, đặt tay lên vai người khác. Có sẵn 12 tâm trạng trên mặt khi quay gần (buồn, khóc, sợ, sững sờ, giận, vui, nghi ngờ, quyết tâm, mệt, đau, lạnh lùng, bình thường). Đồ vật cũng đổi được giữa cảnh: đèn tắt bật chập chờn, màn hình nhiễu hoặc trắng xoá hoặc bật khung báo, cửa kính và cửa gỗ có then mở đóng, đồ hiện ra hoặc trượt đi. Không khai những việc đó là asset thiếu. Bối cảnh trong nhà nên có **ít nhất ba chỗ để nhân vật làm việc** (bàn, cửa, tủ hoặc cửa sổ) cách nhau từ 300px, để phim không bị kẹt ở một người ngồi một chỗ. Người cõng ai thì không đeo đồ trên vai và không cầm đồ trong cảnh đó, nên đừng gán túi hay gánh làm dấu nhận dạng duy nhất của họ.
 
 Đi lại kịch bản từng câu. Với mỗi danh từ và mỗi **động từ tay chân**, hỏi: cảnh này cần món gì trên tay, trên vai, trên đầu, dưới chân, trên mặt bàn, trong phòng? Người bán hàng cần tiền lẻ, gói hàng, sổ; người đi rừng cần đèn, dao, gùi.
 
@@ -187,7 +194,7 @@ Món làm nền, món chỉ thoáng qua, và nhóm bóng mờ, vật phát sáng
 1. Mỗi người có hành động trong kịch bản đều có trong `characters`?
 2. Che tên đi, chỉ nhìn bóng, có phân biệt được mọi cặp nhân vật từng đứng chung cảnh, nhất là những cặp đối đáp?
 3. Mỗi nhân vật chính một màu riêng, không trùng ai, và đang thật sự mang món được tô màu?
-4. Mỗi nơi chốn có một `environment`, đúng một nguồn sáng chính, ít nhất hai điểm đến và lối đi trống?
+4. Mỗi nơi chốn có một `environment` kèm `place` đúng mã ở mục 3.1, đúng một nguồn sáng chính, ít nhất hai điểm đến và lối đi trống?
 5. Dò từng `theme`, `asset_id`, `costume`, `face`, `default...Item` trong Khối 1: mã nào không tìm thấy nguyên văn trong từ điển thì thay ngay bằng `fallback_id` và khai món đó ở Khối 2. Đừng tin trí nhớ, mã nghe hợp lý vẫn có thể không tồn tại.
 6. Mọi `slot` nằm trong cột Slot được phép của asset đó?
 7. Món bản cũ nào có món mới thay được đã thay chưa? `redrawAssets` chỉ gồm mã có trong danh sách bản cũ và đang dùng ở Khối 1?
@@ -230,11 +237,14 @@ Khối JSON Rắc-co luôn đứng **trước**, vì công cụ chỉ đọc kh�
       "name": "Tên bối cảnh",
       "description": "Không gian. Điểm đến A ở slot nào, điểm đến B ở slot nào, lối đi trống ở đâu. Nguồn sáng chính. Biến thể giờ giấc, thời tiết nếu có.",
       "theme": "thatched_house_interior",
+      "place": "thatched_house",
       "lighting": {
         "sky_preset": "dim_indoor_night",
         "fog_density": 0.15,
         "thunder_flash": false,
-        "weather": "none"
+        "weather": "none",
+        "key_light": "window",
+        "key_side": "left"
       },
       "environment_items": [
         { "asset_id": "structure_small_wooden_table", "slot": "mid_left", "offsetX": 60, "scale": 1.0 },

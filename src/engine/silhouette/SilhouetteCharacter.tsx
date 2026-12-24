@@ -1,20 +1,19 @@
 import React from "react";
 import type { ActorConfig, CharacterPoseId, HeadItemId, ShoulderItemId } from "../types";
-import type { EvaluatedActorState } from "../motionUtils";
 import { getDefaultCostumeForBase } from "../layoutRouter";
 import { LegItemRenderer } from "../graphics/BodySocketItems";
-import { blob, ribbon, smoothstep, type Pt } from "./geometry";
+import { poseActor, type ActorPoseState } from "./actorPose";
+import { hasLivingFace, headProfile, MOODS } from "./expression";
+import { FaceDetail } from "./FaceDetail";
+import { blob, ribbon, type Pt } from "./geometry";
 import {
-  applyEmotion, blendPose, BODY_PROFILES, getPoseTargets, RIG_SCALE, solveSkeleton,
-  type BodyProfile, type PoseContext, type SolvedSkeleton,
+  BODY_PROFILES, RIG_SCALE,
+  type BodyProfile, type SolvedSkeleton,
 } from "./skeleton";
 import { EYE_GLINT, getDefaultHeadItem, getHairStyle, resolveAccent, WARDROBE, type Garment, type HairStyle, type ResolvedAccent } from "./wardrobe";
-import { INK } from "./style";
+import { INK, LAMP_CORE } from "./style";
 import { SilhouetteHeldItem } from "./SilhouetteHeldItem";
 
-/** Đầu nhìn nghiêng, tâm (0,0), cao khoảng 84. */
-const HEAD_PROFILE =
-  "M-8,-42C18,-44 32,-28 32,-12L31,-6C32,-2 40,6 41,10C40,14 34,14 33,16C37,19 37,22 34,23C37,26 36,29 33,30C36,36 30,43 20,42C8,40 0,34 -4,28L-10,40L-32,36C-30,24 -40,10 -40,-6C-40,-30 -26,-41 -8,-42Z";
 /** Đầu nhìn từ sau lưng. */
 const HEAD_BACK = blob([[-37, -4], [-34, -30], [-16, -46], [6, -48], [28, -38], [39, -12], [36, 14], [22, 36], [-18, 36], [-32, 18]]);
 
@@ -30,6 +29,22 @@ const HAIR: Record<HairStyle, { side: string; back: string }> = {
   braid: { side: "M-38,6C-46,-28 -26,-52 0,-50C24,-48 36,-32 33,-18C16,-30 0,-24 -8,-8L-28,12Z M-30,8a13,13 0 1,0 .1,0Z M-34,28a12,13 0 1,0 .1,0Z M-36,49a11,13 0 1,0 .1,0Z M-37,70a10,13 0 1,0 .1,0Z M-38,90L-30,120L-44,120Z", back: "M-38,6C-42,-34 -22,-52 4,-52C32,-50 42,-28 40,4C30,14 -30,14 -38,6Z M-26,6a11,30 0 1,0 .1,0Z M30,6a11,30 0 1,0 .1,0Z M-26,58a9,30 0 1,0 .1,0Z M30,58a9,30 0 1,0 .1,0Z" },
   bob: { side: "M-10,-50C24,-54 42,-32 37,-10C18,-16 6,-10 4,4C2,16 0,24 -4,30C-20,36 -44,34 -48,26C-54,-10 -44,-48 -10,-50Z", back: "M0,-52C34,-52 48,-26 48,2C50,16 48,28 44,32C20,38 -20,38 -44,32C-48,20 -46,4 -44,-6C-40,-34 -30,-52 0,-52Z" },
 };
+
+const CLOTH_NEAR = "#1A2329";
+const HAIR_NEAR = "#182127";
+
+/** Tóc và vành tai tách khỏi da khi máy vào gần, để đầu không thành một khối trơn */
+const HairSheen: React.FC<{ hair: HairStyle; opacity: number; loose: number }> = ({ hair, opacity, loose }) => (
+  <g opacity={opacity}>
+    {HAIR[hair].side && (
+      <g transform={loose ? `rotate(${loose.toFixed(1)})` : undefined}>
+        {HAIR[hair].side.split(/ (?=M)/).map((d) => <path key={d} d={d} fill={HAIR_NEAR} />)}
+        <path d="M-36,-14C-32,-32 -16,-42 4,-43M-31,-6C-25,-22 -12,-32 10,-36M-40,-2C-38,-10 -36,-16 -33,-22" fill="none" stroke="#36434A" strokeWidth="1.2" strokeLinecap="round" opacity="0.7" />
+      </g>
+    )}
+    <path d="M-9,-6C-17,-9 -20,2 -14,9C-11,13 -7,11 -8,6M-11,-1C-15,-1 -15,4 -11,6" fill="none" stroke="#4B585F" strokeWidth="1.7" strokeLinecap="round" />
+  </g>
+);
 
 const HeadGear: React.FC<{ item: HeadItemId | "cap" | "none"; back: boolean; tint?: string }> = ({ item, back, tint = INK }) => {
   switch (item) {
@@ -53,13 +68,13 @@ const HeadGear: React.FC<{ item: HeadItemId | "cap" | "none"; back: boolean; tin
   }
 };
 
-const ShoulderGear: React.FC<{ item: ShoulderItemId | undefined; sk: SolvedSkeleton; time: number; tint?: string }> = ({ item, sk, time, tint }) => {
+const ShoulderGear: React.FC<{ item: ShoulderItemId | undefined; sk: SolvedSkeleton; time: number; tint?: string; swing: number }> = ({ item, sk, time, tint, swing }) => {
   const { shoulder: s, hip } = sk;
   switch (item) {
     case "shoulder_crossbody_bag":
-      return <path transform={`translate(${hip.x - 40},${hip.y - 6})`} d="M-34,-32L26,-40L34,24C16,34 -12,36 -30,30Z" fill={tint ?? INK} />;
+      return <path transform={`translate(${hip.x - 40},${hip.y - 6}) rotate(${swing.toFixed(1)},0,-60)`} d="M-34,-32L26,-40L34,24C16,34 -12,36 -30,30Z" fill={tint ?? INK} />;
     case "shoulder_old_duffel_bag":
-      return <path transform={`translate(${hip.x - 52},${hip.y - 22})`} d="M-66,-34C-40,-46 30,-46 52,-34C60,-14 58,20 50,34C26,44 -44,44 -66,34C-74,14 -74,-14 -66,-34Z" fill={tint ?? INK} />;
+      return <path transform={`translate(${hip.x - 52},${hip.y - 22}) rotate(${(swing * 0.6).toFixed(1)},0,-60)`} d="M-66,-34C-40,-46 30,-46 52,-34C60,-14 58,20 50,34C26,44 -44,44 -66,34C-74,14 -74,-14 -66,-34Z" fill={tint ?? INK} />;
     case "shoulder_towel":
       return <path transform={`translate(${s.x},${s.y})`} d="M-34,-20C-10,-34 16,-32 30,-18L34,54L12,58L10,2L-14,4L-20,70L-44,64Z" fill={tint ?? "#7F8C88"} />;
     case "shoulder_hoe":
@@ -99,8 +114,8 @@ const Headband: React.FC<{ color: string; back: boolean }> = ({ color, back }) =
   />
 );
 
-const Hand: React.FC<{ at: Pt; from: Pt; scale: number; claw?: boolean }> = ({ at, from, scale, claw }) => {
-  const deg = (Math.atan2(at.y - from.y, at.x - from.x) * 180) / Math.PI;
+const Hand: React.FC<{ at: Pt; from: Pt; scale: number; claw?: boolean; flat?: number }> = ({ at, from, scale, claw, flat = 0 }) => {
+  const deg = ((Math.atan2(at.y - from.y, at.x - from.x) * 180) / Math.PI) * (1 - flat);
   const d = claw
     ? ribbon([[-4, 0, 7], [10, 1, 8]]) + ribbon([[12, -5, 3.4], [34, -12, 2.8], [52, -4, 1.4]]) + ribbon([[14, 0, 3.4], [40, -1, 2.8], [58, 10, 1.4]]) + ribbon([[12, 5, 3.4], [32, 12, 2.8], [44, 24, 1.4]]) + ribbon([[4, -6, 3.2], [16, -20, 2.6], [30, -22, 1.4]])
     : ribbon([[-4, 0, 9], [8, 1, 10], [17, 2, 8]]) + ribbon([[15, -3, 4], [27, -2, 3.6], [33, 4, 2.8]]) + ribbon([[15, 3, 4], [26, 6, 3.6], [30, 12, 2.8]]) + ribbon([[6, -6, 4], [15, -12, 3.2]]);
@@ -141,60 +156,44 @@ function skirtPath(sk: SolvedSkeleton, g: Garment, girth: number, time: number, 
 
 export interface SilhouetteCharacterProps {
   actor: ActorConfig;
-  state: Pick<EvaluatedActorState, "pose" | "facing"> & Partial<Pick<EvaluatedActorState, "travelled" | "averageSpeed" | "sinceArrival" | "sinceStart">>;
+  state: ActorPoseState;
   time: number;
+  /** Thời lượng cảnh. Bỏ trống thì chỉ giữ dáng, không diễn (bóng mờ ở điểm đích, bảng xem asset) */
+  duration?: number;
   speaking?: boolean;
+  /** 0 đến 1: máy đủ gần để thấy mắt, miệng tới đâu */
+  faceDetail?: number;
   /** Vẽ viền sáng: id bộ lọc trong SilhouetteDefs */
   rimFilter?: string;
 }
 
 const UNGROUNDED: CharacterPoseId[] = ["pose_floating", "pose_hanging"];
 
-export const SilhouetteCharacter: React.FC<SilhouetteCharacterProps> = ({ actor, state, time, speaking, rimFilter }) => {
+export const SilhouetteCharacter: React.FC<SilhouetteCharacterProps> = ({ actor, state, time, duration, speaking, faceDetail = 0, rimFilter }) => {
   const body: BodyProfile = BODY_PROFILES[actor.base] ?? BODY_PROFILES.male_adult;
   const garment = WARDROBE[actor.costume ?? getDefaultCostumeForBase(actor.base)] ?? WARDROBE.outfit_modern_casual;
   const size = RIG_SCALE * body.stature * (actor.scale ?? 1);
   const isGhost = actor.base === "ghost_wraith" || actor.base === "ghost_faceless_shroud";
   const claw = isGhost || actor.base === "demon_shadow";
   const back = actor.view === "back" && ["pose_standing", "pose_holding", "pose_walking"].includes(state.pose);
-  const flip = state.facing === "left" ? -1 : 1;
+  const side = state.facing === "left" ? -1 : 1;
+  // Đang xoay người: bóng hẹp lại rồi mở ra phía kia, không hẹp tới mức biến mất
+  const flip = state.flip === undefined ? side : (state.flip < 0 ? -1 : 1) * Math.max(0.3, Math.abs(state.flip));
 
-  const ctx: PoseContext = {
-    time,
-    distance: state.travelled !== undefined ? state.travelled / size : undefined,
-    speed: state.averageSpeed ? state.averageSpeed / size : undefined,
-  };
-  const poseOf = (id: CharacterPoseId) => {
-    const p = applyEmotion(getPoseTargets(id, ctx), actor.face, id, time);
-    return actor.base === "jiangshi_corpse" && (id === "pose_standing" || id === "pose_walking")
-      ? { ...p, lean: 0, nod: 0, handF: [178, 0] as [number, number], handB: [172, 8] as [number, number] }
-      : p;
-  };
-  let targets = poseOf(state.pose);
-  // Trộn tư thế khi vừa bước đi và khi vừa tới nơi: không còn "nhảy" dáng giữa hai khung hình
-  const moving = actor.motion?.movingPose;
-  if (moving && moving !== actor.pose) {
-    if (state.sinceArrival !== undefined && state.sinceArrival < 0.35) targets = blendPose(poseOf(moving), targets, smoothstep(state.sinceArrival / 0.35));
-    else if (state.sinceStart !== undefined && state.sinceStart < 0.25) targets = blendPose(poseOf(actor.pose), targets, smoothstep(state.sinceStart / 0.25));
-  }
-  const talking = speaking || actor.facialAction === "talking_jaw";
-  const breath = Math.sin(time * 1.7 + actor.id.length);
-  targets = {
-    ...targets,
-    nod: targets.nod + (talking ? Math.sin(time * 5.1) * 2.6 + Math.sin(time * 2.2) * 1.8 : breath * 0.7),
-    handF: talking && state.pose === "pose_standing" ? [targets.handF[0] + 46 + Math.sin(time * 2.6) * 10, targets.handF[1] - 66 + Math.sin(time * 3.4) * 9] : targets.handF,
-  };
+  const { palm, targets, sk, skull, acted, breath, held, heldFront, talking } = poseActor(actor, state, time, duration, speaking);
+  // Nói thì hàm mấp máy theo từng tiếng, có lúc ngậm lại
+  const syllable = talking ? Math.max(0, Math.sin(time * 14.5) * 0.5 + Math.sin(time * 9.1) * 0.4) * (Math.sin(time * 1.9) > -0.75 ? 0.5 : 0) : 0;
+  const plain = acted?.mood ?? MOODS.neutral;
+  const mood = { ...plain, jaw: Math.min(1, plain.jaw + syllable) };
+  const living = hasLivingFace(actor);
+  // Khăn, túi, tóc đi theo trễ một nhịp
+  const gait = state.travelled !== undefined ? Math.sin((state.travelled / size / 150) * Math.PI) * 7 + 5 : 0;
+  const swing = gait + Math.sin(time * 1.3 + actor.id.length) * 1.6 * (acted?.life ?? 1);
 
-  const held = actor.heldItem && actor.heldItem !== "none" ? actor.heldItem : undefined;
-  const heldFront = actor.heldHand !== "left";
-  if (held && (state.pose === "pose_standing" || state.pose === "pose_walking" || state.pose === "pose_running") && !talking) {
-    const lift: [number, number] = [86, 100 + breath * 2];
-    targets = heldFront ? { ...targets, handF: lift } : { ...targets, handB: [lift[0] + 10, lift[1] - 6] };
-  }
-
-  const sk = solveSkeleton(targets, body);
   const g = body.girth;
   const hair = getHairStyle(actor.base, actor.face, actor.costume);
+  // Tóc dài luôn rủ thẳng xuống, kể cả khi đầu ngoái ra sau
+  const hang = (-skull.deg * 0.8 + swing * 0.7) * Math.sign(skull.flip);
   const headGear = getDefaultHeadItem(garment, actor.headItem);
   const accent = resolveAccent(actor, headGear);
   // Có màu nhận dạng thì khăn sẵn của trang phục nhường chỗ: mỗi người chỉ một mảng màu
@@ -240,32 +239,47 @@ export const SilhouetteCharacter: React.FC<SilhouetteCharacterProps> = ({ actor,
       {!fade && <path d={legPath({ x: sk.hip.x - 5, y: sk.hip.y }, sk.kneeB, sk.ankleB, garment, g, false)} fill={INK} />}
       {!fade && footAt(sk.ankleB, sk.footBDeg)}
       <path d={arm(sk.elbowB, sk.handB, false)} fill={INK} />
-      <Hand at={sk.handB} from={sk.elbowB} scale={Math.sqrt(g)} claw={claw} />
+      <Hand at={sk.handB} from={sk.elbowB} scale={Math.sqrt(g)} claw={claw} flat={palm.B} />
       {!heldFront && heldNode}
       {!fade && <path d={legPath({ x: sk.hip.x + 5, y: sk.hip.y }, sk.kneeF, sk.ankleF, garment, g, true)} fill={INK} />}
       {!fade && footAt(sk.ankleF, sk.footFDeg)}
       {(skirted || fade) && <path d={skirtPath(sk, garment, g, time, fade)} fill={fade ? "url(#sil-ghost-fade)" : INK} />}
       <path d={torso} fill={INK} />
-      <path d={ribbon([[sk.neck.x - 4, sk.neck.y + 8, 19 * Math.sqrt(g)], [sk.head.x - 14, sk.head.y + 22, 15 * Math.sqrt(g)]])} fill={INK} />
+      <path d={ribbon([[sk.neck.x - 4, sk.neck.y + 8, 19 * Math.sqrt(g)], [skull.joint.x, skull.joint.y, 19 * Math.sqrt(g)]])} fill={INK} />
+      {faceDetail > 0.01 && !lying && !isGhost && (
+        <g opacity={faceDetail} transform={`translate(${sk.neck.x.toFixed(1)},${sk.neck.y.toFixed(1)}) rotate(${(targets.lean + body.hunch * 40).toFixed(1)})`}>
+          {/* Cổ áo và nẹp áo: chỉ thấy khi máy vào gần */}
+          <path d={`M${-20 * g},-15C-8,-3 10,-3 ${19 * g},-13L${24 * g},7C12,20 -12,18 ${-27 * g},6Z`} fill={CLOTH_NEAR} />
+          <path d={`M${24 * g},10C${34 * g},52 ${38 * g},96 ${36 * g},150M${-20 * g},14C${-34 * g},44 ${-40 * g},80 ${-42 * g},120`} fill="none" stroke={CLOTH_NEAR} strokeWidth="3" strokeLinecap="round" />
+        </g>
+      )}
       {hair !== "headless" && (
-        <g transform={`translate(${sk.head.x.toFixed(1)},${sk.head.y.toFixed(1)}) rotate(${sk.headDeg.toFixed(1)}) scale(${headScale})`}>
-          <path d={HEAD_PROFILE} fill={INK} />
+        <g transform={`translate(${skull.at.x.toFixed(1)},${skull.at.y.toFixed(1)}) rotate(${skull.deg.toFixed(1)}) scale(${(headScale * skull.flip).toFixed(3)},${headScale})`}>
+          <path d={headProfile(living ? mood.jaw : talking ? syllable : 0, living ? mood.mouth : 0)} fill={INK} />
           {actor.base === "demon_shadow" && <path d="M-20,-36C-40,-60 -44,-88 -30,-112C-26,-84 -12,-62 4,-44Z M8,-40C6,-66 16,-90 36,-106C32,-80 32,-58 26,-34Z" fill={INK} />}
           {/* Tóc dài buông theo trọng lực, không xoay theo đầu cúi */}
-          <path transform={["long", "drape", "ponytail", "braid"].includes(hair) && !lying ? `rotate(${(-sk.headDeg * 0.8).toFixed(1)})` : undefined} d={HAIR[hair].side} fill={INK} />
+          <path transform={["long", "drape", "ponytail", "braid"].includes(hair) && !lying ? `rotate(${hang.toFixed(1)})` : undefined} d={HAIR[hair].side} fill={INK} />
+          {faceDetail > 0.01 && !back && <HairSheen hair={hair} opacity={faceDetail} loose={["long", "drape", "ponytail", "braid"].includes(hair) && !lying ? hang : 0} />}
           {garment.hood && <path d="M-20,-60C24,-66 52,-34 46,0C40,-14 26,-24 14,-18C8,10 6,40 16,64C-20,76 -60,64 -66,40C-64,0 -62,-48 -20,-60Z" fill={INK} />}
           {accent?.part === "headband" && <Headband color={accent.color} back={false} />}
           <HeadGear item={headGear} back={false} tint={accent?.part === "hat" ? accent.color : undefined} />
+          {living && acted && faceDetail > 0.01 && <FaceDetail mood={mood} blink={acted.blink} gaze={acted.gaze} opacity={faceDetail} time={time} />}
           {glint && <ellipse cx="22" cy="-3" rx="4.6" ry="3" fill={glint} className="anim-flicker-ember" />}
         </g>
       )}
-      <ShoulderGear item={actor.shoulderItem} sk={sk} time={time} tint={accent?.part === "bag" ? accent.color : undefined} />
+      <ShoulderGear item={actor.shoulderItem} sk={sk} time={time} swing={swing} tint={accent?.part === "bag" ? accent.color : undefined} />
       {scarfColor && (accent || !lying) && (
-        <path transform={`translate(${sk.neck.x},${sk.neck.y}) rotate(${(targets.lean + body.hunch * 40).toFixed(1)})`} d="M-24,0C-8,14 14,14 26,2L30,18C16,32 -4,32 -14,28C-18,60 -24,88 -38,116L-62,104C-46,72 -42,34 -24,0Z" fill={scarfColor} />
+        <path transform={`translate(${sk.neck.x},${sk.neck.y}) rotate(${(targets.lean + body.hunch * 40 + swing).toFixed(1)})`} d="M-24,0C-8,14 14,14 26,2L30,18C16,32 -4,32 -14,28C-18,60 -24,88 -38,116L-62,104C-46,72 -42,34 -24,0Z" fill={scarfColor} />
       )}
       {heldFront && heldNode}
       <path d={arm(sk.elbowF, sk.handF, true)} fill={INK} />
-      <Hand at={sk.handF} from={sk.elbowF} scale={Math.sqrt(g)} claw={claw} />
+      <Hand at={sk.handF} from={sk.elbowF} scale={Math.sqrt(g)} claw={claw} flat={palm.F} />
+      {acted && acted.flame > 0.02 && (
+        <g transform={`translate(${(sk.handF.x + 16).toFixed(1)},${(sk.handF.y - 16).toFixed(1)})`} opacity={Math.min(1, acted.flame)}>
+          <circle r={210 + Math.sin(time * 17) * 10} fill="url(#sil-glow)" />
+          <path d={`M0,${(-24 - Math.sin(time * 21) * 4).toFixed(1)}C8,-10 6,4 0,6C-6,4 -8,-10 0,${(-24 - Math.sin(time * 21) * 4).toFixed(1)}Z`} fill={LAMP_CORE} />
+        </g>
+      )}
       {/* Vòng khăn quanh cổ nằm trên cánh tay, để nhìn từ phía nào cũng thấy màu */}
       {accent?.part === "scarf" && (
         <path transform={`translate(${sk.neck.x},${sk.neck.y}) rotate(${(targets.lean + body.hunch * 40).toFixed(1)})`} d="M-27,-14C-10,-3 14,-3 25,-15L32,6C16,24 -12,24 -32,10Z" fill={accent.color} />
@@ -277,7 +291,7 @@ export const SilhouetteCharacter: React.FC<SilhouetteCharacterProps> = ({ actor,
     <g filter={rimFilter ? `url(#${rimFilter})` : undefined} opacity={actor.opacity ?? 1}>
       <g transform={`translate(0,${UNGROUNDED.includes(state.pose) ? (Math.sin(time * 1.4) * 5).toFixed(1) : 0}) scale(${(flip * size).toFixed(4)},${size.toFixed(4)})`}>{figure}</g>
       {actor.legItem && actor.legItem !== "none" && (
-        <g transform={`scale(${flip * (actor.scale ?? 1)},${actor.scale ?? 1})`} filter="url(#sil-ink)">
+        <g transform={`scale(${side * (actor.scale ?? 1)},${actor.scale ?? 1})`} filter="url(#sil-ink)">
           <LegItemRenderer itemId={actor.legItem} pose={state.pose} />
         </g>
       )}

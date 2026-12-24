@@ -2,8 +2,12 @@ import React from "react";
 import type { DetailId, FacingDirection, StructureId } from "../types";
 import { StructureRenderer } from "../graphics/Structures";
 import { DetailRenderer } from "../graphics/Details";
+import type { PropState } from "../sceneEvents";
+import { isItem, ITEM_REST } from "../itemRest";
+import { RIG_SCALE } from "./skeleton";
+import { SilhouetteHeldItem } from "./SilhouetteHeldItem";
 import { blob, ribbon, seededRandom } from "./geometry";
-import { INK, INK_SOFT, LAMP, LAMP_CORE } from "./style";
+import { CLOTH_RED, INK, INK_SOFT, LAMP, LAMP_CORE, PAPER } from "./style";
 
 /**
  * CÔNG TRÌNH & ĐẠO CỤ VẼ RIÊNG CHO PHONG CÁCH BÓNG ĐEN.
@@ -11,8 +15,13 @@ import { INK, INK_SOFT, LAMP, LAMP_CORE } from "./style";
  * Asset chưa có ở đây vẫn dùng được: hình cũ tự đi qua bộ lọc "sil-recast".
  * `npm run build` đọc hai bảng STRUCTURES, DETAILS để cập nhật danh sách bản cũ trong director_assets/GEMINI_DIRECTOR_ASSETS_03.md.
  */
-/** t: giây trong cảnh. height: gốc đang cách mặt đất bao nhiêu (đơn vị của hình, 0 = chạm đất) */
-type Draw = (t: number, height: number) => React.ReactNode;
+/**
+ * t: giây trong cảnh. height: gốc đang cách mặt đất bao nhiêu (đơn vị của hình, 0 = chạm đất).
+ * s: trạng thái do `events` của cảnh đặt (đèn tắt, cửa mở, màn hình nhiễu)
+ */
+type LiveState = Pick<PropState, "open" | "lit" | "screen">;
+type Draw = (t: number, height: number, s: LiveState) => React.ReactNode;
+const AT_REST: LiveState = { open: 0, lit: 1, screen: "on" };
 
 const bars = (x0: number, x1: number, step: number, y0: number, y1: number, w = 5) => {
   let d = "";
@@ -128,14 +137,24 @@ const STRUCTURES: Partial<Record<StructureId, Draw>> = {
       ))}
     </>
   ),
-  structure_frosted_glass_door: () => (
-    <>
-      <path fill={INK} d="M-95,0V-310H95V0Z" />
-      <path fill="#51666C" d="M-82,-298H-5V-8H-82ZM5,-298H82V-8H5Z" />
-      <path fill="#2A3A40" d="M-82,-298H-5V-8H-20C-28,-100 -14,-200 -26,-298ZM5,-298H82V-8H30C22,-110 36,-200 24,-298ZM-82,-298H-50V-8H-82Z" />
-      <path fill={INK} d="M-82,-170H82V-162H-82ZM-16,-150H-10V-128H-16ZM10,-150H16V-128H10Z" />
-    </>
-  ),
+  structure_frosted_glass_door: (_, __, { open }) => {
+    const leaf = (side: 1 | -1) => (
+      <g transform={`translate(${side * 82},0) scale(${side * (1 - open * 0.84)},1)`}>
+        <path fill="#51666C" d="M0,-298H-77V-8H0Z" />
+        <path fill="#2A3A40" d="M0,-298H-58C-46,-200 -60,-110 -52,-8H0Z" />
+        <path fill={INK} d="M0,-170H-77V-162H0ZM-72,-150H-66V-128H-72ZM-82,-298H-76V-8H-82Z" />
+      </g>
+    );
+    return (
+      <>
+        <path fill={INK} d="M-95,0V-310H95V0Z" />
+        {open > 0 && <path fill="#7F98A0" d="M-82,-298H82V0H-82Z" />}
+        {open > 0 && <circle cy="-150" r="260" fill="url(#sil-glow-cold)" opacity={open * 0.7} />}
+        {leaf(-1)}
+        {leaf(1)}
+      </>
+    );
+  },
   structure_alley_shophouse_facade: () => (
     <>
       <path fill={INK_SOFT} d="M-150,0V-318H146V0Z" />
@@ -206,11 +225,15 @@ const STRUCTURES: Partial<Record<StructureId, Draw>> = {
       <LitWindow x={-62} y={-256} w={124} h={136} t={t} />
     </>
   ),
-  structure_wooden_latch_door: () => (
+  structure_wooden_latch_door: (_, __, { open }) => (
     <>
       <path fill={INK} d="M-112,0V-340H112V0ZM-126,-356H126V-338H-126Z" />
-      <path fill="#1D2A32" d={[-92, -62, -32, 6, 36, 66].map((x) => `M${x},-322H${x + 25}V-6H${x}Z`).join("")} />
-      <path fill={INK} d="M-100,-250H100V-238H-100ZM-100,-90H100V-78H-100ZM-34,-176H34V-162H-34Z" />
+      {open > 0 && <path fill="#5D7780" d="M-100,-326H100V0H-100Z" />}
+      <g transform={`translate(-100,0) scale(${1 - open * 0.86},1) translate(100,0)`}>
+        {open > 0 && <path fill={INK} d="M-100,-326H100V0H-100Z" />}
+        <path fill="#1D2A32" d={[-92, -62, -32, 6, 36, 66].map((x) => `M${x},-322H${x + 25}V-6H${x}Z`).join("")} />
+        <path fill={INK} d="M-100,-250H100V-238H-100ZM-100,-90H100V-78H-100ZM-34,-176H34V-162H-34Z" />
+      </g>
     </>
   ),
   structure_small_wooden_table: () => <path fill={INK} d="M-72,-75H72V-66H-72ZM-62,-68H-54L-58,0H-65ZM62,-68H54L58,0H65ZM-58,-56H58V-49H-58Z" />,
@@ -222,20 +245,43 @@ const STRUCTURES: Partial<Record<StructureId, Draw>> = {
       <path fill={LAMP_CORE} d="M56,-112L66,-108L64,-96L56,-98Z" />
     </g>
   ),
+  structure_shipping_container: () => (
+    <>
+      <path fill={INK_SOFT} d="M-220,0V-210H220V0Z" />
+      <path fill={INK} d="M-224,-214H224V-202H-224ZM-224,-10H224V0H-224ZM-222,-214H-210V0H-222ZM210,-214H222V0H210ZM122,-206H130V-6H122ZM170,-202H174V-8H170Z" />
+      <path fill={INK} d={bars(-202, 110, 20, -198, -12, 5)} />
+      <path fill={INK} d="M150,-202H155V-8H150ZM190,-202H195V-8H190ZM146,-82H159V-74H146ZM186,-82H199V-74H186ZM126,-178H136V-168H126ZM126,-110H136V-100H126ZM126,-42H136V-32H126ZM204,-178H214V-168H204ZM204,-110H214V-100H204ZM204,-42H214V-32H204Z" />
+      <path fill="none" stroke="#8FA3AB" strokeWidth="2.5" d="M167,-96C167,-86 177,-86 177,-96" />
+      <circle cx="172" cy="-96" r="3.5" fill={INK} />
+    </>
+  ),
+  structure_office_desk_files: () => (
+    <>
+      <g transform="translate(-52,0)">
+        <path fill={INK} d="M-22,-4H22L18,-8H-18ZM-3,-38H3V-6H-3ZM-24,-46H24V-38H-24ZM-4,-88H4V-44H-4ZM-22,-116H22V-84H-22Z" />
+      </g>
+      <path fill={INK_SOFT} d="M36,-75H94V0H36Z" />
+      <path fill={INK} d="M-104,-82H104V-73H-104ZM-94,-75H-84V0H-94ZM36,-75H42V0H36ZM88,-75H94V0H88ZM36,-41H94V-36H36ZM36,-8H94V0H36ZM56,-58H72V-52H56ZM56,-26H72V-20H56Z" />
+      <path fill={INK} d="M-82,-92H-34V-82H-82ZM-78,-110H-38V-101H-78Z" />
+      <path fill={INK_SOFT} d="M-80,-101H-36V-92H-80Z" />
+      <path fill={PAPER} d="M-10,-82H44L48,-85H-6Z" />
+      <path fill={INK} d="M56,-98H68V-82H56ZM68,-95H73V-86H68Z" />
+    </>
+  ),
 };
 
 const DETAILS: Partial<Record<DetailId, Draw>> = {
   detail_warm_lit_frosted_window: (t) => <LitWindow x={-46} y={-104} w={92} h={100} t={t} />,
   // Đặt ở slot trên không thì gốc là đầu đèn, đặt ở slot mặt đất thì gốc là chân cột
-  detail_alley_street_lamp: (_, height) => {
+  detail_alley_street_lamp: (_, height, { lit }) => {
     const h = height > 60 ? height : 400;
     return (
       <g transform={height > 60 ? undefined : `translate(0,${-h})`}>
-        <path fill="url(#sil-beam-down)" d={`M-8,-14L-${h * 0.36},${h}H${h * 0.38}L20,-14Z`} />
+        <path opacity={lit} fill="url(#sil-beam-down)" d={`M-8,-14L-${h * 0.36},${h}H${h * 0.38}L20,-14Z`} />
         <path fill="none" stroke={INK} strokeWidth="6" d={`M120,${h}V-60Q118,-84 60,-60L16,-34`} />
         <path fill={INK} d="M-14,-24C-12,-42 20,-46 26,-28L24,-18H-12Z" />
-        <circle cx="6" cy="-14" r="150" fill="url(#sil-glow)" opacity="0.75" />
-        <ellipse cx="6" cy="-16" rx="14" ry="6" fill={LAMP_CORE} />
+        <circle cx="6" cy="-14" r="150" fill="url(#sil-glow)" opacity={0.75 * lit} />
+        <ellipse cx="6" cy="-16" rx="14" ry="6" fill={lit > 0.5 ? LAMP_CORE : INK_SOFT} />
       </g>
     );
   },
@@ -273,17 +319,50 @@ const DETAILS: Partial<Record<DetailId, Draw>> = {
     );
   },
   detail_open_krama_cloth: () => <path fill="url(#sil-krama)" d="M-60,2C-52,-10 -30,-8 -22,-14C-6,-20 10,-10 24,-14C40,-16 50,-4 60,2C54,16 40,30 32,34C20,22 -8,24 -22,36C-36,28 -52,14 -60,2Z" />,
-  detail_tiny_3watt_bulb: () => <Bulb x={0} y={-10} r={5} glow={64} />,
-  detail_oil_lamp: (t) => (
+  detail_tiny_3watt_bulb: (_, __, { lit }) => <Bulb x={0} y={-10} r={5} glow={64 * lit} />,
+  detail_oil_lamp: (t, _, { lit }) => (
     <>
-      <circle cy="-34" r="150" fill="url(#sil-glow)" opacity={0.85 + Math.sin(t * 8) * 0.06} />
+      <circle cy="-34" r={150 + Math.sin(t * 8) * 4 + Math.sin(t * 13.3) * 3} fill="url(#sil-glow)" opacity={(0.85 + Math.sin(t * 8) * 0.06) * lit} />
       <path fill={INK} d="M-15,0H15L10,-8C16,-14 14,-22 7,-25H-7C-14,-22 -16,-14 -10,-8Z" />
-      <path fill={LAMP} opacity="0.6" d="M-6,-25C-14,-36 -8,-46 -5,-58H5C8,-46 14,-36 6,-25Z" />
-      <path fill={LAMP_CORE} d="M0,-46C5,-38 4,-30 0,-28C-4,-30 -5,-38 0,-46Z" />
+      <path fill={lit > 0.5 ? LAMP : INK_SOFT} opacity="0.6" d="M-6,-25C-14,-36 -8,-46 -5,-58H5C8,-46 14,-36 6,-25Z" />
+      {lit > 0.1 && <path fill={LAMP_CORE} d="M0,-46C5,-38 4,-30 0,-28C-4,-30 -5,-38 0,-46Z" transform={`rotate(${(Math.sin(t * 5.3) * 5).toFixed(1)},0,-28) scale(1,${(1 + Math.sin(t * 11) * 0.09).toFixed(3)})`} />}
     </>
   ),
   detail_curtain_silhouette: (t) => <LitWindow x={-46} y={-104} w={92} h={100} t={t} />,
   detail_ceramic_ash_urn: () => <path fill={INK} d="M-14,0C-26,-14 -26,-36 -12,-44V-48H12V-44C26,-36 26,-14 14,0ZM-16,-50H16L8,-58H-8ZM-4,-62H4V-56H-4Z" />,
+  detail_cctv_monitor: (t, _, { screen }) => {
+    const tint = { on: "#22313A", static: "#5C6C72", white: "#F1F7F8", gray: "#77858A", alert: "#22313A", off: "#0D1317" }[screen];
+    const glow = { on: 0.28, static: 0.5, white: 1, gray: 0.55, alert: 0.4, off: 0 }[screen];
+    const roll = ((t * 11) % 38) - 53;
+    const noise = seededRandom(`noise-${Math.floor(t * 15)}`);
+    return (
+      <>
+        <circle cy="-34" r="120" fill="url(#sil-glow-cold)" opacity={glow} />
+        <path fill={INK} d="M-16,-4H16V0H-16ZM-5,-12H5V-4H-5ZM-38,-58H38V-10H-38Z" />
+        <path fill={tint} d="M-33,-53H33V-15H-33Z" />
+        {(screen === "on" || screen === "alert") && (
+          <>
+            <path fill="none" stroke="#8FA3AB" strokeWidth="2.4" opacity="0.4" d="M0,-53V-15M-33,-34H33" />
+            <path fill="#8FA3AB" opacity="0.55" d="M-28,-48H-12V-38H-28ZM-26,-29H-6V-19H-26ZM10,-16L12,-25L14,-21L16,-27L18,-21L20,-26L22,-16Z" />
+            <rect x="-33" y={Math.min(-17, roll)} width="66" height="2" fill="#CFE6EC" opacity="0.28" />
+            {t % 1.2 < 0.7 && <circle cx="-27" cy="-48" r="2.5" fill={CLOTH_RED} />}
+          </>
+        )}
+        {screen === "alert" && (
+          <>
+            <path fill="#D9E2E0" d="M-23,-46H23V-22H-23Z" />
+            <path fill={CLOTH_RED} d="M-23,-46H23V-41H-23Z" />
+            <path fill="#4A5A60" d="M-18,-36H16V-33.5H-18ZM-18,-30H8V-27.5H-18Z" />
+          </>
+        )}
+        {(screen === "static" || screen === "gray") &&
+          Array.from({ length: screen === "static" ? 26 : 9 }, (_, i) => {
+            const w = 4 + noise() * 22;
+            return <rect key={i} x={-33 + noise() * (66 - w)} y={-53 + noise() * 36} width={w} height="1.8" fill={noise() > 0.5 ? "#F1F7F8" : "#0D1317"} opacity={screen === "static" ? 0.75 : 0.22} />;
+          })}
+      </>
+    );
+  },
 };
 
 export const hasNativeStructure = (id: StructureId) => id in STRUCTURES;
@@ -312,27 +391,37 @@ export const SilhouetteStructure: React.FC<{
   showAnchor?: boolean;
   time: number;
   rimFilter?: string;
-}> = ({ id, scale, facing = "right", isShaking, showAnchor, time, rimFilter }) => {
+  live?: PropState;
+}> = ({ id, scale, facing = "right", isShaking, showAnchor, time, rimFilter, live }) => {
   const draw = STRUCTURES[id];
   const rim = rimFilter ? `url(#${rimFilter})` : undefined;
+  const jolt = isShaking ? 1 : live?.shake ?? 0;
+  const shake = jolt ? Math.sin(time * 52) * 2.4 * jolt * (live?.shake ? 1.6 : 1) : 0;
   if (!draw) {
     return (
-      <g filter={rim}>
+      <g filter={rim} transform={live?.shake ? `translate(${shake.toFixed(1)},0)` : undefined}>
         <g filter="url(#sil-recast)">
           <StructureRenderer id={id} scale={scale} facing={facing} isShaking={isShaking} showAnchor={showAnchor} />
         </g>
       </g>
     );
   }
-  const shake = isShaking ? Math.sin(time * 52) * 2.4 : 0;
   return (
     <g filter={rim}>
-      <g transform={`translate(${shake.toFixed(1)},0) scale(${(facing === "left" ? -1 : 1) * scale},${scale})`}>{draw(time, 0)}</g>
+      <g transform={`translate(${shake.toFixed(1)},0) scale(${(facing === "left" ? -1 : 1) * scale},${scale})`}>{draw(time, 0, live ?? AT_REST)}</g>
     </g>
   );
 };
 
-export const SilhouetteDetail: React.FC<{ id: DetailId; scale: number; showAnchor?: boolean; time: number; height?: number }> = ({ id, scale, showAnchor, time, height = 0 }) => {
+export const SilhouetteDetail: React.FC<{ id: DetailId; scale: number; showAnchor?: boolean; time: number; height?: number; live?: PropState }> = ({ id, scale, showAnchor, time, height = 0, live }) => {
+  if (isItem(id)) {
+    const [deg, flat, x0, , x1, bottom] = ITEM_REST[id];
+    return (
+      <g transform={`scale(${scale}) translate(${-(x0 + x1) / 2},${-bottom}) scale(${RIG_SCALE},${RIG_SCALE * flat}) rotate(${deg})`}>
+        <SilhouetteHeldItem itemId={id} at={{ x: 0, y: 0 }} from={{ x: -60, y: 0 }} unit={1 / RIG_SCALE} time={time} />
+      </g>
+    );
+  }
   const draw = DETAILS[id];
   if (!draw) {
     return (
@@ -341,6 +430,6 @@ export const SilhouetteDetail: React.FC<{ id: DetailId; scale: number; showAncho
       </g>
     );
   }
-  return <g transform={`scale(${scale})`}>{draw(time, Math.max(0, height) / scale)}</g>;
+  return <g transform={`scale(${scale})`}>{draw(time, Math.max(0, height) / scale, live ?? AT_REST)}</g>;
 };
 

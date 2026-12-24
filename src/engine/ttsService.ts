@@ -691,7 +691,16 @@ export function rescaleSceneToVoiceDuration(
     ...(motion.endTimeSec !== undefined ? { endTimeSec: round2(Math.min(newDuration, motion.endTimeSec * ratio)) } : {}),
   });
 
-  const rescaledActors = (scene.actors || []).map((actor) => {
+  /** Động tác và sự kiện dời theo lời đọc. Một cú giật mình dài bao lâu là do cơ thể, nên chỉ kéo dãn động tác trên 2 giây */
+  const rescaleBeats = <T extends { atSec: number; lastsSec?: number }>(beats: T[]): T[] =>
+    beats.map((b) => ({
+      ...b,
+      atSec: round2(Math.min(newDuration - 0.1, b.atSec * ratio)),
+      ...(b.lastsSec !== undefined ? { lastsSec: b.lastsSec > 2 ? round2(b.lastsSec * ratio) : b.lastsSec } : {}),
+    }));
+
+  const rescaledActors = (scene.actors || []).map((scriptedActor) => {
+    const actor = scriptedActor.actions ? { ...scriptedActor, actions: rescaleBeats(scriptedActor.actions) } : scriptedActor;
     if (!actor.motion) return actor;
     const mStart = round2(Math.max(0, (actor.motion.startTimeSec ?? 0.2) * ratio));
     const rawEnd = round2((actor.motion.endTimeSec ?? Math.max(0.5, oldDuration - 1.5)) * ratio);
@@ -747,6 +756,7 @@ export function rescaleSceneToVoiceDuration(
     ...scene,
     duration_sec: newDuration,
     actors: rescaledActors,
+    ...(scene.events ? { events: rescaleBeats(scene.events) } : {}),
     ...(rescaledCamera ? { camera: rescaledCamera } : {}),
     ...(rescaledAudio ? { audio: rescaledAudio } : {}),
   };

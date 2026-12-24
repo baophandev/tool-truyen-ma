@@ -1,4 +1,5 @@
-import type { AccentColorId, ArtStyleId, SkyPresetId, ThemeId } from "../types";
+import type { AccentColorId, ArtStyleId, FilmToneId, PlaceId, SkyPresetId } from "../types";
+import { PLACES, TONES } from "../places";
 
 /** Phong cách mặc định cho mọi phim. Đặt "artStyle": "classic" trong một cảnh để dùng lại hình cũ. */
 export const DEFAULT_ART_STYLE: ArtStyleId = "silhouette";
@@ -60,27 +61,51 @@ const PALETTES: Record<SkyPresetId, SilhouettePalette> = {
   morning_dawn: { skyTop: "#41586A", skyBottom: "#E3BFA0", far: "#A79C98", mid: "#66707A", haze: "#E2CDB8", groundTop: "#4C5760", groundBottom: "#12171B", rim: "#FCE3C4", orb: "#FFF0D6" },
 };
 
-export const getPalette = (sky: SkyPresetId): SilhouettePalette => PALETTES[sky] ?? PALETTES.foggy_night;
-
-export type BackdropKind = "alley" | "village" | "graveyard" | "swamp" | "room" | "thatched_room" | "temple" | "vehicle";
-
-const BACKDROPS: Record<ThemeId, BackdropKind> = {
-  rural_graveyard: "graveyard",
-  abandoned_village: "village",
-  cursed_swamp: "swamp",
-  modern_indoor: "room",
-  vehicle_interior: "vehicle",
-  urban_night_market: "alley",
-  thatched_house_interior: "thatched_room",
-  theme_old_saigon_canal_alley: "alley",
-  theme_abandoned_saigon_house_interior: "room",
-  theme_vietnamese_temple_interior: "temple",
+const channels = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+/** Trộn hai màu #RRGGBB, k = 0 giữ màu đầu */
+export const mix = (a: string, b: string, k: number): string => {
+  const [p, q] = [channels(a), channels(b)];
+  return `#${p.map((v, i) => Math.round(v + (q[i] - v) * k).toString(16).padStart(2, "0")).join("")}`;
+};
+const luma = (hex: string) => {
+  const [r, g, b] = channels(hex);
+  return (r * 0.3 + g * 0.59 + b * 0.11) / 255;
 };
 
-export const getBackdropKind = (theme: ThemeId): BackdropKind => BACKDROPS[theme] ?? "village";
+/** Tông phim ăn vào nền mạnh hay nhẹ. Trăng máu, nhật thực, nắng là tín hiệu kể chuyện nên chỉ ngả rất nhẹ */
+const TONE_PULL: Record<SkyPresetId, number> = {
+  foggy_night: 0.6, stormy_dark: 0.6, flickering_fluorescent: 0.6, dim_indoor_night: 0.82, blood_moon: 0.12, eclipse_abyss: 0.15, clear_day: 0.25, golden_sunset: 0.2, morning_dawn: 0.25,
+};
+const toned = new Map<string, SilhouettePalette>();
 
-export const isIndoor = (theme: ThemeId): boolean =>
-  ["room", "thatched_room", "temple", "vehicle"].includes(getBackdropKind(theme));
+export const getPalette = (sky: SkyPresetId, tone?: FilmToneId): SilhouettePalette => {
+  const base = PALETTES[sky] ?? PALETTES.foggy_night;
+  const t = tone && TONES[tone];
+  if (!t) return base;
+  const key = `${sky}|${tone}`;
+  let p = toned.get(key);
+  if (!p) {
+    // Giữ nguyên độ sáng tối của từng lớp, chỉ đổi màu, để bóng đen vẫn tách khỏi nền như cũ
+    const shift = (c: string, k = TONE_PULL[sky] ?? 0.5) => mix(c, mix(t.dark, t.light, Math.max(0, Math.min(1, (luma(c) - luma(t.dark)) / (luma(t.light) - luma(t.dark))))), k);
+    p = { skyTop: shift(base.skyTop), skyBottom: shift(base.skyBottom), far: shift(base.far), mid: shift(base.mid), haze: shift(base.haze), groundTop: shift(base.groundTop), groundBottom: shift(base.groundBottom), rim: base.rim === LAMP ? mix(t.light, "#FFFFFF", 0.35) : shift(base.rim, 0.3), orb: base.orb && shift(base.orb, 0.2) };
+    toned.set(key, p);
+  }
+  return p;
+};
+
+/** Màu trời nhìn qua cửa sổ, cũng là màu luồng sáng hắt vào phòng */
+const OUTSIDE: Record<SkyPresetId, string> = {
+  foggy_night: "#9FC3D2", stormy_dark: "#A3B9CC", flickering_fluorescent: "#93B7C6", dim_indoor_night: "#86AFC6", blood_moon: "#D9604E", eclipse_abyss: "#7FD0BA", clear_day: "#F2F1DA", golden_sunset: "#FFB765", morning_dawn: "#FFD9B0",
+};
+export const outsideColor = (sky: SkyPresetId): string => OUTSIDE[sky] ?? OUTSIDE.foggy_night;
+
+/** Chớp hai nhịp ngắn, lặp 4,2 giây: tính theo thời gian phim nên bản xuất giống hệt bản xem */
+export const flashAt = (time: number): number => {
+  const c = time % 4.2;
+  return c < 0.08 ? 0.75 : c > 0.16 && c < 0.26 ? 0.4 : 0;
+};
+
+export const isIndoor = (place: PlaceId): boolean => PLACES[place].indoor;
 
 /** Asset tự phát sáng: viền sáng của nhân vật sẽ quay về phía món gần nhất. */
 export const LIGHT_SOURCES = new Set<string>([
