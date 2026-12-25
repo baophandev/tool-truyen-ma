@@ -21,6 +21,8 @@ import { SceneStrip } from "./components/studio/SceneStrip";
 import { button } from "./components/studio/ui";
 import { useThumbnails } from "./components/studio/useThumbnails";
 import { CoverView } from "./components/cover/CoverView";
+import { IntroView } from "./components/intro/IntroView";
+import { usedIntro } from "./engine/intro/spec";
 import { ExporterView } from "./components/ExporterView";
 import { AiDirectorModal, type AiModalMode } from "./components/AiDirectorModal";
 
@@ -357,9 +359,9 @@ export function App() {
     resetting.current = true;
     try {
       const videos = (await listFilms()).films.find((f) => f.id === currentId())?.videos ?? [];
-      const what = film.placeholder && !film.raccord.characters.length && !film.raccord.environments.length && !film.script.trim() && !film.thumbnails.length
+      const what = film.placeholder && !film.raccord.characters.length && !film.raccord.environments.length && !film.script.trim() && !film.thumbnails.length && !film.intros.length
         ? "Phim đang mở là phim trống."
-        : `Sẽ xoá hẳn phim "${film.name}": ${film.placeholder ? 0 : scenes.length} cảnh, rắc-co, kịch bản, giọng đọc và ảnh bìa.`;
+        : `Sẽ xoá hẳn phim "${film.name}": ${film.placeholder ? 0 : scenes.length} cảnh, rắc-co, kịch bản, giọng đọc, ảnh bìa và intro.`;
       if (!window.confirm([
         what,
         ...(videos.length ? [`Xoá cả ${videos.length} video đã xuất nằm trong Kho phim:\n${videos.map((v) => `- ${v}`).join("\n")}\nMuốn giữ thì chép video ra chỗ khác trước.`] : []),
@@ -464,6 +466,19 @@ export function App() {
           />
         )}
 
+        {activeTab === "intro" && (
+          <IntroView
+            key={film.id}
+            filmName={film.name}
+            script={film.script}
+            scenes={film.placeholder ? NO_SCENES : scenes}
+            characters={film.raccord.characters}
+            intros={film.intros}
+            onChange={store.setIntros}
+            onLoadFilm={() => showTab("load")}
+          />
+        )}
+
         {activeTab === "exporter" && (
           <ExporterView
             key={film.id}
@@ -476,6 +491,9 @@ export function App() {
             onImportScene={handleImportScene}
             onOpenAiDirector={handleOpenAiDirector}
             onOpenCover={() => showTab("cover")}
+            intro={film.placeholder ? undefined : usedIntro(film.intros)}
+            characters={film.raccord.characters}
+            onOpenIntro={() => showTab("intro")}
             showVignette={showVignette}
             onToggleVignette={handleToggleVignette}
           />

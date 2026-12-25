@@ -56,6 +56,12 @@ export const targetsIn = (scene: DirectorSceneScript): [id: string, name: string
   ...(scene.tabletop_config?.props ?? []).map((p): [string, string] => [p.id, TABLETOP_PROP_CATALOG.find((m) => m.id === p.asset_id)?.name ?? p.id]),
 ];
 
+/** Id trong kho của một món trong cảnh: đồ nhỏ có id riêng trong phim (do_1), còn trong mã thì tìm theo asset_id */
+export const assetIn = (scene: DirectorSceneScript, id: string): string =>
+  scene.details?.find((d) => d.id === id)?.asset_id ?? scene.tabletop_config?.props.find((p) => p.id === id)?.asset_id ?? id;
+export const assetOfEntity = (scene: DirectorSceneScript, entity: SceneEntity): string =>
+  entity.type === "structure" ? scene.environment_items[entity.index]?.asset_id ?? "" : assetIn(scene, entity.id);
+
 /** Món này còn trong cảnh không. Hoàn tác hoặc xoá có thể làm nó biến mất */
 export function stillThere(scene: DirectorSceneScript, sel: Selection): boolean {
   if (sel.kind === "shot") return sel.index < shotsOf(scene).length;

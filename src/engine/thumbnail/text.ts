@@ -1,4 +1,4 @@
-import { FONTS, THUMB_H, THUMB_W, type ThumbnailSpec } from "./spec";
+import { FONTS, THUMB_H, type ThumbnailSpec } from "./spec";
 
 export interface TextLine { size: number; y: number; words: { text: string; x: number; hot: boolean }[] }
 export interface TextLayout { lines: TextLine[]; box: { x: number; y: number; w: number; h: number }; align: "left" | "center" }
@@ -16,8 +16,9 @@ export function hotWords(text: string, highlight: string): boolean[] {
   return some.some(Boolean) ? some : words.map(() => true);
 }
 
+export interface TextArea { x: number; y: number; w: number; h: number; lines: number }
 /** Vùng dành cho chữ, chừa góc phải dưới vì YouTube đè thời lượng phim lên đó */
-const AREA: Record<ThumbnailSpec["textSide"], { x: number; y: number; w: number; h: number; lines: number }> = {
+const AREA: Record<ThumbnailSpec["textSide"], TextArea> = {
   left: { x: 60, y: 70, w: 860, h: 930, lines: 4 },
   right: { x: 1000, y: 70, w: 860, h: 830, lines: 4 },
   // Thấp hơn phía dưới, vì ngay bên dưới là khuôn mặt
@@ -29,12 +30,11 @@ const AREA: Record<ThumbnailSpec["textSide"], { x: number; y: number; w: number;
  * Tự ngắt dòng và chọn cỡ chữ lớn nhất còn vừa chỗ. Thử mọi cách ngắt, vì ảnh bìa chỉ có vài từ.
  * Dòng ngắn được phóng to hơn dòng dài, để khối chữ đầy đặn và chữ quan trọng thật to.
  */
-export function layoutText(spec: Pick<ThumbnailSpec, "text" | "highlight" | "textSide" | "font" | "badge">, measure: (text: string, size: number) => number): TextLayout | undefined {
+export function layoutText(spec: Pick<ThumbnailSpec, "text" | "highlight" | "textSide" | "font" | "badge">, measure: (text: string, size: number) => number, area: TextArea = AREA[spec.textSide]): TextLayout | undefined {
   const chunks = spec.text.toLocaleUpperCase("vi").normalize("NFC").split(/\s*(?:\n|\|)\s*/).map((c) => c.split(/\s+/).filter(Boolean)).filter((c) => c.length);
   const words = chunks.flat();
   if (!words.length) return undefined;
   const hot = hotWords(words.join(" "), spec.highlight);
-  const area = AREA[spec.textSide];
   const beside = spec.textSide === "left" || spec.textSide === "right";
   const badge = beside && spec.badge.trim() ? 104 : 0;
   const { lineHeight } = FONTS[spec.font];
@@ -73,7 +73,7 @@ export function layoutText(spec: Pick<ThumbnailSpec, "text" | "highlight" | "tex
   const lines = sizes.map((size, i): TextLine => {
     const own = words.slice(edges[i], edges[i + 1]);
     const width = measure(own.join(" "), size);
-    let x = beside ? area.x + (spec.textSide === "right" ? area.w - width : 0) : THUMB_W / 2 - width / 2;
+    let x = beside ? area.x + (spec.textSide === "right" ? area.w - width : 0) : area.x + area.w / 2 - width / 2;
     [left, right] = [Math.min(left, x), Math.max(right, x + width)];
     const space = measure(" ", size);
     const placed = own.map((text, k) => { const at = x; x += measure(text, size) + space; return { text, x: at, hot: hot[edges[i] + k] }; });
@@ -82,5 +82,5 @@ export function layoutText(spec: Pick<ThumbnailSpec, "text" | "highlight" | "tex
     y += size * lineHeight;
     return line;
   });
-  return { lines, box: { x: left, y: Math.max(0, top), w: right - left, h: Math.min(THUMB_H, y) - Math.max(0, top) }, align: beside ? "left" : "center" };
+  return { lines, box: { x: left, y: Math.max(0, top), w: right - left, h: Math.min(Math.max(THUMB_H, area.y + area.h), y) - Math.max(0, top) }, align: beside ? "left" : "center" };
 }

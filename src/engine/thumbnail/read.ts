@@ -15,13 +15,13 @@ export interface ThumbReply {
 }
 export interface ThumbSource { scenes: DirectorSceneScript[]; cast: CastMember[]; genre: FilmGenreId }
 
-type Raw = Record<string, any>;
-const isRaw = (v: unknown): v is Raw => typeof v === "object" && v !== null && !Array.isArray(v);
-const key = (s: unknown) => String(s ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/gi, "d").toLowerCase().replace(/[^a-z0-9]+/g, "");
+export type Raw = Record<string, any>;
+export const isRaw = (v: unknown): v is Raw => typeof v === "object" && v !== null && !Array.isArray(v);
+export const key = (s: unknown) => String(s ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/gi, "d").toLowerCase().replace(/[^a-z0-9]+/g, "");
 /** Gemini hay đổi kiểu viết tên trường: text_side, textSide, text-side đều là một */
-const loose = (raw: Raw): Raw => Object.fromEntries(Object.entries(raw).map(([k, v]) => [key(k), v]));
-const text = (v: unknown): string => (Array.isArray(v) ? v.map(String).join("\n") : typeof v === "string" || typeof v === "number" ? String(v) : "").trim();
-const num = (v: unknown, min: number, max: number, otherwise: number) => {
+export const loose = (raw: Raw): Raw => Object.fromEntries(Object.entries(raw).map(([k, v]) => [key(k), v]));
+export const text = (v: unknown): string => (Array.isArray(v) ? v.map(String).join("\n") : typeof v === "string" || typeof v === "number" ? String(v) : "").trim();
+export const num = (v: unknown, min: number, max: number, otherwise: number) => {
   const n = typeof v === "string" && v.trim() ? Number(v) : v;
   return typeof n === "number" && Number.isFinite(n) ? Math.max(min, Math.min(max, n)) : otherwise;
 };
@@ -34,7 +34,7 @@ const ALIASES: Record<string, string> = {
   single: "hero", portrait: "hero", faceoff: "versus", vs: "versus", confrontation: "versus", giant: "looming", shadow: "looming", mystery: "discovery", reveal: "discovery", prop: "object", item: "object", screenshot: "scene",
   bold: "block", serif: "story", rounded: "round",
 };
-function choose<T extends string>(raw: unknown, known: Record<T, string | { name: string }>, otherwise: T, what: string, warn: (m: string) => void): T {
+export function choose<T extends string>(raw: unknown, known: Record<T, string | { name: string }>, otherwise: T, what: string, warn: (m: string) => void): T {
   if (raw === undefined || raw === null || raw === "") return otherwise;
   const k = key(raw);
   const ids = Object.keys(known) as T[];

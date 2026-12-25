@@ -4,6 +4,9 @@ import type { useFilm } from "./useFilm";
 import { copyFilm, deleteFilm, emptyTrash, fileNameOf, listFilms, newFilmId, saveVideo, type FilmSummary, type TrashedFilm } from "../engine/filmStorage";
 import { createExportStage } from "../engine/exportStage";
 import { recordScenesToVideo } from "../engine/exportUtils";
+import { introSegment } from "../engine/intro/render";
+import { usedIntro } from "../engine/intro/spec";
+import { castOf } from "../engine/thumbnail/spec";
 import { button, link, Notice, primary, Progress } from "./studio/ui";
 
 interface Props {
@@ -88,10 +91,15 @@ export const FilmLibrary: React.FC<Props> = ({ store, showVignette, onNewFilm, o
       const f = queue[k];
       setJob({ name: f.name, index: k + 1, total: queue.length, pct: 0 });
       let stage: ReturnType<typeof createExportStage> | null = null;
+      let opening: ReturnType<typeof introSegment> | null = null;
       try {
         const film = await store.openFilm(f.id);
         if (!film) throw new Error("Không mở được phim");
-        const segments = film.scenes.map((scene) => ({ scene, durationSec: scene.duration_sec || 6 }));
+        const scenes = film.scenes.map((scene) => ({ scene, durationSec: scene.duration_sec || 6 }));
+        const intro = usedIntro(film.intros);
+        opening = intro ? introSegment(intro, { scenes: film.scenes, cast: castOf(film.scenes, film.characters) }) : null;
+        const lead = opening ? 1 : 0;
+        const segments = opening ? [opening.segment, ...scenes] : scenes;
         const shown = createExportStage(showVignette);
         stage = shown;
         const startedAt = performance.now();
@@ -108,7 +116,7 @@ export const FilmLibrary: React.FC<Props> = ({ store, showVignette, onNewFilm, o
             const spent = (now - startedAt) / 60000;
             setJob({ name: f.name, index: k + 1, total: queue.length, pct, minutesLeft: spent > 0.1 && done > 0 ? Math.ceil((spent * (1 - done)) / done) : undefined });
           },
-          (sceneIndex, localTimeSec) => shown.show(segments[sceneIndex].scene, localTimeSec),
+          (sceneIndex, localTimeSec) => shown.show(scenes[sceneIndex - lead].scene, localTimeSec),
           "landscape_16_9",
           () => preview.current
         );
@@ -119,6 +127,7 @@ export const FilmLibrary: React.FC<Props> = ({ store, showVignette, onNewFilm, o
         setResults((r) => [...r, { name: f.name, ok: false, text: message(err) }]);
       } finally {
         stage?.destroy();
+        opening?.close();
       }
     }
     setJob(null);

@@ -10,6 +10,7 @@ import { COSTUME_OPTIONS, FACE_OPTIONS, SHAKE_OPTIONS, shortLabel, SKY_OPTIONS, 
 import { MUSIC_LABELS } from "../SceneSoundPanel";
 import { nameOfActor, shotsOf, withShots } from "./edits";
 import { holding, wearing } from "./Inspector";
+import { IdPick } from "./IdTag";
 import { Look } from "./Look";
 import { ScenePicture, type Crop } from "./pictures";
 import { button, Note, Pick, type Choice } from "./ui";
@@ -110,7 +111,7 @@ export const ManyPanel: React.FC<Props> = ({ scenes, current, picture, onSelectS
       <Pick name="Đổi thứ gì" value={job.id} options={jobs.map((j): Choice => [j.id, j.name])} onPick={pickJob} />
       {job.crop
         ? <Look key={job.id} name="Đổi thành" title={job.name} value={target} options={job.options} shape={job.crop === "scene" ? "wide" : job.crop === "body" ? "tall" : "square"} bare={job.crop === "scene"} picture={picks} onPick={(v) => { setValue(v); setDone(""); }} />
-        : <Pick name="Đổi thành" value={target} options={job.options} onPick={(v) => { setValue(v); setDone(""); }} />}
+        : <IdPick name="Đổi thành" value={target} options={job.options} onPick={(v) => { setValue(v); setDone(""); }} />}
       {done && <p role="status" className="m-0 text-[13px] text-emerald-300">{done}</p>}
       <button type="button" disabled={!chosen.length} onClick={apply} className="min-h-10 rounded-lg bg-pick hover:bg-pick2 text-onpick font-semibold disabled:opacity-40">
         {chosen.length ? `Đổi ${chosen.length} cảnh` : "Chưa có cảnh nào để đổi"}

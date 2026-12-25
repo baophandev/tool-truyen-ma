@@ -1,4 +1,5 @@
 import type { DirectorSceneScript, NamedCharacterPreset, NamedEnvironmentPreset } from "./types";
+import type { IntroSpec } from "./intro/spec";
 import type { ThumbnailSpec } from "./thumbnail/spec";
 import type { FilmVoice } from "./ttsService";
 
@@ -16,6 +17,8 @@ export interface Film {
   environments: NamedEnvironmentPreset[];
   /** Các ảnh bìa của phim */
   thumbnails?: ThumbnailSpec[];
+  /** Các intro của phim, cái có `used` được ghép vào đầu phim */
+  intros?: IntroSpec[];
   /** Kịch bản gốc, để dò xem JSON có sót chữ nào */
   script: string;
   voice: FilmVoice;

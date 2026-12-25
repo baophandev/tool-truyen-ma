@@ -7,13 +7,14 @@ import { DETAIL_RULES, STRUCTURE_RULES } from "../../engine/placementRules";
 import { PLACES, VALID_PLACES } from "../../engine/places";
 import { MOOD_IDS, MOODS } from "../../engine/silhouette/expression";
 import { addFigure, switchLayout, type ThumbSource } from "../../engine/thumbnail/read";
-import { arrange, BACKDROPS, FONTS, FRAMES, LAYOUTS, lookFor, MARKS, rearrange, TEXT_COLORS, TEXT_SIDES, type ThumbFigure, type ThumbFontId, type ThumbFrameId, type ThumbLayoutId, type ThumbMark, type ThumbnailSpec, type ThumbObject, type ThumbScene, type ThumbTextSide } from "../../engine/thumbnail/spec";
+import { arrange, FONTS, FRAMES, LAYOUTS, lookFor, MARKS, rearrange, TEXT_SIDES, type ThumbFigure, type ThumbFontId, type ThumbFrameId, type ThumbLayoutId, type ThumbMark, type ThumbnailSpec, type ThumbObject, type ThumbScene, type ThumbTextSide } from "../../engine/thumbnail/spec";
 import { POSE_OPTIONS, shortLabel } from "../assetOptions";
 import { detailPicture, doing, groupOfAction, holding, structurePicture, wearing } from "../studio/Inspector";
 import { AddLook, Look } from "../studio/Look";
 import { ActorPicture, ScenePicture } from "../studio/pictures";
 import { button, Fold, Heading, link, Note, percent, Pick, Segments, Slide, Text, Tick, type Choice } from "../studio/ui";
 import type { Part } from "./CoverStage";
+import { BackSwatches, TextSwatches } from "./Swatches";
 
 interface Props {
   spec: ThumbnailSpec;
@@ -21,6 +22,8 @@ interface Props {
   selected: Part | null;
   onSelect: (part: Part | null) => void;
   onChange: (next: ThumbnailSpec, label: string) => void;
+  /** Chỉ chỉnh phần hình. Dùng cho intro, nơi chữ được chỉnh riêng */
+  pictureOnly?: boolean;
 }
 
 const names = <T extends string>(all: Record<T, string | { name: string }>): (readonly [T, string])[] => (Object.entries(all) as [T, string | { name: string }][]).map(([id, v]) => [id, typeof v === "string" ? v : v.name] as const);
@@ -31,23 +34,8 @@ const VIEWS: Choice[] = [["side", "Nhìn nghiêng"], ["back", "Quay lưng lại"
 const POSES: Choice[] = POSE_OPTIONS.map(([id, label]) => [id, shortLabel(label)]);
 const ACTIONS: Choice[] = [["", "Đứng yên"], ...ACTION_IDS.filter((id) => !MOVES[id]).map((id): Choice => [id, actionName(id)])];
 
-/** Chọn màu bằng chấm màu */
-const Swatches = <T extends string>({ label, value, colors, onPick }: { label: string; value: T; colors: (readonly [id: T, name: string, css: string])[]; onPick: (id: T) => void }) => (
-  <div className="flex flex-col gap-1.5 text-[13px] text-ink2">
-    {label}
-    <div role="group" aria-label={label} className="flex flex-wrap gap-2">
-      {colors.map(([id, name, css]) => (
-        <button key={id} type="button" title={name} aria-label={name} aria-pressed={id === value} onClick={() => onPick(id)} style={{ background: css }}
-          className={`w-9 h-9 rounded-full border-2 focus-visible:outline-2 focus-visible:outline-white ${id === value ? "border-white ring-2 ring-pick" : "border-edge"}`} />
-      ))}
-    </div>
-  </div>
-);
-const TEXT_SWATCHES = (Object.keys(TEXT_COLORS) as (keyof typeof TEXT_COLORS)[]).map((id) => [id, TEXT_COLORS[id].name, TEXT_COLORS[id].hex] as const);
-const BACK_SWATCHES = (Object.keys(BACKDROPS) as (keyof typeof BACKDROPS)[]).map((id) => [id, BACKDROPS[id].name, `radial-gradient(circle, ${BACKDROPS[id].ramp[3]}, ${BACKDROPS[id].ramp[2]} 45%, ${BACKDROPS[id].ramp[1]})`] as const);
-
 /** Cột phải: món nào đang được bấm trên ảnh thì hiện phần chỉnh của món đó lên đầu */
-export const CoverInspector: React.FC<Props> = ({ spec, source, selected, onSelect, onChange }) => {
+export const CoverInspector: React.FC<Props> = ({ spec, source, selected, onSelect, onChange, pictureOnly = false }) => {
   const set = (patch: Partial<ThumbnailSpec>, label = "Đã sửa ảnh bìa") => onChange({ ...spec, ...patch }, label);
   const isScene = spec.layout === "scene";
   const nameOf = (f: ThumbFigure) => source.cast.find((c) => c.id === f.who)?.name ?? f.who;
@@ -133,7 +121,7 @@ export const CoverInspector: React.FC<Props> = ({ spec, source, selected, onSele
       <Heading>Chữ trên ảnh</Heading>
       <Text name="Chữ lớn, nên từ 2 đến 5 tiếng" rows={2} value={spec.text} onSet={(text) => set({ text })} />
       <Text name="Chữ được tô màu, chép lại từ ô trên" value={spec.highlight} onSet={(highlight) => set({ highlight })} />
-      <Swatches label="Màu của chữ đó" value={spec.textColor} colors={TEXT_SWATCHES} onPick={(textColor) => set({ textColor })} />
+      <TextSwatches label="Màu của chữ đó" value={spec.textColor} onPick={(textColor) => set({ textColor })} />
       <Segments label="Chữ nằm ở" value={spec.textSide} options={names<ThumbTextSide>(TEXT_SIDES)} onPick={(textSide) => onChange(rearrange(spec, { textSide }), "Đã đổi chỗ của chữ")} />
       <Fold name="Kiểu chữ, nhãn nhỏ">
         <Segments label="Kiểu chữ" value={spec.font} options={names<ThumbFontId>(FONTS)} onPick={(font) => set({ font })} />
@@ -144,11 +132,11 @@ export const CoverInspector: React.FC<Props> = ({ spec, source, selected, onSele
   const whole = (
     <section className="flex flex-col gap-3">
       <Heading>Bố cục và nền</Heading>
-      <Pick name="Bố cục" value={spec.layout} options={names<ThumbLayoutId>(LAYOUTS)} onPick={(v) => { onSelect(null); onChange(switchLayout(spec, v as ThumbLayoutId, source), "Đã đổi bố cục ảnh bìa"); }} />
-      <Swatches label="Màu nền" value={spec.backdrop} colors={BACK_SWATCHES} onPick={(backdrop) => set({ backdrop })} />
+      <Pick name="Bố cục" value={spec.layout} options={names<ThumbLayoutId>(LAYOUTS).filter(([id]) => !pictureOnly || id !== "scene")} onPick={(v) => { onSelect(null); onChange(switchLayout(spec, v as ThumbLayoutId, source), "Đã đổi bố cục ảnh bìa"); }} />
+      <BackSwatches label="Màu nền" value={spec.backdrop} onPick={(backdrop) => set({ backdrop })} />
       {!isScene && <Pick name="Nơi chốn phía sau" value={spec.place} options={VALID_PLACES.map((id): Choice => [id, PLACES[id].name])} onPick={(v) => set({ place: v as PlaceId })} />}
     </section>
   );
   const first = typeof selected === "number" || selected === "object";
-  return <>{first && members}{isScene && spec.scene && shot(spec.scene)}{words}{!first && members}{whole}</>;
+  return <>{first && members}{isScene && spec.scene && shot(spec.scene)}{!pictureOnly && words}{!first && members}{whole}</>;
 };

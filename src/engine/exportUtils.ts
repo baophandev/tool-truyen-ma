@@ -20,6 +20,8 @@ export type VideoExportFormat = "landscape_16_9" | "shorts_9_16";
 export interface VideoExportSegment {
   scene: Partial<Pick<DirectorSceneScript, "dialogue" | "audio" | "weather" | "lighting" | "theme" | "actors">>;
   durationSec: number;
+  /** Đoạn tự vẽ hình của mình thay vì dựng cảnh, như intro. Vẽ kín cả khung `width` x `height` */
+  draw?: (ctx: CanvasRenderingContext2D, localTimeSec: number, width: number, height: number) => Promise<void>;
 }
 
 export interface RecordedVideoResult {
@@ -261,6 +263,65 @@ function getAnimatedFilmGrainPattern(ctx: CanvasRenderingContext2D): CanvasPatte
   return ctx.createPattern(cachedGrainCanvas, "repeat");
 }
 
+/** Hình của cảnh đang dựng, với mọi chuyển động CSS đứng đúng giây `localTimeSec` */
+export async function svgToImage(svgElement: SVGSVGElement, localTimeSec: number, serializer = new XMLSerializer()): Promise<HTMLImageElement> {
+  const svgString = serializer.serializeToString(cloneSvgWithBakedAnimations(svgElement, localTimeSec));
+  const url = URL.createObjectURL(new Blob([svgString], { type: "image/svg+xml;charset=utf-8" }));
+  try {
+    const img = new Image();
+    await new Promise((res, rej) => {
+      img.onload = res;
+      img.onerror = rej;
+      img.src = url;
+    });
+    if (typeof img.decode === "function") {
+      await img.decode().catch(() => {});
+    }
+    return img;
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
+/** Đưa hình ngang 16:9 vào khung xuất. Khung dọc thì hình nằm giữa, phía sau là chính nó làm nhoè */
+export function drawStage(ctx: CanvasRenderingContext2D, img: CanvasImageSource, width: number, height: number) {
+  ctx.fillStyle = "#0A0A0C";
+  ctx.fillRect(0, 0, width, height);
+  if (height <= width) {
+    ctx.drawImage(img, 0, 0, width, height);
+    return;
+  }
+  // Shorts 9:16 (1080x1920): Blurred atmospheric backdrop + crisp center crop / letterbox framing
+  // Nền sẽ bị làm nhoè mạnh nên tô ở cỡ nhỏ là đủ, mắt không thấy khác mà đỡ tô cả khung lần thứ hai
+  backdropCanvas ??= Object.assign(document.createElement("canvas"), { width: 960, height: 540 });
+  backdropCanvas.getContext("2d")?.drawImage(img, 0, 0, 960, 540);
+  ctx.save();
+  ctx.filter = "blur(22px) brightness(0.42)";
+  const bgScale = height / 1080;
+  const bgW = 1920 * bgScale;
+  ctx.drawImage(backdropCanvas, (width - bgW) / 2, 0, bgW, height);
+  ctx.restore();
+
+  // Main 16:9 stage centered + zoomed slightly (1.28x) for strong vertical presence
+  const fgW = width * 1.32;
+  const fgH = (fgW * 1080) / 1920;
+  ctx.drawImage(img, (width - fgW) / 2, (height - fgH) / 2 - 40, fgW, fgH);
+}
+
+/** Animated 35mm Film Grain (subtle texture across frames) */
+function drawGrain(ctx: CanvasRenderingContext2D, localTimeSec: number, width: number, height: number) {
+  const grainPattern = getAnimatedFilmGrainPattern(ctx);
+  if (!grainPattern) return;
+  ctx.save();
+  const ox = Math.floor((localTimeSec * 97) % 128);
+  const oy = Math.floor((localTimeSec * 53) % 128);
+  ctx.globalAlpha = 0.22;
+  ctx.translate(ox, oy);
+  ctx.fillStyle = grainPattern;
+  ctx.fillRect(-ox, -oy, width + 128, height + 128);
+  ctx.restore();
+}
+
 /**
  * Helper: render an SVG element + subtitle onto a 1920x1080 (or 1080x1920) 2D canvas.
  */
@@ -274,62 +335,10 @@ async function renderSvgFrameToCanvas(
   localTimeSec: number,
   durationSec: number
 ): Promise<void> {
-  const bakedSvg = cloneSvgWithBakedAnimations(svgElement, localTimeSec);
-  const svgString = serializer.serializeToString(bakedSvg);
-  const svgBlob = new Blob([svgString], { type: "image/svg+xml;charset=utf-8" });
-  const url = URL.createObjectURL(svgBlob);
-  try {
-    const img = new Image();
-    await new Promise((res, rej) => {
-      img.onload = res;
-      img.onerror = rej;
-      img.src = url;
-    });
-    if (typeof img.decode === "function") {
-      await img.decode().catch(() => {});
-    }
-
-    ctx.fillStyle = "#0A0A0C";
-    ctx.fillRect(0, 0, width, height);
-    if (height > width) {
-      // Shorts 9:16 (1080x1920): Blurred atmospheric backdrop + crisp center crop / letterbox framing
-      // Nền sẽ bị làm nhoè mạnh nên tô ở cỡ nhỏ là đủ, mắt không thấy khác mà đỡ tô cả khung lần thứ hai
-      backdropCanvas ??= Object.assign(document.createElement("canvas"), { width: 960, height: 540 });
-      backdropCanvas.getContext("2d")?.drawImage(img, 0, 0, 960, 540);
-      ctx.save();
-      ctx.filter = "blur(22px) brightness(0.42)";
-      const bgScale = height / 1080;
-      const bgW = 1920 * bgScale;
-      ctx.drawImage(backdropCanvas, (width - bgW) / 2, 0, bgW, height);
-      ctx.restore();
-
-      // Main 16:9 stage centered + zoomed slightly (1.28x) for strong vertical presence
-      const fgW = width * 1.32;
-      const fgH = (fgW * 1080) / 1920;
-      const fgX = (width - fgW) / 2;
-      const fgY = (height - fgH) / 2 - 40;
-      ctx.drawImage(img, fgX, fgY, fgW, fgH);
-      drawCinemaSubtitle(ctx, dialogue, width, height - 220, localTimeSec, durationSec);
-    } else {
-      ctx.drawImage(img, 0, 0, width, height);
-      drawCinemaSubtitle(ctx, dialogue, width, height, localTimeSec, durationSec);
-    }
-
-    // Animated 35mm Film Grain (subtle texture across frames)
-    const grainPattern = getAnimatedFilmGrainPattern(ctx);
-    if (grainPattern) {
-      ctx.save();
-      const ox = Math.floor((localTimeSec * 97) % 128);
-      const oy = Math.floor((localTimeSec * 53) % 128);
-      ctx.globalAlpha = 0.22;
-      ctx.translate(ox, oy);
-      ctx.fillStyle = grainPattern;
-      ctx.fillRect(-ox, -oy, width + 128, height + 128);
-      ctx.restore();
-    }
-  } finally {
-    URL.revokeObjectURL(url);
-  }
+  const img = await svgToImage(svgElement, localTimeSec, serializer);
+  drawStage(ctx, img, width, height);
+  drawCinemaSubtitle(ctx, dialogue, width, height > width ? height - 220 : height, localTimeSec, durationSec);
+  drawGrain(ctx, localTimeSec, width, height);
 }
 
 /**
@@ -453,6 +462,7 @@ export async function recordScenesToVideo(
             normalizedSegments.map((s) => ({
               scene: s.scene as DirectorSceneScript,
               durationSec: s.durationSec,
+              fadeSfxAtEnd: Boolean(s.draw),
             })),
             chosen.sampleRate
           );
@@ -524,7 +534,7 @@ export async function recordScenesToVideo(
           globalTimeSec
         );
 
-        if (onFrameStep) {
+        if (onFrameStep && !segment.draw) {
           // Không chờ requestAnimationFrame hay setTimeout: trình duyệt bóp chậm cả hai khi tab bị che
           await onFrameStep(sceneIndex, localTimeSec, globalTimeSec);
         }
@@ -541,8 +551,11 @@ export async function recordScenesToVideo(
           );
         }
 
-        const svgElement = getSvgElement();
-        if (svgElement) {
+        const svgElement = segment.draw ? null : getSvgElement();
+        if (segment.draw) {
+          await segment.draw(ctx, localTimeSec, width, height);
+          drawGrain(ctx, localTimeSec, width, height);
+        } else if (svgElement) {
           try {
             await renderSvgFrameToCanvas(
               svgElement,
@@ -654,7 +667,7 @@ export async function recordScenesToVideo(
           globalTimeSec
         );
 
-        if (onFrameStep) {
+        if (onFrameStep && !segment.draw) {
           await onFrameStep(sceneIndex, localTimeSec, globalTimeSec);
           await waitForFrameCommit();
         }
@@ -671,8 +684,11 @@ export async function recordScenesToVideo(
           );
         }
 
-        const svgElement = getSvgElement();
-        if (svgElement) {
+        const svgElement = segment.draw ? null : getSvgElement();
+        if (segment.draw) {
+          await segment.draw(ctx, localTimeSec, width, height);
+          drawGrain(ctx, localTimeSec, width, height);
+        } else if (svgElement) {
           try {
             await renderSvgFrameToCanvas(
               svgElement,

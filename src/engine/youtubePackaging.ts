@@ -177,11 +177,13 @@ export function formatYouTubeTimecode(totalSeconds: number): string {
 export function generateYouTubePackaging(
   scenes: DirectorSceneScript[],
   genre: FilmGenreId = detectFilmGenre(scenes),
-  projectTitle?: string
+  projectTitle?: string,
+  /** Intro đứng trước cảnh 1 dài bao lâu, để các mốc thời gian vẫn đúng */
+  introSec = 0
 ): YouTubePackagingResult {
   const pack = GENRE_PACKS[genre];
   const chapters: YouTubeChapter[] = [];
-  let cursor = 0;
+  let cursor = introSec;
 
   scenes.forEach((s, idx) => {
     const cleanTitle =
@@ -192,8 +194,9 @@ export function generateYouTubePackaging(
     // Luôn có mốc 00:00 đầu tiên, và ưu tiên đưa các cảnh có chapterTitle hoặc cách nhau hợp lý
     if (idx === 0 || s.chapterTitle?.trim() || scenes.length <= 15 || idx % 3 === 0) {
       chapters.push({
-        timecode: formatYouTubeTimecode(cursor),
-        startSec: cursor,
+        // YouTube chỉ nhận danh sách mốc khi mốc đầu là 00:00, nên intro gộp vào mốc đầu
+        timecode: formatYouTubeTimecode(idx ? cursor : 0),
+        startSec: idx ? cursor : 0,
         label: cleanTitle,
       });
     }

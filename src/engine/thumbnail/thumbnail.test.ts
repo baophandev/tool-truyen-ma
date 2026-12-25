@@ -117,7 +117,7 @@ test("chữ dài hay ngắn đều nằm trọn trong ảnh", () => {
 
 test("gõ chữ trên ảnh bìa liên tục là một bước hoàn tác, xoá ảnh là bước riêng", () => {
   const a = one({}).thumbs, b = [{ ...a[0], text: "M" }], c = [{ ...a[0], text: "MẸ" }];
-  const step = (thumbnails: typeof a) => ({ scenes: [scene], thumbnails, placeholder: false, label: "" });
+  const step = (thumbnails: typeof a) => ({ scenes: [scene], thumbnails, intros: [], placeholder: false, label: "" });
   let h = record(emptyHistory(), step(a), [scene], 1000, b);
   h = record(h, step(b), [scene], 1200, c);
   assert.equal(h.past.length, 1);

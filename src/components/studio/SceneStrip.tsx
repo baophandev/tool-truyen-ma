@@ -22,7 +22,7 @@ export const SceneStrip: React.FC<Props> = ({ scenes, current, onPick, picture, 
         const src = picture(scene);
         return (
           <button
-            key={scene.scene_id} ref={i === current ? active : undefined} type="button" onClick={() => onPick(i)} title={scene.title || `Cảnh ${i + 1}`} aria-current={i === current}
+            key={scene.scene_id} ref={i === current ? active : undefined} type="button" onClick={() => onPick(i)} title={`${scene.title || `Cảnh ${i + 1}`} (${scene.scene_id})`} aria-current={i === current}
             className={`shrink-0 rounded-lg overflow-hidden border-2 bg-well text-left text-ink ${i === current ? "border-pick" : "border-line hover:border-ink3"}`}
           >
             {src ? <img src={src} alt="" className="block w-full aspect-video" /> : <span className="block w-full aspect-video bg-raised" />}

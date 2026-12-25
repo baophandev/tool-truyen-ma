@@ -1,9 +1,11 @@
 import type { DirectorSceneScript } from "./types";
+import type { IntroSpec } from "./intro/spec";
 import type { ThumbnailSpec } from "./thumbnail/spec";
 
 export interface Step {
   scenes: DirectorSceneScript[];
   thumbnails: ThumbnailSpec[];
+  intros: IntroSpec[];
   placeholder: boolean;
   /** Việc đã làm ngay sau bản này, viết để người dùng đọc */
   label: string;
@@ -37,8 +39,8 @@ export function changeKey(before: DirectorSceneScript[], after: DirectorSceneScr
   return path.includes("+") ? "" : `${after[k].scene_id}:${path}`;
 }
 
-/** Giống changeKey, cho việc sửa một ảnh bìa */
-export function thumbKey(before: ThumbnailSpec[], after: ThumbnailSpec[]): string {
+/** Giống changeKey, cho việc sửa một ảnh bìa hoặc một intro */
+export function thumbKey(before: { id: string }[], after: { id: string }[]): string {
   if (before.length !== after.length) return "";
   const changed = after.flatMap((t, k) => (t === before[k] ? [] : [k]));
   if (changed.length !== 1 || before[changed[0]].id !== after[changed[0]].id) return "";
@@ -47,8 +49,8 @@ export function thumbKey(before: ThumbnailSpec[], after: ThumbnailSpec[]): strin
 }
 
 /** Ghi một bước. Trả về lịch sử mới */
-export function record(h: History, before: Step, after: DirectorSceneScript[], now = Date.now(), thumbnails = before.thumbnails): History {
-  const key = before.voices ? "" : thumbnails === before.thumbnails ? changeKey(before.scenes, after) : thumbKey(before.thumbnails, thumbnails);
+export function record(h: History, before: Step, after: DirectorSceneScript[], now = Date.now(), thumbnails = before.thumbnails, intros = before.intros): History {
+  const key = before.voices ? "" : thumbnails !== before.thumbnails ? thumbKey(before.thumbnails, thumbnails) : intros !== before.intros ? thumbKey(before.intros, intros) : changeKey(before.scenes, after);
   if (key && key === h.key && now - h.at < MERGE_MS && h.past.length) return { ...h, future: [], at: now };
   return { past: [...h.past, before].slice(-LIMIT), future: [], key, at: now };
 }

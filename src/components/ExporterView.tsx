@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
-import type { DirectorSceneScript, FilmGenreId } from "../engine/types";
+import type { DirectorSceneScript, FilmGenreId, NamedCharacterPreset } from "../engine/types";
 import { SceneRenderer } from "../engine/SceneRenderer";
 import { createExportStage } from "../engine/exportStage";
 import {
@@ -9,6 +9,9 @@ import {
   recordScenesToVideo,
   type VideoExportFormat,
 } from "../engine/exportUtils";
+import { introSegment } from "../engine/intro/render";
+import { introSeconds, type IntroSpec } from "../engine/intro/spec";
+import { castOf } from "../engine/thumbnail/spec";
 import { auditYouTubeRetention } from "../engine/retentionAudit";
 import { detectFilmGenre, generateYouTubePackaging, GENRE_PACKS } from "../engine/youtubePackaging";
 import { fileNameOf } from "../engine/filmStorage";
@@ -42,6 +45,10 @@ interface ExporterViewProps {
   onSelectScene: (index: number) => void;
   onImportScene: (newScene: DirectorSceneScript) => void;
   onOpenCover: () => void;
+  /** Intro đang được chọn cho phim */
+  intro?: IntroSpec;
+  characters: NamedCharacterPreset[];
+  onOpenIntro: () => void;
   onOpenAiDirector?: (mode?: "full_film" | "re_direct_scene" | "append_scene") => void;
   showVignette?: boolean;
   onToggleVignette?: () => void;
@@ -56,12 +63,17 @@ export const ExporterView: React.FC<ExporterViewProps> = ({
   onSelectScene,
   onImportScene,
   onOpenCover,
+  intro,
+  characters,
+  onOpenIntro,
   onOpenAiDirector,
   showVignette = true,
   onToggleVignette,
 }) => {
   const sceneList = scenes && scenes.length > 0 ? scenes : [currentScene];
-  const totalFilmDuration = sceneList.reduce((sum, s) => sum + (s.duration_sec || 6), 0);
+  const [withIntro, setWithIntro] = useState<boolean>(true);
+  const introSec = intro && withIntro ? introSeconds(intro) : 0;
+  const totalFilmDuration = introSec + sceneList.reduce((sum, s) => sum + (s.duration_sec || 6), 0);
   const seconds = (sec: number) => `${Math.round(sec * 10) / 10}s`;
 
   const svgElementRef = useRef<SVGSVGElement | null>(null);
@@ -87,7 +99,7 @@ export const ExporterView: React.FC<ExporterViewProps> = ({
   const retentionReport = auditYouTubeRetention(sceneList);
   const [genreChoice, setGenreChoice] = useState<FilmGenreId | null>(null);
   const genre = genreChoice ?? detectFilmGenre(sceneList);
-  const ytPackaging = generateYouTubePackaging(sceneList, genre);
+  const ytPackaging = generateYouTubePackaging(sceneList, genre, undefined, introSec);
 
   const copyYtText = (key: string, text: string) => {
     navigator.clipboard.writeText(text);
@@ -164,11 +176,14 @@ export const ExporterView: React.FC<ExporterViewProps> = ({
   const handleRecordVideo = async () => {
     if (!svgElementRef.current) return;
     const stage = createExportStage(showVignette);
+    const opening = exportMode === "all_scenes" && intro && withIntro ? introSegment(intro, { scenes: sceneList, cast: castOf(sceneList, characters) }) : null;
+    /** Số đoạn đứng trước cảnh 1 */
+    const lead = opening ? 1 : 0;
     try {
       setIsRecording(true);
       setRecordProgress(0);
       setExportSecondsLeft(null);
-      setExportSceneIndex(0);
+      setExportSceneIndex(-lead);
 
       const segments =
         exportMode === "all_scenes"
@@ -183,25 +198,26 @@ export const ExporterView: React.FC<ExporterViewProps> = ({
               },
             ];
 
-      const totalSec = segments.reduce((sum, s) => sum + s.durationSec, 0);
+      const parts = opening ? [opening.segment, ...segments] : segments;
+      const totalSec = parts.reduce((sum, s) => sum + s.durationSec, 0);
       const startedAt = performance.now();
       let lastUiAt = 0;
 
       const { blob: videoBlob, extension, silentReason } = await recordScenesToVideo(
         stage.getSvg,
-        segments,
+        parts,
         (pct, info) => {
           // Trang chỉ cập nhật mỗi giây một lần, vì mỗi lần cập nhật đều làm chậm việc xuất
           const now = performance.now();
           if (now - lastUiAt < 1000 && pct < 100) return;
           lastUiAt = now;
           setRecordProgress(pct);
-          if (info) setExportSceneIndex(info.sceneIndex);
+          if (info) setExportSceneIndex(info.sceneIndex - lead);
           const done = info ? info.globalTimeSec / totalSec : 0;
           const spent = (now - startedAt) / 1000;
           if (spent > 5 && done > 0) setExportSecondsLeft(Math.round((spent * (1 - done)) / done));
         },
-        (sceneIdx, localTimeSec) => stage.show(segments[sceneIdx].scene, localTimeSec),
+        (sceneIdx, localTimeSec) => stage.show(segments[sceneIdx - lead].scene, localTimeSec),
         exportFormat,
         () => exportPreviewRef.current
       );
@@ -226,6 +242,7 @@ export const ExporterView: React.FC<ExporterViewProps> = ({
       alert("Quá trình xuất video gặp lỗi. Vui lòng thử lại.");
     } finally {
       stage.destroy();
+      opening?.close();
       setIsRecording(false);
       setRecordProgress(0);
     }
@@ -364,7 +381,7 @@ HÃY XUẤT RA CHÍNH XÁC MỘT ĐOẠN JSON DUY NHẤT theo cấu trúc Direct
       <main className="min-w-0 min-h-0 flex flex-col gap-2.5 px-3.5 py-2.5">
         <div className="shrink-0 min-h-9 flex items-center justify-between gap-3">
           <h1 className="m-0 min-w-0 truncate text-base font-semibold">
-            {isRecording ? (wholeFilm && sceneList.length > 1 ? `Đang xuất cảnh ${exportSceneIndex + 1}/${sceneList.length}` : "Đang xuất") : `${currentSceneIndex + 1}. ${currentScene.title || "Cảnh chưa đặt tên"}`}
+            {isRecording ? (exportSceneIndex < 0 ? "Đang xuất intro" : wholeFilm && sceneList.length > 1 ? `Đang xuất cảnh ${exportSceneIndex + 1}/${sceneList.length}` : "Đang xuất") : `${currentSceneIndex + 1}. ${currentScene.title || "Cảnh chưa đặt tên"}`}
           </h1>
           <span className="shrink-0 text-[13px] text-ink3">{isRecording ? `${recordProgress}%${timeLeft}` : ""}</span>
         </div>
@@ -406,6 +423,9 @@ HÃY XUẤT RA CHÍNH XÁC MỘT ĐOẠN JSON DUY NHẤT theo cấu trúc Direct
               Xuất phần nào
               <Segments label="Xuất phần nào" disabled={isRecording} value={exportMode} options={[["all_scenes", `Cả phim (${sceneList.length} cảnh)`], ["current_scene", `Chỉ cảnh ${currentSceneIndex + 1}`]]} onPick={setExportMode} />
             </div>
+            {wholeFilm && (intro
+              ? <Tick name={`Mở đầu bằng intro (${seconds(introSeconds(intro)).replace("s", " giây").replace(".", ",")})`} on={withIntro} onSet={(on) => { if (!isRecording) setWithIntro(on); }} />
+              : <Note>Phim chưa có intro. <button type="button" className={link} disabled={isRecording} onClick={onOpenIntro}>Làm intro</button></Note>)}
             {wholeFilm
               ? <Note>Phim dài {Math.floor(totalFilmDuration / 60)} phút {Math.round(totalFilmDuration % 60)} giây.</Note>
               : (

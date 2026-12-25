@@ -4,6 +4,7 @@ import {
   VOICE_LEAD_IN_SEC,
   getCachedVoiceEntry,
 } from "./ttsService";
+import { makeIntroSound } from "./intro/sounds";
 
 /**
  * FILE-BASED HORROR AUDIO ENGINE (public/sfx/<id>.mp3 | .wav)
@@ -21,6 +22,8 @@ async function fetchSfxBytes(id: string): Promise<ArrayBuffer | null> {
   }
 
   const loader = (async () => {
+    // Tiếng của intro do công cụ tự tạo, không có file để tìm
+    if (id.startsWith("intro_")) return null;
     for (const ext of ["mp3", "wav", "ogg"]) {
       try {
         const res = await fetch(`/sfx/${id}.${ext}`);
@@ -134,7 +137,7 @@ function synthesizeFallbackSfxBuffer(
     return buf;
   }
 
-  return null;
+  return makeIntroSound(ctx, id);
 }
 
 async function decodeOnContext(
@@ -266,7 +269,7 @@ function scheduleBed(
  * Missing local files are cleanly skipped; returns null if no audio files exist at all.
  */
 export async function renderFilmAudioBuffer(
-  segments: Array<{ scene: DirectorSceneScript; durationSec: number }>,
+  segments: Array<{ scene: DirectorSceneScript; durationSec: number; /** Tiếng còn ngân lúc hết đoạn thì nhỏ dần, không cụt */ fadeSfxAtEnd?: boolean }>,
   sampleRate = 44100
 ): Promise<AudioBuffer | null> {
   const totalDurationSec = segments.reduce((sum, s) => sum + Math.max(0.5, s.durationSec), 0);
@@ -475,6 +478,10 @@ export async function renderFilmAudioBuffer(
         src.start(cueTime);
         src.stop(endTime + 0.01);
       } else {
+        if (seg.fadeSfxAtEnd && cueTime + sfxBuf.duration > maxSceneEnd) {
+          g.gain.setValueAtTime(cueGain, Math.max(cueTime, maxSceneEnd - 0.3));
+          g.gain.linearRampToValueAtTime(0.0001, maxSceneEnd);
+        }
         src.connect(g);
         g.connect(masterGain);
         src.start(cueTime);

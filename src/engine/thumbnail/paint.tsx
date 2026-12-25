@@ -19,7 +19,7 @@ export interface ThumbFilm { cast: CastMember[]; scenes: DirectorSceneScript[] }
 
 let fonts: Promise<unknown> | undefined;
 /** Chữ nằm sẵn trong công cụ, không cần mạng và đủ dấu tiếng Việt */
-const loadFonts = () =>
+export const loadFonts = () =>
   (fonts ??= Promise.all([[FONTS.block.family, anton], [FONTS.round.family, baloo], [FONTS.story.family, playfair]].map(async ([family, url]) => {
     document.fonts.add(await new FontFace(family, `url(${url})`).load());
   })).catch((err) => { fonts = undefined; throw err; }));

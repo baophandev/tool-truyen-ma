@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Images, X } from "lucide-react";
+import { IdTag } from "./IdTag";
 import { button, input, type Choice } from "./ui";
 
 /** Bỏ dấu để gõ "den pin" cũng ra "Đèn pin" */
@@ -16,6 +17,8 @@ interface GalleryProps {
   shape?: "square" | "wide" | "tall";
   /** Xếp thành từng nhóm có tên */
   groupOf?: (id: string) => string;
+  /** Id để tìm trong mã, khi khác với giá trị của lựa chọn */
+  idOf?: (id: string) => string;
   onPick: (id: string) => void;
   onClose: () => void;
 }
@@ -27,7 +30,7 @@ const SHAPES = {
 } as const;
 
 /** Một ô: chỉ vẽ hình khi cuộn tới, nên hộp có vài trăm món vẫn mở ngay */
-const Tile: React.FC<{ id: string; name: string; on: boolean; shape: keyof typeof SHAPES; picture: GalleryProps["picture"]; onPick: (id: string) => void; root: React.RefObject<HTMLDivElement | null> }> = ({ id, name, on, shape, picture, onPick, root }) => {
+const Tile: React.FC<{ id: string; code: string; name: string; on: boolean; shape: keyof typeof SHAPES; picture: GalleryProps["picture"]; onPick: (id: string) => void; root: React.RefObject<HTMLDivElement | null> }> = ({ id, code, name, on, shape, picture, onPick, root }) => {
   const box = useRef<HTMLButtonElement | null>(null);
   const [near, setNear] = useState(false);
   const [hot, setHot] = useState(false);
@@ -42,28 +45,31 @@ const Tile: React.FC<{ id: string; name: string; on: boolean; shape: keyof typeo
   }, [root]);
   useEffect(() => { if (on) box.current?.scrollIntoView({ block: "center" }); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   return (
-    <button
-      ref={box} type="button" data-option={id} aria-pressed={on} onClick={() => onPick(id)} onPointerEnter={() => setHot(true)} onPointerLeave={() => setHot(false)} onFocus={() => setHot(true)} onBlur={() => setHot(false)}
-      className={`flex flex-col text-left rounded-lg overflow-hidden border-2 bg-raised hover:bg-raised2 focus-visible:outline-2 focus-visible:outline-white ${on ? "border-pick" : "border-transparent hover:border-edge"}`}
-    >
-      <span className={`block w-full overflow-hidden ${SHAPES[shape][0]}`}>{near && picture(id, hot)}</span>
-      <span className="px-2 py-1.5 text-[13px] leading-tight text-ink" title={name}><span className="line-clamp-2">{name}</span>{on && <span className="text-link">Đang dùng</span>}</span>
-    </button>
+    <div className={`flex flex-col rounded-lg overflow-hidden border-2 bg-raised ${on ? "border-pick" : "border-transparent hover:border-edge"}`}>
+      <button
+        ref={box} type="button" data-option={id} aria-pressed={on} onClick={() => onPick(id)} onPointerEnter={() => setHot(true)} onPointerLeave={() => setHot(false)} onFocus={() => setHot(true)} onBlur={() => setHot(false)}
+        className="flex-1 flex flex-col text-left hover:bg-raised2 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white"
+      >
+        <span className={`block w-full overflow-hidden ${SHAPES[shape][0]}`}>{near && picture(id, hot)}</span>
+        <span className="px-2 py-1.5 text-[13px] leading-tight text-ink" title={name}><span className="line-clamp-2">{name}</span>{on && <span className="text-link">Đang dùng</span>}</span>
+      </button>
+      <IdTag id={code} />
+    </div>
   );
 };
 
 /** Hộp chọn bằng hình: bấm hình nào là dùng hình đó */
-export const Gallery: React.FC<GalleryProps> = ({ title, options, value, picture, shape = "square", groupOf, onPick, onClose }) => {
+export const Gallery: React.FC<GalleryProps> = ({ title, options, value, picture, shape = "square", groupOf, idOf = (id) => id, onPick, onClose }) => {
   const box = useRef<HTMLDialogElement | null>(null);
   const list = useRef<HTMLDivElement | null>(null);
   const [query, setQuery] = useState("");
   useEffect(() => { box.current?.showModal(); }, []);
   const words = plain(query).split(/\s+/).filter(Boolean);
-  const found = options.filter(([id, name]) => words.every((w) => plain(`${name} ${id}`).includes(w)));
+  const found = options.filter(([id, name]) => words.every((w) => plain(`${name} ${idOf(id)}`).includes(w)));
   const groups = useMemo(() => [...new Set(options.map(([id]) => groupOf?.(id) ?? ""))], [options, groupOf]);
   const grid = (items: readonly Choice[]) => (
     <div className={`grid gap-2.5 ${SHAPES[shape][1]}`}>
-      {items.map(([id, name]) => <Tile key={id} id={id} name={name} on={id === value} shape={shape} picture={picture} root={list} onPick={(v) => { onClose(); if (v !== value) onPick(v); }} />)}
+      {items.map(([id, name]) => <Tile key={id} id={id} code={idOf(id)} name={name} on={id === value} shape={shape} picture={picture} root={list} onPick={(v) => { onClose(); if (v !== value) onPick(v); }} />)}
     </div>
   );
   return createPortal(
@@ -74,7 +80,7 @@ export const Gallery: React.FC<GalleryProps> = ({ title, options, value, picture
       <div className="w-full max-h-[88vh] flex flex-col">
         <div className="shrink-0 flex items-center gap-3 px-4 py-3 border-b border-line">
           <h2 className="m-0 text-lg font-semibold whitespace-nowrap">{title}</h2>
-          {options.length > 12 && <input type="search" autoFocus value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Tìm theo tên, không cần dấu" aria-label="Tìm" className={`${input} max-w-72 ml-auto`} />}
+          {options.length > 12 && <input type="search" autoFocus value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Tìm theo tên hoặc id" aria-label="Tìm" className={`${input} max-w-80 ml-auto`} />}
           <button type="button" className={`${button} ${options.length > 12 ? "" : "ml-auto"}`} onClick={onClose} aria-label="Đóng"><X className="w-4 h-4" /></button>
         </div>
         <div ref={list} className="flex-1 min-h-0 overflow-y-auto p-4 flex flex-col gap-4">
@@ -82,7 +88,7 @@ export const Gallery: React.FC<GalleryProps> = ({ title, options, value, picture
             const items = groups.length > 1 ? found.filter(([id]) => groupOf!(id) === g) : found;
             return items.length > 0 && <section key={g} className="flex flex-col gap-2">{groups.length > 1 && <h3 className="m-0 text-sm font-semibold text-ink2">{g}</h3>}{grid(items)}</section>;
           })}
-          {!found.length && <p className="m-0 text-sm text-ink2">Không có món nào tên như vậy.</p>}
+          {!found.length && <p className="m-0 text-sm text-ink2">Không có món nào tên hoặc id như vậy.</p>}
         </div>
       </div>
     </dialog>,
@@ -101,16 +107,17 @@ type LookProps = Omit<GalleryProps, "onClose" | "title"> & {
 /** Ô chọn: hình và tên của thứ đang dùng, bấm vào thì mở hộp chọn */
 export const Look: React.FC<LookProps> = ({ name, title, bare, ...rest }) => {
   const [open, setOpen] = useState(false);
-  const { value, options, picture } = rest;
+  const { value, options, picture, idOf } = rest;
   const label = options.find(([id]) => id === value)?.[1] ?? value ?? "Chưa chọn";
   return (
-    <>
-      <button type="button" aria-label={`${name}: ${label}`} aria-haspopup="dialog" onClick={() => setOpen(true)} className="w-full min-w-0 flex items-center gap-2.5 p-1.5 rounded-lg bg-well border border-edge hover:bg-raised text-left focus-visible:outline-2 focus-visible:outline-white">
+    <div className="min-w-0 rounded-lg bg-well border border-edge">
+      <button type="button" aria-label={`${name}: ${label}`} aria-haspopup="dialog" onClick={() => setOpen(true)} className="w-full min-w-0 flex items-center gap-2.5 p-1.5 rounded-lg hover:bg-raised text-left focus-visible:outline-2 focus-visible:outline-white">
         <span className="shrink-0 w-14 h-14 rounded-md overflow-hidden bg-raised flex items-center justify-center text-ink3">{bare ? <Images className="w-5 h-5" /> : <React.Fragment key={value}>{picture(value ?? "", false)}</React.Fragment>}</span>
         <span className="min-w-0 text-[13px] text-ink2">{name}<span className="block text-sm leading-tight text-ink line-clamp-2">{label}</span></span>
       </button>
+      {value && <IdTag key={value} id={idOf ? idOf(value) : value} className="ml-[66px] mb-1 max-w-[calc(100%-70px)]" />}
       {open && <Gallery {...rest} title={title ?? name} onClose={() => setOpen(false)} />}
-    </>
+    </div>
   );
 };
 
