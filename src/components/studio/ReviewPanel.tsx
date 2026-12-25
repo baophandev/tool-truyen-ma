@@ -3,6 +3,7 @@ import type { DirectorSceneScript } from "../../engine/types";
 import { checkScene, fillScene, type SceneCheck, type SceneProblem } from "../../engine/autoDirect";
 import { repairFilm, type RepairResult } from "../../engine/repairFilm";
 import { loadStoredNamedCharacters } from "../../engine/characterPresets";
+import { CopyButton } from "../CopyButton";
 import { button, Note } from "./ui";
 
 const checked = new WeakMap<DirectorSceneScript, SceneCheck>();
@@ -38,6 +39,11 @@ export const weakScenes = (scenes: DirectorSceneScript[], seen: ReadonlySet<Dire
     return { scene, index, problems: [...wrong, ...problems], score: score - 5 * wrong.length, mended: mended[index], fixes: fixes[index] };
   }).filter((c) => c.problems.length && !seen.has(c.scene)).sort((a, b) => a.score - b.score || a.index - b.index);
 
+const secondOf = (p: SceneProblem) => (p.at === undefined ? "" : `, giây ${(Math.round(p.at * 10) / 10).toLocaleString("vi-VN")}`);
+/** Ghi chú kèm tên cảnh và lời kể, để dán ra ngoài vẫn biết đang nói về cảnh nào */
+export const noteText = (scene: DirectorSceneScript, index: number, problems: SceneProblem[]): string =>
+  [`Cảnh ${index + 1}${scene.title ? `. ${scene.title}` : ""}`, ...(scene.dialogue?.trim() ? [`Lời kể: ${scene.dialogue.trim()}`] : []), ...problems.map((p) => `- ${p.text}${secondOf(p)}`)].join("\n");
+
 interface Props {
   weak: ReturnType<typeof weakScenes>;
   total: number;
@@ -53,6 +59,7 @@ export const ReviewPanel: React.FC<Props> = ({ weak, total, current, picture, on
   <>
     <Note>{weak.length ? `${weak.length} trên ${total} cảnh có chỗ nên xem lại. Bấm vào một dòng để tới đúng chỗ đó.` : "Không còn cảnh nào cần xem lại."}</Note>
     <Note>Đây là máy chấm theo số động tác, góc máy và lời kể, và so với cảnh bên cạnh, nên cảnh bạn thấy ổn thì cứ bấm Đã ổn.</Note>
+    {weak.length > 0 && <div><CopyButton text={[...weak].sort((a, b) => a.index - b.index).map((w) => noteText(w.scene, w.index, w.problems)).join("\n\n")} label="Chép tất cả ghi chú" /></div>}
     {weak.map(({ scene, index, problems, mended, fixes }) => {
       const src = picture(scene);
       const { scene: filled, added, helps } = fill(scene);
@@ -65,7 +72,7 @@ export const ReviewPanel: React.FC<Props> = ({ weak, total, current, picture, on
           </button>
           <ul className="m-0 p-0 list-none flex flex-col">
             {problems.map((p, i) => (
-              <li key={i}><button type="button" onClick={() => onOpen(index, p)} className="w-full text-left text-[13px] text-warn hover:text-white hover:bg-raised rounded px-1.5 py-1">{p.text}{p.at !== undefined && <span className="text-ink3">, giây {(Math.round(p.at * 10) / 10).toLocaleString("vi-VN")}</span>}</button></li>
+              <li key={i} className="flex"><button type="button" onClick={() => onOpen(index, p)} className="flex-1 min-w-0 text-left text-[13px] text-warn hover:text-white hover:bg-raised rounded px-1.5 py-1">{p.text}{p.at !== undefined && <span className="text-ink3">{secondOf(p)}</span>}</button><CopyButton bare text={noteText(scene, index, [p])} label="Chép ghi chú này" /></li>
             ))}
           </ul>
           <div className="flex flex-wrap gap-1.5">
@@ -74,6 +81,7 @@ export const ReviewPanel: React.FC<Props> = ({ weak, total, current, picture, on
             {fixes.length > 0 && <button type="button" className={button} title={fixes.map((f) => f.text).join("\n")} onClick={() => onFix(index, mended, `Công cụ đã sửa ${fixes.length} chỗ ở cảnh ${index + 1}`)}>Để công cụ tự sửa {fixes.length} chỗ</button>}
             {helps && <button type="button" className={button} title={added.map((a) => a.text).join("\n")} onClick={() => onFix(index, filled, `Công cụ đã bù thêm cho cảnh ${index + 1}`)}>Để công cụ tự thêm</button>}
             <button type="button" className={button} onClick={() => onAskGemini(index, problems.map((p) => `- ${p.text}.`).join("\n"))}>Nhờ Gemini</button>
+            <CopyButton text={noteText(scene, index, problems)} label="Chép ghi chú" />
           </div>
         </section>
       );
