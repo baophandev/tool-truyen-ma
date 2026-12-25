@@ -16,8 +16,8 @@ interface Props {
   onChangeSkip: (next: Set<string>) => void;
 }
 
-const tone = (score: number) => (score >= 85 ? "text-emerald-300 border-emerald-700/60 bg-emerald-950/60" : score >= 60 ? "text-amber-300 border-amber-700/60 bg-amber-950/60" : "text-red-300 border-red-700/60 bg-red-950/60");
-const Score: React.FC<{ value: number }> = ({ value }) => <span className={`px-2 py-0.5 rounded-full border font-mono font-bold text-[11px] ${tone(value)}`}>{value}</span>;
+const tone = (score: number) => (score >= 85 ? "text-ink2 border-line bg-well" : score >= 60 ? "text-ink2 border-line bg-well" : "text-danger border-line bg-well");
+const Score: React.FC<{ value: number }> = ({ value }) => <span className={`px-2 py-0.5 rounded-full border font-semibold text-xs ${tone(value)}`}>{value}</span>;
 
 /** Chấm chất phim của JSON vừa nạp, cho xem và tắt từng chỗ công cụ tự bù, và chép lời nhắc để AI viết lại cảnh yếu */
 export const FilmCheckPanel: React.FC<Props> = ({ scenes, filled, added, fill, onToggleFill, skip, onChangeSkip }) => {
@@ -46,20 +46,20 @@ export const FilmCheckPanel: React.FC<Props> = ({ scenes, filled, added, fill, o
   };
 
   return (
-    <div className="bg-neutral-900/90 border border-amber-800/50 rounded-2xl p-4 flex flex-col gap-3 text-xs text-neutral-200">
+    <div className="bg-panel border border-line rounded-lg p-4 flex flex-col gap-3 text-xs text-ink">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <span className="flex items-center gap-2 font-bold text-amber-200">
+        <span className="flex items-center gap-2 font-semibold text-ink2">
           Chất phim: JSON gốc <Score value={filmScore(scenes)} />
           {fill && <>sau khi công cụ bù <Score value={filmScore(filled, true)} /></>}
         </span>
         {prompt.count > 0 && (
-          <button type="button" onClick={copy} className="px-3 py-1.5 rounded-lg bg-amber-700 hover:bg-amber-600 text-white font-semibold flex items-center gap-1.5">
+          <button type="button" onClick={copy} className="px-3 py-1.5 rounded-lg bg-picked hover:bg-picked2 text-ink font-semibold flex items-center gap-1.5">
             {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
             {copied ? "Đã chép" : `Chép lời nhắc để Gemini sửa ${prompt.count} cảnh yếu nhất`}
           </button>
         )}
       </div>
-      {manual && <textarea readOnly rows={6} value={manual} onFocus={(e) => e.target.select()} className="w-full bg-black border border-neutral-700 rounded-lg p-2 font-mono text-[11px]" />}
+      {manual && <textarea readOnly rows={6} value={manual} onFocus={(e) => e.target.select()} className="w-full bg-well border border-edge rounded-lg p-2 text-xs" />}
       <label className="flex items-center gap-2">
         <input type="checkbox" checked={fill} onChange={(e) => onToggleFill(e.target.checked)} />
         Tự bù động tác, tâm trạng, sự kiện, góc máy cho cảnh còn thiếu ({active}/{total} chỗ). Không sửa thứ JSON đã ghi.
@@ -70,28 +70,28 @@ export const FilmCheckPanel: React.FC<Props> = ({ scenes, filled, added, fill, o
           const on = list.filter((a) => !skip.has(a.key)).length;
           if (!list.length && !checks[i].issues.length) return null;
           return (
-            <details key={`${s.scene_id}-${i}`} className="bg-black/50 border border-neutral-800 rounded-xl px-3 py-2">
+            <details key={`${s.scene_id}-${i}`} className="bg-well border border-line rounded-lg px-3 py-2">
               <summary className="cursor-pointer flex flex-wrap items-center gap-2">
                 <span className="font-semibold">{i + 1}. {s.title || s.scene_id}</span>
                 <Score value={checks[i].score} />
-                {checks[i].misses.length > 0 && <span className="px-2 py-0.5 rounded-full border border-red-700/60 bg-red-950/60 text-red-300">tay chưa có gì để chạm</span>}
-                {fill && list.length > 0 && <><span className="text-neutral-500">bù {on} chỗ, còn</span><Score value={after[i]} /></>}
+                {checks[i].misses.length > 0 && <span className="px-2 py-0.5 rounded-full border border-line bg-well text-danger">tay chưa có gì để chạm</span>}
+                {fill && list.length > 0 && <><span className="text-ink3">bù {on} chỗ, còn</span><Score value={after[i]} /></>}
               </summary>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2 text-[11px]">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2 text-xs">
                 <div className="flex flex-col gap-1">
-                  <span className="font-semibold text-neutral-400">JSON còn thiếu</span>
-                  {checks[i].issues.length ? checks[i].issues.map((t, k) => <span key={k} className="text-neutral-300 break-words">• {t}</span>) : <span className="text-neutral-500">Đủ</span>}
+                  <span className="font-semibold text-ink3">JSON còn thiếu</span>
+                  {checks[i].issues.length ? checks[i].issues.map((t, k) => <span key={k} className="text-ink2 break-words">• {t}</span>) : <span className="text-ink3">Đủ</span>}
                 </div>
                 {fill && list.length > 0 && (
                   <div className="flex flex-col gap-1">
-                    <span className="flex items-center justify-between font-semibold text-neutral-400">
+                    <span className="flex items-center justify-between font-semibold text-ink3">
                       Công cụ tự thêm
-                      <button type="button" className="underline text-amber-300" onClick={() => toggle(list.map((a) => a.key), on === 0)}>{on ? "Tắt cả cảnh này" : "Bật lại"}</button>
+                      <button type="button" className="underline text-ink2" onClick={() => toggle(list.map((a) => a.key), on === 0)}>{on ? "Tắt cả cảnh này" : "Bật lại"}</button>
                     </span>
                     {list.map((a) => (
                       <label key={a.key} className="flex items-start gap-1.5">
                         <input type="checkbox" className="mt-0.5" checked={!skip.has(a.key)} onChange={(e) => toggle([a.key], e.target.checked)} />
-                        <span className={skip.has(a.key) ? "text-neutral-600 line-through" : "text-amber-100"}>{a.text}</span>
+                        <span className={skip.has(a.key) ? "text-ink3 line-through" : "text-ink2"}>{a.text}</span>
                       </label>
                     ))}
                   </div>

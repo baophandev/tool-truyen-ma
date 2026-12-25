@@ -319,6 +319,29 @@ export const POVHandLayer: React.FC<POVHandLayerProps> = ({ config, currentTime 
   );
 };
 
+/** Chữ trên tờ giấy: chia tối đa ba dòng, cỡ chữ to hết mức mà vẫn nằm trong giấy, vì đây là thứ người xem phải đọc được */
+function NoteWriting({ text }: { text: string }) {
+  const words = text.trim().slice(0, 60).split(/\s+/);
+  const room = Math.max(9, Math.ceil(text.trim().length / 3) + 2);
+  const lines: string[] = [];
+  for (const w of words) {
+    const last = lines[lines.length - 1];
+    if (last !== undefined && (last + " " + w).length <= room) lines[lines.length - 1] = last + " " + w;
+    else lines.push(w);
+  }
+  const longest = Math.max(...lines.map((l) => l.length));
+  const size = Math.min(84, 300 / (longest * 0.56), 215 / (lines.length * 1.12));
+  return (
+    <>
+      {lines.map((line, i) => (
+        <text key={i} x="0" y={2 + (i - (lines.length - 1) / 2) * size * 1.12 + size * 0.34} textAnchor="middle" fill="#1E2F55" fontSize={size} fontWeight="bold" fontFamily="serif">
+          {line}
+        </text>
+      ))}
+    </>
+  );
+}
+
 function renderPOVItem(
   itemId: HeldItemId,
   noteText?: string,
@@ -347,7 +370,7 @@ function renderPOVItem(
             {noteText ? noteText.slice(0, 18) : "ĐỪNG QUAY LẠI"}
           </text>
           <text x="0" y="-16" textAnchor="middle" fill="#CBD5E1" fontSize="12" fontFamily="monospace">
-            {noteText && noteText.length > 18 ? noteText.slice(18, 38) : "Nó đang đứng sau lưng"}
+            {noteText ? noteText.slice(18, 38) : "Nó đang đứng sau lưng"}
           </text>
           {/* Cracked glass lines */}
           <path d="M -72 -60 L -15 -10 L 35 -45 M -15 -10 L 18 75" fill="none" stroke="#94A3B8" strokeWidth="1.2" opacity="0.45" />
@@ -367,14 +390,20 @@ function renderPOVItem(
           <ellipse cx="110" cy="70" rx="46" ry="30" fill="#7F1D1D" opacity="0.28" />
           <circle cx="-120" cy="-75" r="22" fill="#78350F" opacity="0.2" />
           {/* Blood-red handwritten lines */}
-          <text x="0" y="-58" textAnchor="middle" fill="#7F1D1D" fontSize="22" fontWeight="bold" fontFamily="serif">
-            {noteText ? noteText.slice(0, 22) : "ĐỪNG MỞ CỬA"}
-          </text>
-          <text x="0" y="-16" textAnchor="middle" fill="#450A0A" fontSize="17" fontFamily="serif">
-            {noteText && noteText.length > 22 ? noteText.slice(22, 52) : "Nửa đêm đừng thắp hương..."}
-          </text>
-          <line x1="-115" y1="22" x2="115" y2="24" stroke="#5C4D3C" strokeWidth="2" opacity="0.5" />
-          <line x1="-95" y1="54" x2="90" y2="52" stroke="#5C4D3C" strokeWidth="2" opacity="0.45" />
+          {noteText ? (
+            <NoteWriting text={noteText} />
+          ) : (
+            <>
+              <text x="0" y="-58" textAnchor="middle" fill="#7F1D1D" fontSize="22" fontWeight="bold" fontFamily="serif">
+                ĐỪNG MỞ CỬA
+              </text>
+              <text x="0" y="-16" textAnchor="middle" fill="#450A0A" fontSize="17" fontFamily="serif">
+                Nửa đêm đừng thắp hương...
+              </text>
+              <line x1="-115" y1="22" x2="115" y2="24" stroke="#5C4D3C" strokeWidth="2" opacity="0.5" />
+              <line x1="-95" y1="54" x2="90" y2="52" stroke="#5C4D3C" strokeWidth="2" opacity="0.45" />
+            </>
+          )}
           {/* Blood fingerprint */}
           <ellipse cx="125" cy="-82" rx="14" ry="20" fill="#991B1B" opacity="0.72" />
         </g>

@@ -32,7 +32,7 @@ const STRUCTURE_BOX: Partial<Record<StructureId, Box>> = {
   scarecrow_of_the_damned: [-60, -250, 60, 0], structure_motorbike: [-66, -120, 160, 0], structure_wooden_chair: [-42, -150, 36, 0],
 };
 const DETAIL_BOX: Partial<Record<DetailId, Box>> = {
-  detail_cctv_monitor: [-38, -58, 38, 0], detail_vintage_radio: [-43, -66, 43, 0], detail_oil_lamp: [-15, -58, 15, 0], detail_landline_phone_base: [-24, -20, 22, 8],
+  detail_cctv_monitor: [-38, -58, 38, 0], detail_vintage_radio: [-43, -66, 43, 0], detail_oil_lamp: [-15, -58, 15, 0], detail_landline_phone_base: [-26, -28, 26, 0],
   detail_beer_table_glasses: [-40, -68, 40, 0], detail_broken_mirror: [-43, -131, 43, 0], detail_ceramic_ash_urn: [-23, -62, 23, 0], detail_cookie_tin_box: [-33, -45, 33, 4],
   detail_coal_stove_alley: [-25, -41, 25, 0], detail_incense_bowl: [-28, -38, 28, 0], detail_iv_drip_stand: [-12, -170, 12, 0], detail_krama_bundle_altar: [-23, -38, 23, 0],
   detail_matchbox: [-16, -9, 21, 0], detail_motorbike_parked: [-87, -100, 87, 0], detail_offering_tray_toys: [-57, -30, 57, 4], detail_porridge_bowl: [-26, -30, 26, 0],
@@ -476,3 +476,7 @@ export const needsTable = (id: ActorActionId) => ["type", "write", "drag", "slam
 export const needsDoor = (id: ActorActionId) => AT_DOOR.includes(id);
 export const hasTable = (s: DirectorSceneScript) => [...s.environment_items, ...(s.details ?? [])].some((e) => TOPS[e.asset_id as StructureId]);
 export const hasDoor = (s: DirectorSceneScript) => s.environment_items.some((e) => DOORS.includes(e.asset_id) || CABINETS.includes(e.asset_id));
+
+/** Những mặt phẳng đặt đồ lên được trong cảnh: mặt bàn, mặt giường, mặt quầy */
+export const surfacesOf = (s: Pick<DirectorSceneScript, "details" | "environment_items">) =>
+  targetsOf(s.details ?? [], s.environment_items).flatMap((o) => (o.top ? [{ id: o.id, name: o.name, ...o.top }] : []));

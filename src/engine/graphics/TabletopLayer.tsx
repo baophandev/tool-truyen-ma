@@ -272,8 +272,8 @@ function renderTabletopPropSvg(assetId: TabletopPropId, label?: string, currentT
           <path d="M -95 -125 L 92 -120 L 100 122 L -90 128 Z" fill="#D6C6A5" stroke="#4A3D31" strokeWidth="3" />
           <ellipse cx="48" cy="68" rx="28" ry="18" fill="#7F1D1D" opacity="0.32" />
           {label && (
-            <text x="0" y="-42" textAnchor="middle" fill="#7F1D1D" fontSize="18" fontWeight="bold" fontFamily="serif">
-              {label.slice(0, 16)}
+            <text x="0" y="-42" textAnchor="middle" fill="#7F1D1D" fontSize={Math.min(40, 165 / (Math.min(label.length, 22) * 0.56))} fontWeight="bold" fontFamily="serif">
+              {label.slice(0, 22)}
             </text>
           )}
           <line x1="-62" y1="-8" x2="62" y2="-6" stroke="#5C4D3C" strokeWidth="2.5" opacity="0.6" />

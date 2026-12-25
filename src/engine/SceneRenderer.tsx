@@ -89,6 +89,11 @@ interface SceneRendererProps {
   onUpdateDetailPosition?: (detailId: string, slot: SlotId, offsetX: number, offsetY: number) => void;
   onUpdateTabletopPropPosition?: (propId: string, x: number, y: number) => void;
   svgRef?: React.RefObject<SVGSVGElement | null>;
+  /**
+   * Màn hình Sửa cảnh: hình sạch, không vòng tròn, không mã, và kéo được ngay tại giây đang xem.
+   * `baseOf` cho biết kéo người lúc này là dời chỗ nào: chỗ đứng đầu cảnh, hay đích của lần đi gần nhất. null thì không kéo được.
+   */
+  studio?: { baseOf: (actorId: string) => { slot: SlotId; offsetX?: number; offsetY?: number } | null };
 }
 
 interface DragSession {
@@ -107,6 +112,8 @@ interface DragSession {
   isSnapped: boolean;
   isOverAllowedZone: boolean;
   hasMoved: boolean;
+  /** Chỗ đang thấy trên hình lệch bao nhiêu so với chỗ ghi trong cảnh (đang đi, hoặc được dời cho chạm bàn) */
+  shift: { x: number; y: number };
 }
 
 export const SceneRenderer: React.FC<SceneRendererProps> = ({
@@ -130,6 +137,7 @@ export const SceneRenderer: React.FC<SceneRendererProps> = ({
   onUpdateDetailPosition,
   onUpdateTabletopPropPosition,
   svgRef: externalSvgRef,
+  studio,
 }) => {
   const { theme, lighting, environment_items = [], dialogue } = script;
   // Kéo người cõng đi đâu thì người trên lưng theo tới đó
@@ -234,6 +242,9 @@ export const SceneRenderer: React.FC<SceneRendererProps> = ({
   const dragSessionRef = useRef<DragSession | null>(null);
   const lastSnapRef = useRef<boolean>(false);
 
+  /** Chỗ vẽ món đang kéo */
+  const dragAt = dragSession && { x: dragSession.currentCoords.x + dragSession.shift.x, y: dragSession.currentCoords.y + dragSession.shift.y };
+
   const effectiveSelection: SelectedEntity =
     selectedEntity !== undefined
       ? selectedEntity
@@ -301,6 +312,7 @@ export const SceneRenderer: React.FC<SceneRendererProps> = ({
     });
 
     return list.sort((a, b) => {
+      if (studio) return a.z - b.z;
       const isDraggingA =
         (dragSession?.type === "structure" && a.type === "structure" && dragSession.index === a.index) ||
         (dragSession?.type === "actor" && a.type === "actor" && dragSession.id === a.actor.id) ||
@@ -314,7 +326,7 @@ export const SceneRenderer: React.FC<SceneRendererProps> = ({
       if (!isDraggingA && isDraggingB) return -1;
       return a.z - b.z;
     });
-  }, [environment_items, actors, details, dragSession]);
+  }, [environment_items, actors, details, dragSession, studio]);
 
   // Helper: Convert client PointerEvent to SVG World (0..1920, Y=800) coordinates, automatically inverting Camera Matrix
   const getSvgCoordinates = (e: React.PointerEvent | PointerEvent): { x: number; y: number } => {
@@ -348,7 +360,8 @@ export const SceneRenderer: React.FC<SceneRendererProps> = ({
     currentSlot: SlotId,
     offsetX = 0,
     offsetY = 0,
-    sessionTypeOverride?: DragSession["type"]
+    sessionTypeOverride?: DragSession["type"],
+    shift = { x: 0, y: 0 }
   ) => {
     const rule = getSelectionRuleInfo(entity);
     if (!rule) return;
@@ -387,6 +400,7 @@ export const SceneRenderer: React.FC<SceneRendererProps> = ({
       isSnapped: offsetX === 0 && offsetY === 0,
       isOverAllowedZone: true,
       hasMoved: false,
+      shift,
     };
 
     dragSessionRef.current = session;
@@ -402,14 +416,22 @@ export const SceneRenderer: React.FC<SceneRendererProps> = ({
     const actor = actors.find((a) => a.id === actorId);
     if (!actor) return;
 
-    const actorCoords = getSlotCoordinates(actor.slot, actor.offsetX, actor.offsetY);
+    const own = studio ? studio.baseOf(actorId) : actor;
+    if (!own) {
+      onSelectEntity?.({ type: "actor", id: actorId });
+      return;
+    }
+    const actorCoords = getSlotCoordinates(own.slot, own.offsetX, own.offsetY);
+    const shown = studio ? evaluateActorAtTime(actor, currentTime, sceneDuration)[isSilhouette ? "groundCoords" : "coords"] : actorCoords;
     selectAndStartDrag(
       e,
       { type: "actor", id: actorId },
       actorCoords,
-      actor.slot,
-      actor.offsetX || 0,
-      actor.offsetY || 0
+      own.slot,
+      own.offsetX || 0,
+      own.offsetY || 0,
+      undefined,
+      { x: shown.x - actorCoords.x, y: shown.y - actorCoords.y }
     );
   };
 
@@ -461,17 +483,22 @@ export const SceneRenderer: React.FC<SceneRendererProps> = ({
     if (!interactiveDrag) return;
     e.stopPropagation();
 
-    const detail = details.find((d) => d.id === detailId);
+    const detail = script.details?.find((d) => d.id === detailId);
     if (!detail) return;
 
     const detailCoords = getSlotCoordinates(detail.slot, detail.offsetX, detail.offsetY);
+    const now = details.find((d) => d.id === detailId) ?? detail;
+    const shown = getSlotCoordinates(now.slot, now.offsetX, now.offsetY);
+    const live = liveState(detail.id, detail.asset_id);
     selectAndStartDrag(
       e,
       { type: "detail", id: detailId },
       detailCoords,
       detail.slot,
       detail.offsetX || 0,
-      detail.offsetY || 0
+      detail.offsetY || 0,
+      undefined,
+      { x: shown.x + live.dx - detailCoords.x, y: shown.y + live.dy - detailCoords.y }
     );
   };
 
@@ -503,6 +530,7 @@ export const SceneRenderer: React.FC<SceneRendererProps> = ({
       isSnapped: false,
       isOverAllowedZone: true,
       hasMoved: false,
+      shift: { x: 0, y: 0 },
     };
     dragSessionRef.current = session;
     setDragSession(session);
@@ -530,8 +558,7 @@ export const SceneRenderer: React.FC<SceneRendererProps> = ({
     const finalSlot = session.candidateSlot;
     const useZeroOffset = dragSnapMode === "strict_slot" || !session.isOverAllowedZone;
     const finalOffsetX = useZeroOffset ? 0 : session.offsetX;
-    const finalOffsetY =
-      useZeroOffset || getSlotType(finalSlot) === "ground" ? 0 : session.offsetY;
+    const finalOffsetY = useZeroOffset ? 0 : session.offsetY;
 
     if (useZeroOffset) {
       soundEngine.triggerSnapClick();
@@ -610,26 +637,43 @@ export const SceneRenderer: React.FC<SceneRendererProps> = ({
     const isContinuousGround = supportsContinuousGroundPlacement(session.allowedSlots);
     const isContinuousAir = supportsContinuousAirPlacement(session.allowedSlots);
 
+    // Đồ đặt trên bàn, người ngồi trên giường: kéo ngang thì giữ nguyên độ cao. Riêng đồ vật thì kéo lên xuống được
+    const startLift = Math.min(0, session.initialEntityCoords.y - GROUND_Y);
+    const wasOnGroundPlane = session.initialEntityCoords.y > 640;
+    let liftedY = GROUND_Y;
+    if (session.type === "detail") {
+      const rawY = session.initialEntityCoords.y + dy;
+      liftedY = Math.abs(dy) < 30 && wasOnGroundPlane ? session.initialEntityCoords.y : rawY > GROUND_Y - 25 ? GROUND_Y : Math.max(GROUND_Y - 420, Math.round(rawY));
+    } else if (session.type !== "structure" && wasOnGroundPlane) {
+      liftedY = GROUND_Y + startLift;
+    }
+
     // Lock entity onto its allowed height/plane
+    let onGround = false;
     if (hasGroundAllowed && !hasAirAllowed) {
-      targetY = GROUND_Y;
+      targetY = liftedY;
+      onGround = true;
     } else if (hasAirAllowed && !hasGroundAllowed) {
       targetY = Math.max(140, Math.min(480, targetY));
     } else if (targetY > 640) {
-      targetY = GROUND_Y;
+      targetY = liftedY;
+      onGround = true;
     } else {
       targetY = Math.max(140, Math.min(580, targetY));
     }
 
     const isOnContinuousPlane =
-      (targetY === GROUND_Y && isContinuousGround) ||
-      (targetY < GROUND_Y && isContinuousAir);
+      (onGround && isContinuousGround) ||
+      (!onGround && isContinuousAir);
 
     // Closest ALLOWED slot
+    const nearestPool = onGround
+      ? session.allowedSlots.filter((s) => getSlotType(s) === "ground")
+      : session.allowedSlots;
     const { slot: closestAllowed, distance: allowedDist } = findNearestAllowedSlot(
       targetX,
-      targetY,
-      session.allowedSlots
+      onGround ? GROUND_Y : targetY,
+      nearestPool
     );
 
     // Detect hover near a FORBIDDEN slot (only when not moving along a continuous allowed plane)
@@ -665,17 +709,17 @@ export const SceneRenderer: React.FC<SceneRendererProps> = ({
       finalY = targetY;
     } else if (isOnContinuousPlane) {
       // Free continuous placement ANYWHERE along Ground Line Y=800 (or continuous Air space)
-      const assigned = coordsToSlotAssignment(targetX, targetY, session.allowedSlots);
+      const assigned = coordsToSlotAssignment(targetX, onGround ? GROUND_Y : targetY, nearestPool);
       finalX = targetX;
       finalY = targetY;
       offsetX = assigned.offsetX;
-      offsetY = assigned.offsetY;
+      offsetY = onGround ? targetY - GROUND_Y : assigned.offsetY;
     } else {
       // Partially constrained asset (e.g. structure or incense bowl limited to specific anchors)
       const clampedX = Math.max(-200, Math.min(200, Math.round(targetX - closestAllowed.x)));
       const clampedY =
         getSlotType(closestAllowed.id) === "ground"
-          ? 0
+          ? (onGround ? targetY - GROUND_Y : 0)
           : Math.max(-160, Math.min(180, Math.round(targetY - closestAllowed.y)));
       finalX = Math.max(80, Math.min(1840, closestAllowed.x + clampedX));
       finalY = closestAllowed.y + clampedY;
@@ -784,6 +828,7 @@ export const SceneRenderer: React.FC<SceneRendererProps> = ({
                 return (
                   <g
                     key={`tprop-${prop.id}`}
+                    data-entity={`tabletop_prop:${prop.id}`}
                     opacity={live.arrived === Infinity ? live.opacity : 1}
                     transform={`translate(${displayX + live.dx + fromX * slide + jitter}, ${displayY + live.dy + (fromX ? 0 : 760 * slide)}) rotate(${(prop.rotation || 0) + slide * 14})`}
                     className={`${interactiveDrag ? "cursor-grab active:cursor-grabbing" : "cursor-pointer"}`}
@@ -792,7 +837,7 @@ export const SceneRenderer: React.FC<SceneRendererProps> = ({
                     {interactiveDrag && (
                       <rect x="-110" y="-110" width="220" height="220" fill="transparent" />
                     )}
-                    {(isSelected || isBeingDragged) && (
+                    {!studio && (isSelected || isBeingDragged) && (
                       <circle
                         cx="0"
                         cy="0"
@@ -926,21 +971,22 @@ export const SceneRenderer: React.FC<SceneRendererProps> = ({
                 const { item, index } = entity;
                 const coords = getSlotCoordinates(item.slot, item.offsetX, item.offsetY);
                 const isSelected =
-                  effectiveSelection?.type === "structure" && effectiveSelection.index === index;
+                  !studio && effectiveSelection?.type === "structure" && effectiveSelection.index === index;
                 const isBeingDragged = dragSession?.type === "structure" && dragSession.index === index;
                 const live = liveState(item.asset_id);
-                const displayCoords = isBeingDragged ? dragSession.currentCoords : { x: coords.x + live.dx, y: coords.y + live.dy };
+                const displayCoords = isBeingDragged ? dragAt! : { x: coords.x + live.dx, y: coords.y + live.dy };
 
                 return (
                   <g
                     key={`struct-${item.asset_id}-${index}`}
+                    data-entity={`structure:${index}`}
                     opacity={live.opacity}
                     filter={focusFilter(depthFromZIndex(item.zIndex ?? 10), item.asset_id)}
                     transform={`translate(${displayCoords.x}, ${displayCoords.y})`}
                     className={`${interactiveDrag ? "cursor-grab active:cursor-grabbing" : "cursor-pointer"}`}
                     onPointerDown={(e) => handleStructurePointerDown(e, index)}
                   >
-                    {interactiveDrag && (
+                    {interactiveDrag && !studio && (
                       <rect x="-130" y="-280" width="260" height="290" fill="transparent" />
                     )}
 
@@ -954,7 +1000,7 @@ export const SceneRenderer: React.FC<SceneRendererProps> = ({
                     })()}
 
                     {/* Selection / Drag Highlight Ring */}
-                    {(isSelected || isBeingDragged) && (
+                    {(isSelected || (isBeingDragged && !studio)) && (
                       <ellipse
                         cx="0"
                         cy="0"
@@ -980,7 +1026,7 @@ export const SceneRenderer: React.FC<SceneRendererProps> = ({
                         scale={item.scale || 1}
                         facing={item.facing}
                         isShaking={item.isShaking}
-                        showAnchor={showGizmo || isSelected || isBeingDragged}
+                        showAnchor={showGizmo || isSelected || (isBeingDragged && !studio)}
                         time={sceneTime}
                         rimFilter={rimFilterAt(displayCoords.x)}
                         live={live}
@@ -991,7 +1037,7 @@ export const SceneRenderer: React.FC<SceneRendererProps> = ({
                         scale={item.scale || 1}
                         facing={item.facing}
                         isShaking={item.isShaking}
-                        showAnchor={showGizmo || isSelected || isBeingDragged}
+                        showAnchor={showGizmo || isSelected || (isBeingDragged && !studio)}
                       />
                     )}
 
@@ -1016,10 +1062,10 @@ export const SceneRenderer: React.FC<SceneRendererProps> = ({
               if (entity.type === "actor") {
                 const { actor } = entity;
                 const evaluated = evaluateActorAtTime(actor, currentTime, script.duration_sec || 6);
-                const isSelected = effectiveSelection?.type === "actor" && effectiveSelection.id === actor.id;
+                const isSelected = !studio && effectiveSelection?.type === "actor" && effectiveSelection.id === actor.id;
                 const isBeingDragged = dragSession?.type === "actor" && dragSession.id === actor.id;
                 const displayCoords = isBeingDragged
-                  ? dragSession.currentCoords
+                  ? dragAt!
                   : isSilhouette
                   ? evaluated.groundCoords
                   : evaluated.coords;
@@ -1028,18 +1074,19 @@ export const SceneRenderer: React.FC<SceneRendererProps> = ({
                 return (
                   <g
                     key={`actor-${actor.id}`}
+                    data-entity={`actor:${actor.id}`}
                     filter={focusFilter(depthFromZIndex(actor.zIndex ?? 20), actor.id, true)}
                     opacity={shoulderOpacity(actor.id) * liveState(actor.id).opacity}
                     transform={`translate(${displayCoords.x}, ${displayCoords.y})`}
                     className={`${interactiveDrag ? "cursor-grab active:cursor-grabbing" : "cursor-pointer"}`}
                     onPointerDown={(e) => handleActorPointerDown(e, actor.id)}
                   >
-                    {interactiveDrag && (
+                    {interactiveDrag && !studio && (
                       <rect x="-60" y="-305" width="120" height="320" fill="transparent" />
                     )}
 
                     {/* Selection / Drag Highlight Ring */}
-                    {(isSelected || isBeingDragged) && (
+                    {(isSelected || (isBeingDragged && !studio)) && (
                       <ellipse
                         cx="0"
                         cy="0"
@@ -1150,7 +1197,7 @@ export const SceneRenderer: React.FC<SceneRendererProps> = ({
                         shoulderItem={actor.shoulderItem}
                         headItem={actor.headItem}
                         legItem={actor.legItem}
-                        showSockets={showGizmo || isSelected || isBeingDragged}
+                        showSockets={showGizmo || isSelected || (isBeingDragged && !studio)}
                         currentTime={currentTime}
                       />
                     </g>
@@ -1179,15 +1226,16 @@ export const SceneRenderer: React.FC<SceneRendererProps> = ({
                 const { detail } = entity;
                 if (props?.hidden.has(detail.id)) return null;
                 const coords = getSlotCoordinates(detail.slot, detail.offsetX, detail.offsetY);
-                const isSelected = effectiveSelection?.type === "detail" && effectiveSelection.id === detail.id;
+                const isSelected = !studio && effectiveSelection?.type === "detail" && effectiveSelection.id === detail.id;
                 const isBeingDragged = dragSession?.type === "detail" && dragSession.id === detail.id;
                 const live = liveState(detail.id, detail.asset_id);
                 const jitter = live.shake ? Math.sin(sceneTime * 55) * 2.5 * live.shake : 0;
-                const displayCoords = isBeingDragged ? dragSession.currentCoords : { x: coords.x + live.dx + jitter, y: coords.y + live.dy };
+                const displayCoords = isBeingDragged ? dragAt! : { x: coords.x + live.dx + jitter, y: coords.y + live.dy };
 
                 return (
                   <g
                     key={`detail-${detail.id}`}
+                    data-entity={`detail:${detail.id}`}
                     opacity={live.opacity}
                     filter={focusFilter(depthFromZIndex(detail.zIndex ?? 30), detail.id)}
                     transform={`translate(${displayCoords.x}, ${displayCoords.y})`}
@@ -1195,10 +1243,10 @@ export const SceneRenderer: React.FC<SceneRendererProps> = ({
                     onPointerDown={(e) => handleDetailPointerDown(e, detail.id)}
                   >
                     {interactiveDrag && (
-                      <rect x="-70" y="-140" width="140" height="165" fill="transparent" />
+                      studio ? <rect x="-30" y="-52" width="60" height="58" fill="transparent" /> : <rect x="-70" y="-140" width="140" height="165" fill="transparent" />
                     )}
 
-                    {(isSelected || isBeingDragged) && (
+                    {(isSelected || (isBeingDragged && !studio)) && (
                       <ellipse
                         cx="0"
                         cy="0"
@@ -1222,7 +1270,7 @@ export const SceneRenderer: React.FC<SceneRendererProps> = ({
                       <SilhouetteDetail
                         id={detail.asset_id}
                         scale={detail.scale || 1}
-                        showAnchor={showGizmo || isSelected || isBeingDragged}
+                        showAnchor={showGizmo || isSelected || (isBeingDragged && !studio)}
                         time={sceneTime}
                         height={GROUND_Y - displayCoords.y}
                         live={live}
@@ -1231,7 +1279,7 @@ export const SceneRenderer: React.FC<SceneRendererProps> = ({
                       <DetailRenderer
                         id={detail.asset_id}
                         scale={detail.scale || 1}
-                        showAnchor={showGizmo || isSelected || isBeingDragged}
+                        showAnchor={showGizmo || isSelected || (isBeingDragged && !studio)}
                       />
                     )}
 
@@ -1312,17 +1360,17 @@ export const SceneRenderer: React.FC<SceneRendererProps> = ({
           {keyLight && <LightShaft keyLight={keyLight} time={sceneTime} power={shaftPower} toWorld={toWorld} zoom={cameraState.zoom} front />}
 
           {/* Motion Trajectories (A -> B Path Lines in Editor/Gizmo Mode) */}
-          {(interactiveDrag || showGizmo) && (
+          {((interactiveDrag && !studio) || showGizmo) && (
             <g id="motion-trajectories-group" pointerEvents="none">
               {actors.map((actor) => {
                 if (!actor.motion || actor.carried_by) return null;
                 const evaluated = evaluateActorAtTime(actor, currentTime, script.duration_sec || 6);
-                const isSelected = effectiveSelection?.type === "actor" && effectiveSelection.id === actor.id;
+                const isSelected = !studio && effectiveSelection?.type === "actor" && effectiveSelection.id === actor.id;
                 const isDraggingA = dragSession?.type === "actor" && dragSession.id === actor.id;
                 const isDraggingB = dragSession?.type === "actor_target" && dragSession.id === actor.id;
 
-                const startPt = isDraggingA ? dragSession.currentCoords : evaluated.pointA;
-                const endPt = isDraggingB ? dragSession.currentCoords : evaluated.pointB;
+                const startPt = isDraggingA ? dragAt! : evaluated.pointA;
+                const endPt = isDraggingB ? dragAt! : evaluated.pointB;
                 const dx = endPt.x - startPt.x;
                 const dy = endPt.y - startPt.y;
                 const dist = Math.hypot(dx, dy);
@@ -1384,9 +1432,9 @@ export const SceneRenderer: React.FC<SceneRendererProps> = ({
               {actors.map((actor) => {
                 if (!actor.motion || actor.carried_by) return null;
                 const evaluated = evaluateActorAtTime(actor, currentTime, script.duration_sec || 6);
-                const isSelected = effectiveSelection?.type === "actor" && effectiveSelection.id === actor.id;
+                const isSelected = !studio && effectiveSelection?.type === "actor" && effectiveSelection.id === actor.id;
                 const isDraggingB = dragSession?.type === "actor_target" && dragSession.id === actor.id;
-                const displayB = isDraggingB ? dragSession.currentCoords : evaluated.pointB;
+                const displayB = isDraggingB ? dragAt! : evaluated.pointB;
                 const ghostFacing =
                   actor.motion.autoFaceTarget !== false && Math.abs(displayB.x - evaluated.pointA.x) > 4
                     ? displayB.x >= evaluated.pointA.x
@@ -1671,7 +1719,7 @@ export const SceneRenderer: React.FC<SceneRendererProps> = ({
         )}
 
         {/* PACING TRANSITIONS OVERLAY (fade_black, dip_red, flash_white, vignette_close) */}
-        {script.transitionIn && script.transitionIn !== "cut" && script.transitionIn !== "smooth" && (() => {
+        {script.transitionIn && script.transitionIn !== "cut" && script.transitionIn !== "smooth" && currentTime !== undefined && (() => {
           const t = Math.max(0, currentTime ?? 0);
           if (script.transitionIn === "fade_black" && t < 0.7) {
             const op = Math.max(0, 1 - t / 0.7);
@@ -1730,8 +1778,8 @@ export const SceneRenderer: React.FC<SceneRendererProps> = ({
         })()}
 
         {/* DEBUG GIZMO OVERLAY: GROUND PLANE & ALLOWED/LOCKED SLOT MARKERS */}
-        {perspective !== "tabletop_topdown" && (showGizmo || Boolean(dragSession) || (interactiveDrag && Boolean(activeRuleAllowedSlots))) && (
-          <g id="debug-gizmo-layer" pointerEvents="all">
+        {perspective !== "tabletop_topdown" && showGizmo && (
+          <g id="debug-gizmo-layer" pointerEvents="all" transform={cameraState.worldTransform}>
             {/* Continuous Ground Runway Glow when Ground Line placement is allowed anywhere */}
             {activeRuleAllowedSlots && supportsContinuousGroundPlacement(activeRuleAllowedSlots) && (
               <line
@@ -1777,7 +1825,7 @@ export const SceneRenderer: React.FC<SceneRendererProps> = ({
               const isForbiddenHovered = Boolean(
                 dragSession &&
                   !allowed &&
-                  Math.hypot(dragSession.currentCoords.x - slot.x, dragSession.currentCoords.y - slot.y) < 115
+                  Math.hypot(dragAt!.x - slot.x, dragAt!.y - slot.y) < 115
               );
 
               const color = !allowed
@@ -1904,46 +1952,17 @@ export const SceneRenderer: React.FC<SceneRendererProps> = ({
                 </g>
               );
             })}
-
-            {/* Rule Hint Banner inside stage when an entity is selected */}
-            {interactiveDrag && activeSelectionRules && !dragSession && (
-              <g transform={`translate(${CANVAS_WIDTH / 2}, 28)`} pointerEvents="none">
-                <rect
-                  x="-385"
-                  y="-16"
-                  width="770"
-                  height="32"
-                  rx="8"
-                  fill="rgba(7, 10, 18, 0.88)"
-                  stroke="rgba(16, 185, 129, 0.55)"
-                  strokeWidth="1.5"
-                />
-                <text
-                  x="0"
-                  y="4"
-                  textAnchor="middle"
-                  fill="#A7F3D0"
-                  fontSize="12"
-                  fontFamily="monospace"
-                  fontWeight="bold"
-                >
-                  {supportsContinuousGroundPlacement(activeSelectionRules.allowedSlots)
-                    ? `${activeSelectionRules.label} — Kéo hoặc bấm bất kỳ điểm nào trên Line Xanh Y=800px`
-                    : `${activeSelectionRules.label} — Bấm vùng ✓ Xanh hoặc Kéo Thả để đổi vị trí`}
-                </text>
-              </g>
-            )}
           </g>
         )}
 
         {/* ACTIVE DRAG HUD & TETHER GUIDE */}
         {dragSession && (
-          <g id="drag-feedback-hud" pointerEvents="none">
+          <g id="drag-feedback-hud" pointerEvents="none" transform={cameraState.worldTransform}>
             {/* Only draw snap-back tether if over forbidden zone or in strict 5-slot snap mode */}
             {(!dragSession.isOverAllowedZone || dragSnapMode === "strict_slot") && (
               <line
-                x1={dragSession.currentCoords.x}
-                y1={dragSession.currentCoords.y}
+                x1={dragAt!.x}
+                y1={dragAt!.y}
                 x2={ALL_SLOTS[dragSession.candidateSlot].x}
                 y2={ALL_SLOTS[dragSession.candidateSlot].y}
                 stroke={dragSession.isOverAllowedZone ? "#10B981" : "#EF4444"}
@@ -1954,11 +1973,11 @@ export const SceneRenderer: React.FC<SceneRendererProps> = ({
             )}
 
             {/* Vertical Ground Projection Line */}
-            {dragSession.currentCoords.y < GROUND_Y && (
+            {dragAt!.y < GROUND_Y && (
               <line
-                x1={dragSession.currentCoords.x}
-                y1={dragSession.currentCoords.y}
-                x2={dragSession.currentCoords.x}
+                x1={dragAt!.x}
+                y1={dragAt!.y}
+                x2={dragAt!.x}
                 y2={GROUND_Y}
                 stroke={dragSession.isOverAllowedZone ? "#10B981" : "#EF4444"}
                 strokeWidth="1.8"
@@ -1969,7 +1988,7 @@ export const SceneRenderer: React.FC<SceneRendererProps> = ({
 
             {/* Ground Contact Ripple at Y=800 */}
             <ellipse
-              cx={dragSession.currentCoords.x}
+              cx={dragAt!.x}
               cy={GROUND_Y}
               rx="34"
               ry="10"
@@ -1978,68 +1997,12 @@ export const SceneRenderer: React.FC<SceneRendererProps> = ({
               strokeWidth="2"
             />
 
-            {/* Floating Info Badge HUD (clamped within 1920x1080 viewport) */}
-            <g
-              transform={`translate(${Math.max(210, Math.min(1710, dragSession.currentCoords.x))}, ${Math.max(
-                44,
-                Math.min(920, dragSession.currentCoords.y - (dragSession.type === "detail" ? 160 : 240))
-              )})`}
-            >
-              <rect
-                x="-210"
-                y="-20"
-                width="420"
-                height="40"
-                fill="#070A12"
-                stroke={
-                  dragSession.isSnapped || (dragSnapMode === "allowed_offset" && dragSession.isOverAllowedZone)
-                    ? "#10B981"
-                    : dragSession.isOverAllowedZone
-                    ? "#F59E0B"
-                    : "#EF4444"
-                }
-                strokeWidth="2"
-                rx="8"
-                filter="drop-shadow(0 4px 10px rgba(0,0,0,0.85))"
-              />
-              <text
-                x="0"
-                y="5"
-                textAnchor="middle"
-                fill={
-                  dragSession.isSnapped || (dragSnapMode === "allowed_offset" && dragSession.isOverAllowedZone)
-                    ? "#34D399"
-                    : dragSession.isOverAllowedZone
-                    ? "#FBBF24"
-                    : "#FCA5A5"
-                }
-                fontSize="12"
-                fontFamily="monospace"
-                fontWeight="bold"
-              >
-                {dragSession.isSnapped
-                  ? `🎯 HÚT VÀO ĐIỂM NEO: ${dragSession.candidateSlot.toUpperCase()}`
-                  : !dragSession.isOverAllowedZone
-                  ? `⚠ VÙNG BỊ KHÓA — TRẢ VỀ: ${dragSession.candidateSlot.toUpperCase()}`
-                  : dragSession.type === "actor_target"
-                  ? `🏁 ĐÍCH B (Tới ${dragSession.candidateSlot.toUpperCase()}): X=${Math.round(
-                      dragSession.currentCoords.x
-                    )}px${
-                      dragSession.currentCoords.y === GROUND_Y
-                        ? ", Y=800"
-                        : `, Y=${Math.round(dragSession.currentCoords.y)}`
-                    }`
-                  : dragSnapMode === "allowed_offset"
-                  ? `📍 ĐỨNG TẠI LINE: X=${Math.round(dragSession.currentCoords.x)}px (${
-                      dragSession.currentCoords.y === GROUND_Y
-                        ? "Y=800"
-                        : `Y=${Math.round(dragSession.currentCoords.y)}`
-                    })`
-                  : `✓ ĐÍCH GẦN NHẤT: ${dragSession.candidateSlot.toUpperCase()} (X:${Math.round(
-                      dragSession.currentCoords.x
-                    )})`}
-              </text>
-            </g>
+            {!dragSession.isOverAllowedZone && (
+              <g transform={`translate(${dragAt!.x}, ${dragAt!.y - 60}) scale(${1 / cameraState.zoom})`}>
+                <rect x="-150" y="-24" width="300" height="42" rx="8" fill="#1C0B0E" stroke="#EF4444" strokeWidth="2" />
+                <text x="0" y="5" textAnchor="middle" fill="#FCA5A5" fontSize="22" fontWeight="bold">Chỗ này không đặt được</text>
+              </g>
+            )}
           </g>
         )}
 

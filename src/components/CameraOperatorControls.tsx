@@ -1,5 +1,5 @@
 import React from "react";
-import type { CameraFocusConfig, CameraForegroundType, CameraOperatorOptions, CameraShakeIntensity, DirectorSceneScript } from "../engine/types";
+import type { ActorConfig, CameraFocusConfig, CameraForegroundType, CameraOperatorOptions, CameraShakeIntensity, DirectorSceneScript } from "../engine/types";
 import { DETAIL_RULES, STRUCTURE_RULES } from "../engine/placementRules";
 
 interface Props {
@@ -10,6 +10,9 @@ interface Props {
   duration: number;
   /** true: hàng gọn trong từng góc máy, ô trống nghĩa là "theo cài đặt chung" */
   perShot?: boolean;
+  /** Cột hẹp: hai ô một hàng */
+  narrow?: boolean;
+  nameOfActor?: (actor: ActorConfig) => string;
   onChange: (patch: CameraOperatorOptions) => void;
 }
 
@@ -20,14 +23,14 @@ const FOREGROUND: Record<CameraForegroundType, string> = {
   eyelids: "Mí mắt mở ra (tỉnh dậy)", peephole: "Lỗ nhòm cửa", binoculars: "Ống nhòm",
 };
 
-export const CameraOperatorControls: React.FC<Props> = ({ scene, value, shake, duration, perShot = false, onChange }) => {
-  const box = "bg-black border border-neutral-700 rounded px-2 py-1 text-[11px] text-neutral-200 min-w-0";
+export const CameraOperatorControls: React.FC<Props> = ({ scene, value, shake, duration, perShot = false, narrow = false, nameOfActor = (a) => a.id, onChange }) => {
+  const box = "bg-well border border-edge rounded px-2 py-1 text-xs text-ink min-w-0";
   const inherit = perShot ? "Theo cài đặt chung" : null;
   const { foreground, focus } = value;
 
   const focusOptions = (
     <>
-      {scene.actors.map((a) => <option key={a.id} value={a.id}>Nhân vật: {a.id}</option>)}
+      {scene.actors.map((a) => <option key={a.id} value={a.id}>Nhân vật: {nameOfActor(a)}</option>)}
       {(scene.details ?? []).map((d) => <option key={d.id} value={d.id}>Đạo cụ: {DETAIL_RULES[d.asset_id]?.name ?? d.id}</option>)}
       {[...new Set(scene.environment_items.map((e) => e.asset_id))].map((id) => (
         <option key={id} value={id}>Công trình: {STRUCTURE_RULES[id]?.name ?? id}</option>
@@ -40,19 +43,19 @@ export const CameraOperatorControls: React.FC<Props> = ({ scene, value, shake, d
   const setFocus = (patch: Partial<CameraFocusConfig>) => focus && onChange({ focus: { ...focus, ...patch } });
   const field = (label: string, control: React.ReactNode) => (
     <label className="flex flex-col gap-1 min-w-0">
-      <span className="text-[10px] text-neutral-400">{label}</span>
+      <span className="text-xs text-ink3">{label}</span>
       {control}
     </label>
   );
   const seconds = (current: number | undefined, placeholder: string, set: (v: number | undefined) => void) => (
     <input
-      type="number" min={0} max={duration} step={0.1} placeholder={placeholder} value={current ?? ""} className={`${box} font-mono`}
+      type="number" min={0} max={duration} step={0.1} placeholder={placeholder} value={current ?? ""} className={`${box} `}
       onChange={(e) => set(e.target.value === "" ? undefined : Math.max(0, Math.min(duration, parseFloat(e.target.value))))}
     />
   );
 
   return (
-    <div className={`grid grid-cols-2 sm:grid-cols-4 gap-2 ${perShot ? "w-full pt-2 border-t border-neutral-800" : ""}`}>
+    <div className={`grid grid-cols-2 gap-2 ${narrow ? "" : "sm:grid-cols-4"} ${perShot && !narrow ? "w-full pt-2 border-t border-line" : ""}`}>
       {field("Bám nhân vật", (
         <select className={box} value={value.follow ?? (perShot ? "" : "smooth")} onChange={(e) => onChange({ follow: (e.target.value || undefined) as CameraOperatorOptions["follow"] })}>
           {inherit && <option value="">{inherit}</option>}
@@ -95,7 +98,7 @@ export const CameraOperatorControls: React.FC<Props> = ({ scene, value, shake, d
       {foreground?.type === "shoulder" && field("Vai của ai", (
         <select className={box} value={foreground.actor_id ?? ""} onChange={(e) => onChange({ foreground: { ...foreground, actor_id: e.target.value || undefined } })}>
           <option value="">Người lạ</option>
-          {scene.actors.map((a) => <option key={a.id} value={a.id}>{a.id}</option>)}
+          {scene.actors.map((a) => <option key={a.id} value={a.id}>{nameOfActor(a)}</option>)}
         </select>
       ))}
       {focus && field("Đổi nét sang", (

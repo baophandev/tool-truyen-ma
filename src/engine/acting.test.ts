@@ -64,4 +64,18 @@ assert.equal(felt.camera!.keyframes![1].shot, "hands");
 assert.equal(felt.camera!.keyframes![1].transition, "whip");
 assert.equal(startingMood({ face: "face_calm" } as never), "neutral");
 for (const mood of MOOD_IDS) assert.equal(validateDirectorScript(raw({ mood })).normalized!.actors[0].mood, mood);
+// Đèn chập chờn không được chớp quá 3 lần trong bất kỳ một giây nào
+{
+  const events = [{ do: "flicker" as const, atSec: 0.37, lastsSec: 6 }];
+  const drops: number[] = [];
+  let bright = true;
+  for (let t = 0; t < 7; t += 1 / 60) {
+    const { dark } = roomLightAt(events, t, false);
+    if (bright && dark > 0.25) { drops.push(t); bright = false; }
+    if (dark < 0.1) bright = true;
+  }
+  assert.ok(drops.length >= 8, "đèn phải còn chập chờn");
+  for (const a of drops) assert.ok(drops.filter((t) => t >= a && t < a + 1).length <= 3, "đèn chớp quá nhanh");
+}
+
 console.log("acting: ok");

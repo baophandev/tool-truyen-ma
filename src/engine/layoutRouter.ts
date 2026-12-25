@@ -381,6 +381,8 @@ export const VALID_HELD_ITEMS: HeldItemId[] = [
   "item_folded_cash_bundle",
   "item_folder_documents",
   "item_wrench",
+  "item_cutting_torch",
+  "item_thermos_flask",
   "item_bunch_of_keys",
   "item_krama_bundle",
   "item_electric_meter",

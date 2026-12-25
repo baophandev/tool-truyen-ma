@@ -60,6 +60,9 @@ export interface PoseTargets {
   footB: [number, number, number];
   /** Vai nhô lên (dương) hoặc xụi xuống (âm) */
   shrug?: number;
+  /** Khuỷu tay: 0 gập ra trước mặt như thường, 0,5 chĩa về phía người xem, 1 gập ra sau. Dùng khi tay đưa lên đầu mà không được che mặt */
+  elbowF?: number;
+  elbowB?: number;
 }
 
 const STAND: PoseTargets = {
@@ -318,10 +321,15 @@ export function solveSkeleton(p: PoseTargets, body: BodyProfile): SolvedSkeleton
 
   const ua = UPPER_ARM * body.armLength;
   const fa = FOREARM * body.armLength;
-  const arm = (h: [number, number]) =>
-    solveJoint(shoulder, { x: shoulder.x + h[0] * body.armLength, y: shoulder.y + h[1] * body.armLength }, ua, fa, -1);
-  const f = arm(p.handF);
-  const b = arm(p.handB);
+  const arm = (h: [number, number], out = 0) => {
+    const to = { x: shoulder.x + h[0] * body.armLength, y: shoulder.y + h[1] * body.armLength };
+    const front = solveJoint(shoulder, to, ua, fa, -1);
+    if (!out) return front;
+    const back = solveJoint(shoulder, to, ua, fa, 1);
+    return { ...front, joint: { x: lerp(front.joint.x, back.joint.x, out), y: lerp(front.joint.y, back.joint.y, out) } };
+  };
+  const f = arm(p.handF, p.elbowF);
+  const b = arm(p.handB, p.elbowB);
   const leg = (t: [number, number, number], dx: number) =>
     solveJoint({ x: hip.x + dx, y: hip.y }, { x: t[0], y: -t[1] - ANKLE }, THIGH, SHIN, 1);
   const lf = leg(p.footF, 5);

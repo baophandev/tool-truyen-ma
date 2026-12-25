@@ -1,8 +1,8 @@
 import React from "react";
 import type { HeldItemId } from "../types";
 import { HandheldItemRenderer } from "../graphics/HandheldItems";
-import { blob, ribbon, type Pt } from "./geometry";
-import { CLOTH_RED, INK, LAMP, LAMP_CORE, PAPER } from "./style";
+import { blob, ribbon, seededRandom, type Pt } from "./geometry";
+import { CLOTH_RED, INK, INK_SOFT, KRAMA, LAMP, LAMP_CORE, PAPER } from "./style";
 
 const AXE_HEAD = "M-9,-134L24,-138C44,-154 60,-160 74,-160C84,-132 84,-98 72,-72C58,-80 42,-90 22,-96L-9,-100Z";
 const axe = (metal: string, glow?: string) => (
@@ -47,6 +47,42 @@ const NATIVE: Partial<Record<HeldItemId, { follow: boolean; draw: (t: number) =>
   item_wrench: {
     follow: true,
     draw: () => <path transform="rotate(62)" d="M-7,-14H7V84H-7Z M-20,82C-27,108 -17,124 -8,130V108H8V130C18,124 27,108 20,82Z" fill={INK} />,
+  },
+  // Tia lửa rơi theo vòng 0,5 giây, chỉ phụ thuộc t nên bản MP4 giống hệt bản xem trước
+  item_cutting_torch: {
+    follow: true,
+    draw: (t) => {
+      const flare = 1 + Math.sin(t * 31) * 0.07 + Math.sin(t * 47) * 0.05;
+      return (
+        <>
+          <circle cx="118" cy="22" r={150 * flare} fill="url(#sil-glow)" />
+          <path fill={INK} d={ribbon([[-34, 2, 5], [-58, 20, 4.5], [-66, 70, 4.5], [-52, 130, 4.5]])} />
+          <path fill={INK} d="M-40,-9H34V9H-40ZM-6,-20H6V-6H-6Z" />
+          <path fill={INK} d={ribbon([[28, 0, 6], [62, -2, 5.5], [82, 6, 7], [96, 16, 8]])} />
+          <path fill="#FF7A3A" transform={`translate(98,17) rotate(32) scale(${(flare * 1.05).toFixed(3)},1)`} d="M-4,-9C22,-13 42,-8 62,0C42,8 22,13 -4,9Z" />
+          <path fill={LAMP_CORE} transform={`translate(98,17) rotate(32) scale(${flare.toFixed(3)},1)`} d="M-4,-6C12,-8 26,-4 38,0C26,4 12,8 -4,6Z" />
+          {Array.from({ length: 9 }, (_, i) => {
+            const turn = t / 0.5 + i / 9;
+            const rnd = seededRandom(`spark-${i}-${Math.floor(turn)}`);
+            const u = turn % 1;
+            const [vx, vy] = [-70 + rnd() * 150, -90 + rnd() * 70];
+            const at = (k: number) => `${(140 + vx * k).toFixed(1)},${(44 + vy * k + 190 * k * k).toFixed(1)}`;
+            return <path key={i} d={`M${at(Math.max(0, u - 0.1))}L${at(u)}`} fill="none" stroke={i % 3 ? LAMP : LAMP_CORE} strokeWidth="4" strokeLinecap="round" opacity={(1 - u * u).toFixed(2)} />;
+          })}
+        </>
+      );
+    },
+  },
+  item_thermos_flask: {
+    follow: false,
+    draw: () => (
+      <>
+        <path fill={INK} fillRule="evenodd" d="M18,-26H34C46,-26 46,32 34,32H18V22H30C35,22 35,-16 30,-16H18Z" />
+        <path fill={INK_SOFT} d="M-22,-30H22L24,-22V52L20,56H-20L-24,52V-22Z" />
+        <path fill={INK} d="M-18,-62L-15,-66H15L18,-62L20,-34H-20ZM-24,-36H24V-27H-24ZM-25,44H25V56H-25Z" />
+        <path fill={KRAMA} d="M-24,-4H24V12H-24Z" />
+      </>
+    ),
   },
   item_axe: { follow: false, draw: () => axe("#1B2226") },
   item_golden_axe: { follow: false, draw: () => axe("#E9B23C", "sil-glow") },

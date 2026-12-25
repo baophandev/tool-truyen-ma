@@ -1,7 +1,8 @@
 import React from "react";
 import { COLOR_PALETTE } from "../constants";
 
-export const SvgDefs: React.FC = () => {
+/** Không đổi theo thời gian, nên chỉ dựng một lần thay vì dựng lại ở mỗi khung hình */
+export const SvgDefs = React.memo(() => {
   return (
     <defs>
       {/* 1. SKY GRADIENTS */}
@@ -491,4 +492,4 @@ export const SvgDefs: React.FC = () => {
       </filter>
     </defs>
   );
-};
+});

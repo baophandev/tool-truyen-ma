@@ -1,8 +1,11 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import type { DirectorSceneScript, MusicId, ThemeId, SkyPresetId, CharacterBaseId, CostumeId, CharacterFaceId, CharacterPoseId, StructureId } from "./engine/types";
 import { DEFAULT_HORROR_SCENES } from "./engine/defaultScenes";
-import { resetStoredNamedEnvironments } from "./engine/environmentPresets";
-import { resetStoredNamedCharacters } from "./engine/characterPresets";
+import { carryVoices, copyVoice } from "./engine/ttsService";
+import { joinScenes, uniqueIds, type JoinResult } from "./engine/filmAssembly";
+import { useFilm } from "./components/useFilm";
+import { FilmLibrary } from "./components/FilmLibrary";
+import { FilmBar, type Screen } from "./components/FilmBar";
 import { scheduleRealtimeGoogleDocsSync } from "./engine/googleDocsSync";
 import {
   DEFAULT_TTS_VOICE,
@@ -11,25 +14,12 @@ import {
 import { resolveSceneAmbience } from "./engine/AudioSynthesizer";
 import { PlayerView } from "./components/PlayerView";
 import { EditorView } from "./components/EditorView";
+import { SceneStudio } from "./components/studio/SceneStudio";
+import { SceneStrip } from "./components/studio/SceneStrip";
+import { button } from "./components/studio/ui";
+import { useThumbnails } from "./components/studio/useThumbnails";
 import { ExporterView } from "./components/ExporterView";
 import { AiDirectorModal, type AiModalMode } from "./components/AiDirectorModal";
-import {
-  Film,
-  Sliders,
-  Download,
-  Skull,
-  Plus,
-  Copy,
-  Trash2,
-  ChevronLeft,
-  ChevronRight,
-  Clock,
-  Sparkles,
-  Compass,
-  RotateCcw,
-} from "lucide-react";
-
-type ActiveTab = "player" | "editor" | "exporter";
 
 function createTemplateScene(sceneNumber: number): DirectorSceneScript {
   const presets: Array<{
@@ -110,9 +100,17 @@ function createTemplateScene(sceneNumber: number): DirectorSceneScript {
   };
 }
 
+const FIRST_PLACEHOLDER = uniqueIds(DEFAULT_HORROR_SCENES);
+const PLACEHOLDER = [createTemplateScene(1)];
+
 export function App() {
-  const [activeTab, setActiveTab] = useState<ActiveTab>("player");
-  const [scenes, setScenes] = useState<DirectorSceneScript[]>(DEFAULT_HORROR_SCENES);
+  const store = useFilm(PLACEHOLDER, FIRST_PLACEHOLDER);
+  const { film, setScenes, currentId } = store;
+  const scenes = film.scenes;
+  const [isLibraryOpen, setIsLibraryOpen] = useState<boolean>(false);
+  const [activeTab, setActiveTab] = useState<Screen>("player");
+  /** Bảng đầy đủ kiểu cũ thay cho màn hình Sửa cảnh, cho những thứ hiếm khi dùng */
+  const [fullPanel, setFullPanel] = useState<boolean>(false);
   const [currentSceneIndex, setCurrentSceneIndex] = useState<number>(0);
   const [showGizmo, setShowGizmo] = useState<boolean>(false);
   const [showVignette, setShowVignette] = useState<boolean>(() => {
@@ -123,7 +121,6 @@ export function App() {
       return true;
     }
   });
-  const [isAiModalOpen, setIsAiModalOpen] = useState<boolean>(false);
   const [aiModalMode, setAiModalMode] = useState<AiModalMode>("pre_production");
   const [ttsStatus, setTtsStatus] = useState<{
     state: "idle" | "dubbing" | "ready" | "error";
@@ -176,20 +173,39 @@ export function App() {
     }
   }, [safeSceneIndex, currentSceneIndex]);
 
-  const handleUpdateCurrentScene = (updated: DirectorSceneScript) => {
+  const handleUpdateCurrentScene = (updated: DirectorSceneScript, label = `Đã sửa cảnh ${safeSceneIndex + 1}`) => {
     setScenes((prev) => {
       const next = [...prev];
       next[safeSceneIndex] = updated;
       return next;
-    });
+    }, { label });
   };
+
+  const handleTravel = useCallback((go: () => number | null) => {
+    const index = go();
+    if (index !== null) setCurrentSceneIndex(index);
+  }, []);
+  // Ctrl+Z, Ctrl+Y. Đang gõ chữ thì để ô chữ tự hoàn tác
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const key = e.key.toLowerCase();
+      if (!(e.ctrlKey || e.metaKey) || e.altKey || (key !== "z" && key !== "y")) return;
+      const el = e.target as HTMLElement;
+      if (el.isContentEditable || el.tagName === "TEXTAREA" || (el instanceof HTMLInputElement && !["range", "checkbox", "button"].includes(el.type))) return;
+      e.preventDefault();
+      handleTravel(key === "y" || e.shiftKey ? store.redo : store.undo);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [handleTravel, store.redo, store.undo]);
 
   const handleUseMusicForWholeFilm = (music: MusicId, volume: number) => {
     setScenes((prev) =>
       prev.map((sc) => {
         const { ambience, volume: ambience_volume } = resolveSceneAmbience(sc);
         return { ...sc, audio: { ambience, ambience_volume, ...sc.audio, music, music_volume: volume } };
-      })
+      }),
+      { label: "Đã đổi nhạc cả phim" }
     );
   };
 
@@ -211,68 +227,76 @@ export function App() {
                 : {}),
             }
           : undefined,
-      }))
+      })),
+      { label: "Đã tắt rung cả phim" }
     );
   };
 
   const handleOpenAiDirector = (mode: AiModalMode = "description_film") => {
     setAiModalMode(mode);
-    setIsAiModalOpen(true);
+    setActiveTab("load");
   };
 
-  const handleApplyNewFilm = (newScenes: DirectorSceneScript[]) => {
-    if (!newScenes || newScenes.length === 0) return;
-    setScenes(newScenes);
+  const showScene = (index: number) => {
+    setCurrentSceneIndex(index);
+    setActiveTab("player");
+  };
+
+  /** Phim khác mở ra thì đứng ở cảnh đầu */
+  useEffect(() => {
     setCurrentSceneIndex(0);
-    setActiveTab("player");
-    setIsAiModalOpen(false);
+  }, [film.id]);
+
+  /** Mở công cụ lên mà chưa có phim nào thì đứng sẵn ở bước nạp phim */
+  const started = useRef(false);
+  useEffect(() => {
+    if (started.current || store.saveState === "loading") return;
+    started.current = true;
+    if (film.placeholder) setActiveTab("load");
+  }, [store.saveState, film.placeholder]);
+
+  /** Thay toàn bộ cảnh của phim đang mở. Cảnh nào lời kể không đổi thì giữ giọng */
+  const handleReplaceFilm = (newScenes: DirectorSceneScript[]) => {
+    if (newScenes.length === 0) return;
+    const named = uniqueIds(newScenes);
+    setScenes((prev) => carryVoices(prev, named), { label: "Đã thay cảnh cả phim", loaded: true });
+    showScene(0);
   };
 
-  const handleAppendScenes = (newScenes: DirectorSceneScript[]) => {
-    if (!newScenes || newScenes.length === 0) return;
-    const nextIdx = scenes.length;
-    setScenes((prev) => [...prev, ...newScenes]);
-    setCurrentSceneIndex(nextIdx);
-    setActiveTab("player");
-    setIsAiModalOpen(false);
+  /** Phim đang mở được lưu lại, các cảnh này thành một phim mới dùng cùng rắc-co */
+  const handleApplyAsNewFilm = async (newScenes: DirectorSceneScript[]) => {
+    if (newScenes.length === 0 || !(await store.newFilm({ keepRaccord: true }))) return false;
+    setScenes(newScenes, { label: "Đã nạp phim", loaded: true });
+    showScene(0);
+    return true;
   };
 
-  const handleReplaceScenes = (newScenes: DirectorSceneScript[]) => {
-    const first = scenes.findIndex((s) => newScenes.some((n) => n.scene_id === s.scene_id));
-    if (first < 0) return;
-    setScenes((prev) => prev.map((s) => newScenes.find((n) => n.scene_id === s.scene_id) ?? s));
-    setCurrentSceneIndex(first);
-    setActiveTab("player");
-    setIsAiModalOpen(false);
+  /** Ghép một lượt Gemini: cảnh đã có thì thay đúng chỗ, cảnh mới thì nối tiếp hoặc chèn vào đoạn bị sót */
+  const handleJoinScenes = (newScenes: DirectorSceneScript[]): JoinResult => {
+    const joined = joinScenes(film.placeholder ? [] : scenes, newScenes, film.script);
+    setScenes((prev) => carryVoices(film.placeholder ? [] : prev, joined.scenes), { label: "Đã nạp thêm cảnh", loaded: true });
+    setCurrentSceneIndex(joined.firstIndex);
+    return joined;
   };
 
-  const handleApplySingleScene = (updatedScene: DirectorSceneScript) => {
-    handleUpdateCurrentScene(updatedScene);
-    setActiveTab("player");
-    setIsAiModalOpen(false);
-  };
+  // Giọng xử lý mất vài phút. Lúc xong, phim có thể đã thêm cảnh hoặc đã đổi sang phim khác
+  const handleVoiceScenes = useCallback((filmId: string, voiced: DirectorSceneScript[]) => {
+    if (currentId() !== filmId) return;
+    const byId = new Map(voiced.map((s) => [s.scene_id, s]));
+    setScenes((prev) => prev.map((s) => byId.get(s.scene_id) ?? s), { resetHistory: true });
+  }, [currentId, setScenes]);
 
-  const handleAppendScene = (newScene: DirectorSceneScript) => {
-    const nextIdx = scenes.length;
-    setScenes((prev) => [...prev, newScene]);
-    setCurrentSceneIndex(nextIdx);
-    setActiveTab("player");
-    setIsAiModalOpen(false);
-  };
-
-  const handleResetCurrentScene = () => {
-    const defaultScene = DEFAULT_HORROR_SCENES[safeSceneIndex];
-    if (defaultScene) {
-      handleUpdateCurrentScene(JSON.parse(JSON.stringify(defaultScene)));
-    } else {
-      handleUpdateCurrentScene(createTemplateScene(safeSceneIndex + 1));
-    }
+  /** Bản đầu của cảnh đang mở. null khi cảnh không đến từ JSON, hoặc chưa sửa gì */
+  const firstVersion = store.originalOf(currentScene);
+  const canRestore = firstVersion !== null && firstVersion !== currentScene && JSON.stringify(firstVersion) !== JSON.stringify(currentScene);
+  const handleRestoreScene = () => {
+    if (firstVersion) handleUpdateCurrentScene(firstVersion, `Đã lấy lại bản đầu của cảnh ${safeSceneIndex + 1}`);
   };
 
   const handleAddScene = () => {
     const newScene = createTemplateScene(scenes.length + 1);
     const nextIdx = scenes.length;
-    setScenes((prev) => [...prev, newScene]);
+    setScenes((prev) => [...prev, newScene], { label: "Đã thêm cảnh" });
     setCurrentSceneIndex(nextIdx);
     setActiveTab("editor");
   };
@@ -280,20 +304,21 @@ export function App() {
   const handleDuplicateCurrentScene = () => {
     const cloned: DirectorSceneScript = JSON.parse(JSON.stringify(currentScene));
     cloned.scene_id = `${currentScene.scene_id}_copy_${Date.now().toString().slice(-4)}`;
+    copyVoice(currentScene.scene_id, cloned.scene_id);
     cloned.title = `${currentScene.title || `Cảnh ${safeSceneIndex + 1}`} (Bản sao)`;
     const insertAt = safeSceneIndex + 1;
     setScenes((prev) => [
       ...prev.slice(0, insertAt),
       cloned,
       ...prev.slice(insertAt),
-    ]);
+    ], { label: `Đã nhân bản cảnh ${safeSceneIndex + 1}` });
     setCurrentSceneIndex(insertAt);
     setActiveTab("editor");
   };
 
   const handleDeleteCurrentScene = () => {
     if (scenes.length <= 1) return;
-    setScenes((prev) => prev.filter((_, idx) => idx !== safeSceneIndex));
+    setScenes((prev) => prev.filter((_, idx) => idx !== safeSceneIndex), { label: `Đã xoá cảnh ${safeSceneIndex + 1}` });
     setCurrentSceneIndex((prevIdx) => Math.max(0, Math.min(prevIdx, scenes.length - 2)));
   };
 
@@ -305,336 +330,130 @@ export function App() {
       const [moved] = next.splice(safeSceneIndex, 1);
       next.splice(targetIdx, 0, moved);
       return next;
-    });
+    }, { label: `Đã dời cảnh ${safeSceneIndex + 1}` });
     setCurrentSceneIndex(targetIdx);
   };
 
   const handleImportScene = (newScene: DirectorSceneScript) => {
-    const nextIdx = scenes.length;
-    setScenes((prev) => [...prev, newScene]);
-    setCurrentSceneIndex(nextIdx);
+    handleJoinScenes([newScene]);
     setActiveTab("player");
   };
 
-  const handleResetProject = () => {
-    const confirmReset = window.confirm(
-      "Bạn có chắc muốn làm mới toàn bộ dự án để làm phim mới?\n\n- Toàn bộ các cảnh hiện tại sẽ được xóa và đặt lại về 1 cảnh mẫu ban đầu.\n- Thư viện bối cảnh và dàn diễn viên khóa rắc-co sẽ được dọn sạch hoàn toàn (0 diễn viên, 0 bối cảnh) để dự án mới không bị ô nhiễm chéo."
-    );
-    if (!confirmReset) return;
-
-    resetStoredNamedEnvironments();
-    resetStoredNamedCharacters();
-    const freshScene = createTemplateScene(1);
-    setScenes([freshScene]);
-    setCurrentSceneIndex(0);
-    setActiveTab("player");
-    setIsAiModalOpen(false);
+  const handleNewFilm = async () => {
+    if (!(await store.newFilm())) return;
+    handleOpenAiDirector("pre_production");
+    setIsLibraryOpen(false);
   };
 
-  const totalFilmDuration = scenes.reduce((sum, s) => sum + (s.duration_sec || 6), 0);
+  const inStudio = activeTab === "editor" && !fullPanel;
+  const inFullPanel = activeTab === "editor" && fullPanel;
+  const picture = useThumbnails(scenes, !inFullPanel);
+  const showTab = (tab: Screen) => {
+    // Phim đã có rắc-co hoặc đã có cảnh thì việc tiếp theo là nạp cảnh
+    if (tab === "load") setAiModalMode(film.placeholder && !film.raccord.characters.length && !film.raccord.environments.length ? "pre_production" : "description_film");
+    setActiveTab(tab);
+    setFullPanel(false);
+  };
 
   return (
-    <div className="min-h-screen bg-[#07080c] text-neutral-200 flex flex-col font-sans selection:bg-red-800 selection:text-white pb-16">
-      {/* HEADER / NAVIGATION BAR */}
-      <header className="sticky top-0 z-50 bg-[#090b12]/90 backdrop-blur-md border-b border-neutral-800/80 px-4 md:px-8 py-3.5 transition-all">
-        <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-4">
-          {/* Logo & Brand */}
-          <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-red-700 to-red-950 flex items-center justify-center border border-red-600/40 shadow-lg shadow-red-950/60">
-              <Skull className="w-5 h-5 text-red-200" />
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h1 className="text-base font-bold tracking-tight text-white m-0">
-                  LIMBO ENGINE 2D
-                </h1>
-                <span className="text-[10px] bg-red-950 text-red-400 font-mono px-2 py-0.5 rounded border border-red-800/50">
-                  PURE CODE SVG
-                </span>
-              </div>
-              <p className="text-[11px] text-neutral-400 tracking-wide">
-                Hệ Thống Đồ Họa & Router Layout Hoạt Hình Kinh Dị Bóng Đen
-              </p>
-            </div>
-          </div>
+    <div className="h-screen overflow-hidden flex flex-col bg-ground text-ink text-sm font-sans">
+      <FilmBar
+        store={store} screen={activeTab} onScreen={showTab} onOpenLibrary={() => setIsLibraryOpen(true)} onNewFilm={() => void handleNewFilm()}
+        onUndo={() => handleTravel(store.undo)} onRedo={() => handleTravel(store.redo)}
+      />
 
-          {/* Quick AI Director Launcher & Tab Navigation */}
-          <div className="flex flex-wrap items-center gap-3">
-            {ttsStatus.state !== "idle" && (
-              <div
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[11px] font-medium border ${
-                  ttsStatus.state === "dubbing"
-                    ? "bg-amber-950/60 text-amber-300 border-amber-700/60 animate-pulse"
-                    : ttsStatus.state === "ready"
-                      ? "bg-emerald-950/60 text-emerald-300 border-emerald-700/50"
-                      : "bg-red-950/60 text-red-300 border-red-700/60"
-                }`}
-                title={ttsStatus.message}
-              >
-                <span
-                  className={`w-2 h-2 rounded-full ${
-                    ttsStatus.state === "dubbing"
-                      ? "bg-amber-400"
-                      : ttsStatus.state === "ready"
-                        ? "bg-emerald-400"
-                        : "bg-red-400"
-                  }`}
-                />
-                <span className="max-w-[220px] truncate">{ttsStatus.message}</span>
-              </div>
-            )}
+      {inStudio && (
+        <SceneStudio
+          key={film.id}
+          scenes={scenes}
+          current={safeSceneIndex}
+          onSelectScene={setCurrentSceneIndex}
+          onChangeScene={handleUpdateCurrentScene}
+          onChangeAll={(change, label) => setScenes(change, { label })}
+          onUseMusicForWholeFilm={handleUseMusicForWholeFilm}
+          onRestoreScene={canRestore ? handleRestoreScene : undefined}
+          onAddScene={handleAddScene}
+          onDuplicateScene={handleDuplicateCurrentScene}
+          onDeleteScene={handleDeleteCurrentScene}
+          onMoveScene={handleMoveCurrentScene}
+          onOpenFullPanel={() => setFullPanel(true)}
+          showVignette={showVignette}
+        />
+      )}
 
-            <button
-              onClick={() => handleOpenAiDirector("pre_production")}
-              className="flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-red-600 via-amber-600 to-purple-600 hover:from-red-500 hover:via-amber-500 hover:to-purple-500 text-white shadow-lg shadow-red-950/50 border border-amber-400/40 transition-all transform hover:scale-[1.02] active:scale-[0.98]"
-              title="Nạp file JSON Rắc-co (Bước 0) và JSON Cảnh Quay (Bước 1)"
-            >
-              <Compass className="w-4 h-4 text-amber-300" />
-              <span>📥 Nạp JSON Phim (Bước 0 & 1)</span>
-            </button>
-
-            <button
-              onClick={handleResetProject}
-              className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-neutral-900/90 hover:bg-red-950/60 text-neutral-300 hover:text-red-300 border border-neutral-700/80 hover:border-red-800/60 transition-all"
-              title="Xóa hết các cảnh hiện tại và làm mới các bối cảnh lưu tạm để bắt đầu phim mới"
-            >
-              <RotateCcw className="w-3.5 h-3.5 text-neutral-400 group-hover:text-red-400" />
-              <span>Reset Dự Án</span>
-            </button>
-
-            {/* Tab Navigation Switches */}
-            <nav className="flex items-center bg-black/60 p-1.5 rounded-xl border border-neutral-800/80">
-              {/* Tab 1: Xem Phim */}
-              <button
-                onClick={() => setActiveTab("player")}
-                className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold transition-all ${
-                  activeTab === "player"
-                    ? "bg-red-700 text-white shadow-lg shadow-red-950/50"
-                    : "text-neutral-400 hover:text-neutral-200 hover:bg-neutral-800/50"
-                }`}
-              >
-                <Film className="w-4 h-4" />
-                <span>1. Xem Đoạn Phim</span>
-              </button>
-
-              {/* Tab 2: Điều Chỉnh Cảnh Vật */}
-              <button
-                onClick={() => setActiveTab("editor")}
-                className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold transition-all ${
-                  activeTab === "editor"
-                    ? "bg-red-700 text-white shadow-lg shadow-red-950/50"
-                    : "text-neutral-400 hover:text-neutral-200 hover:bg-neutral-800/50"
-                }`}
-              >
-                <Sliders className="w-4 h-4" />
-                <span>2. Điều Chỉnh Vị Trí Cảnh</span>
-              </button>
-
-              {/* Tab 3: Xuất Phim */}
-              <button
-                onClick={() => setActiveTab("exporter")}
-                className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold transition-all ${
-                  activeTab === "exporter"
-                    ? "bg-red-700 text-white shadow-lg shadow-red-950/50"
-                    : "text-neutral-400 hover:text-neutral-200 hover:bg-neutral-800/50"
-                }`}
-              >
-                <Download className="w-4 h-4" />
-                <span>3. Xuất Phim & Video</span>
-              </button>
-            </nav>
-          </div>
-        </div>
-      </header>
-
-      {/* SCENE SEQUENCER BAR (GLOBAL ACROSS ALL TABS) */}
-      <div className="border-b border-neutral-800/70 bg-[#080a10]/95 px-4 md:px-8 py-2.5">
-        <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2 overflow-x-auto pb-1 md:pb-0">
-            <span className="text-[11px] font-semibold text-neutral-400 uppercase tracking-wider shrink-0 mr-1">
-              Chuỗi Cảnh ({scenes.length}):
-            </span>
-
-            {scenes.map((sc, idx) => {
-              const isActive = idx === safeSceneIndex;
-              const dur = sc.duration_sec || 6;
-              return (
-                <button
-                  key={`${sc.scene_id}-${idx}`}
-                  onClick={() => setCurrentSceneIndex(idx)}
-                  className={`shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs border transition-all ${
-                    isActive
-                      ? "bg-red-800/80 border-red-500 text-white font-semibold shadow-md shadow-red-950/50"
-                      : "bg-neutral-900/90 border-neutral-800 text-neutral-300 hover:bg-neutral-800 hover:text-white"
-                  }`}
-                  title={sc.title || sc.scene_id}
-                >
-                  <span>Cảnh {idx + 1}</span>
-                  <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-black/40 text-cyan-300">
-                    {dur}s
-                  </span>
-                  <span className="text-[10px] text-neutral-400 font-mono">
-                    {sc.actors.length}NV
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-
-          <div className="flex flex-wrap items-center gap-1.5 shrink-0">
-            <span className="flex items-center gap-1 text-[11px] font-mono text-neutral-400 mr-2">
-              <Clock className="w-3.5 h-3.5 text-cyan-400" />
-              Tổng: {totalFilmDuration.toFixed(1)}s
-            </span>
-
-            <button
-              onClick={() => handleOpenAiDirector("environments_manager")}
-              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-neutral-900 hover:bg-neutral-800 text-amber-300 border border-amber-800/60 text-xs font-semibold transition-all shadow"
-              title="Mở thư viện các bối cảnh chung dùng lại để áp dụng cho cảnh"
-            >
-              <Compass className="w-3.5 h-3.5" />
-              <span>Thư Viện Bối Cảnh</span>
-            </button>
-
-            <button
-              onClick={() => handleOpenAiDirector("description_film")}
-              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-gradient-to-r from-purple-800 to-red-800 hover:from-purple-700 hover:to-red-700 text-white text-xs font-semibold transition-all shadow border border-purple-500/40"
-              title="Tạo phân cảnh video từ mô tả hành động nhân vật"
-            >
-              <Sparkles className="w-3.5 h-3.5 text-amber-300" />
-              <span>Tạo Video Theo Mô Tả</span>
-            </button>
-
-            <button
-              onClick={handleAddScene}
-              className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-semibold transition-all shadow"
-              title="Tạo một Scene mới với bối cảnh & nhân vật riêng"
-            >
-              <Plus className="w-3.5 h-3.5" />
-              <span>Thêm Cảnh Mới</span>
-            </button>
-
-            <button
-              onClick={handleDuplicateCurrentScene}
-              className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-neutral-800 hover:bg-neutral-700 text-neutral-200 border border-neutral-700 text-xs transition-all"
-              title="Nhân bản cảnh hiện tại thành một cảnh tiếp theo"
-            >
-              <Copy className="w-3.5 h-3.5" />
-              <span>Nhân bản</span>
-            </button>
-
-            <button
-              onClick={() => handleMoveCurrentScene(-1)}
-              disabled={safeSceneIndex === 0}
-              className="p-1.5 rounded-lg bg-neutral-800 hover:bg-neutral-700 disabled:opacity-35 text-neutral-300 border border-neutral-700 transition-all"
-              title="Đẩy cảnh hiện tại lên trước"
-            >
-              <ChevronLeft className="w-3.5 h-3.5" />
-            </button>
-
-            <button
-              onClick={() => handleMoveCurrentScene(1)}
-              disabled={safeSceneIndex >= scenes.length - 1}
-              className="p-1.5 rounded-lg bg-neutral-800 hover:bg-neutral-700 disabled:opacity-35 text-neutral-300 border border-neutral-700 transition-all"
-              title="Đẩy cảnh hiện tại ra sau"
-            >
-              <ChevronRight className="w-3.5 h-3.5" />
-            </button>
-
-            <button
-              onClick={handleDeleteCurrentScene}
-              disabled={scenes.length <= 1}
-              className="p-1.5 rounded-lg bg-red-950/60 hover:bg-red-900/80 disabled:opacity-35 text-red-300 border border-red-800/50 transition-all"
-              title="Xóa cảnh hiện tại"
-            >
-              <Trash2 className="w-3.5 h-3.5" />
-            </button>
-
-            <div className="h-4 w-px bg-neutral-800 mx-1" />
-
-            <button
-              onClick={handleResetProject}
-              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-neutral-900 hover:bg-red-950/60 text-xs text-neutral-400 hover:text-red-300 border border-neutral-800 hover:border-red-800/60 transition-all"
-              title="Xóa tất cả các cảnh và làm mới các bối cảnh lưu tạm để làm phim mới"
-            >
-              <RotateCcw className="w-3.5 h-3.5" />
-              <span>Reset Phim Mới</span>
-            </button>
-          </div>
-        </div>
-      </div>
-
-      {/* MAIN VIEW CONTAINER */}
-      <main className="flex-1 px-4 md:px-8 py-6 max-w-7xl mx-auto w-full">
-        {/* VIEW 1: FILM PLAYER */}
         {activeTab === "player" && (
           <PlayerView
+            key={film.id}
             scenes={scenes}
             currentSceneIndex={safeSceneIndex}
-            onSelectScene={(idx) => setCurrentSceneIndex(idx)}
+            onSelectScene={setCurrentSceneIndex}
             showGizmo={showGizmo}
             onToggleGizmo={() => setShowGizmo(!showGizmo)}
             showVignette={showVignette}
             onToggleVignette={handleToggleVignette}
             onDisableAllShake={handleDisableAllShake}
             ttsStatus={ttsStatus}
-            onUpdateScenes={(nextScenes) => setScenes(nextScenes)}
+            onUpdateScenes={(voiced) => handleVoiceScenes(film.id, voiced)}
           />
         )}
 
-        {/* VIEW 2: SCENE & LAYOUT EDITOR */}
-        {activeTab === "editor" && (
+        {inFullPanel && (
+          <div className="flex-1 min-h-0 grid grid-cols-[132px_minmax(0,1fr)]">
+          <SceneStrip scenes={scenes} current={safeSceneIndex} onPick={setCurrentSceneIndex} picture={picture} />
+          <main className="min-h-0 overflow-y-auto p-4">
+          <button type="button" className={`${button} mb-4`} onClick={() => setFullPanel(false)}>Về màn hình Sửa cảnh</button>
           <EditorView
+            key={film.id}
             scene={currentScene}
             onChangeScene={handleUpdateCurrentScene}
             onUseMusicForWholeFilm={handleUseMusicForWholeFilm}
-            onResetScene={handleResetCurrentScene}
+            onRestoreScene={canRestore ? handleRestoreScene : undefined}
             onOpenAiDirector={handleOpenAiDirector}
             onDisableAllShake={handleDisableAllShake}
             showVignette={showVignette}
             onToggleVignette={handleToggleVignette}
           />
+          </main>
+          </div>
         )}
 
-        {/* VIEW 3: FILM EXPORTER */}
         {activeTab === "exporter" && (
           <ExporterView
+            key={film.id}
+            filmName={film.name}
+            script={film.script}
             scenes={scenes}
             currentScene={currentScene}
+            currentSceneIndex={safeSceneIndex}
+            onSelectScene={setCurrentSceneIndex}
             onImportScene={handleImportScene}
             onOpenAiDirector={handleOpenAiDirector}
             showVignette={showVignette}
             onToggleVignette={handleToggleVignette}
           />
         )}
-      </main>
 
-      {/* GEMINI AI DIRECTOR MODAL */}
       <AiDirectorModal
-        isOpen={isAiModalOpen}
-        onClose={() => setIsAiModalOpen(false)}
-        currentScene={currentScene}
-        currentSceneIndex={safeSceneIndex}
-        totalScenesCount={scenes.length}
-        onApplyNewFilm={handleApplyNewFilm}
-        onApplySingleScene={handleApplySingleScene}
-        onAppendScene={handleAppendScene}
-        onAppendScenes={handleAppendScenes}
-        currentSceneIds={scenes.map((s) => s.scene_id)}
-        onReplaceScenes={handleReplaceScenes}
-        filmScenes={scenes}
+        isOpen={activeTab === "load"}
+        onWatch={() => showScene(safeSceneIndex)}
+        filmId={film.id}
+        filmName={film.name}
+        filmScenes={film.placeholder ? [] : scenes}
+        script={film.script}
+        onChangeScript={store.setScript}
+        onStartFilm={(name) => store.newFilm({ name })}
+        onRenameFilm={store.setName}
+        onApplyAsNewFilm={handleApplyAsNewFilm}
+        onReplaceFilm={handleReplaceFilm}
+        onJoinScenes={handleJoinScenes}
         initialMode={aiModalMode}
       />
 
-      {/* FOOTER SPECS */}
-      <footer className="mt-auto border-t border-neutral-900 bg-[#06070a] px-6 py-4 text-center text-xs text-neutral-500 font-mono">
-        <div className="flex flex-wrap items-center justify-center gap-6">
-          <span>Khung hình: 1920x1080 (16:9)</span>
-          <span>Trục tiếp đất: Y = 800px [bottom-center]</span>
-          <span>100% Thuần SVG / CSS / Web Audio API</span>
-          <span>Gemini Director JSON Contract v1.0</span>
-        </div>
-      </footer>
+      {isLibraryOpen && <FilmLibrary store={store} showVignette={showVignette} onNewFilm={handleNewFilm} onClose={() => setIsLibraryOpen(false)} />}
+
+      {store.saveState === "loading" && (
+        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-ground/90 text-ink">Đang mở phim và giọng đọc...</div>
+      )}
     </div>
   );
 }

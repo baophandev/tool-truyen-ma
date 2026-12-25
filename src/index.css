@@ -1,8 +1,32 @@
 @import "tailwindcss";
 
+/* Bộ màu chung của mọi màn hình trong công cụ. Hình trong phim không dùng bộ này */
+@theme {
+  --color-ground: #15181a;
+  --color-rail: #191d20;
+  --color-panel: #1d2225;
+  --color-well: #101315;
+  --color-raised: #262c30;
+  --color-raised2: #323a3f;
+  --color-line: #333b3f;
+  --color-edge: #3b4449;
+  --color-ink: #eef1f2;
+  --color-ink2: #c4ccd0;
+  --color-ink3: #9fabb1;
+  --color-pick: #3a9be8;
+  --color-pick2: #5cb0f0;
+  --color-onpick: #06121c;
+  --color-picked: #1f4664;
+  --color-picked2: #295a80;
+  --color-link: #8cc8f7;
+  --color-warn: #e2c48f;
+  --color-danger: #ffb4b4;
+  --color-good: #9fd6b8;
+}
+
 @layer base {
   body {
-    background-color: #06070a;
+    background-color: #15181a;
     color: #e2e8f0;
     font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     margin: 0;
@@ -434,20 +458,20 @@
   animation: ash-fall 4.5s ease-in-out infinite;
 }
 
-/* Custom Scrollbar for horror studio */
+/* Thanh cuộn */
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 8px;
+  height: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: #090a0f;
+  background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: #232733;
-  border-radius: 3px;
+  background: #3b4449;
+  border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #7f1d1d;
+  background: #5a666c;
 }
 
 /* =========================================================
@@ -868,3 +892,10 @@
 }
 
 
+
+/* Màn hình Sửa cảnh: quầng sáng, chùm đèn không chắn chuột, để bấm trúng người và đồ phía sau */
+[data-entity] [fill*="glow"],
+[data-entity] [fill*="beam"],
+[data-entity] [fill*="grad"] {
+  pointer-events: none;
+}

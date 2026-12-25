@@ -18,7 +18,7 @@ const read = (p) => readFileSync(resolve(ROOT, p), "utf8").replaceAll("\r\n", "\
 const S = "src/engine/silhouette/";
 const F = {
   types: "src/engine/types.ts", router: "src/engine/layoutRouter.ts", rules: "src/engine/placementRules.ts", constants: "src/engine/constants.ts",
-  editor: "src/components/EditorView.tsx", manifest: "public/asset_manifest.json", body: "src/engine/graphics/BodySocketItems.tsx", hand: "src/engine/graphics/HandheldItems.tsx",
+  editor: "src/components/assetOptions.ts", manifest: "public/asset_manifest.json", body: "src/engine/graphics/BodySocketItems.tsx", hand: "src/engine/graphics/HandheldItems.tsx",
   assets: `${S}SilhouetteAssets.tsx`, held: `${S}SilhouetteHeldItem.tsx`, character: `${S}SilhouetteCharacter.tsx`, skeleton: `${S}skeleton.ts`, wardrobe: `${S}wardrobe.ts`,
 };
 const KINDS = {
@@ -262,7 +262,7 @@ for (const id of ids) {
   const spec = KINDS[kind];
   for (const key of ["router", ...spec.files, "manifest"]) if (!has(src[key], id)) errors.push(`Chưa có trong ${F[key]}`);
   if (!has(docs, id)) errors.push("Chưa có trong director_assets/ (ghi vào file số lớn nhất)");
-  if (kind === "CharacterPoseId" && src.editor.split(`value="${id}"`).length < 3) notes.push("EditorView.tsx có hai danh sách tư thế (đứng yên, khi di chuyển). Mã này chưa nằm ở cả hai");
+  if (kind === "CharacterPoseId" && src.editor.split(`"${id}"`).length < 3) notes.push("assetOptions.ts có hai danh sách tư thế (đứng yên, khi di chuyển). Mã này chưa nằm ở cả hai");
 
   const code = drawing(kind, id);
   if (code) {

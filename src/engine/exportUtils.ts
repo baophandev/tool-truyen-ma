@@ -25,6 +25,8 @@ export interface VideoExportSegment {
 export interface RecordedVideoResult {
   blob: Blob;
   extension: "mp4" | "webm";
+  /** Có giá trị khi file ra bị câm: lý do để báo cho người dùng */
+  silentReason?: string;
 }
 
 export function downloadFile(content: string | Blob, filename: string, mimeType: string) {
@@ -370,6 +372,7 @@ function resumeSvgAnimations(svgElement: SVGSVGElement | null) {
 }
 
 let cachedGrainCanvas: HTMLCanvasElement | null = null;
+let backdropCanvas: HTMLCanvasElement | null = null;
 
 function getAnimatedFilmGrainPattern(ctx: CanvasRenderingContext2D): CanvasPattern | null {
   if (!cachedGrainCanvas) {
@@ -427,11 +430,14 @@ async function renderSvgFrameToCanvas(
     ctx.fillRect(0, 0, width, height);
     if (height > width) {
       // Shorts 9:16 (1080x1920): Blurred atmospheric backdrop + crisp center crop / letterbox framing
+      // Nền sẽ bị làm nhoè mạnh nên tô ở cỡ nhỏ là đủ, mắt không thấy khác mà đỡ tô cả khung lần thứ hai
+      backdropCanvas ??= Object.assign(document.createElement("canvas"), { width: 960, height: 540 });
+      backdropCanvas.getContext("2d")?.drawImage(img, 0, 0, 960, 540);
       ctx.save();
       ctx.filter = "blur(22px) brightness(0.42)";
       const bgScale = height / 1080;
       const bgW = 1920 * bgScale;
-      ctx.drawImage(img, (width - bgW) / 2, 0, bgW, height);
+      ctx.drawImage(backdropCanvas, (width - bgW) / 2, 0, bgW, height);
       ctx.restore();
 
       // Main 16:9 stage centered + zoomed slightly (1.28x) for strong vertical presence
@@ -518,7 +524,9 @@ export async function recordScenesToVideo(
     localTimeSec: number,
     globalTimeSec: number
   ) => Promise<void> | void,
-  format: VideoExportFormat = "landscape_16_9"
+  format: VideoExportFormat = "landscape_16_9",
+  /** Khung canvas nhỏ trên trang để người dùng thấy phim đang xuất tới đâu */
+  getPreviewCanvas?: () => HTMLCanvasElement | null
 ): Promise<RecordedVideoResult> {
   if (segments.length === 0) {
     throw new Error("Không có cảnh nào để xuất video.");
@@ -560,30 +568,38 @@ export async function recordScenesToVideo(
   if (h264Config) {
     // Prepare optional AAC Audio Track via OfflineAudioContext + WebCodecs AudioEncoder
     let renderedAudio: AudioBuffer | null = null;
-    let aacConfig: AudioEncoderConfig | null = null;
-    if (typeof AudioEncoder !== "undefined" && typeof AudioData !== "undefined") {
+    let audioConfig: AudioEncoderConfig | null = null;
+    let silentReason: string | undefined;
+    if (typeof AudioEncoder === "undefined" || typeof AudioData === "undefined") {
+      silentReason = "Trình duyệt này không nén được âm thanh. Hãy dùng Chrome hoặc Edge bản mới.";
+    } else {
       try {
-        const candidateAac: AudioEncoderConfig = {
-          codec: "mp4a.40.2",
-          sampleRate: 44100,
-          numberOfChannels: 2,
-          bitrate: 128_000,
-        };
-        const sup = await AudioEncoder.isConfigSupported(candidateAac);
-        if (sup.supported) {
+        // Chrome trên một số máy không có bộ nén AAC. Khi đó dùng Opus, cũng nằm được trong MP4 và YouTube nhận
+        let chosen: AudioEncoderConfig | null = null;
+        for (const [codec, sampleRate] of [["mp4a.40.2", 44100], ["opus", 48000]] as const) {
+          const candidate: AudioEncoderConfig = { codec, sampleRate, numberOfChannels: 2, bitrate: 160_000 };
+          if ((await AudioEncoder.isConfigSupported(candidate).catch(() => null))?.supported) {
+            chosen = candidate;
+            break;
+          }
+        }
+        if (!chosen) {
+          silentReason = "Trình duyệt này không có bộ nén âm thanh AAC lẫn Opus. Hãy dùng Chrome hoặc Edge bản mới.";
+        } else {
           renderedAudio = await renderFilmAudioBuffer(
             normalizedSegments.map((s) => ({
               scene: s.scene as DirectorSceneScript,
               durationSec: s.durationSec,
             })),
-            44100
+            chosen.sampleRate
           );
           if (renderedAudio) {
-            aacConfig = candidateAac;
+            audioConfig = chosen;
           }
         }
       } catch (err) {
         console.warn("Audio pre-render skipped, exporting video-only MP4:", err);
+        silentReason = `Không trộn được âm thanh: ${err instanceof Error ? err.message : String(err)}`;
       }
     }
 
@@ -595,12 +611,12 @@ export async function recordScenesToVideo(
         width,
         height,
       },
-      ...(aacConfig
+      ...(audioConfig
         ? {
             audio: {
-              codec: "aac",
+              codec: audioConfig.codec === "opus" ? ("opus" as const) : ("aac" as const),
               numberOfChannels: 2,
-              sampleRate: 44100,
+              sampleRate: audioConfig.sampleRate,
             },
           }
         : {}),
@@ -608,16 +624,17 @@ export async function recordScenesToVideo(
     });
 
     let audioEncoder: AudioEncoder | null = null;
-    if (aacConfig && renderedAudio) {
+    if (audioConfig && renderedAudio) {
       audioEncoder = new AudioEncoder({
         output: (chunk, meta) => {
           muxer.addAudioChunk(chunk, meta);
         },
         error: (err) => {
           console.warn("AudioEncoder warning:", err);
+          silentReason = `Bộ nén âm thanh báo lỗi: ${err.message}`;
         },
       });
-      audioEncoder.configure(aacConfig);
+      audioEncoder.configure(audioConfig);
     }
 
     let encoderError: unknown = null;
@@ -632,6 +649,7 @@ export async function recordScenesToVideo(
     encoder.configure(h264Config);
 
     const frameDurationUs = Math.round(1_000_000 / fps);
+    let lastPreviewAt = 0;
 
     try {
       for (let frameIdx = 0; frameIdx < totalFrames; frameIdx++) {
@@ -644,8 +662,8 @@ export async function recordScenesToVideo(
         );
 
         if (onFrameStep) {
+          // Không chờ requestAnimationFrame hay setTimeout: trình duyệt bóp chậm cả hai khi tab bị che
           await onFrameStep(sceneIndex, localTimeSec, globalTimeSec);
-          await waitForFrameCommit();
         }
 
         if (onProgress) {
@@ -688,8 +706,14 @@ export async function recordScenesToVideo(
           frame.close();
         }
 
-        while (encoder.encodeQueueSize > 8) {
-          await new Promise((res) => setTimeout(res, 10));
+        const preview = getPreviewCanvas?.();
+        if (preview && performance.now() - lastPreviewAt > 500) {
+          lastPreviewAt = performance.now();
+          preview.getContext("2d")?.drawImage(canvas, 0, 0, preview.width, preview.height);
+        }
+
+        while (encoder.encodeQueueSize > 8 && !encoderError) {
+          await new Promise((res) => encoder.addEventListener("dequeue", res, { once: true }));
         }
       }
 
@@ -708,10 +732,10 @@ export async function recordScenesToVideo(
           planar.set(ch1.subarray(offset, offset + count), count);
           const audioData = new AudioData({
             format: "f32-planar",
-            sampleRate: 44100,
+            sampleRate: renderedAudio.sampleRate,
             numberOfFrames: count,
             numberOfChannels: 2,
-            timestamp: Math.round((offset / 44100) * 1_000_000),
+            timestamp: Math.round((offset / renderedAudio.sampleRate) * 1_000_000),
             data: planar,
           });
           audioEncoder.encode(audioData);
@@ -730,6 +754,7 @@ export async function recordScenesToVideo(
     return {
       blob: new Blob([target.buffer], { type: "video/mp4" }),
       extension: "mp4",
+      ...(silentReason ? { silentReason } : {}),
     };
   }
 
@@ -749,7 +774,7 @@ export async function recordScenesToVideo(
   return new Promise((resolve, reject) => {
     recorder.onstop = () => {
       const videoBlob = new Blob(chunks, { type: "video/webm" });
-      resolve({ blob: videoBlob, extension: "webm" });
+      resolve({ blob: videoBlob, extension: "webm", silentReason: "Trình duyệt này không nén được MP4 nên phim ra dạng WebM và không có tiếng. Hãy dùng Chrome hoặc Edge bản mới." });
     };
 
     recorder.onerror = (e) => reject(e);

@@ -198,8 +198,11 @@ export const SilhouetteCharacter: React.FC<SilhouetteCharacterProps> = ({ actor,
   const accent = resolveAccent(actor, headGear);
   // Có màu nhận dạng thì khăn sẵn của trang phục nhường chỗ: mỗi người chỉ một mảng màu
   const scarfColor = accent ? (accent.part === "scarf" ? accent.color : undefined) : garment.scarf;
-  const glint = EYE_GLINT[actor.face];
   const lying = Math.abs(targets.lean) > 60;
+  // Khăn quấn ngang cổ theo đúng hướng cổ đang vươn, nên cúi gập hay ngoái lại nó vẫn nằm dưới cằm chứ không đè lên mặt
+  const scarfAt = sk.neck;
+  const scarfDeg = ((Math.atan2(skull.joint.x - sk.neck.x, sk.neck.y - skull.joint.y) * 180) / Math.PI) * (lying ? 1 : 0.6);
+  const glint = EYE_GLINT[actor.face];
   const upright = !lying && targets.hipH > 230;
   const skirted = garment.skirt > 0 && upright;
   const fade = isGhost && upright;
@@ -268,7 +271,7 @@ export const SilhouetteCharacter: React.FC<SilhouetteCharacterProps> = ({ actor,
         </g>
       )}
       <ShoulderGear item={actor.shoulderItem} sk={sk} time={time} swing={swing} tint={accent?.part === "bag" ? accent.color : undefined} />
-      {scarfColor && (accent || !lying) && (
+      {scarfColor && !accent && !lying && (
         <path transform={`translate(${sk.neck.x},${sk.neck.y}) rotate(${(targets.lean + body.hunch * 40 + swing).toFixed(1)})`} d="M-24,0C-8,14 14,14 26,2L30,18C16,32 -4,32 -14,28C-18,60 -24,88 -38,116L-62,104C-46,72 -42,34 -24,0Z" fill={scarfColor} />
       )}
       {heldFront && heldNode}
@@ -282,7 +285,10 @@ export const SilhouetteCharacter: React.FC<SilhouetteCharacterProps> = ({ actor,
       )}
       {/* Vòng khăn quanh cổ nằm trên cánh tay, để nhìn từ phía nào cũng thấy màu */}
       {accent?.part === "scarf" && (
-        <path transform={`translate(${sk.neck.x},${sk.neck.y}) rotate(${(targets.lean + body.hunch * 40).toFixed(1)})`} d="M-27,-14C-10,-3 14,-3 25,-15L32,6C16,24 -12,24 -32,10Z" fill={accent.color} />
+        <g transform={`translate(${scarfAt.x.toFixed(1)},${scarfAt.y.toFixed(1)})`} fill={accent.color}>
+          <path transform={`rotate(${(scarfDeg * 0.55 + swing).toFixed(1)})`} d="M-26,-4L-2,14C-14,36 -20,70 -34,104L-60,92C-46,62 -40,26 -26,-4Z" />
+          <path transform={`rotate(${scarfDeg.toFixed(1)})`} d="M-27,-10C-10,1 14,1 25,-11L31,8C16,25 -12,25 -32,12Z" />
+        </g>
       )}
     </>
   );

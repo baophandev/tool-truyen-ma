@@ -1,0 +1,437 @@
+import React from "react";
+import type { DetailId, FacingDirection, StructureId } from "../types";
+import { StructureRenderer } from "../graphics/Structures";
+import { DetailRenderer } from "../graphics/Details";
+import type { PropState } from "../sceneEvents";
+import { isItem, ITEM_REST } from "../itemRest";
+import { RIG_SCALE } from "./skeleton";
+import { SilhouetteHeldItem } from "./SilhouetteHeldItem";
+import { blob, ribbon, seededRandom } from "./geometry";
+import { CLOTH_RED, INK, INK_SOFT, LAMP, LAMP_CORE, PAPER } from "./style";
+
+/**
+ * CÔNG TRÌNH & ĐẠO CỤ VẼ RIÊNG CHO PHONG CÁCH BÓNG ĐEN.
+ * Gốc (0,0) = giữa đáy, chạm đất. Giữ cùng kích thước với bản cũ để kịch bản đã có không lệch vị trí.
+ * Asset chưa có ở đây vẫn dùng được: hình cũ tự đi qua bộ lọc "sil-recast".
+ * `npm run build` đọc hai bảng STRUCTURES, DETAILS để cập nhật danh sách bản cũ trong director_assets/GEMINI_DIRECTOR_ASSETS_03.md.
+ */
+/**
+ * t: giây trong cảnh. height: gốc đang cách mặt đất bao nhiêu (đơn vị của hình, 0 = chạm đất).
+ * s: trạng thái do `events` của cảnh đặt (đèn tắt, cửa mở, màn hình nhiễu)
+ */
+type LiveState = Pick<PropState, "open" | "lit" | "screen">;
+type Draw = (t: number, height: number, s: LiveState) => React.ReactNode;
+const AT_REST: LiveState = { open: 0, lit: 1, screen: "on" };
+
+const bars = (x0: number, x1: number, step: number, y0: number, y1: number, w = 5) => {
+  let d = "";
+  for (let x = x0; x <= x1; x += step) d += `M${x - w / 2},${y0}h${w}V${y1}h${-w}Z`;
+  return d;
+};
+
+const Bulb: React.FC<{ x: number; y: number; r?: number; glow?: number }> = ({ x, y, r = 8, glow = 170 }) => (
+  <g transform={`translate(${x},${y})`}>
+    <circle r={glow} fill="url(#sil-glow)" />
+    <path d={`M${-r * 0.55},${-r * 2}h${r * 1.1}v${r * 1.2}h${-r * 1.1}Z`} fill={INK} />
+    <circle r={r} fill={LAMP_CORE} />
+  </g>
+);
+
+/** Cửa sổ sáng đèn, có rèm hai bên. */
+const LitWindow: React.FC<{ x: number; y: number; w: number; h: number; t: number }> = ({ x, y, w, h, t }) => (
+  <g transform={`translate(${x},${y})`}>
+    <circle cx={w / 2} cy={h / 2} r={w * 1.9} fill="url(#sil-glow)" opacity="0.7" />
+    <rect width={w} height={h} fill={LAMP} />
+    <rect x={w * 0.2} width={w * 0.6} height={h} fill={LAMP_CORE} opacity="0.55" />
+    <path d={`M0,0H${w * 0.2}Q${w * (0.14 + Math.sin(t * 0.9) * 0.02)},${h * 0.6} ${w * 0.22},${h}H0ZM${w},0H${w * 0.82}Q${w * 0.88},${h * 0.6} ${w * 0.8},${h}H${w}Z`} fill="#B9772F" />
+    <path d={`M0,0H${w}V${h}H0ZM${w / 2},0V${h}M0,${h * 0.42}H${w}`} fill="none" stroke={INK} strokeWidth="5" />
+  </g>
+);
+
+const trunk = blob([[-60, 2], [-44, -40], [-38, -130], [-50, -230], [-58, -380], [54, -380], [44, -220], [32, -130], [42, -40], [62, 2]]);
+/** Rễ bạnh toả ra hai bên gốc. Vẽ thành path riêng: gộp với thân sẽ bị khoét lỗ ở chỗ chồng nhau */
+const buttress = ribbon([[-26, -84, 12], [-58, -24, 9], [-122, -3, 3]], "none") + ribbon([[22, -80, 12], [62, -22, 9], [134, -3, 3]], "none");
+/** Tán lá: nhiều cụm chồng nhau, mỗi cụm một đường viền gồ ghề */
+const clump = (cx: number, cy: number, rx: number, ry: number, seed: number) => {
+  const r = seededRandom(`clump-${seed}`);
+  return blob(
+    Array.from({ length: 15 }, (_, i): [number, number] => {
+      const a = (i / 15) * Math.PI * 2;
+      const k = 0.86 + r() * 0.26;
+      return [cx + Math.cos(a) * rx * k, cy + Math.sin(a) * ry * k];
+    })
+  );
+};
+const canopy = [
+  clump(-150, -400, 122, 84, 1), clump(-60, -478, 128, 86, 2), clump(70, -484, 124, 80, 3), clump(168, -410, 114, 82, 4), clump(10, -400, 150, 74, 5), clump(-206, -352, 66, 42, 6), clump(218, -356, 62, 42, 7),
+].join("");
+
+const STRUCTURES: Partial<Record<StructureId, Draw>> = {
+  structure_two_story_abandoned_alley_house: () => (
+    <>
+      <path fill={INK_SOFT} d="M-140,0V-190H-134V-372L0,-420L134,-372V-190H140V0Z" />
+      <path fill={INK} d="M-156,-364L0,-430L156,-364V-376L0,-444L-156,-376ZM-154,-196H154V-184H-154ZM-134,-232H134V-226H-134Z" />
+      <path fill={INK} d={bars(-128, 128, 16, -230, -194, 4)} />
+      <path fill={INK} d="M-60,-350H60V-236H-60ZM-44,-140H44V0H-44ZM-122,-140H-66V-76H-122ZM66,-140H122V-76H66Z" />
+      <path fill="#22313A" d="M-54,-344H-3V-240H-54ZM3,-344H54V-240H3ZM-39,-134H-2V0H-39ZM2,-134H39V0H2Z" />
+      <path fill={INK} d="M-134,-260C-120,-300 -100,-330 -120,-372H-134ZM140,-60C116,-70 122,-110 104,-120C96,-90 92,-30 100,0H140Z" opacity="0.7" />
+    </>
+  ),
+  structure_rusted_iron_gate: () => (
+    <>
+      <path fill={INK} d={bars(-104, -8, 16, -226, -4) + bars(8, 104, 16, -226, -4)} />
+      <path fill={INK} d="M-110,-206H110V-198H-110ZM-110,-30H110V-22H-110ZM-110,-120H110V-114H-110ZM-136,-258H-108V0H-136ZM108,-258H136V0H108ZM-142,-262H-102V-250H-142ZM102,-262H142V-250H102Z" />
+      <path fill="none" stroke="#5B3322" strokeWidth="5" strokeDasharray="7 4" d="M-22,-128Q0,-96 22,-128M-22,-108Q0,-138 22,-108" />
+      <path fill={INK} stroke="#5B3322" strokeWidth="2" d="M-9,-104H9V-86H-9Z" />
+    </>
+  ),
+  structure_wall_electric_meter: (t) => {
+    const k = Math.cos(t * 0.5);
+    return (
+      <>
+        <path fill={INK} d="M-54,0V-276L-46,-280H50L54,-272V0Z" />
+        <path fill={INK} stroke="#50646D" strokeWidth="2.5" d="M-28,-196H28V-118H-28Z" />
+        <circle cy="-164" r="66" fill="url(#sil-glow)" opacity="0.45" />
+        <circle cy="-168" r="18" fill="#CFE0DC" />
+        {/* Đĩa nhôm quay: vạch đỏ co giãn theo góc nhìn */}
+        <path stroke="#7C8F90" strokeWidth="4" d="M-15,-168H15" />
+        <path stroke="#A83A32" strokeWidth="4" d={`M${(k * 12 - 3).toFixed(1)},-168h6`} />
+        <path fill="#05080A" d="M-19,-142H19V-128H-19Z" />
+        <text y="-131.5" textAnchor="middle" fontSize="10" fontFamily="monospace" letterSpacing="1" fill="#E9D9A6">05212</text>
+      </>
+    );
+  },
+  structure_utility_pole_transformer: () => (
+    <>
+      <path fill={INK} d="M-10,0L-7,-438H7L10,0ZM-66,-414H66V-406H-66ZM-52,-386H52V-380H-52ZM10,-330H48V-262H10ZM16,-344H22V-330H16ZM34,-344H40V-330H34Z" />
+      <path fill="none" stroke={INK} strokeWidth="2.6" d="M-60,-414Q-160,-372 -300,-400M-46,-386Q-160,-340 -300,-364M60,-414Q190,-350 330,-398M46,-386Q190,-316 330,-366M22,-344Q8,-376 20,-406" />
+    </>
+  ),
+  structure_wooden_stool_hanging_bulb: () => (
+    <>
+      <path fill={INK} d="M-30,-66H30V-58H-30ZM-26,-60L-34,0H-28L-20,-60ZM26,-60L34,0H28L20,-60ZM-26,-28H26V-23H-26Z" />
+      <path fill="none" stroke={INK} strokeWidth="2.4" d="M0,-700V-196M0,-260C-22,-262 -22,-232 0,-234C20,-234 20,-256 0,-254" />
+      <Bulb x={0} y={-176} r={10} glow={330} />
+    </>
+  ),
+  structure_white_sheet_furniture: () => (
+    <path
+      fill="#5E5347"
+      stroke="#2A221B"
+      strokeWidth="2"
+      d="M-112,0C-114,-60 -108,-104 -92,-112C-74,-118 -62,-100 -58,-66C-40,-76 40,-76 58,-66C62,-100 74,-118 92,-112C108,-104 114,-60 112,0C96,-8 84,4 70,-2C40,-8 30,4 0,-2C-30,-8 -44,4 -70,-2C-84,-8 -98,4 -112,0ZM-58,-66C-62,-40 -58,-20 -62,-4M58,-66C62,-40 58,-20 62,-4"
+    />
+  ),
+  structure_ancestor_altar: (t) => (
+    <>
+      <circle cy="-150" r="230" fill="url(#sil-glow)" opacity={0.75 + Math.sin(t * 7) * 0.05} />
+      <path fill={INK} d="M-120,-108H120V-96H-120ZM-112,-98H112V-86H-112ZM-108,-90H-92V0H-108ZM92,-90H108V0H92ZM-92,-86H92V-40Q60,-60 0,-44Q-60,-60 -92,-40Z" />
+      <path fill={INK} d="M-24,-108C-30,-126 -26,-138 -22,-140H22C26,-138 30,-126 24,-108Z" />
+      <path stroke="#3A2112" strokeWidth="2.4" fill="none" d="M-7,-140L-11,-178M0,-140V-186M7,-140L11,-176" />
+      <g fill="#FF7A3A"><circle cx="-11" cy="-179" r="2.6" /><circle cy="-187" r="2.6" /><circle cx="11" cy="-177" r="2.6" /></g>
+      {[-88, 88].map((x) => (
+        <g key={x} transform={`translate(${x},-108)`}>
+          <path fill={INK} d="M-9,0L-5,-8V-30H5V-8L9,0Z" />
+          <path fill={LAMP_CORE} d={`M0,${-50 - Math.sin(t * 9 + x) * 2}C7,-40 5,-32 0,-31C-5,-32 -7,-40 0,${-50 - Math.sin(t * 9 + x) * 2}Z`} />
+        </g>
+      ))}
+    </>
+  ),
+  structure_frosted_glass_door: (_, __, { open }) => {
+    const leaf = (side: 1 | -1) => (
+      <g transform={`translate(${side * 82},0) scale(${side * (1 - open * 0.84)},1)`}>
+        <path fill="#51666C" d="M0,-298H-77V-8H0Z" />
+        <path fill="#2A3A40" d="M0,-298H-58C-46,-200 -60,-110 -52,-8H0Z" />
+        <path fill={INK} d="M0,-170H-77V-162H0ZM-72,-150H-66V-128H-72ZM-82,-298H-76V-8H-82Z" />
+      </g>
+    );
+    return (
+      <>
+        <path fill={INK} d="M-95,0V-310H95V0Z" />
+        {open > 0 && <path fill="#7F98A0" d="M-82,-298H82V0H-82Z" />}
+        {open > 0 && <circle cy="-150" r="260" fill="url(#sil-glow-cold)" opacity={open * 0.7} />}
+        {leaf(-1)}
+        {leaf(1)}
+      </>
+    );
+  },
+  structure_alley_shophouse_facade: () => (
+    <>
+      <path fill={INK_SOFT} d="M-150,0V-318H146V0Z" />
+      <path fill={INK} d="M-160,-330H156V-314H-160ZM-156,-176H172L186,-150H-166ZM-130,-140H60V0H-130ZM76,-140H130V0H76ZM-120,-292H-30V-200H-120ZM30,-292H112V-200H30Z" />
+      <path fill={INK} d={bars(-150, 146, 15, -204, -178, 3)} />
+      <path fill="#22313A" d={`M80,-134H126V-4H80Z ${[-126, -118, -110, -102, -94, -86, -78].map((y) => `M-124,${y}H54v3H-124Z`).join("")}`} />
+      <LitWindow x={-114} y={-286} w={78} h={80} t={0} />
+    </>
+  ),
+  structure_thatched_tile_house: () => (
+    <>
+      <path fill={INK_SOFT} d="M-180,0V-130H180V0Z" />
+      <path fill={INK} d="M-228,-112C-190,-170 -150,-226 -110,-254L-96,-262H98L112,-254C150,-226 190,-170 228,-112L214,-104L200,-116L184,-102L166,-114L148,-102H-148L-166,-114L-184,-102L-200,-116L-214,-104ZM-186,-118H-174V0H-186ZM174,-118H186V0H174ZM-66,-118H-58V0H-66ZM58,-118H66V0H58ZM-36,-104H36V0H-36Z" />
+      <path fill={INK} d="M-150,-90H-90V-40H-150ZM90,-90H150V-40H90Z" />
+      <path fill={LAMP} opacity="0.85" d="M-32,-100H-20V0H-32Z" />
+      <circle cx="-26" cy="-50" r="90" fill="url(#sil-glow)" opacity="0.5" />
+    </>
+  ),
+  dilapidated_hut: () => (
+    <>
+      <path fill={INK_SOFT} d="M-176,0L-168,-150L160,-138L172,0Z" />
+      <path fill={INK} d="M-240,-128C-190,-200 -140,-290 -70,-336L-54,-322L-30,-340L-6,-318L24,-332L44,-312C110,-260 176,-190 216,-122L196,-110L186,-128L166,-104L150,-124L118,-100L92,-122L60,-98L20,-120L-24,-98L-70,-122L-110,-102L-140,-126L-176,-104L-198,-124L-220,-112ZM-172,-130L-184,0H-170L-158,-130ZM150,-126L166,0H180L164,-126ZM-46,-112L-40,0H40V-108ZM76,-96L78,-40L130,-44L126,-94Z" />
+    </>
+  ),
+  creepy_banyan_tree: (t) => (
+    <>
+      <path fill={INK} d={trunk} />
+      <path fill={INK} d={buttress} />
+      <path fill={INK} d={canopy} />
+      {[-200, -160, -128, -84, -56, 58, 92, 130, 176, 214].map((x, i) => {
+        const sway = Math.sin(t * 0.8 + i) * 5;
+        return <path key={x} fill="none" stroke={INK} strokeWidth={2 + (i % 3)} d={`M${x},-330Q${x + sway},${-200 + (i % 4) * 20} ${x + sway * 1.6},${-70 - ((i * 47) % 130)}`} />;
+      })}
+      <path fill={INK} d={ribbon([[-30, -250, 20], [-110, -330, 14], [-190, -390, 6]]) + ribbon([[26, -250, 20], [120, -330, 14], [200, -390, 6]])} />
+    </>
+  ),
+  haunted_gallows_tree: () => (
+    <>
+      <path
+        fill={INK}
+        d={
+          ribbon([[-12, 0, 30], [-8, -40, 21], [-4, -90, 19], [4, -180, 18], [-10, -300, 14], [16, -400, 8], [10, -490, 2]], "none") +
+          ribbon([[0, -220, 13], [90, -290, 10], [200, -300, 7], [300, -284, 3]]) + ribbon([[120, -296, 7], [170, -360, 4], [190, -420, 1.5]]) +
+          ribbon([[-6, -290, 10], [-60, -360, 6], [-110, -430, 2]]) + ribbon([[-50, -346, 5], [-100, -350, 3], [-120, -330, 1.5]]) + ribbon([[10, -390, 6], [60, -440, 3], [90, -490, 1.2]], "none")
+        }
+      />
+      <path fill="none" stroke={INK} strokeWidth="4" d="M206,-298V-206M206,-206a16,22 0 1,0 .1,0Z" />
+    </>
+  ),
+  ancient_tomb: () => (
+    <path fill={INK} d="M-150,0V-26H-128V-60H128V-26H150V0ZM-62,-58V-196C-62,-232 -36,-262 0,-268C36,-262 62,-232 62,-196V-58ZM-96,-60C-104,-92 -100,-104 -86,-108C-74,-102 -72,-88 -78,-60ZM96,-60C104,-92 100,-104 86,-108C74,-102 72,-88 78,-60Z" />
+  ),
+  abandoned_shrine: (t) => (
+    <>
+      <circle cy="-120" r="170" fill="url(#sil-glow)" opacity={0.6 + Math.sin(t * 6) * 0.06} />
+      <path fill={INK} fillRule="evenodd" d="M-124,0V-176H124V0ZM-70,-22V-140Q0,-176 70,-140V-22Z" />
+      <path fill={INK} d="M-180,-168C-150,-176 -130,-200 -110,-232L-92,-262H92L110,-232C130,-200 150,-176 180,-168L170,-154H-170ZM-60,-262L-40,-296C-20,-290 -10,-304 0,-310C10,-304 20,-290 40,-296L60,-262ZM-140,-20H140V0H-140ZM-40,-60H40V-22H-40ZM-16,-60C-20,-72 -18,-80 -14,-82H14C18,-80 20,-72 16,-60Z" />
+      <path stroke="#5B2A1A" strokeWidth="2.4" d="M-5,-82L-8,-112M4,-82L6,-110" />
+      <circle cx="-8" cy="-113" r="3" fill="#FF7A3A" /><circle cx="6" cy="-111" r="3" fill="#FF7A3A" />
+    </>
+  ),
+  creepy_well: () => (
+    <path fill={INK} fillRule="evenodd" d="M-96,4C-100,-30 -98,-70 -92,-86H92C98,-70 100,-30 96,4ZM-104,-96H104V-82H-104ZM-82,-94V-184H-72V-94ZM72,-94V-184H82V-94ZM-100,-190H100V-178H-100ZM-10,-178H-7V-130H8V-112H-14V-130H-10Z" />
+  ),
+  structure_wooden_window: (t) => (
+    <>
+      <path fill={INK} d="M-76,-268H76V-108H-76ZM-84,-110H84V-98H-84Z" />
+      <LitWindow x={-62} y={-256} w={124} h={136} t={t} />
+    </>
+  ),
+  structure_wooden_latch_door: (_, __, { open }) => (
+    <>
+      <path fill={INK} d="M-112,0V-340H112V0ZM-126,-356H126V-338H-126Z" />
+      {open > 0 && <path fill="#5D7780" d="M-100,-326H100V0H-100Z" />}
+      <g transform={`translate(-100,0) scale(${1 - open * 0.86},1) translate(100,0)`}>
+        {open > 0 && <path fill={INK} d="M-100,-326H100V0H-100Z" />}
+        <path fill="#1D2A32" d={[-92, -62, -32, 6, 36, 66].map((x) => `M${x},-322H${x + 25}V-6H${x}Z`).join("")} />
+        <path fill={INK} d="M-100,-250H100V-238H-100ZM-100,-90H100V-78H-100ZM-34,-176H34V-162H-34Z" />
+      </g>
+    </>
+  ),
+  structure_small_wooden_table: () => <path fill={INK} d="M-72,-75H72V-66H-72ZM-62,-68H-54L-58,0H-65ZM62,-68H54L58,0H65ZM-58,-56H58V-49H-58Z" />,
+  structure_wooden_chair: () => <path fill={INK} d="M-42,-150H-34L-32,-70H36V-60H32L36,0H28L24,-58H-28L-34,0H-42L-38,-62ZM-40,-140H-34V-70H-40ZM-46,-148L-30,-154V-146L-44,-140Z" />,
+  structure_motorbike: () => (
+    <g transform="translate(74,0)">
+      <path fill="none" stroke={INK} strokeWidth="9" d="M-98,-28a26,26 0 1,0 .1,0ZM66,-28a26,26 0 1,0 .1,0Z" transform="translate(0,-26)" />
+      <path fill={INK} d="M-140,-76C-120,-92 -80,-90 -50,-86L-20,-84C0,-80 6,-70 20,-66L46,-118L38,-126H26V-134H46L58,-122L80,-62C70,-66 52,-60 44,-44L30,-26H-40L-66,-46L-100,-52L-96,-62C-116,-60 -134,-64 -140,-76Z" />
+      <path fill={LAMP_CORE} d="M56,-112L66,-108L64,-96L56,-98Z" />
+    </g>
+  ),
+  structure_shipping_container: () => (
+    <>
+      <path fill={INK_SOFT} d="M-220,0V-210H220V0Z" />
+      <path fill={INK} d="M-224,-214H224V-202H-224ZM-224,-10H224V0H-224ZM-222,-214H-210V0H-222ZM210,-214H222V0H210ZM122,-206H130V-6H122ZM170,-202H174V-8H170Z" />
+      <path fill={INK} d={bars(-202, 110, 20, -198, -12, 5)} />
+      <path fill={INK} d="M150,-202H155V-8H150ZM190,-202H195V-8H190ZM146,-82H159V-74H146ZM186,-82H199V-74H186ZM126,-178H136V-168H126ZM126,-110H136V-100H126ZM126,-42H136V-32H126ZM204,-178H214V-168H204ZM204,-110H214V-100H204ZM204,-42H214V-32H204Z" />
+      <path fill="none" stroke="#8FA3AB" strokeWidth="2.5" d="M167,-96C167,-86 177,-86 177,-96" />
+      <circle cx="172" cy="-96" r="3.5" fill={INK} />
+      {/* Mã thùng sơn trắng đã tróc, sát mép cửa: vật chứng của cả phim nên phải đọc được */}
+      <text x="106" y="-168" textAnchor="end" fill={PAPER} opacity="0.86" fontSize="25" fontWeight="bold" fontFamily="'Arial Narrow', Arial, sans-serif" letterSpacing="2">BN-8402</text>
+    </>
+  ),
+  structure_office_desk_files: () => (
+    <>
+      <g transform="translate(-52,0)">
+        <path fill={INK} d="M-22,-4H22L18,-8H-18ZM-3,-38H3V-6H-3ZM-24,-46H24V-38H-24ZM-4,-88H4V-44H-4ZM-22,-116H22V-84H-22Z" />
+      </g>
+      <path fill={INK_SOFT} d="M36,-75H94V0H36Z" />
+      <path fill={INK} d="M-104,-82H104V-73H-104ZM-94,-75H-84V0H-94ZM36,-75H42V0H36ZM88,-75H94V0H88ZM36,-41H94V-36H36ZM36,-8H94V0H36ZM56,-58H72V-52H56ZM56,-26H72V-20H56Z" />
+      <path fill={INK} d="M-82,-92H-34V-82H-82ZM-78,-110H-38V-101H-78Z" />
+      <path fill={INK_SOFT} d="M-80,-101H-36V-92H-80Z" />
+      <path fill={PAPER} d="M-10,-82H44L48,-85H-6Z" />
+      <path fill={INK} d="M56,-98H68V-82H56ZM68,-95H73V-86H68Z" />
+    </>
+  ),
+};
+
+const DETAILS: Partial<Record<DetailId, Draw>> = {
+  detail_warm_lit_frosted_window: (t) => <LitWindow x={-46} y={-104} w={92} h={100} t={t} />,
+  // Đặt ở slot trên không thì gốc là đầu đèn, đặt ở slot mặt đất thì gốc là chân cột
+  detail_alley_street_lamp: (_, height, { lit }) => {
+    const h = height > 60 ? height : 400;
+    return (
+      <g transform={height > 60 ? undefined : `translate(0,${-h})`}>
+        <path opacity={lit} fill="url(#sil-beam-down)" d={`M-8,-14L-${h * 0.36},${h}H${h * 0.38}L20,-14Z`} />
+        <path fill="none" stroke={INK} strokeWidth="6" d={`M120,${h}V-60Q118,-84 60,-60L16,-34`} />
+        <path fill={INK} d="M-14,-24C-12,-42 20,-46 26,-28L24,-18H-12Z" />
+        <circle cx="6" cy="-14" r="150" fill="url(#sil-glow)" opacity={0.75 * lit} />
+        <ellipse cx="6" cy="-16" rx="14" ry="6" fill={lit > 0.5 ? LAMP_CORE : INK_SOFT} />
+      </g>
+    );
+  },
+  detail_cut_electric_wire: (t) => (
+    <path fill="none" stroke={INK} strokeWidth="4" strokeLinecap="round" d={`M-190,-120Q-60,-40 0,-46Q18,-34 ${14 + Math.sin(t * 1.1) * 4},30M${14 + Math.sin(t * 1.1) * 4},30l-5,9M${14 + Math.sin(t * 1.1) * 4},30l5,8`} />
+  ),
+  detail_krama_bundle_altar: () => (
+    <>
+      <path d={blob([[-20, -1], [-23, -18], [0, -29], [23, -18], [20, -1], [0, 1]])} fill="url(#sil-krama)" />
+      <path fill="#2A1A10" d={ribbon([[0, -27, 4], [-9, -37, 4.4], [-16, -38, 2]]) + ribbon([[0, -27, 4], [10, -38, 4.4], [18, -38, 2]])} />
+    </>
+  ),
+  detail_two_bw_altar_photos: () => (
+    <>
+      {[-30, 30].map((x, i) => (
+        <g key={x} transform={`translate(${x},0)`}>
+          <path fill={INK} d="M-22,0V-60H22V0Z" />
+          <path fill="#A9824F" d="M-17,-5V-55H17V-5Z" />
+          <path fill="#2B1A0E" d={i ? "M-13,-5C-13,-18 -6,-20 -4,-22C-10,-30 -8,-44 0,-44C9,-44 10,-30 4,-22C7,-20 13,-18 13,-5Z" : "M-14,-5C-14,-18 -6,-20 -4,-23C-9,-32 -9,-46 0,-46C9,-46 9,-32 4,-23C7,-20 14,-18 14,-5Z"} />
+        </g>
+      ))}
+    </>
+  ),
+  detail_wrinkled_ghost_hands_altar: (t) => {
+    const hand =
+      ribbon([[-82, 14, 9], [-50, 2, 8], [-26, -8, 6]]) + ribbon([[-28, -8, 6], [-14, -14, 7.5], [-2, -13, 6]]) +
+      ribbon([[-6, -18, 3], [10, -22, 2.6], [22, -12, 2.2], [28, -2, 1.4]]) + ribbon([[-4, -14, 3], [12, -16, 2.6], [24, -6, 2.2], [28, 2, 1.4]]) +
+      ribbon([[-4, -10, 3], [10, -9, 2.6], [20, -1, 2.2], [22, 5, 1.4]]) + ribbon([[-16, -18, 3], [-6, -28, 2.4], [6, -30, 1.8]]);
+    const tremble = Math.sin(t * 9) * 0.7;
+    return (
+      <g fill={INK} filter="url(#sil-rim-warm-right)">
+        <path transform={`translate(-34,${tremble})`} d={hand} />
+        <path transform={`translate(34,${-tremble}) scale(-1,1)`} d={hand} />
+      </g>
+    );
+  },
+  detail_open_krama_cloth: () => <path fill="url(#sil-krama)" d="M-60,2C-52,-10 -30,-8 -22,-14C-6,-20 10,-10 24,-14C40,-16 50,-4 60,2C54,16 40,30 32,34C20,22 -8,24 -22,36C-36,28 -52,14 -60,2Z" />,
+  detail_tiny_3watt_bulb: (_, __, { lit }) => <Bulb x={0} y={-10} r={5} glow={64 * lit} />,
+  detail_oil_lamp: (t, _, { lit }) => (
+    <>
+      <circle cy="-34" r={150 + Math.sin(t * 8) * 4 + Math.sin(t * 13.3) * 3} fill="url(#sil-glow)" opacity={(0.85 + Math.sin(t * 8) * 0.06) * lit} />
+      <path fill={INK} d="M-15,0H15L10,-8C16,-14 14,-22 7,-25H-7C-14,-22 -16,-14 -10,-8Z" />
+      <path fill={lit > 0.5 ? LAMP : INK_SOFT} opacity="0.6" d="M-6,-25C-14,-36 -8,-46 -5,-58H5C8,-46 14,-36 6,-25Z" />
+      {lit > 0.1 && <path fill={LAMP_CORE} d="M0,-46C5,-38 4,-30 0,-28C-4,-30 -5,-38 0,-46Z" transform={`rotate(${(Math.sin(t * 5.3) * 5).toFixed(1)},0,-28) scale(1,${(1 + Math.sin(t * 11) * 0.09).toFixed(3)})`} />}
+    </>
+  ),
+  detail_curtain_silhouette: (t) => <LitWindow x={-46} y={-104} w={92} h={100} t={t} />,
+  detail_ceramic_ash_urn: () => <path fill={INK} d="M-14,0C-26,-14 -26,-36 -12,-44V-48H12V-44C26,-36 26,-14 14,0ZM-16,-50H16L8,-58H-8ZM-4,-62H4V-56H-4Z" />,
+  detail_cctv_monitor: (t, _, { screen }) => {
+    const tint = { on: "#22313A", static: "#5C6C72", white: "#F1F7F8", gray: "#77858A", alert: "#22313A", off: "#0D1317" }[screen];
+    const glow = { on: 0.28, static: 0.5, white: 1, gray: 0.55, alert: 0.4, off: 0 }[screen];
+    const roll = ((t * 11) % 38) - 53;
+    const noise = seededRandom(`noise-${Math.floor(t * 15)}`);
+    return (
+      <>
+        <circle cy="-34" r="120" fill="url(#sil-glow-cold)" opacity={glow} />
+        <path fill={INK} d="M-16,-4H16V0H-16ZM-5,-12H5V-4H-5ZM-38,-58H38V-10H-38Z" />
+        <path fill={tint} d="M-33,-53H33V-15H-33Z" />
+        {(screen === "on" || screen === "alert") && (
+          <>
+            <path fill="none" stroke="#8FA3AB" strokeWidth="2.4" opacity="0.4" d="M0,-53V-15M-33,-34H33" />
+            <path fill="#8FA3AB" opacity="0.55" d="M-28,-48H-12V-38H-28ZM-26,-29H-6V-19H-26ZM10,-16L12,-25L14,-21L16,-27L18,-21L20,-26L22,-16Z" />
+            <rect x="-33" y={Math.min(-17, roll)} width="66" height="2" fill="#CFE6EC" opacity="0.28" />
+            {t % 1.2 < 0.7 && <circle cx="-27" cy="-48" r="2.5" fill={CLOTH_RED} />}
+          </>
+        )}
+        {screen === "alert" && (
+          <>
+            <path fill="#D9E2E0" d="M-23,-46H23V-22H-23Z" />
+            <path fill={CLOTH_RED} d="M-23,-46H23V-41H-23Z" />
+            <path fill="#4A5A60" d="M-18,-36H16V-33.5H-18ZM-18,-30H8V-27.5H-18Z" />
+          </>
+        )}
+        {(screen === "static" || screen === "gray") &&
+          Array.from({ length: screen === "static" ? 26 : 9 }, (_, i) => {
+            const w = 4 + noise() * 22;
+            return <rect key={i} x={-33 + noise() * (66 - w)} y={-53 + noise() * 36} width={w} height="1.8" fill={noise() > 0.5 ? "#F1F7F8" : "#0D1317"} opacity={screen === "static" ? 0.75 : 0.22} />;
+          })}
+      </>
+    );
+  },
+};
+
+export const hasNativeStructure = (id: StructureId) => id in STRUCTURES;
+export const hasNativeDetail = (id: DetailId) => id in DETAILS;
+
+/**
+ * Bản cũ sống bằng màu (đèn lồng, bùa) hoặc bằng độ trong suốt (ma, sương, người ở xa).
+ * Chỉ ép tông nhẹ bằng "sil-ink": bộ lọc "sil-recast" sẽ xoá mất chúng.
+ */
+const LIGHT_TOUCH: ReadonlySet<DetailId> = new Set<DetailId>([
+  "detail_blood_lantern", "detail_hanging_talisman", "detail_will_o_wisp",
+  "detail_npc_silhouette_standing", "detail_npc_silhouette_walking", "detail_npc_crowd_group", "detail_npc_crowd_walking",
+  "detail_peeking_shadow_door", "detail_distant_mist_figure", "detail_shadow_hand_reach", "detail_eerie_glowing_eyes", "detail_faceless_hair_ghost",
+  "detail_ghost_aura_cold_mist", "detail_ghost_aura_blood_curse", "detail_ghost_aura_void_vortex", "detail_ghost_hand_gentle_pat",
+  "detail_water_droplets", "detail_wet_footprints", "detail_glass_wiping_condensation", "detail_dust_motes_cobwebs",
+]);
+
+/** Bộ lọc cho một đạo cụ cũ. Đèn ống giữ nguyên màu gốc vì cả hai bộ lọc đều làm nó tắt sáng. */
+const legacyFilter = (id: DetailId) => (id === "detail_flickering_ceiling_lamp" ? undefined : LIGHT_TOUCH.has(id) ? "url(#sil-ink)" : "url(#sil-recast)");
+
+export const SilhouetteStructure: React.FC<{
+  id: StructureId;
+  scale: number;
+  facing?: FacingDirection;
+  isShaking?: boolean;
+  showAnchor?: boolean;
+  time: number;
+  rimFilter?: string;
+  live?: PropState;
+}> = ({ id, scale, facing = "right", isShaking, showAnchor, time, rimFilter, live }) => {
+  const draw = STRUCTURES[id];
+  const rim = rimFilter ? `url(#${rimFilter})` : undefined;
+  const jolt = isShaking ? 1 : live?.shake ?? 0;
+  const shake = jolt ? Math.sin(time * 52) * 2.4 * jolt * (live?.shake ? 1.6 : 1) : 0;
+  if (!draw) {
+    return (
+      <g filter={rim} transform={live?.shake ? `translate(${shake.toFixed(1)},0)` : undefined}>
+        <g filter="url(#sil-recast)">
+          <StructureRenderer id={id} scale={scale} facing={facing} isShaking={isShaking} showAnchor={showAnchor} />
+        </g>
+      </g>
+    );
+  }
+  return (
+    <g filter={rim}>
+      <g transform={`translate(${shake.toFixed(1)},0) scale(${(facing === "left" ? -1 : 1) * scale},${scale})`}>{draw(time, 0, live ?? AT_REST)}</g>
+    </g>
+  );
+};
+
+export const SilhouetteDetail: React.FC<{ id: DetailId; scale: number; showAnchor?: boolean; time: number; height?: number; live?: PropState }> = ({ id, scale, showAnchor, time, height = 0, live }) => {
+  if (isItem(id)) {
+    const [deg, flat, x0, , x1, bottom] = ITEM_REST[id];
+    return (
+      <g transform={`scale(${scale}) translate(${-(x0 + x1) / 2},${-bottom}) scale(${RIG_SCALE},${RIG_SCALE * flat}) rotate(${deg})`}>
+        <SilhouetteHeldItem itemId={id} at={{ x: 0, y: 0 }} from={{ x: -60, y: 0 }} unit={1 / RIG_SCALE} time={time} />
+      </g>
+    );
+  }
+  const draw = DETAILS[id];
+  if (!draw) {
+    return (
+      <g filter={legacyFilter(id)} opacity={id.startsWith("detail_ghost_aura") ? 0.45 : 1}>
+        <DetailRenderer id={id} scale={scale} showAnchor={showAnchor} />
+      </g>
+    );
+  }
+  return <g transform={`scale(${scale})`}>{draw(time, Math.max(0, height) / scale, live ?? AT_REST)}</g>;
+};
+

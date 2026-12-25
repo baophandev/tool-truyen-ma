@@ -50,6 +50,20 @@ import type {
 import { ACCENT_COLOR_CATALOG, DEFAULT_ART_STYLE } from "../engine/silhouette/style";
 import { ACCENT_PART_CATALOG } from "../engine/silhouette/wardrobe";
 import { CAMERA_SHOT_PRESETS } from "../engine/cameraUtils";
+import {
+  BASE_OPTIONS,
+  COSTUME_OPTIONS,
+  FACE_OPTIONS,
+  FACIAL_ACTION_OPTIONS,
+  POSE_OPTIONS,
+  MOVING_POSE_OPTIONS,
+  STRUCTURE_OPTIONS,
+  THEME_OPTIONS,
+  SKY_OPTIONS,
+  WEATHER_OPTIONS,
+  SHAKE_OPTIONS,
+  CAMERA_MOTION_OPTIONS,
+} from "./assetOptions";
 import { ActingPanel } from "./ActingPanel";
 import { CameraOperatorControls } from "./CameraOperatorControls";
 import { SceneSoundPanel } from "./SceneSoundPanel";
@@ -72,6 +86,7 @@ import {
   HEAD_ITEM_CATALOG,
   LEG_ITEM_CATALOG,
 } from "../engine/graphics/BodySocketItems";
+import { patchActor, patchDetail, patchStructure, setSceneDuration } from "../engine/sceneEdits";
 import { getDefaultCostumeForBase, getSlotCoordinates } from "../engine/layoutRouter";
 import {
   loadStoredNamedEnvironments,
@@ -87,7 +102,6 @@ import {
   STRUCTURE_RULES,
   DETAIL_RULES,
   coordsToSlotAssignment,
-  findNearestAllowedSlot,
   findOpenGroundX,
   getAllowedSlotsForActor,
   getAllowedSlotsForDetail,
@@ -129,7 +143,8 @@ interface EditorViewProps {
   scene: DirectorSceneScript;
   onChangeScene: (updated: DirectorSceneScript) => void;
   onUseMusicForWholeFilm?: (music: MusicId, volume: number) => void;
-  onResetScene: () => void;
+  /** Không có khi cảnh chưa sửa gì, hoặc không đến từ JSON */
+  onRestoreScene?: () => void;
   onOpenAiDirector?: (mode?: "pre_production" | "description_film" | "environments_manager" | "re_direct_scene" | "full_film" | "append_scene") => void;
   onDisableAllShake?: () => void;
   showVignette?: boolean;
@@ -140,7 +155,7 @@ export const EditorView: React.FC<EditorViewProps> = ({
   scene,
   onChangeScene,
   onUseMusicForWholeFilm,
-  onResetScene,
+  onRestoreScene,
   onOpenAiDirector,
   onDisableAllShake,
   showVignette = true,
@@ -191,29 +206,10 @@ export const EditorView: React.FC<EditorViewProps> = ({
 
   const sceneDuration = scene.duration_sec || 6;
 
-  // Update Scene Duration (clamps [1, 60] seconds and keeps actor motion keyframes within bounds)
   const updateSceneDuration = (rawSec: number) => {
-    if (Number.isNaN(rawSec)) return;
-    const clamped = Math.max(1, Math.min(60, Math.round(rawSec * 2) / 2));
-    const fit = <T extends { atSec: number }>(list: T[] | undefined) => list?.map((x) => (x.atSec > clamped - 0.3 ? { ...x, atSec: Math.max(0, clamped - 0.3) } : x));
-    const adjustedActors = scene.actors.map((raw) => {
-      const ac = raw.actions ? { ...raw, actions: fit(raw.actions) } : raw;
-      if (!ac.motion) return ac;
-      const start = Math.min(ac.motion.startTimeSec ?? 0, Math.max(0, clamped - 0.5));
-      const end = Math.min(clamped, Math.max(start + 0.3, ac.motion.endTimeSec ?? clamped));
-      return {
-        ...ac,
-        motion: {
-          ...ac.motion,
-          startTimeSec: Math.round(start * 10) / 10,
-          endTimeSec: Math.round(end * 10) / 10,
-        },
-      };
-    });
-    if (previewTime !== null && previewTime > clamped) {
-      setPreviewTime(clamped);
-    }
-    onChangeScene({ ...scene, duration_sec: clamped, actors: adjustedActors, ...(scene.events ? { events: fit(scene.events) } : {}) });
+    const next = setSceneDuration(scene, rawSec);
+    if (previewTime !== null && previewTime > next.duration_sec!) setPreviewTime(next.duration_sec!);
+    onChangeScene(next);
   };
 
   // Reset timeline preview & motion handle when changing scenes
@@ -267,60 +263,7 @@ export const EditorView: React.FC<EditorViewProps> = ({
     }
   };
 
-  // Update Actor helper (auto-migrates slot & motion target if pose plane switches Ground <-> Air)
-  const updateActor = (actorId: string, updates: Partial<ActorConfig>) => {
-    const updatedActors = scene.actors.map((ac) => {
-      if (ac.id !== actorId) return ac;
-      const merged: ActorConfig = { ...ac, ...updates };
-      if (updates.pose !== undefined || updates.base !== undefined) {
-        const rule = getAllowedSlotsForActor(merged);
-        if (!isSlotAllowed(merged.slot, rule.allowedSlots)) {
-          const currCoords = getSlotCoordinates(merged.slot, merged.offsetX, merged.offsetY);
-          const nearest = findNearestAllowedSlot(currCoords.x, currCoords.y, rule.allowedSlots);
-          merged.slot = nearest.slot.id;
-          merged.offsetX = 0;
-          merged.offsetY = 0;
-        }
-        if (merged.motion) {
-          const updatedMotion: ActorMotionConfig = { ...merged.motion };
-          if (!isSlotAllowed(updatedMotion.targetSlot, rule.allowedSlots)) {
-            const targetCoords = getSlotCoordinates(
-              updatedMotion.targetSlot,
-              updatedMotion.targetOffsetX,
-              updatedMotion.targetOffsetY
-            );
-            const nearestTarget = findNearestAllowedSlot(
-              targetCoords.x,
-              targetCoords.y,
-              rule.allowedSlots
-            );
-            updatedMotion.targetSlot = nearestTarget.slot.id;
-            updatedMotion.targetOffsetX = 0;
-            updatedMotion.targetOffsetY = 0;
-          }
-          if (
-            !supportsVerticalOffset(merged.pose, merged.interact_with) &&
-            !supportsVerticalOffset(updatedMotion.movingPose, merged.interact_with) &&
-            updatedMotion.targetOffsetY
-          ) {
-            updatedMotion.targetOffsetY = 0;
-          }
-          if (
-            updatedMotion.movingPose &&
-            isAirPose(updatedMotion.movingPose) !== isAirPose(merged.pose)
-          ) {
-            updatedMotion.movingPose = isAirPose(merged.pose) ? "pose_floating" : "pose_walking";
-          }
-          merged.motion = updatedMotion;
-        }
-      }
-      if (!supportsVerticalOffset(merged.pose, merged.interact_with) && merged.offsetY) {
-        merged.offsetY = 0;
-      }
-      return merged;
-    });
-    onChangeScene({ ...scene, actors: updatedActors });
-  };
+  const updateActor = (actorId: string, updates: Partial<ActorConfig>) => onChangeScene(patchActor(scene, actorId, updates));
 
   // Update / Toggle Actor A -> B motion config
   const updateActorMotion = (
@@ -438,25 +381,7 @@ export const EditorView: React.FC<EditorViewProps> = ({
     }
   };
 
-  // Update Structure helper (auto-migrates slot if structure asset rule forbids current slot)
-  const updateStructure = (idx: number, updates: Partial<EnvironmentItemConfig>) => {
-    const updated = scene.environment_items.map((item, i) => {
-      if (i !== idx) return item;
-      const merged: EnvironmentItemConfig = { ...item, ...updates };
-      if (updates.asset_id !== undefined) {
-        const rule = getAllowedSlotsForStructure(merged.asset_id);
-        if (!isSlotAllowed(merged.slot, rule.allowedSlots)) {
-          const currCoords = getSlotCoordinates(merged.slot, merged.offsetX, merged.offsetY);
-          const nearest = findNearestAllowedSlot(currCoords.x, currCoords.y, rule.allowedSlots);
-          merged.slot = nearest.slot.id as GroundSlotId;
-          merged.offsetX = 0;
-          merged.offsetY = 0;
-        }
-      }
-      return merged;
-    });
-    onChangeScene({ ...scene, environment_items: updated });
-  };
+  const updateStructure = (idx: number, updates: Partial<EnvironmentItemConfig>) => onChangeScene(patchStructure(scene, idx, updates));
 
   // Add Structure helper
   const addStructure = () => {
@@ -511,28 +436,7 @@ export const EditorView: React.FC<EditorViewProps> = ({
     });
   };
 
-  // Update Detail helper (auto-migrates slot if detail rule forbids current slot)
-  const updateDetail = (detailId: string, updates: Partial<DetailItemConfig>) => {
-    const updatedDetails = sceneDetails.map((dt) => {
-      if (dt.id !== detailId) return dt;
-      const merged: DetailItemConfig = { ...dt, ...updates };
-      if (updates.asset_id !== undefined) {
-        const rule = getAllowedSlotsForDetail(merged.asset_id);
-        if (!isSlotAllowed(merged.slot, rule.allowedSlots)) {
-          const currCoords = getSlotCoordinates(merged.slot, merged.offsetX, merged.offsetY);
-          const nearest = findNearestAllowedSlot(currCoords.x, currCoords.y, rule.allowedSlots);
-          merged.slot = nearest.slot.id;
-          merged.offsetX = 0;
-          merged.offsetY = 0;
-        }
-      }
-      if (getSlotType(merged.slot) === "ground" && merged.offsetY) {
-        merged.offsetY = 0;
-      }
-      return merged;
-    });
-    onChangeScene({ ...scene, details: updatedDetails });
-  };
+  const updateDetail = (detailId: string, updates: Partial<DetailItemConfig>) => onChangeScene(patchDetail(scene, detailId, updates));
 
   // Add Detail helper
   const addDetail = (assetId: DetailId = "detail_black_crow") => {
@@ -760,21 +664,21 @@ export const EditorView: React.FC<EditorViewProps> = ({
   return (
     <div className="flex flex-col gap-6 max-w-7xl mx-auto w-full">
       {/* Top Controls Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-4 bg-neutral-900/60 border border-neutral-800/80 px-5 py-3 rounded-2xl backdrop-blur-md">
+      <div className="flex flex-wrap items-center justify-between gap-4 bg-panel border border-line px-5 py-3 rounded-lg">
         <div className="flex items-center gap-3">
-          <Sliders className="w-5 h-5 text-red-500" />
-          <h2 className="font-semibold text-neutral-100">Phòng Điều Khiển Cảnh & Neo Vị Trí (Layout Studio)</h2>
+          <Sliders className="w-5 h-5 text-ink2" />
+          <h2 className="font-semibold text-ink">Phòng Điều Khiển Cảnh & Neo Vị Trí (Layout Studio)</h2>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
           {/* Drag Mode Switcher */}
-          <div className="flex items-center bg-black/70 border border-neutral-800 rounded-xl p-0.5 text-xs">
+          <div className="flex items-center bg-well border border-line rounded-lg p-0.5 text-xs">
             <button
               onClick={() => setDragSnapMode("allowed_offset")}
               className={`px-2.5 py-1 rounded-lg transition-all ${
                 dragSnapMode === "allowed_offset"
-                  ? "bg-emerald-700/80 text-white font-semibold"
-                  : "text-neutral-400 hover:text-neutral-200"
+                  ? "bg-picked text-ink font-semibold"
+                  : "text-ink3 hover:text-ink"
               }`}
               title="Kéo thả hoặc bấm đứng tại bất kỳ điểm nào trên Line Xanh Y=800px"
             >
@@ -784,8 +688,8 @@ export const EditorView: React.FC<EditorViewProps> = ({
               onClick={() => setDragSnapMode("strict_slot")}
               className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg transition-all ${
                 dragSnapMode === "strict_slot"
-                  ? "bg-amber-700/80 text-white font-semibold"
-                  : "text-neutral-400 hover:text-neutral-200"
+                  ? "bg-picked text-ink font-semibold"
+                  : "text-ink3 hover:text-ink"
               }`}
               title="Kéo thả tự động hút cứng vào 5 mốc Slot"
             >
@@ -796,10 +700,10 @@ export const EditorView: React.FC<EditorViewProps> = ({
 
           <button
             onClick={() => setShowGizmo(!showGizmo)}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium transition-all ${
+            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
               showGizmo
-                ? "bg-emerald-800/80 text-emerald-200 border border-emerald-600/50"
-                : "bg-neutral-800 text-neutral-400 hover:text-white"
+                ? "bg-picked text-ink2 border border-line"
+                : "bg-raised text-ink3 hover:text-ink"
             }`}
           >
             <Eye className="w-3.5 h-3.5" />
@@ -809,43 +713,44 @@ export const EditorView: React.FC<EditorViewProps> = ({
           {onToggleVignette && (
             <button
               onClick={onToggleVignette}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium transition-all ${
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
                 showVignette
-                  ? "bg-neutral-800 hover:bg-neutral-700 text-purple-300 border border-purple-600/40"
-                  : "bg-neutral-850 hover:bg-neutral-800 text-neutral-400 opacity-60 border border-neutral-700/50"
+                  ? "bg-raised hover:bg-raised2 text-ink2 border border-line"
+                  : "bg-raised hover:bg-raised2 text-ink3 opacity-60 border border-edge"
               }`}
               title="Bật/Tắt hiệu ứng tối 4 góc màn hình điện ảnh (Cinematic Vignette Filter)"
             >
-              <CircleDot className={`w-3.5 h-3.5 ${showVignette ? "text-purple-400" : "text-neutral-500"}`} />
+              <CircleDot className={`w-3.5 h-3.5 ${showVignette ? "text-ink2" : "text-ink3"}`} />
               <span>{showVignette ? "Tối Góc: Bật" : "Tối Góc: Tắt"}</span>
             </button>
           )}
 
           <button
-            onClick={onResetScene}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium bg-neutral-800 hover:bg-neutral-700 text-neutral-300 transition-all border border-neutral-700"
-            title="Khôi phục cảnh về ban đầu"
+            onClick={onRestoreScene}
+            disabled={!onRestoreScene}
+            className="disabled:opacity-40 flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-raised hover:bg-raised2 text-ink2 transition-all border border-edge"
+            title="Trả cảnh này về đúng như lúc nạp JSON. Hoàn tác được"
           >
             <RotateCcw className="w-3.5 h-3.5" />
-            <span>Khôi Phục Mặc Định</span>
+            <span>Lấy Lại Bản Đầu</span>
           </button>
         </div>
       </div>
 
       {/* Allowed Placement Rules Status Bar for Selected Entity */}
       {currentRuleSummary ? (
-        <div className="flex flex-col gap-2.5 bg-emerald-950/30 border border-emerald-800/50 px-4 py-3 rounded-xl text-xs">
+        <div className="flex flex-col gap-2.5 bg-well border border-line px-4 py-3 rounded-lg text-xs">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2 text-emerald-200">
-              <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+            <div className="flex items-center gap-2 text-ink2">
+              <CheckCircle2 className="w-4 h-4 text-ink2 shrink-0" />
               <span>
-                Đang chọn <strong className="text-white">{currentRuleSummary.label}</strong> — Tọa độ:{" "}
-                <code className="px-1.5 py-0.5 bg-black/60 rounded text-emerald-300 font-mono">
+                Đang chọn <strong className="text-ink">{currentRuleSummary.label}</strong> — Tọa độ:{" "}
+                <code className="px-1.5 py-0.5 bg-well rounded text-ink2">
                   X={currentRuleSummary.worldX}px, Y={currentRuleSummary.worldY}px ({currentRuleSummary.currentSlot})
                 </code>
               </span>
             </div>
-            <span className="text-[11px] text-emerald-300/80 italic">
+            <span className="text-xs text-ink2 italic">
               {supportsContinuousGroundPlacement(currentRuleSummary.allowedSlots)
                 ? "✓ Đứng được tại mọi vị trí trên đường Line Y=800px (Kéo thả hoặc bấm trực tiếp lên đường line xanh)"
                 : currentRuleSummary.reason}
@@ -853,7 +758,7 @@ export const EditorView: React.FC<EditorViewProps> = ({
           </div>
 
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="text-[11px] text-neutral-400 mr-1">Mốc neo nhanh:</span>
+            <span className="text-xs text-ink3 mr-1">Mốc neo nhanh:</span>
             {Object.values(ALL_SLOTS).map((slot) => {
               const allowed = isSlotAllowed(slot.id, currentRuleSummary.allowedSlots);
               const isCurrent = currentRuleSummary.currentSlot === slot.id;
@@ -862,12 +767,12 @@ export const EditorView: React.FC<EditorViewProps> = ({
                   key={`quick-slot-${slot.id}`}
                   disabled={!allowed}
                   onClick={() => moveSelectedEntityToSlot(slot.id)}
-                  className={`flex items-center gap-1 px-2.5 py-1 rounded-lg font-mono text-[11px] transition-all border ${
+                  className={`flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs transition-all border ${
                     !allowed
-                      ? "bg-red-950/20 border-red-900/30 text-red-400/50 cursor-not-allowed line-through"
+                      ? "bg-well border-line text-danger cursor-not-allowed line-through"
                       : isCurrent
-                      ? "bg-emerald-600 border-emerald-400 text-white font-bold shadow"
-                      : "bg-emerald-950/60 hover:bg-emerald-800/70 border-emerald-700/50 text-emerald-200 cursor-pointer"
+                      ? "bg-picked border-pick text-ink font-semibold"
+                      : "bg-well hover:bg-picked2 border-line text-ink2 cursor-pointer"
                   }`}
                   title={
                     allowed
@@ -876,9 +781,9 @@ export const EditorView: React.FC<EditorViewProps> = ({
                   }
                 >
                   {allowed ? (
-                    <CheckCircle2 className="w-3 h-3 text-emerald-400" />
+                    <CheckCircle2 className="w-3 h-3 text-ink2" />
                   ) : (
-                    <Lock className="w-3 h-3 text-red-500/60" />
+                    <Lock className="w-3 h-3 text-ink2" />
                   )}
                   <span>{slot.id}</span>
                 </button>
@@ -888,23 +793,23 @@ export const EditorView: React.FC<EditorViewProps> = ({
 
           {/* Layer Z-Index / Layer Depth Controls */}
           {selectedEntityOrderInfo && (
-            <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-emerald-800/40 mt-1">
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-line mt-1">
               <div className="flex flex-wrap items-center gap-2">
-                <div className="flex items-center gap-1.5 text-amber-300 font-semibold">
-                  <Layers className="w-4 h-4 text-amber-400 shrink-0" />
+                <div className="flex items-center gap-1.5 text-ink2 font-semibold">
+                  <Layers className="w-4 h-4 text-ink2 shrink-0" />
                   <span>Lớp Hiển Thị:</span>
                 </div>
-                <code className="px-2 py-0.5 bg-black/70 border border-amber-600/40 rounded text-amber-300 font-mono font-bold text-xs">
+                <code className="px-2 py-0.5 bg-well border border-line rounded text-ink2 font-semibold text-xs">
                   Z = {Math.round(selectedEntityOrderInfo.currentZ)}
                 </code>
                 {selectedEntityOrderInfo.entityBelow && (
-                  <span className="text-[11px] text-neutral-300 bg-black/40 px-2 py-0.5 rounded border border-neutral-800">
-                    Đang đè lên: <strong className="text-emerald-300">{selectedEntityOrderInfo.entityBelow.name}</strong>
+                  <span className="text-xs text-ink2 bg-well px-2 py-0.5 rounded border border-line">
+                    Đang đè lên: <strong className="text-ink2">{selectedEntityOrderInfo.entityBelow.name}</strong>
                   </span>
                 )}
                 {selectedEntityOrderInfo.entityAbove && (
-                  <span className="text-[11px] text-neutral-300 bg-black/40 px-2 py-0.5 rounded border border-neutral-800">
-                    Nằm dưới: <strong className="text-purple-300">{selectedEntityOrderInfo.entityAbove.name}</strong>
+                  <span className="text-xs text-ink2 bg-well px-2 py-0.5 rounded border border-line">
+                    Nằm dưới: <strong className="text-ink2">{selectedEntityOrderInfo.entityAbove.name}</strong>
                   </span>
                 )}
               </div>
@@ -913,33 +818,33 @@ export const EditorView: React.FC<EditorViewProps> = ({
                 <button
                   onClick={() => handleReorderEntity("back")}
                   title="Đưa xuống dưới cùng (Nằm sau tất cả các chi tiết khác)"
-                  className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-neutral-800 hover:bg-neutral-700 active:scale-95 text-neutral-200 border border-neutral-700 text-xs transition-all cursor-pointer"
+                  className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-raised hover:bg-raised2 active:scale-95 text-ink border border-edge text-xs transition-all cursor-pointer"
                 >
-                  <SendToBack className="w-3.5 h-3.5 text-blue-400" />
+                  <SendToBack className="w-3.5 h-3.5 text-ink2" />
                   <span>Dưới Cùng</span>
                 </button>
                 <button
                   onClick={() => handleReorderEntity("down")}
                   title="Lùi 1 lớp (Xuống dưới đối tượng kế cận)"
-                  className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-neutral-800 hover:bg-neutral-700 active:scale-95 text-neutral-200 border border-neutral-700 text-xs transition-all cursor-pointer"
+                  className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-raised hover:bg-raised2 active:scale-95 text-ink border border-edge text-xs transition-all cursor-pointer"
                 >
-                  <ArrowDown className="w-3.5 h-3.5 text-cyan-400" />
+                  <ArrowDown className="w-3.5 h-3.5 text-ink2" />
                   <span>Lùi 1 Lớp</span>
                 </button>
                 <button
                   onClick={() => handleReorderEntity("up")}
                   title="Tiến 1 lớp (Lên trên đối tượng kế cận)"
-                  className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-neutral-800 hover:bg-neutral-700 active:scale-95 text-neutral-200 border border-neutral-700 text-xs transition-all cursor-pointer"
+                  className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-raised hover:bg-raised2 active:scale-95 text-ink border border-edge text-xs transition-all cursor-pointer"
                 >
-                  <ArrowUp className="w-3.5 h-3.5 text-amber-400" />
+                  <ArrowUp className="w-3.5 h-3.5 text-ink2" />
                   <span>Tiến 1 Lớp</span>
                 </button>
                 <button
                   onClick={() => handleReorderEntity("front")}
                   title="Đưa lên trên cùng (Đè lên trước tất cả các chi tiết khác)"
-                  className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-neutral-800 hover:bg-neutral-700 active:scale-95 text-neutral-200 border border-neutral-700 text-xs transition-all cursor-pointer"
+                  className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-raised hover:bg-raised2 active:scale-95 text-ink border border-edge text-xs transition-all cursor-pointer"
                 >
-                  <BringToFront className="w-3.5 h-3.5 text-emerald-400" />
+                  <BringToFront className="w-3.5 h-3.5 text-ink2" />
                   <span>Trên Cùng</span>
                 </button>
               </div>
@@ -947,16 +852,15 @@ export const EditorView: React.FC<EditorViewProps> = ({
           )}
         </div>
       ) : (
-        <div className="flex items-center gap-2 bg-red-950/40 border border-red-900/50 px-4 py-2.5 rounded-xl text-xs text-red-200">
-          <span className="text-base">🖱️</span>
+        <div className="flex items-center gap-2 bg-well border border-line px-4 py-2.5 rounded-lg text-xs text-ink2">
           <span>
-            <strong>Kéo Thả Theo Luật Vùng Cho Phép:</strong> Bấm chọn nhân vật, công trình hoặc chi tiết bất kỳ trên khung hình để xem ngay các vùng neo <strong className="text-emerald-300">✓ Xanh (Cho Phép)</strong> và kéo thả vị trí!
+            <strong>Kéo Thả Theo Luật Vùng Cho Phép:</strong> Bấm chọn nhân vật, công trình hoặc chi tiết bất kỳ trên khung hình để xem ngay các vùng neo <strong className="text-ink2">✓ Xanh (Cho Phép)</strong> và kéo thả vị trí!
           </span>
         </div>
       )}
 
       {/* Main Visual Canvas Viewport */}
-      <div className="w-full rounded-2xl overflow-hidden border border-neutral-800/80 shadow-2xl bg-black">
+      <div className="w-full rounded-lg overflow-hidden border border-line bg-well">
         <SceneRenderer
           script={scene}
           showGizmo={showGizmo}
@@ -1004,7 +908,7 @@ export const EditorView: React.FC<EditorViewProps> = ({
         />
 
         {/* Inline Studio Timeline Scrubber for A -> B Motion Preview */}
-        <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 bg-neutral-950/95 border-t border-neutral-800/80 text-xs">
+        <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 bg-well border-t border-line text-xs">
           <div className="flex items-center gap-2">
             <button
               onClick={() => {
@@ -1017,8 +921,8 @@ export const EditorView: React.FC<EditorViewProps> = ({
               }}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-semibold transition-all ${
                 isPreviewPlaying
-                  ? "bg-amber-600 hover:bg-amber-500 text-white"
-                  : "bg-cyan-700 hover:bg-cyan-600 text-white"
+                  ? "bg-picked hover:bg-picked2 text-ink"
+                  : "bg-picked hover:bg-picked2 text-ink"
               }`}
               title="Xem thử chuyển động A -> B ngay trong Studio"
             >
@@ -1032,7 +936,7 @@ export const EditorView: React.FC<EditorViewProps> = ({
                   setIsPreviewPlaying(false);
                   setPreviewTime(null);
                 }}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-800/80 hover:bg-emerald-700 text-emerald-100 border border-emerald-600/50 font-medium transition-all"
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-picked hover:bg-picked2 text-ink2 border border-line font-medium transition-all"
                 title="Quay lại chế độ kéo thả vị trí A và Đích B"
               >
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -1042,7 +946,7 @@ export const EditorView: React.FC<EditorViewProps> = ({
           </div>
 
           <div className="flex-1 min-w-[200px] flex items-center gap-3">
-            <span className="font-mono text-cyan-400 w-24 text-right shrink-0">
+            <span className=" text-ink2 w-24 text-right shrink-0">
               {(previewTime ?? 0).toFixed(2)}s / {sceneDuration.toFixed(1)}s
             </span>
             <input
@@ -1055,12 +959,12 @@ export const EditorView: React.FC<EditorViewProps> = ({
                 setIsPreviewPlaying(false);
                 setPreviewTime(parseFloat(e.target.value));
               }}
-              className="flex-1 accent-cyan-400 cursor-pointer"
+              className="flex-1 accent-pick cursor-pointer"
             />
           </div>
 
-          <div className="flex flex-wrap items-center gap-3 text-[11px] font-mono text-neutral-400">
-            <label className="flex items-center gap-1.5 bg-neutral-900 border border-neutral-800 px-2.5 py-1 rounded-lg text-neutral-300">
+          <div className="flex flex-wrap items-center gap-3 text-xs text-ink3">
+            <label className="flex items-center gap-1.5 bg-panel border border-line px-2.5 py-1 rounded-lg text-ink2">
               <span>Thời lượng cảnh:</span>
               <input
                 type="number"
@@ -1069,17 +973,17 @@ export const EditorView: React.FC<EditorViewProps> = ({
                 step="0.5"
                 value={sceneDuration}
                 onChange={(e) => updateSceneDuration(parseFloat(e.target.value))}
-                className="w-12 bg-black border border-neutral-700 rounded px-1.5 py-0.5 text-center text-cyan-300 font-bold focus:outline-none focus:border-cyan-400"
+                className="w-12 bg-well border border-edge rounded px-1.5 py-0.5 text-center text-ink2 font-semibold focus:outline-none focus:border-pick"
               />
               <span>giây</span>
             </label>
 
             {previewTime === null ? (
-              <span className="text-emerald-400">
+              <span className="text-ink2">
                 ● Chế độ Sửa Vị Trí ({selectedActor?.motion && activeMotionHandle === "target" ? "Đích B" : "Điểm A"})
               </span>
             ) : (
-              <span className="text-cyan-300">
+              <span className="text-ink2">
                 ● Đang xem Timeline ({Math.round(((previewTime ?? 0) / sceneDuration) * 100)}%)
               </span>
             )}
@@ -1090,19 +994,19 @@ export const EditorView: React.FC<EditorViewProps> = ({
       {/* Interactive Controls Tabs */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Left Navigation Tabs (3 cols) */}
-        <div className="lg:col-span-3 flex lg:flex-col gap-2 bg-neutral-900/70 border border-neutral-800/80 p-3 rounded-2xl">
+        <div className="lg:col-span-3 flex lg:flex-col gap-2 bg-panel border border-line p-3 rounded-lg">
           <button
             onClick={() => {
               setActiveTab("actors");
               if (selectedActor) setSelectedEntity({ type: "actor", id: selectedActor.id });
             }}
-            className={`flex items-center gap-2.5 px-4 py-3 rounded-xl text-xs font-medium transition-all text-left ${
+            className={`flex items-center gap-2.5 px-4 py-3 rounded-lg text-xs font-medium transition-all text-left ${
               activeTab === "actors"
-                ? "bg-red-800/80 text-white font-semibold shadow-lg shadow-red-950/40"
-                : "text-neutral-400 hover:bg-neutral-800/60 hover:text-neutral-200"
+                ? "bg-picked text-ink font-semibold"
+                : "text-ink3 hover:bg-raised2 hover:text-ink"
             }`}
           >
-            <User className="w-4 h-4 text-red-400" />
+            <User className="w-4 h-4 text-ink2" />
             <span>Nhân Vật & Socket ({scene.actors.length})</span>
           </button>
 
@@ -1111,13 +1015,13 @@ export const EditorView: React.FC<EditorViewProps> = ({
               setActiveTab("structures");
               if (selectedStructure) setSelectedEntity({ type: "structure", index: selectedStructureIdx });
             }}
-            className={`flex items-center gap-2.5 px-4 py-3 rounded-xl text-xs font-medium transition-all text-left ${
+            className={`flex items-center gap-2.5 px-4 py-3 rounded-lg text-xs font-medium transition-all text-left ${
               activeTab === "structures"
-                ? "bg-red-800/80 text-white font-semibold shadow-lg shadow-red-950/40"
-                : "text-neutral-400 hover:bg-neutral-800/60 hover:text-neutral-200"
+                ? "bg-picked text-ink font-semibold"
+                : "text-ink3 hover:bg-raised2 hover:text-ink"
             }`}
           >
-            <Trees className="w-4 h-4 text-emerald-400" />
+            <Trees className="w-4 h-4 text-ink2" />
             <span>Công Trình & Bối Cảnh ({scene.environment_items.length})</span>
           </button>
 
@@ -1126,71 +1030,71 @@ export const EditorView: React.FC<EditorViewProps> = ({
               setActiveTab("details");
               if (selectedDetail) setSelectedEntity({ type: "detail", id: selectedDetail.id });
             }}
-            className={`flex items-center gap-2.5 px-4 py-3 rounded-xl text-xs font-medium transition-all text-left ${
+            className={`flex items-center gap-2.5 px-4 py-3 rounded-lg text-xs font-medium transition-all text-left ${
               activeTab === "details"
-                ? "bg-red-800/80 text-white font-semibold shadow-lg shadow-red-950/40"
-                : "text-neutral-400 hover:bg-neutral-800/60 hover:text-neutral-200"
+                ? "bg-picked text-ink font-semibold"
+                : "text-ink3 hover:bg-raised2 hover:text-ink"
             }`}
           >
-            <Sparkles className="w-4 h-4 text-amber-400" />
+            <Sparkles className="w-4 h-4 text-ink2" />
             <span>Chi Tiết & Đạo Cụ ({sceneDetails.length})</span>
           </button>
 
           <button
             onClick={() => setActiveTab("lighting")}
-            className={`flex items-center gap-2.5 px-4 py-3 rounded-xl text-xs font-medium transition-all text-left ${
+            className={`flex items-center gap-2.5 px-4 py-3 rounded-lg text-xs font-medium transition-all text-left ${
               activeTab === "lighting"
-                ? "bg-red-800/80 text-white font-semibold shadow-lg shadow-red-950/40"
-                : "text-neutral-400 hover:bg-neutral-800/60 hover:text-neutral-200"
+                ? "bg-picked text-ink font-semibold"
+                : "text-ink3 hover:bg-raised2 hover:text-ink"
             }`}
           >
-            <CloudMoon className="w-4 h-4 text-blue-400" />
+            <CloudMoon className="w-4 h-4 text-ink2" />
             <span>Bầu Trời, Sương Mù & Ánh Sáng</span>
           </button>
 
           <button
             onClick={() => setActiveTab("camera")}
-            className={`flex items-center gap-2.5 px-4 py-3 rounded-xl text-xs font-medium transition-all text-left ${
+            className={`flex items-center gap-2.5 px-4 py-3 rounded-lg text-xs font-medium transition-all text-left ${
               activeTab === "camera"
-                ? "bg-red-800/80 text-white font-semibold shadow-lg shadow-red-950/40"
-                : "text-neutral-400 hover:bg-neutral-800/60 hover:text-neutral-200"
+                ? "bg-picked text-ink font-semibold"
+                : "text-ink3 hover:bg-raised2 hover:text-ink"
             }`}
           >
-            <Camera className="w-4 h-4 text-cyan-400" />
+            <Camera className="w-4 h-4 text-ink2" />
             <span>Góc Máy & Điện Ảnh (Camera)</span>
           </button>
 
           <button
             onClick={() => setActiveTab("story")}
-            className={`flex items-center gap-2.5 px-4 py-3 rounded-xl text-xs font-medium transition-all text-left ${
+            className={`flex items-center gap-2.5 px-4 py-3 rounded-lg text-xs font-medium transition-all text-left ${
               activeTab === "story"
-                ? "bg-red-800/80 text-white font-semibold shadow-lg shadow-red-950/40"
-                : "text-neutral-400 hover:bg-neutral-800/60 hover:text-neutral-200"
+                ? "bg-picked text-ink font-semibold"
+                : "text-ink3 hover:bg-raised2 hover:text-ink"
             }`}
           >
-            <Type className="w-4 h-4 text-amber-400" />
+            <Type className="w-4 h-4 text-ink2" />
             <span>Lời Thoại & Kịch Bản Cảnh</span>
           </button>
         </div>
 
         {/* Right Tab Content Panel (9 cols) */}
-        <div className="lg:col-span-9 bg-neutral-900/70 border border-neutral-800/80 p-5 rounded-2xl flex flex-col gap-5">
+        <div className="lg:col-span-9 bg-panel border border-line p-5 rounded-lg flex flex-col gap-5">
           {/* TAB 1: ACTORS & CHARACTER RIG */}
           {activeTab === "actors" && (
             <div className="flex flex-col gap-5">
-              <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-neutral-800">
+              <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-line">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-xs text-neutral-400 font-medium">Chọn nhân vật ({scene.actors.length}):</span>
+                  <span className="text-xs text-ink3 font-medium">Chọn nhân vật ({scene.actors.length}):</span>
                   {scene.actors.map((actor) => {
                     const acCoords = getSlotCoordinates(actor.slot, actor.offsetX, actor.offsetY);
                     return (
                       <button
                         key={actor.id}
                         onClick={() => selectEntityUnified({ type: "actor", id: actor.id })}
-                        className={`px-3 py-1.5 rounded-lg text-xs font-mono transition-all ${
+                        className={`px-3 py-1.5 rounded-lg text-xs transition-all ${
                           selectedActorId === actor.id
-                            ? "bg-red-700 text-white font-bold shadow-md shadow-red-950/50"
-                            : "bg-neutral-800 hover:bg-neutral-700 text-neutral-300"
+                            ? "bg-picked text-ink font-semibold"
+                            : "bg-raised hover:bg-raised2 text-ink2"
                         }`}
                       >
                         {actor.id} (X:{Math.round(acCoords.x)})
@@ -1201,7 +1105,7 @@ export const EditorView: React.FC<EditorViewProps> = ({
 
                 <button
                   onClick={addActor}
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-neutral-800 hover:bg-neutral-700 text-xs font-semibold text-emerald-300 border border-neutral-700 transition-all"
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-raised hover:bg-raised2 text-xs font-semibold text-ink2 border border-edge transition-all"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   <span>Thêm Nhân Vật</span>
@@ -1211,9 +1115,9 @@ export const EditorView: React.FC<EditorViewProps> = ({
               {selectedActor ? (
                 <div className="flex flex-col gap-5">
                 {/* RACCORD CAST QUICK-PICK / SAVE */}
-                <div className="bg-purple-950/30 border border-purple-800/40 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2.5">
+                <div className="bg-well border border-line rounded-lg p-3 flex flex-wrap items-center justify-between gap-2.5">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-xs font-bold text-purple-300">🎭 Khóa Rắc-co Diễn Viên:</span>
+                    <span className="text-xs font-semibold text-ink2">Khóa Rắc-co Diễn Viên:</span>
                     <select
                       onChange={(e) => {
                         const chars = loadStoredNamedCharacters();
@@ -1224,16 +1128,16 @@ export const EditorView: React.FC<EditorViewProps> = ({
                         }
                       }}
                       defaultValue=""
-                      className="bg-black border border-purple-700/60 rounded-lg px-2.5 py-1 text-xs text-purple-200 focus:outline-none"
+                      className="bg-well border border-line rounded-lg px-2.5 py-1 text-xs text-ink2 focus:outline-none"
                     >
                       {loadStoredNamedCharacters().length === 0 ? (
-                        <option value="" disabled>-- Chưa có diễn viên rắc-co (Tạo trong AI Director) --</option>
+                        <option value="" disabled>-- Chưa có diễn viên rắc-co (nạp ở bước Nạp phim) --</option>
                       ) : (
                         <>
                           <option value="" disabled>-- Chọn diễn viên mẫu để gán đồng bộ --</option>
                           {loadStoredNamedCharacters().map((char) => (
                             <option key={char.id} value={char.id}>
-                              👤 {char.name} ({char.base} | {char.costume})
+                              {char.name} ({char.base} | {char.costume})
                             </option>
                           ))}
                         </>
@@ -1251,10 +1155,10 @@ export const EditorView: React.FC<EditorViewProps> = ({
                         alert(`Đã lưu "${newChar.name}" vào Dàn Diễn Viên Khóa Rắc-co!`);
                       }
                     }}
-                    className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-purple-900/40 hover:bg-purple-800 border border-purple-700/60 text-purple-200 text-xs font-semibold transition-all"
+                    className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-well hover:bg-picked2 border border-line text-ink2 text-xs font-semibold transition-all"
                     title="Lưu tạo hình nhân vật này vào Thư viện Diễn viên Dùng Lại"
                   >
-                    <span>⭐ Lưu Vào Thư Viện Diễn Viên</span>
+                    <span>Lưu Vào Thư Viện Diễn Viên</span>
                   </button>
                 </div>
 
@@ -1262,7 +1166,7 @@ export const EditorView: React.FC<EditorViewProps> = ({
                   <div className="flex flex-col gap-4">
                     {/* Character Base */}
                     <div className="flex flex-col gap-1.5">
-                      <label className="text-xs font-semibold text-neutral-300">
+                      <label className="text-xs font-semibold text-ink2">
                         1. Khung Thân Thể (Base Mesh):
                       </label>
                       <select
@@ -1272,26 +1176,17 @@ export const EditorView: React.FC<EditorViewProps> = ({
                             base: e.target.value as CharacterBaseId,
                           })
                         }
-                        className="bg-black border border-neutral-800 rounded-lg p-2.5 text-xs text-neutral-200 focus:outline-none focus:border-red-600"
+                        className="bg-well border border-line rounded-lg p-2.5 text-xs text-ink focus:outline-none focus:border-pick"
                       >
-                        <option value="male_adult">Nam thanh niên (male_adult - dáng gầy, bước đi)</option>
-                        <option value="female_adult">Nữ thanh niên (female_adult - tà áo dài/váy buông)</option>
-                        <option value="elder_hunched">Bà lão / Cụ già lưng còng (elder_hunched - gập người, tóc búi/bạc)</option>
-                        <option value="brute_hulking">Đồ tể / Hộ pháp lực lưỡng (brute_hulking - vai u thịt bắp, cằm bạnh)</option>
-                        <option value="skeletal_emaciated">Kẻ gầy trơ xương / Ngạ quỷ (skeletal_emaciated - khẳng khiu, lộ sườn)</option>
-                        <option value="ghost_wraith">Bóng ma bay lượn (ghost_wraith - không chân, tà áo rách)</option>
-                        <option value="creepy_child">Đứa trẻ ma (creepy_child - nhỏ bé, ôm búp bê rách)</option>
-                        <option value="jiangshi_corpse">Cương thi áo quan (jiangshi_corpse - bùa trán, tay duỗi thẳng)</option>
-                        <option value="demon_shadow">Quỷ bóng đen dị hình (demon_shadow - sừng cong, móng vuốt)</option>
-                        <option value="ghost_faceless_shroud">Oan hồn không mặt tóc xõa (ghost_faceless_shroud - bí ẩn, không hình người)</option>
+                        {BASE_OPTIONS.map(([id, label]) => <option key={id} value={id}>{label}</option>)}
                       </select>
                     </div>
 
                     {/* Costume / Outfit Selection */}
                     <div className="flex flex-col gap-1.5">
-                      <label className="text-xs font-semibold text-neutral-300 flex items-center justify-between">
+                      <label className="text-xs font-semibold text-ink2 flex items-center justify-between">
                         <span>2. Bộ Sưu Tập Trang Phục (Costume):</span>
-                        <span className="font-mono text-emerald-400 text-[11px]">
+                        <span className=" text-ink2 text-xs">
                           {selectedActor.costume || getDefaultCostumeForBase(selectedActor.base).split("_")[1]}
                         </span>
                       </label>
@@ -1302,45 +1197,15 @@ export const EditorView: React.FC<EditorViewProps> = ({
                             costume: e.target.value as CostumeId,
                           })
                         }
-                        className="bg-black border border-neutral-800 rounded-lg p-2.5 text-xs text-neutral-200 focus:outline-none focus:border-red-600"
+                        className="bg-well border border-line rounded-lg p-2.5 text-xs text-ink focus:outline-none focus:border-pick"
                       >
-                        <option value="outfit_tattered_tunic">Áo tơi / Áo nông phu sờn rách (outfit_tattered_tunic)</option>
-                        <option value="outfit_flowing_ao_dai">Áo dài cổ truyền tà rách ma mị (outfit_flowing_ao_dai)</option>
-                        <option value="outfit_shrouded_cloak">Áo choàng trùm đầu tăm tối Reaper (outfit_shrouded_cloak)</option>
-                        <option value="outfit_mandarin_court">Quan phục triều đình / Bổ tử phong kiến (outfit_mandarin_court)</option>
-                        <option value="outfit_monk_cassock">Áo cà sa pháp sư / Đạo bào trừ tà (outfit_monk_cassock)</option>
-                        <option value="outfit_shredded_burial">Vải liệm oan hồn / Áo niệm tử thi (outfit_shredded_burial)</option>
-                        <option value="outfit_ancient_armor">Giáp tướng cổ vỡ nát / Chiến bào tử sĩ (outfit_ancient_armor)</option>
-                        <option value="outfit_child_pajamas">Yếm hoa / Đồ trẻ thơ vương vết ố (outfit_child_pajamas)</option>
-                        <option value="outfit_doctor_coat">Áo blouse bác sĩ vấy máu phẫu thuật (outfit_doctor_coat)</option>
-                        <option value="outfit_patient_gown">Áo bệnh nhân sọc xanh lấm lem (outfit_patient_gown)</option>
-                        <option value="outfit_modern_casual">Áo hoodie / Đồ hiện đại thường nhật (outfit_modern_casual)</option>
-                        <option value="outfit_traditional_ba_ba">Áo bà ba trắng truyền thống & quần lụa đen (outfit_traditional_ba_ba)</option>
-                        <option value="outfit_funeral_white">Áo tang trắng xô gai & dải khăn tang (outfit_funeral_white)</option>
-                        <option value="outfit_apron_casual">Áo thường ngày đeo tạp dề bán hàng (outfit_apron_casual)</option>
-                        <option value="outfit_street_vendor_ao_ba_ba">Trang phục cô bán vé số dạo (outfit_street_vendor_ao_ba_ba)</option>
-                        <option value="outfit_motorbike_jacket">Áo khoác tài xế xe ôm cũ (outfit_motorbike_jacket)</option>
-                        <option value="outfit_loan_shark_polo">Trang phục tay cho vay nóng (outfit_loan_shark_polo)</option>
-                        <option value="outfit_neighborhood_leader_shirt">Áo sơ mi cán bộ tổ dân phố (outfit_neighborhood_leader_shirt)</option>
-                        <option value="outfit_neighbor_floral_blouse">Áo kiểu hoa nhí phụ nữ xóm lao động (outfit_neighbor_floral_blouse)</option>
-                        <option value="outfit_electrician_uniform">Đồng phục nhân viên điện lực (outfit_electrician_uniform)</option>
-                        <option value="outfit_office_blouse_trousers">Trang phục nữ nhân viên văn phòng / kế toán (outfit_office_blouse_trousers)</option>
-                        <option value="outfit_mechanic_workwear">Đồ lao động thợ sửa xe dính nhớt (outfit_mechanic_workwear)</option>
-                        <option value="outfit_faded_dark_ba_ba">Áo bà ba nâu xám bạc màu (outfit_faded_dark_ba_ba)</option>
-                        <option value="outfit_90s_worker_shirt">Áo sơ mi thập niên 90 & quần kaki (outfit_90s_worker_shirt)</option>
-                        <option value="outfit_dusty_laborer_clothes">Trang phục công nhân bám bụi & dép lê (outfit_dusty_laborer_clothes)</option>
-                        <option value="outfit_delivery_shipper_jacket">Áo khoác gió người giao hàng (outfit_delivery_shipper_jacket)</option>
-                        <option value="outfit_electrician_coverall">Đồ bảo hộ kỹ thuật điện lực liền thân (outfit_electrician_coverall)</option>
-                        <option value="outfit_electrician_vest_polo">Áo thun kèm áo gile kỹ thuật phản quang (outfit_electrician_vest_polo)</option>
-                        <option value="outfit_countryside_floral_ba_ba">Áo bà ba hoa nhí xanh rêu (outfit_countryside_floral_ba_ba)</option>
-                        <option value="outfit_faded_purple_ba_ba">Áo bà ba tím than sờn màu (outfit_faded_purple_ba_ba)</option>
-                        <option value="outfit_plaid_elder_blouse">Áo vải kẻ ô nâu nhạt (outfit_plaid_elder_blouse)</option>
+                        {COSTUME_OPTIONS.map(([id, label]) => <option key={id} value={id}>{label}</option>)}
                       </select>
                     </div>
 
                     {/* Face */}
                     <div className="flex flex-col gap-1.5">
-                      <label className="text-xs font-semibold text-neutral-300">
+                      <label className="text-xs font-semibold text-ink2">
                         3. Biểu Cảm Khuôn Mặt (Head Socket):
                       </label>
                       <select
@@ -1350,52 +1215,19 @@ export const EditorView: React.FC<EditorViewProps> = ({
                             face: e.target.value as CharacterFaceId,
                           })
                         }
-                        className="bg-black border border-neutral-800 rounded-lg p-2.5 text-xs text-neutral-200 focus:outline-none focus:border-red-600"
+                        className="bg-well border border-line rounded-lg p-2.5 text-xs text-ink focus:outline-none focus:border-pick"
                       >
-                        <option value="face_calm">Mặt bình thường (face_calm - mắt đen nhỏ vô hồn)</option>
-                        <option value="face_scared">Kinh hãi (face_scared - mày nhíu hoảng loạn, khóe miệng trễ viền răng mảnh)</option>
-                        <option value="face_screaming_gasp">😱 Há hốc kinh hoàng (face_screaming_gasp - Mắt mở trừng trợn đớp khí, họng thẳm đen)</option>
-                        <option value="face_creepy_smile">Nụ cười ma quái (face_creepy_smile - xé dài tới mang tai)</option>
-                        <option value="face_bleeding_eyes">Mắt chảy máu (face_bleeding_eyes - hai vệt máu đen rỉ xuống)</option>
-                        <option value="face_old_wrinkled">Mặt già nua nếp nhăn (face_old_wrinkled - trán nhăn, đuôi mắt chùng, móm)</option>
-                        <option value="face_rage_furious">Phẫn nộ trừng mắt (face_rage_furious - mắt đỏ xếch, nhe nanh gầm thét)</option>
-                        <option value="face_pale_corpse">Mặt tử thi lạnh lẽo (face_pale_corpse - mắt trợn trắng dã, môi thâm sì)</option>
-                        <option value="face_weeping_ghost">Oán phụ khóc than (face_weeping_ghost - nhắm nghiền đẫm lệ đen rỉ dài)</option>
-                        <option value="face_sewn_mouth">Miệng khâu chỉ đen (face_sewn_mouth - mũi khâu chéo chữ X gớm ghiếc)</option>
-                        <option value="face_haggard_gaunt">Hốc hác đói khát (face_haggard_gaunt - quầng thâm sâu, má hóp trơ gò má)</option>
-                        <option value="face_faceless">Mặt trắng trơn vô diện (face_faceless - không ngũ quan)</option>
-                        <option value="face_glowing_hollow">Hốc mắt miệng rực lửa ma trơi (face_glowing_hollow)</option>
-                        <option value="face_talisman_covered">Dán bùa vàng chu sa che trán (face_talisman_covered)</option>
-                        <option value="face_headless">Không đầu / Cổ đứt lìa (face_headless - Cuống cổ đứt lìa lộ xương, máu rỉ)</option>
-                        <option value="face_weathered_vendor">Khuôn mặt cô bán vé số rám nắng (face_weathered_vendor)</option>
-                        <option value="face_sly_middle_aged">Khuôn mặt đàn ông trung niên ranh mãnh (face_sly_middle_aged)</option>
-                        <option value="face_stern_scarred">Khuôn mặt bặm trợn có sẹo (face_stern_scarred)</option>
-                        <option value="face_kind_elder_man">Khuôn mặt cụ ông tổ trưởng hiền hậu (face_kind_elder_man)</option>
-                        <option value="face_serene_monk">Khuôn mặt thầy trụ trì từ bi (face_serene_monk)</option>
-                        <option value="face_gossip_neighbor">Khuôn mặt người hàng xóm thương cảm (face_gossip_neighbor)</option>
-                        <option value="face_young_woman_braids">Khuôn mặt cô gái trẻ tóc bện đuôi sam 1983 (face_young_woman_braids)</option>
-                        <option value="face_kind_young_mother">Khuôn mặt người phụ nữ trẻ hiền hậu 1983 (face_kind_young_mother)</option>
-                        <option value="face_hair_draped_faceless">Đầu trống không mặt tóc xõa kín (face_hair_draped_faceless)</option>
-                        <option value="face_office_woman_calm">Mặt nữ nhân viên văn phòng kín đáo (face_office_woman_calm)</option>
-                        <option value="face_kind_mechanic_man">Mặt chú thợ sửa xe trầm buồn (face_kind_mechanic_man)</option>
-                        <option value="face_haggard_elder_mother">Mặt người mẹ già gầy khắc khổ chờ con (face_haggard_elder_mother)</option>
-                        <option value="face_stubborn_young_man">Mặt nam thanh niên bướng bỉnh năm 1998 (face_stubborn_young_man)</option>
-                        <option value="face_sunburned_stranger">Mặt người đàn ông da đen sạm lầm lì (face_sunburned_stranger)</option>
-                        <option value="face_confused_young_courier">Mặt thanh niên giao hàng ngơ ngác (face_confused_young_courier)</option>
-                        <option value="face_weathered_technician">Mặt thợ kỹ thuật rắn rỏi hoài nghi (face_weathered_technician)</option>
-                        <option value="face_nervous_junior_worker">Mặt thợ phụ trẻ xanh xao bàng hoàng (face_nervous_junior_worker)</option>
-                        <option value="face_kind_middle_aged_mother">Mặt mẹ quê hiền từ hơi mờ mắt (face_kind_middle_aged_mother)</option>
-                        <option value="face_toothless_grandma_calm">Mặt cụ bà móm mém hiền từ (face_toothless_grandma_calm)</option>
+                        {FACE_OPTIONS.map(([id, label]) => <option key={id} value={id}>{label}</option>)}
                       </select>
                     </div>
 
                     {/* Facial Action / Micro-Animation */}
                     <div className="flex flex-col gap-1.5">
                       <div className="flex items-center justify-between">
-                        <label className="text-xs font-semibold text-neutral-300">
+                        <label className="text-xs font-semibold text-ink2">
                           3b. Cử Động Gương Mặt (Facial Action):
                         </label>
-                        <span className="text-[10px] bg-red-950/80 text-red-300 border border-red-800/60 px-1.5 py-0.2 rounded font-mono">
+                        <span className="text-xs bg-well text-ink3 border border-line px-1.5 py-0.2 rounded">
                           Micro-Anim
                         </span>
                       </div>
@@ -1406,23 +1238,15 @@ export const EditorView: React.FC<EditorViewProps> = ({
                             facialAction: e.target.value as FacialActionId,
                           })
                         }
-                        className="bg-black border border-neutral-800 rounded-lg p-2.5 text-xs text-neutral-200 focus:outline-none focus:border-red-600"
+                        className="bg-well border border-line rounded-lg p-2.5 text-xs text-ink focus:outline-none focus:border-pick"
                       >
-                        <option value="none">Giữ nét mặt tĩnh (none)</option>
-                        <option value="blink_natural">👀 Chớp mắt tự nhiên (blink_natural - nháy mắt tự nhiên đều đặn)</option>
-                        <option value="blink_nervous">⚡ Chớp mắt lia lịa hoảng loạn (blink_nervous - nháy liên hồi)</option>
-                        <option value="darting_eyes">👁️ Liếc mắt dáo dác qua lại (darting_eyes - dò xét bóng tối xung quanh)</option>
-                        <option value="crying_tears">😭 Rơi lệ khóc ròng (crying_tears - dòng lệ trắng bạc tuôn chảy)</option>
-                        <option value="bleeding_tears">🩸 Khóc rỉ máu (bleeding_tears - hai dòng huyết lệ đỏ tuôn rỉ)</option>
-                        <option value="creepy_laugh">😈 Cười ma quái giật rung (creepy_laugh - hàm giật rung nhe răng)</option>
-                        <option value="terrified_scream">😱 Há to đớp khí kinh hãi (terrified_scream - hàm run rẩy gào thét)</option>
-                        <option value="talking_jaw">🗣️ Cử động môi nói / thì thào (talking_jaw - mở khép môi liên tục)</option>
+                        {FACIAL_ACTION_OPTIONS.map(([id, label]) => <option key={id} value={id}>{label}</option>)}
                       </select>
                     </div>
 
                     {/* Pose */}
                     <div className="flex flex-col gap-1.5">
-                      <label className="text-xs font-semibold text-neutral-300">
+                      <label className="text-xs font-semibold text-ink2">
                         4. Tư Thế & Động Tác (Pose):
                       </label>
                       <select
@@ -1436,43 +1260,17 @@ export const EditorView: React.FC<EditorViewProps> = ({
                                 : undefined,
                           })
                         }
-                        className="bg-black border border-neutral-800 rounded-lg p-2.5 text-xs text-neutral-200 focus:outline-none focus:border-red-600"
+                        className="bg-well border border-line rounded-lg p-2.5 text-xs text-ink focus:outline-none focus:border-pick"
                       >
-                        <option value="pose_standing">Đứng quan sát (pose_standing)</option>
-                        <option value="pose_sitting">Ngồi ghế / sàn xe (pose_sitting)</option>
-                        <option value="pose_sitting_twisted_legs">Ngồi chân xoay ngược lơ lửng (pose_sitting_twisted_legs)</option>
-                        <option value="pose_sitting_bed">Ngồi xếp bằng / khoanh chân trên giường (pose_sitting_bed)</option>
-                        <option value="pose_holding">Cầm / Giơ đồ vật phía trước (pose_holding)</option>
-                        <option value="pose_shivering">Run rẩy co ro (pose_shivering)</option>
-                        <option value="pose_walking">Bước đi chậm rãi (pose_walking)</option>
-                        <option value="pose_running">Chạy (pose_running)</option>
-                        <option value="pose_hugging">Ôm người đứng trước mặt (pose_hugging)</option>
-                        <option value="pose_piggyback_carry">Cõng người khác (pose_piggyback_carry)</option>
-                        <option value="pose_piggyback_ride">Được cõng trên lưng (pose_piggyback_ride)</option>
-                        <option value="pose_floating">Bay lơ lửng dập dềnh (pose_floating)</option>
-                        <option value="pose_crawling">Bò trườn rạp sàn góc ngang (pose_crawling)</option>
-                        <option value="pose_reaching">Vươn tay bắt hồn (pose_reaching)</option>
-                        <option value="pose_hanging">Bị treo lơ lửng rũ đầu (pose_hanging)</option>
-                        <option value="pose_lying_down">Nằm ngửa / Co ro trên giường (pose_lying_down)</option>
-                        <option value="pose_lying_hammock">Nằm võng đung đưa miền quê (pose_lying_hammock)</option>
-                        <option value="pose_climbing_stairs">Bước leo cầu thang / dốc cao (pose_climbing_stairs)</option>
-                        <option value="pose_balancing_bridge">Đi thăng bằng trên cầu khỉ / cầu tre (pose_balancing_bridge)</option>
-                        <option value="pose_kneeling">Quỳ gối lạy / khấn vái / xin tha (pose_kneeling)</option>
-                        <option value="pose_squatting">Ngồi xổm / chồm hổm góc tối (pose_squatting)</option>
-                        <option value="pose_lying_ground">Nằm sõng soài / gục ngã trên đất (pose_lying_ground)</option>
-                        <option value="pose_swimming">Bơi lội / rẽ nước sông đầm (pose_swimming)</option>
-                        <option value="pose_drowning">Chết đuối / ngoi ngóp chới với (pose_drowning)</option>
-                        <option value="pose_floating_corpse">Xác chết trôi sông / trôi dạt (pose_floating_corpse)</option>
-                        <option value="pose_riding_motorbike">Ngồi lái xe máy (pose_riding_motorbike)</option>
-                        <option value="pose_driving_car">Lái xe hơi nhìn từ ngoài vào (pose_driving_car)</option>
+                        {POSE_OPTIONS.map(([id, label]) => <option key={id} value={id}>{label}</option>)}
                       </select>
                       {selectedActor.pose === "pose_piggyback_ride" && (
-                        <label className="flex items-center gap-2 text-xs text-neutral-300">
+                        <label className="flex items-center gap-2 text-xs text-ink2">
                           Người cõng:
                           <select
                             value={selectedActor.carried_by ?? ""}
                             onChange={(e) => updateActor(selectedActor.id, { carried_by: e.target.value || undefined })}
-                            className="flex-1 bg-black border border-neutral-800 rounded-lg p-2 text-neutral-200 focus:outline-none focus:border-red-600"
+                            className="flex-1 bg-well border border-line rounded-lg p-2 text-ink focus:outline-none focus:border-pick"
                           >
                             <option value="">Chưa chọn</option>
                             {scene.actors.filter((a) => a.id !== selectedActor.id && !a.carried_by).map((a) => (
@@ -1485,16 +1283,16 @@ export const EditorView: React.FC<EditorViewProps> = ({
 
                     {/* Facing Direction */}
                     <div className="flex items-center justify-between pt-1">
-                      <span className="text-xs font-semibold text-neutral-300">
+                      <span className="text-xs font-semibold text-ink2">
                         5. Hướng Nhìn (Facing):
                       </span>
-                      <div className="flex items-center gap-1 bg-black p-1 rounded-lg border border-neutral-800">
+                      <div className="flex items-center gap-1 bg-well p-1 rounded-lg border border-line">
                         <button
                           onClick={() => updateActor(selectedActor.id, { facing: "left" })}
                           className={`px-3 py-1 rounded text-xs transition-all ${
                             selectedActor.facing === "left"
-                              ? "bg-red-700 text-white font-bold"
-                              : "text-neutral-400 hover:text-white"
+                              ? "bg-picked text-ink font-semibold"
+                              : "text-ink3 hover:text-ink"
                           }`}
                         >
                           Sang Trái
@@ -1503,8 +1301,8 @@ export const EditorView: React.FC<EditorViewProps> = ({
                           onClick={() => updateActor(selectedActor.id, { facing: "right" })}
                           className={`px-3 py-1 rounded text-xs transition-all ${
                             selectedActor.facing === "right"
-                              ? "bg-red-700 text-white font-bold"
-                              : "text-neutral-400 hover:text-white"
+                              ? "bg-picked text-ink font-semibold"
+                              : "text-ink3 hover:text-ink"
                           }`}
                         >
                           Sang Phải
@@ -1515,13 +1313,13 @@ export const EditorView: React.FC<EditorViewProps> = ({
                     {/* Side / Back view (phong cách bóng đen) */}
                     {(scene.artStyle ?? DEFAULT_ART_STYLE) === "silhouette" && (
                       <div className="flex items-center justify-between pt-1">
-                        <span className="text-xs font-semibold text-neutral-300">Góc Thấy Nhân Vật:</span>
+                        <span className="text-xs font-semibold text-ink2">Góc Thấy Nhân Vật:</span>
                         <select
                           value={selectedActor.view ?? "side"}
                           onChange={(e) =>
                             updateActor(selectedActor.id, { view: e.target.value === "back" ? "back" : undefined })
                           }
-                          className="bg-black border border-neutral-800 rounded-lg px-2 py-1 text-xs text-neutral-200"
+                          className="bg-well border border-line rounded-lg px-2 py-1 text-xs text-ink"
                         >
                           <option value="side">Nhìn ngang</option>
                           <option value="back">Quay lưng về máy (đứng, cầm đồ, đi)</option>
@@ -1530,28 +1328,28 @@ export const EditorView: React.FC<EditorViewProps> = ({
                     )}
 
                     {/* Handheld Prop / Hand Socket */}
-                    <div className="flex flex-col gap-2 bg-amber-950/15 border border-amber-800/35 p-3 rounded-xl">
+                    <div className="flex flex-col gap-2 bg-well border border-line p-3 rounded-lg">
                       <div className="flex items-center justify-between">
-                        <label className="text-xs font-semibold text-amber-200">
+                        <label className="text-xs font-semibold text-ink2">
                           6. Đồ Vật Cầm Tay (Hand Socket):
                         </label>
-                        <div className="flex items-center gap-1 bg-black p-0.5 rounded-lg border border-neutral-800">
+                        <div className="flex items-center gap-1 bg-well p-0.5 rounded-lg border border-line">
                           <button
                             onClick={() => updateActor(selectedActor.id, { heldHand: "right" as HeldHand })}
-                            className={`px-2 py-0.5 rounded text-[11px] transition-all ${
+                            className={`px-2 py-0.5 rounded text-xs transition-all ${
                               (selectedActor.heldHand || "right") === "right"
-                                ? "bg-amber-600 text-white font-bold"
-                                : "text-neutral-400 hover:text-white"
+                                ? "bg-picked text-ink font-semibold"
+                                : "text-ink3 hover:text-ink"
                             }`}
                           >
                             Tay trước (Phải)
                           </button>
                           <button
                             onClick={() => updateActor(selectedActor.id, { heldHand: "left" as HeldHand })}
-                            className={`px-2 py-0.5 rounded text-[11px] transition-all ${
+                            className={`px-2 py-0.5 rounded text-xs transition-all ${
                               selectedActor.heldHand === "left"
-                                ? "bg-amber-600 text-white font-bold"
-                                : "text-neutral-400 hover:text-white"
+                                ? "bg-picked text-ink font-semibold"
+                                : "text-ink3 hover:text-ink"
                             }`}
                           >
                             Tay sau (Trái)
@@ -1565,7 +1363,7 @@ export const EditorView: React.FC<EditorViewProps> = ({
                           const nextItem = e.target.value as HeldItemId;
                           updateActor(selectedActor.id, { heldItem: nextItem });
                         }}
-                        className="bg-black border border-neutral-800 rounded-lg p-2.5 text-xs text-neutral-200 focus:outline-none focus:border-amber-500"
+                        className="bg-well border border-line rounded-lg p-2.5 text-xs text-ink focus:outline-none focus:border-pick"
                       >
                         {HELD_ITEM_CATALOG.map((item) => (
                           <option key={item.id} value={item.id}>
@@ -1576,8 +1374,8 @@ export const EditorView: React.FC<EditorViewProps> = ({
                     </div>
 
                     {/* Shoulder Socket (Đồ vật vác / gánh trên vai) */}
-                    <div className="flex flex-col gap-1.5 bg-yellow-950/15 border border-yellow-800/35 p-3 rounded-xl">
-                      <label className="text-xs font-semibold text-yellow-200">
+                    <div className="flex flex-col gap-1.5 bg-well border border-line p-3 rounded-lg">
+                      <label className="text-xs font-semibold text-ink2">
                         7. Đồ Vật Vác / Gánh Trên Vai (Shoulder Socket):
                       </label>
                       <select
@@ -1586,7 +1384,7 @@ export const EditorView: React.FC<EditorViewProps> = ({
                           const nextItem = e.target.value as ShoulderItemId;
                           updateActor(selectedActor.id, { shoulderItem: nextItem });
                         }}
-                        className="bg-black border border-neutral-800 rounded-lg p-2.5 text-xs text-neutral-200 focus:outline-none focus:border-yellow-500"
+                        className="bg-well border border-line rounded-lg p-2.5 text-xs text-ink focus:outline-none focus:border-pick"
                       >
                         {SHOULDER_ITEM_CATALOG.map((item) => (
                           <option key={item.id} value={item.id}>
@@ -1597,8 +1395,8 @@ export const EditorView: React.FC<EditorViewProps> = ({
                     </div>
 
                     {/* Head Socket (Đồ vật đội / quấn trên đầu) */}
-                    <div className="flex flex-col gap-1.5 bg-cyan-950/15 border border-cyan-800/35 p-3 rounded-xl">
-                      <label className="text-xs font-semibold text-cyan-200">
+                    <div className="flex flex-col gap-1.5 bg-well border border-line p-3 rounded-lg">
+                      <label className="text-xs font-semibold text-ink2">
                         8. Phụ Kiện Đội / Quấn Trên Đầu (Head Socket):
                       </label>
                       <select
@@ -1607,7 +1405,7 @@ export const EditorView: React.FC<EditorViewProps> = ({
                           const nextItem = e.target.value as HeadItemId;
                           updateActor(selectedActor.id, { headItem: nextItem });
                         }}
-                        className="bg-black border border-neutral-800 rounded-lg p-2.5 text-xs text-neutral-200 focus:outline-none focus:border-cyan-500"
+                        className="bg-well border border-line rounded-lg p-2.5 text-xs text-ink focus:outline-none focus:border-pick"
                       >
                         {HEAD_ITEM_CATALOG.map((item) => (
                           <option key={item.id} value={item.id}>
@@ -1618,8 +1416,8 @@ export const EditorView: React.FC<EditorViewProps> = ({
                     </div>
 
                     {/* Leg Socket (Cùm xích / thương tích ở chân) */}
-                    <div className="flex flex-col gap-1.5 bg-rose-950/15 border border-rose-800/35 p-3 rounded-xl">
-                      <label className="text-xs font-semibold text-rose-200">
+                    <div className="flex flex-col gap-1.5 bg-well border border-line p-3 rounded-lg">
+                      <label className="text-xs font-semibold text-ink2">
                         9. Cùm Xích / Thương Tích Ở Chân (Leg Socket):
                       </label>
                       <select
@@ -1628,7 +1426,7 @@ export const EditorView: React.FC<EditorViewProps> = ({
                           const nextItem = e.target.value as LegItemId;
                           updateActor(selectedActor.id, { legItem: nextItem });
                         }}
-                        className="bg-black border border-neutral-800 rounded-lg p-2.5 text-xs text-neutral-200 focus:outline-none focus:border-rose-500"
+                        className="bg-well border border-line rounded-lg p-2.5 text-xs text-ink focus:outline-none focus:border-pick"
                       >
                         {LEG_ITEM_CATALOG.map((item) => (
                           <option key={item.id} value={item.id}>
@@ -1639,8 +1437,8 @@ export const EditorView: React.FC<EditorViewProps> = ({
                     </div>
 
                     {/* Màu nhận dạng: phân biệt nhân vật khi tất cả đều là bóng đen */}
-                    <div className="flex flex-col gap-1.5 bg-violet-950/15 border border-violet-800/35 p-3 rounded-xl">
-                      <label className="text-xs font-semibold text-violet-200">
+                    <div className="flex flex-col gap-1.5 bg-well border border-line p-3 rounded-lg">
+                      <label className="text-xs font-semibold text-ink2">
                         10. Màu Nhận Dạng (giữ nguyên suốt phim):
                       </label>
                       <div className="grid grid-cols-2 gap-2">
@@ -1650,7 +1448,7 @@ export const EditorView: React.FC<EditorViewProps> = ({
                           onChange={(e) =>
                             updateActor(selectedActor.id, { accentColor: e.target.value as AccentColorId })
                           }
-                          className="bg-black border border-neutral-800 rounded-lg p-2.5 text-xs text-neutral-200 focus:outline-none focus:border-violet-500"
+                          className="bg-well border border-line rounded-lg p-2.5 text-xs text-ink focus:outline-none focus:border-pick"
                         >
                           {ACCENT_COLOR_CATALOG.map((c) => (
                             <option key={c.id} value={c.id}>
@@ -1665,7 +1463,7 @@ export const EditorView: React.FC<EditorViewProps> = ({
                           onChange={(e) =>
                             updateActor(selectedActor.id, { accentPart: e.target.value as AccentPartId })
                           }
-                          className="bg-black border border-neutral-800 rounded-lg p-2.5 text-xs text-neutral-200 focus:outline-none focus:border-violet-500 disabled:opacity-40"
+                          className="bg-well border border-line rounded-lg p-2.5 text-xs text-ink focus:outline-none focus:border-pick disabled:opacity-40"
                         >
                           {ACCENT_PART_CATALOG.map((p) => (
                             <option key={p.id} value={p.id}>
@@ -1678,11 +1476,11 @@ export const EditorView: React.FC<EditorViewProps> = ({
                   </div>
 
                   {/* Right Column: Slot Selection & Fine-tuning Sliders */}
-                  <div className="flex flex-col gap-4 bg-black/40 border border-neutral-800/80 p-4 rounded-xl">
+                  <div className="flex flex-col gap-4 bg-well border border-line p-4 rounded-lg">
                     <div className="flex flex-col gap-1.5">
-                      <label className="text-xs font-semibold text-neutral-300 flex items-center justify-between">
+                      <label className="text-xs font-semibold text-ink2 flex items-center justify-between">
                         <span>Vị Trí Neo Được Phép (Layout Slot):</span>
-                        <span className="font-mono text-emerald-400 text-[11px]">{selectedActor.slot}</span>
+                        <span className=" text-ink2 text-xs">{selectedActor.slot}</span>
                       </label>
                       {(() => {
                         const actorRule = getAllowedSlotsForActor(selectedActor);
@@ -1697,7 +1495,7 @@ export const EditorView: React.FC<EditorViewProps> = ({
                                   offsetY: 0,
                                 })
                               }
-                              className="bg-black border border-neutral-800 rounded-lg p-2.5 text-xs text-neutral-200 focus:outline-none focus:border-red-600"
+                              className="bg-well border border-line rounded-lg p-2.5 text-xs text-ink focus:outline-none focus:border-pick"
                             >
                               <optgroup label="Mặt Đất (Ground Y=800px)">
                                 {(["far_left", "mid_left", "center", "mid_right", "far_right"] as SlotId[]).map((sid) => {
@@ -1722,7 +1520,7 @@ export const EditorView: React.FC<EditorViewProps> = ({
                                 })}
                               </optgroup>
                             </select>
-                            <span className="text-[11px] text-emerald-300/80 italic">{actorRule.reason}</span>
+                            <span className="text-xs text-ink2 italic">{actorRule.reason}</span>
                           </>
                         );
                       })()}
@@ -1738,9 +1536,9 @@ export const EditorView: React.FC<EditorViewProps> = ({
                         const actorRule = getAllowedSlotsForActor(selectedActor);
                         return (
                           <>
-                            <div className="flex justify-between text-xs text-neutral-300">
+                            <div className="flex justify-between text-xs text-ink2">
                               <span>Vị trí ngang trên Line (Tọa độ X):</span>
-                              <span className="font-mono text-emerald-400">
+                              <span className=" text-ink2">
                                 {Math.round(actorCoords.x)}px (gần {selectedActor.slot})
                               </span>
                             </div>
@@ -1766,9 +1564,9 @@ export const EditorView: React.FC<EditorViewProps> = ({
                                   offsetY: assigned.offsetY,
                                 });
                               }}
-                              className="w-full accent-red-600"
+                              className="w-full accent-pick"
                             />
-                            <div className="flex justify-between text-[10px] font-mono text-neutral-500">
+                            <div className="flex justify-between text-xs text-ink3">
                               <span>80px (Trái)</span>
                               <span>960px (Giữa)</span>
                               <span>1840px (Phải)</span>
@@ -1779,9 +1577,9 @@ export const EditorView: React.FC<EditorViewProps> = ({
                     </div>
 
                     <div className="flex flex-col gap-1.5">
-                      <div className="flex justify-between text-xs text-neutral-300">
+                      <div className="flex justify-between text-xs text-ink2">
                         <span>Tinh chỉnh Y (Độ cao / Offset):</span>
-                        <span className="font-mono text-emerald-400">
+                        <span className=" text-ink2">
                           {supportsVerticalOffset(selectedActor.pose, selectedActor.interact_with)
                             ? `${selectedActor.offsetY || 0}px`
                             : "Khóa Y=800px (Tiếp đất)"}
@@ -1799,31 +1597,31 @@ export const EditorView: React.FC<EditorViewProps> = ({
                             offsetY: parseInt(e.target.value, 10),
                           })
                         }
-                        className="w-full accent-red-600 disabled:opacity-40 disabled:cursor-not-allowed"
+                        className="w-full accent-pick disabled:opacity-40 disabled:cursor-not-allowed"
                       />
                       {selectedActor.pose === "pose_lying_down" && (
                         <div className="flex gap-2 mt-1">
                           <button
                             type="button"
                             onClick={() => updateActor(selectedActor.id, { offsetY: -80 })}
-                            className={`flex-1 py-1.5 px-2 rounded-lg text-[11px] font-medium border transition-all ${
+                            className={`flex-1 py-1.5 px-2 rounded-lg text-xs font-medium border transition-all ${
                               (selectedActor.offsetY ?? 0) === -80
-                                ? "bg-red-800/90 text-white border-red-500 shadow"
-                                : "bg-neutral-800 hover:bg-neutral-700 text-neutral-300 border-neutral-700"
+                                ? "bg-picked text-ink border-pick"
+                                : "bg-raised hover:bg-raised2 text-ink2 border-edge"
                             }`}
                           >
-                            🛏️ Đặt Lên Giường (Y=-80px)
+                            Đặt Lên Giường (Y=-80px)
                           </button>
                           <button
                             type="button"
                             onClick={() => updateActor(selectedActor.id, { offsetY: 0 })}
-                            className={`flex-1 py-1.5 px-2 rounded-lg text-[11px] font-medium border transition-all ${
+                            className={`flex-1 py-1.5 px-2 rounded-lg text-xs font-medium border transition-all ${
                               (selectedActor.offsetY ?? 0) === 0
-                                ? "bg-red-800/90 text-white border-red-500 shadow"
-                                : "bg-neutral-800 hover:bg-neutral-700 text-neutral-300 border-neutral-700"
+                                ? "bg-picked text-ink border-pick"
+                                : "bg-raised hover:bg-raised2 text-ink2 border-edge"
                             }`}
                           >
-                            🩸 Nằm Trên Sàn (Y=0px)
+                            Nằm Trên Sàn (Y=0px)
                           </button>
                         </div>
                       )}
@@ -1832,24 +1630,24 @@ export const EditorView: React.FC<EditorViewProps> = ({
                           <button
                             type="button"
                             onClick={() => updateActor(selectedActor.id, { offsetY: 0 })}
-                            className={`flex-1 py-1.5 px-2 rounded-lg text-[11px] font-medium border transition-all ${
+                            className={`flex-1 py-1.5 px-2 rounded-lg text-xs font-medium border transition-all ${
                               (selectedActor.offsetY ?? 0) === 0
-                                ? "bg-red-800/90 text-white border-red-500 shadow"
-                                : "bg-neutral-800 hover:bg-neutral-700 text-neutral-300 border-neutral-700"
+                                ? "bg-picked text-ink border-pick"
+                                : "bg-raised hover:bg-raised2 text-ink2 border-edge"
                             }`}
                           >
-                            🪑 Ngồi Ghế / Sàn (Y=0px)
+                            Ngồi Ghế / Sàn (Y=0px)
                           </button>
                           <button
                             type="button"
                             onClick={() => updateActor(selectedActor.id, { offsetY: -80 })}
-                            className={`flex-1 py-1.5 px-2 rounded-lg text-[11px] font-medium border transition-all ${
+                            className={`flex-1 py-1.5 px-2 rounded-lg text-xs font-medium border transition-all ${
                               (selectedActor.offsetY ?? 0) === -80
-                                ? "bg-red-800/90 text-white border-red-500 shadow"
-                                : "bg-neutral-800 hover:bg-neutral-700 text-neutral-300 border-neutral-700"
+                                ? "bg-picked text-ink border-pick"
+                                : "bg-raised hover:bg-raised2 text-ink2 border-edge"
                             }`}
                           >
-                            🛏️ Ngồi Mép Giường (Y=-80px)
+                            Ngồi Mép Giường (Y=-80px)
                           </button>
                         </div>
                       )}
@@ -1858,24 +1656,24 @@ export const EditorView: React.FC<EditorViewProps> = ({
                           <button
                             type="button"
                             onClick={() => updateActor(selectedActor.id, { offsetY: -80 })}
-                            className={`flex-1 py-1.5 px-2 rounded-lg text-[11px] font-medium border transition-all ${
+                            className={`flex-1 py-1.5 px-2 rounded-lg text-xs font-medium border transition-all ${
                               (selectedActor.offsetY ?? 0) === -80
-                                ? "bg-red-800/90 text-white border-red-500 shadow"
-                                : "bg-neutral-800 hover:bg-neutral-700 text-neutral-300 border-neutral-700"
+                                ? "bg-picked text-ink border-pick"
+                                : "bg-raised hover:bg-raised2 text-ink2 border-edge"
                             }`}
                           >
-                            🛏️ Ngồi Xếp Bằng Giường (Y=-80px)
+                            Ngồi Xếp Bằng Giường (Y=-80px)
                           </button>
                           <button
                             type="button"
                             onClick={() => updateActor(selectedActor.id, { offsetY: 0 })}
-                            className={`flex-1 py-1.5 px-2 rounded-lg text-[11px] font-medium border transition-all ${
+                            className={`flex-1 py-1.5 px-2 rounded-lg text-xs font-medium border transition-all ${
                               (selectedActor.offsetY ?? 0) === 0
-                                ? "bg-red-800/90 text-white border-red-500 shadow"
-                                : "bg-neutral-800 hover:bg-neutral-700 text-neutral-300 border-neutral-700"
+                                ? "bg-picked text-ink border-pick"
+                                : "bg-raised hover:bg-raised2 text-ink2 border-edge"
                             }`}
                           >
-                            🩸 Ngồi Chiếu Sàn (Y=0px)
+                            Ngồi Chiếu Sàn (Y=0px)
                           </button>
                         </div>
                       )}
@@ -1884,13 +1682,13 @@ export const EditorView: React.FC<EditorViewProps> = ({
                           <button
                             type="button"
                             onClick={() => updateActor(selectedActor.id, { offsetY: -60 })}
-                            className={`flex-1 py-1.5 px-2 rounded-lg text-[11px] font-medium border transition-all ${
+                            className={`flex-1 py-1.5 px-2 rounded-lg text-xs font-medium border transition-all ${
                               (selectedActor.offsetY ?? 0) === -60
-                                ? "bg-red-800/90 text-white border-red-500 shadow"
-                                : "bg-neutral-800 hover:bg-neutral-700 text-neutral-300 border-neutral-700"
+                                ? "bg-picked text-ink border-pick"
+                                : "bg-raised hover:bg-raised2 text-ink2 border-edge"
                             }`}
                           >
-                            🌿 Nằm Trong Võng (Y=-60px)
+                            Nằm Trong Võng (Y=-60px)
                           </button>
                         </div>
                       )}
@@ -1899,24 +1697,24 @@ export const EditorView: React.FC<EditorViewProps> = ({
                           <button
                             type="button"
                             onClick={() => updateActor(selectedActor.id, { offsetY: -180 })}
-                            className={`flex-1 py-1.5 px-2 rounded-lg text-[11px] font-medium border transition-all ${
+                            className={`flex-1 py-1.5 px-2 rounded-lg text-xs font-medium border transition-all ${
                               (selectedActor.offsetY ?? 0) === -180
-                                ? "bg-red-800/90 text-white border-red-500 shadow"
-                                : "bg-neutral-800 hover:bg-neutral-700 text-neutral-300 border-neutral-700"
+                                ? "bg-picked text-ink border-pick"
+                                : "bg-raised hover:bg-raised2 text-ink2 border-edge"
                             }`}
                           >
-                            🪜 Đỉnh Cầu Thang (Y=-180px)
+                            Đỉnh Cầu Thang (Y=-180px)
                           </button>
                           <button
                             type="button"
                             onClick={() => updateActor(selectedActor.id, { offsetY: 0 })}
-                            className={`flex-1 py-1.5 px-2 rounded-lg text-[11px] font-medium border transition-all ${
+                            className={`flex-1 py-1.5 px-2 rounded-lg text-xs font-medium border transition-all ${
                               (selectedActor.offsetY ?? 0) === 0
-                                ? "bg-red-800/90 text-white border-red-500 shadow"
-                                : "bg-neutral-800 hover:bg-neutral-700 text-neutral-300 border-neutral-700"
+                                ? "bg-picked text-ink border-pick"
+                                : "bg-raised hover:bg-raised2 text-ink2 border-edge"
                             }`}
                           >
-                            🩸 Chân Cầu Thang (Y=0px)
+                            Chân Cầu Thang (Y=0px)
                           </button>
                         </div>
                       )}
@@ -1925,32 +1723,32 @@ export const EditorView: React.FC<EditorViewProps> = ({
                           <button
                             type="button"
                             onClick={() => updateActor(selectedActor.id, { offsetY: -115 })}
-                            className={`flex-1 py-1.5 px-2 rounded-lg text-[11px] font-medium border transition-all ${
+                            className={`flex-1 py-1.5 px-2 rounded-lg text-xs font-medium border transition-all ${
                               (selectedActor.offsetY ?? 0) === -115
-                                ? "bg-red-800/90 text-white border-red-500 shadow"
-                                : "bg-neutral-800 hover:bg-neutral-700 text-neutral-300 border-neutral-700"
+                                ? "bg-picked text-ink border-pick"
+                                : "bg-raised hover:bg-raised2 text-ink2 border-edge"
                             }`}
                           >
-                            🌉 Thân Cầu Khỉ (Y=-115px)
+                            Thân Cầu Khỉ (Y=-115px)
                           </button>
                           <button
                             type="button"
                             onClick={() => updateActor(selectedActor.id, { offsetY: -110 })}
-                            className={`flex-1 py-1.5 px-2 rounded-lg text-[11px] font-medium border transition-all ${
+                            className={`flex-1 py-1.5 px-2 rounded-lg text-xs font-medium border transition-all ${
                               (selectedActor.offsetY ?? 0) === -110
-                                ? "bg-red-800/90 text-white border-red-500 shadow"
-                                : "bg-neutral-800 hover:bg-neutral-700 text-neutral-300 border-neutral-700"
+                                ? "bg-picked text-ink border-pick"
+                                : "bg-raised hover:bg-raised2 text-ink2 border-edge"
                             }`}
                           >
-                            🪵 Nhịp Cầu Gỗ (Y=-110px)
+                            Nhịp Cầu Gỗ (Y=-110px)
                           </button>
                         </div>
                       )}
 
                       {/* SMART FURNITURE DOCKING QUICK ACTIONS */}
-                      <div className="mt-3 p-2.5 rounded-lg border border-neutral-800 bg-neutral-900/60">
-                        <div className="text-[11px] font-semibold text-neutral-300 mb-1.5 flex items-center justify-between">
-                          <span>✨ Tương Tác Nhanh (Ghế, Giường, Võng, Cầu Thang, Cầu Khỉ):</span>
+                      <div className="mt-3 p-2.5 rounded-lg border border-line bg-panel">
+                        <div className="text-xs font-semibold text-ink2 mb-1.5 flex items-center justify-between">
+                          <span>Tương Tác Nhanh (Ghế, Giường, Võng, Cầu Thang, Cầu Khỉ):</span>
                         </div>
                         <div className="grid grid-cols-2 gap-1.5">
                           <button
@@ -1965,10 +1763,10 @@ export const EditorView: React.FC<EditorViewProps> = ({
                                 ...(chair ? { slot: chair.slot } : {}),
                               });
                             }}
-                            className="py-1 px-2 rounded text-[11px] font-medium bg-neutral-800 hover:bg-neutral-700 text-neutral-200 border border-neutral-700 text-left truncate transition-colors"
+                            className="py-1 px-2 rounded text-xs font-medium bg-raised hover:bg-raised2 text-ink border border-edge text-left truncate transition-colors"
                             title="Ngồi vào Ghế (Y=0, pose_sitting)"
                           >
-                            🪑 Ngồi Vào Ghế
+                            Ngồi Vào Ghế
                           </button>
                           <button
                             type="button"
@@ -1985,10 +1783,10 @@ export const EditorView: React.FC<EditorViewProps> = ({
                                 ...(bed ? { slot: bed.slot } : {}),
                               });
                             }}
-                            className="py-1 px-2 rounded text-[11px] font-medium bg-neutral-800 hover:bg-neutral-700 text-neutral-200 border border-neutral-700 text-left truncate transition-colors"
+                            className="py-1 px-2 rounded text-xs font-medium bg-raised hover:bg-raised2 text-ink border border-edge text-left truncate transition-colors"
                             title="Nằm lên Giường (Y=-80px, pose_lying_down)"
                           >
-                            🛏️ Nằm Lên Giường
+                            Nằm Lên Giường
                           </button>
                           <button
                             type="button"
@@ -2005,10 +1803,10 @@ export const EditorView: React.FC<EditorViewProps> = ({
                                 ...(bed ? { slot: bed.slot } : {}),
                               });
                             }}
-                            className="py-1 px-2 rounded text-[11px] font-medium bg-neutral-800 hover:bg-neutral-700 text-neutral-200 border border-neutral-700 text-left truncate transition-colors"
+                            className="py-1 px-2 rounded text-xs font-medium bg-raised hover:bg-raised2 text-ink border border-edge text-left truncate transition-colors"
                             title="Ngồi xếp bằng trên Giường (Y=-80px, pose_sitting_bed)"
                           >
-                            🧘 Ngồi Trên Giường
+                            Ngồi Trên Giường
                           </button>
                           <button
                             type="button"
@@ -2020,10 +1818,10 @@ export const EditorView: React.FC<EditorViewProps> = ({
                                 ...(hammock ? { slot: hammock.slot } : {}),
                               });
                             }}
-                            className="py-1 px-2 rounded text-[11px] font-medium bg-neutral-800 hover:bg-neutral-700 text-neutral-200 border border-neutral-700 text-left truncate transition-colors"
+                            className="py-1 px-2 rounded text-xs font-medium bg-raised hover:bg-raised2 text-ink border border-edge text-left truncate transition-colors"
                             title="Nằm trong Võng (Y=-60px, pose_lying_hammock)"
                           >
-                            🌿 Nằm Vào Võng
+                            Nằm Vào Võng
                           </button>
                           <button
                             type="button"
@@ -2035,10 +1833,10 @@ export const EditorView: React.FC<EditorViewProps> = ({
                                 ...(stairs ? { slot: stairs.slot } : {}),
                               });
                             }}
-                            className="py-1 px-2 rounded text-[11px] font-medium bg-neutral-800 hover:bg-neutral-700 text-neutral-200 border border-neutral-700 text-left truncate transition-colors"
+                            className="py-1 px-2 rounded text-xs font-medium bg-raised hover:bg-raised2 text-ink border border-edge text-left truncate transition-colors"
                             title="Leo Lên Gác Cầu Thang (Y=-180px, pose_climbing_stairs)"
                           >
-                            🪜 Leo Cầu Thang
+                            Leo Cầu Thang
                           </button>
                           <button
                             type="button"
@@ -2053,10 +1851,10 @@ export const EditorView: React.FC<EditorViewProps> = ({
                                 ...(bridge ? { slot: bridge.slot } : {}),
                               });
                             }}
-                            className="py-1 px-2 rounded text-[11px] font-medium bg-neutral-800 hover:bg-neutral-700 text-neutral-200 border border-neutral-700 text-left truncate transition-colors"
+                            className="py-1 px-2 rounded text-xs font-medium bg-raised hover:bg-raised2 text-ink border border-edge text-left truncate transition-colors"
                             title="Bước Thăng Bằng Trên Cầu Khỉ/Cầu Gỗ (Y=-115px/-110px, pose_balancing_bridge)"
                           >
-                            🌉 Đi Qua Cầu Khỉ
+                            Đi Qua Cầu Khỉ
                           </button>
                           <button
                             type="button"
@@ -2066,10 +1864,10 @@ export const EditorView: React.FC<EditorViewProps> = ({
                                 offsetY: 0,
                               });
                             }}
-                            className="py-1 px-2 rounded text-[11px] font-medium bg-neutral-800 hover:bg-neutral-700 text-neutral-200 border border-neutral-700 text-left truncate transition-colors"
+                            className="py-1 px-2 rounded text-xs font-medium bg-raised hover:bg-raised2 text-ink border border-edge text-left truncate transition-colors"
                             title="Quỳ Gối Khấn Vái / Xin Tha (Y=0, pose_kneeling)"
                           >
-                            🧎 Quỳ Gối Khấn Vái
+                            Quỳ Gối Khấn Vái
                           </button>
                           <button
                             type="button"
@@ -2079,10 +1877,10 @@ export const EditorView: React.FC<EditorViewProps> = ({
                                 offsetY: 0,
                               });
                             }}
-                            className="py-1 px-2 rounded text-[11px] font-medium bg-neutral-800 hover:bg-neutral-700 text-neutral-200 border border-neutral-700 text-left truncate transition-colors"
+                            className="py-1 px-2 rounded text-xs font-medium bg-raised hover:bg-raised2 text-ink border border-edge text-left truncate transition-colors"
                             title="Ngồi Xổm / Chồm Hổm Góc Tối (Y=0, pose_squatting)"
                           >
-                            🧘 Ngồi Xổm Góc Tối
+                            Ngồi Xổm Góc Tối
                           </button>
                           <button
                             type="button"
@@ -2092,10 +1890,10 @@ export const EditorView: React.FC<EditorViewProps> = ({
                                 offsetY: 0,
                               });
                             }}
-                            className="py-1 px-2 rounded text-[11px] font-medium bg-neutral-800 hover:bg-neutral-700 text-neutral-200 border border-neutral-700 text-left truncate transition-colors"
+                            className="py-1 px-2 rounded text-xs font-medium bg-raised hover:bg-raised2 text-ink border border-edge text-left truncate transition-colors"
                             title="Nằm Sõng Soài / Gục Ngã Trên Mặt Đất (Y=0, pose_lying_ground)"
                           >
-                            🛌 Nằm Sõng Soài Đất
+                            Nằm Sõng Soài Đất
                           </button>
                           <button
                             type="button"
@@ -2105,10 +1903,10 @@ export const EditorView: React.FC<EditorViewProps> = ({
                                 offsetY: 0,
                               });
                             }}
-                            className="py-1 px-2 rounded text-[11px] font-medium bg-neutral-800 hover:bg-neutral-700 text-neutral-200 border border-neutral-700 text-left truncate transition-colors"
+                            className="py-1 px-2 rounded text-xs font-medium bg-raised hover:bg-raised2 text-ink border border-edge text-left truncate transition-colors"
                             title="Bơi Lội Rẽ Nước Sông Đầm (Y=0, pose_swimming)"
                           >
-                            🏊 Bơi Lội Rẽ Nước
+                            Bơi Lội Rẽ Nước
                           </button>
                           <button
                             type="button"
@@ -2118,10 +1916,10 @@ export const EditorView: React.FC<EditorViewProps> = ({
                                 offsetY: 0,
                               });
                             }}
-                            className="py-1 px-2 rounded text-[11px] font-medium bg-neutral-800 hover:bg-neutral-700 text-neutral-200 border border-neutral-700 text-left truncate transition-colors"
+                            className="py-1 px-2 rounded text-xs font-medium bg-raised hover:bg-raised2 text-ink border border-edge text-left truncate transition-colors"
                             title="Chết Đuối Ngoi Ngóp Cầu Cứu (Y=0, pose_drowning)"
                           >
-                            🌊 Chết Đuối Ngoi Ngóp
+                            Chết Đuối Ngoi Ngóp
                           </button>
                           <button
                             type="button"
@@ -2131,19 +1929,19 @@ export const EditorView: React.FC<EditorViewProps> = ({
                                 offsetY: 0,
                               });
                             }}
-                            className="py-1 px-2 rounded text-[11px] font-medium bg-neutral-800 hover:bg-neutral-700 text-neutral-200 border border-neutral-700 text-left truncate transition-colors"
+                            className="py-1 px-2 rounded text-xs font-medium bg-raised hover:bg-raised2 text-ink border border-edge text-left truncate transition-colors"
                             title="Xác Chết Đuối Trôi Sông / Trôi Lờ Đờ (Y=0, pose_floating_corpse)"
                           >
-                            🥀 Xác Trôi Sông
+                            Xác Trôi Sông
                           </button>
                         </div>
                       </div>
                     </div>
 
                     <div className="flex flex-col gap-1">
-                      <div className="flex justify-between text-xs text-neutral-300">
+                      <div className="flex justify-between text-xs text-ink2">
                         <span>Kích thước (Scale):</span>
-                        <span className="font-mono text-amber-400">{(selectedActor.scale || 1).toFixed(2)}x</span>
+                        <span className=" text-ink2">{(selectedActor.scale || 1).toFixed(2)}x</span>
                       </div>
                       <input
                         type="range"
@@ -2156,13 +1954,13 @@ export const EditorView: React.FC<EditorViewProps> = ({
                             scale: parseFloat(e.target.value),
                           })
                         }
-                        className="w-full accent-red-600"
+                        className="w-full accent-pick"
                       />
                     </div>
 
                     <button
                       onClick={() => removeActor(selectedActor.id)}
-                      className="mt-2 py-2 px-3 rounded-lg bg-red-950/60 hover:bg-red-900/80 text-red-300 text-xs font-medium flex items-center justify-center gap-1.5 border border-red-800/60 transition-all"
+                      className="mt-2 py-2 px-3 rounded-lg bg-well hover:bg-raised2 text-danger text-xs font-medium flex items-center justify-center gap-1.5 border border-line transition-all"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                       <span>Xóa nhân vật này</span>
@@ -2183,13 +1981,13 @@ export const EditorView: React.FC<EditorViewProps> = ({
                 />
 
                 {/* FULL-WIDTH A -> B MOTION KEYFRAME CARD */}
-                <div className="bg-cyan-950/20 border border-cyan-800/50 rounded-2xl p-4 flex flex-col gap-4">
+                <div className="bg-well border border-line rounded-lg p-4 flex flex-col gap-4">
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div className="flex items-center gap-2">
-                      <span className="px-2 py-0.5 rounded bg-cyan-900/70 border border-cyan-500/40 text-cyan-200 font-mono text-[11px] font-bold">
+                      <span className="px-2 py-0.5 rounded bg-picked border border-pick text-ink2 text-xs font-semibold">
                         A → B
                       </span>
-                      <span className="text-xs font-bold text-cyan-200">
+                      <span className="text-xs font-semibold text-ink2">
                         Chuyển Động Di Chuyển Từ Điểm A Sang Điểm B
                       </span>
                     </div>
@@ -2202,7 +2000,7 @@ export const EditorView: React.FC<EditorViewProps> = ({
                               setIsPreviewPlaying(true);
                               setPreviewTime(0);
                             }}
-                            className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-cyan-700 hover:bg-cyan-600 text-white text-[11px] font-semibold transition-all"
+                            className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-picked hover:bg-picked2 text-ink text-xs font-semibold transition-all"
                           >
                             <Play className="w-3 h-3" />
                             <span>Chạy Thử Ngay</span>
@@ -2224,7 +2022,7 @@ export const EditorView: React.FC<EditorViewProps> = ({
                                 },
                               });
                             }}
-                            className="px-2.5 py-1.5 rounded-lg bg-neutral-800 hover:bg-neutral-700 text-cyan-200 border border-cyan-800/50 text-[11px] font-medium transition-all"
+                            className="px-2.5 py-1.5 rounded-lg bg-raised hover:bg-raised2 text-ink2 border border-line text-xs font-medium transition-all"
                             title="Đảo vị trí Xuất Phát (A) và Đích Đến (B)"
                           >
                             ⇄ Đảo A ↔ B
@@ -2245,8 +2043,8 @@ export const EditorView: React.FC<EditorViewProps> = ({
                         }}
                         className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all border ${
                           selectedActor.motion
-                            ? "bg-red-950/60 hover:bg-red-900/70 text-red-200 border-red-800/60"
-                            : "bg-cyan-600 hover:bg-cyan-500 text-white border-cyan-400"
+                            ? "bg-well hover:bg-raised2 text-ink2 border-line"
+                            : "bg-picked hover:bg-picked2 text-ink border-pick"
                         }`}
                       >
                         {selectedActor.motion ? "Tắt Di Chuyển" : "+ Bật Di Chuyển A → B"}
@@ -2272,11 +2070,11 @@ export const EditorView: React.FC<EditorViewProps> = ({
                       const endTime = motion.endTimeSec ?? sceneDuration;
 
                       return (
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 border-t border-cyan-900/40">
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 border-t border-line">
                           {/* Column A: Active Drag Handle + Destination Coords */}
                           <div className="flex flex-col gap-3">
                             <div className="flex flex-col gap-1.5">
-                              <span className="text-[11px] font-semibold text-neutral-300">
+                              <span className="text-xs font-semibold text-ink2">
                                 Chọn điểm thao tác khi bấm lên đường Line sân khấu:
                               </span>
                               <div className="grid grid-cols-2 gap-2">
@@ -2288,11 +2086,11 @@ export const EditorView: React.FC<EditorViewProps> = ({
                                   }}
                                   className={`py-2 px-3 rounded-lg text-xs font-semibold border transition-all ${
                                     activeMotionHandle === "start"
-                                      ? "bg-emerald-700 border-emerald-400 text-white shadow"
-                                      : "bg-neutral-900 border-neutral-800 text-neutral-300 hover:bg-neutral-800"
+                                      ? "bg-picked border-pick text-ink"
+                                      : "bg-panel border-line text-ink2 hover:bg-raised2"
                                   }`}
                                 >
-                                  📍 Điểm A (X:{Math.round(pointACoords.x)})
+                                  Điểm A (X:{Math.round(pointACoords.x)})
                                 </button>
                                 <button
                                   onClick={() => {
@@ -2302,22 +2100,22 @@ export const EditorView: React.FC<EditorViewProps> = ({
                                   }}
                                   className={`py-2 px-3 rounded-lg text-xs font-semibold border transition-all ${
                                     activeMotionHandle === "target"
-                                      ? "bg-cyan-600 border-cyan-300 text-white shadow"
-                                      : "bg-neutral-900 border-neutral-800 text-neutral-300 hover:bg-neutral-800"
+                                      ? "bg-picked border-pick text-ink"
+                                      : "bg-panel border-line text-ink2 hover:bg-raised2"
                                   }`}
                                 >
-                                  🏁 Đích B (X:{Math.round(pointBCoords.x)})
+                                  Đích B (X:{Math.round(pointBCoords.x)})
                                 </button>
                               </div>
-                              <p className="text-[11px] text-cyan-300/80">
+                              <p className="text-xs text-ink2">
                                 Mẹo: Có thể kéo trực tiếp bóng mờ <strong>ĐÍCH B</strong> màu xanh ngọc trên khung hình!
                               </p>
                             </div>
 
                             <div className="flex flex-col gap-1">
-                              <div className="flex justify-between text-xs text-neutral-300">
+                              <div className="flex justify-between text-xs text-ink2">
                                 <span>Tọa độ ngang Đích B (Line X):</span>
-                                <span className="font-mono text-cyan-300">
+                                <span className=" text-ink2">
                                   {Math.round(pointBCoords.x)}px (gần {motion.targetSlot})
                                 </span>
                               </div>
@@ -2347,16 +2145,16 @@ export const EditorView: React.FC<EditorViewProps> = ({
                                     canElevateMotion ? assigned.offsetY : 0
                                   );
                                 }}
-                                className="w-full accent-cyan-400"
+                                className="w-full accent-pick"
                               />
                             </div>
 
                             {(supportsVerticalOffset(selectedActor.pose, selectedActor.interact_with) ||
                               supportsVerticalOffset(motion.movingPose, selectedActor.interact_with)) && (
                               <div className="flex flex-col gap-1">
-                                <div className="flex justify-between text-xs text-neutral-300">
+                                <div className="flex justify-between text-xs text-ink2">
                                   <span>Độ cao Y Đích B (Offset):</span>
-                                  <span className="font-mono text-cyan-300">
+                                  <span className=" text-ink2">
                                     {motion.targetOffsetY || 0}px
                                   </span>
                                 </div>
@@ -2371,7 +2169,7 @@ export const EditorView: React.FC<EditorViewProps> = ({
                                       targetOffsetY: parseInt(e.target.value, 10),
                                     })
                                   }
-                                  className="w-full accent-cyan-400"
+                                  className="w-full accent-pick"
                                 />
                               </div>
                             )}
@@ -2381,9 +2179,9 @@ export const EditorView: React.FC<EditorViewProps> = ({
                           <div className="flex flex-col gap-3">
                             <div className="grid grid-cols-2 gap-3">
                               <div className="flex flex-col gap-1">
-                                <div className="flex justify-between text-xs text-neutral-300">
+                                <div className="flex justify-between text-xs text-ink2">
                                   <span>Bắt đầu rời A:</span>
-                                  <span className="font-mono text-cyan-300">{startTime.toFixed(1)}s</span>
+                                  <span className=" text-ink2">{startTime.toFixed(1)}s</span>
                                 </div>
                                 <input
                                   type="range"
@@ -2398,14 +2196,14 @@ export const EditorView: React.FC<EditorViewProps> = ({
                                       endTimeSec: Math.max(val + 0.3, endTime),
                                     });
                                   }}
-                                  className="w-full accent-cyan-400"
+                                  className="w-full accent-pick"
                                 />
                               </div>
 
                               <div className="flex flex-col gap-1">
-                                <div className="flex justify-between text-xs text-neutral-300">
+                                <div className="flex justify-between text-xs text-ink2">
                                   <span>Chạm Đích B:</span>
-                                  <span className="font-mono text-cyan-300">{endTime.toFixed(1)}s</span>
+                                  <span className=" text-ink2">{endTime.toFixed(1)}s</span>
                                 </div>
                                 <input
                                   type="range"
@@ -2418,14 +2216,14 @@ export const EditorView: React.FC<EditorViewProps> = ({
                                       endTimeSec: parseFloat(e.target.value),
                                     })
                                   }
-                                  className="w-full accent-cyan-400"
+                                  className="w-full accent-pick"
                                 />
                               </div>
                             </div>
 
                             <div className="grid grid-cols-2 gap-3">
                               <div className="flex flex-col gap-1">
-                                <label className="text-xs text-neutral-300">Tư thế khi di chuyển:</label>
+                                <label className="text-xs text-ink2">Tư thế khi di chuyển:</label>
                                 <select
                                   value={motion.movingPose || selectedActor.pose}
                                   onChange={(e) =>
@@ -2433,45 +2231,14 @@ export const EditorView: React.FC<EditorViewProps> = ({
                                       movingPose: e.target.value as CharacterPoseId,
                                     })
                                   }
-                                  className="bg-black border border-neutral-800 rounded-lg p-2 text-xs text-neutral-200 focus:outline-none focus:border-cyan-500"
+                                  className="bg-well border border-line rounded-lg p-2 text-xs text-ink focus:outline-none focus:border-pick"
                                 >
-                                  {isAirPose(selectedActor.pose) ? (
-                                    <>
-                                      <option value="pose_floating">Bay lơ lửng (pose_floating)</option>
-                                      <option value="pose_hanging">Đung đưa trên cao (pose_hanging)</option>
-                                    </>
-                                  ) : (
-                                    <>
-                                      <option value="pose_walking">Bước đi (pose_walking)</option>
-                                      <option value="pose_running">Chạy (pose_running)</option>
-                                      <option value="pose_piggyback_carry">Cõng người khác đi (pose_piggyback_carry)</option>
-                                      <option value="pose_sitting">Ngồi (pose_sitting)</option>
-                                      <option value="pose_sitting_twisted_legs">Ngồi chân xoay ngược lơ lửng (pose_sitting_twisted_legs)</option>
-                                      <option value="pose_holding">Cầm đồ vật giơ trước (pose_holding)</option>
-                                      <option value="pose_crawling">Bò trườn (pose_crawling)</option>
-                                      <option value="pose_reaching">Vươn vuốt tiến tới (pose_reaching)</option>
-                                      <option value="pose_shivering">Run rẩy tiến bước (pose_shivering)</option>
-                                      <option value="pose_standing">Trượt giữ nguyên dáng (pose_standing)</option>
-                                      <option value="pose_lying_down">Nằm ngửa / Nằm cứng đờ (pose_lying_down)</option>
-                                      <option value="pose_sitting_bed">Ngồi xếp bằng trên giường (pose_sitting_bed)</option>
-                                      <option value="pose_lying_hammock">Nằm võng đung đưa (pose_lying_hammock)</option>
-                                      <option value="pose_climbing_stairs">Leo cầu thang / dốc cao (pose_climbing_stairs)</option>
-                                      <option value="pose_balancing_bridge">Đi thăng bằng qua cầu khỉ (pose_balancing_bridge)</option>
-                                      <option value="pose_kneeling">Bò / Quỳ tiến tới (pose_kneeling)</option>
-                                      <option value="pose_squatting">Ngồi xổm / chồm hổm tiến tới (pose_squatting)</option>
-                                      <option value="pose_swimming">Bơi lội rẽ nước (pose_swimming)</option>
-                                      <option value="pose_floating_corpse">Xác trôi lờ đờ (pose_floating_corpse)</option>
-                                      <option value="pose_riding_motorbike">Ngồi lái xe máy (pose_riding_motorbike)</option>
-                                      <option value="pose_driving_car">Lái xe hơi nhìn từ ngoài vào (pose_driving_car)</option>
-                                      <option value="pose_lying_ground">Trườn bệt trên sàn (pose_lying_ground)</option>
-                                      <option value="pose_drowning">Ngoi ngóp chìm dần (pose_drowning)</option>
-                                    </>
-                                  )}
+                                  {MOVING_POSE_OPTIONS.filter((o) => isAirPose(o[0]) === isAirPose(selectedActor.pose)).map(([id, label]) => <option key={id} value={id}>{label}</option>)}
                                 </select>
                               </div>
 
                               <div className="flex flex-col gap-1">
-                                <label className="text-xs text-neutral-300">Nhịp gia tốc (Easing):</label>
+                                <label className="text-xs text-ink2">Nhịp gia tốc (Easing):</label>
                                 <select
                                   value={motion.easing || "ease_in_out"}
                                   onChange={(e) =>
@@ -2479,7 +2246,7 @@ export const EditorView: React.FC<EditorViewProps> = ({
                                       easing: e.target.value as EasingType,
                                     })
                                   }
-                                  className="bg-black border border-neutral-800 rounded-lg p-2 text-xs text-neutral-200 focus:outline-none focus:border-cyan-500"
+                                  className="bg-well border border-line rounded-lg p-2 text-xs text-ink focus:outline-none focus:border-pick"
                                 >
                                   <option value="ease_in_out">Mượt hai đầu (ease_in_out)</option>
                                   <option value="linear">Đều đặn (linear)</option>
@@ -2489,7 +2256,7 @@ export const EditorView: React.FC<EditorViewProps> = ({
                               </div>
                             </div>
 
-                            <label className="flex items-center gap-2 text-xs text-neutral-300 cursor-pointer select-none pt-1">
+                            <label className="flex items-center gap-2 text-xs text-ink2 cursor-pointer select-none pt-1">
                               <input
                                 type="checkbox"
                                 checked={motion.autoFaceTarget !== false}
@@ -2498,7 +2265,7 @@ export const EditorView: React.FC<EditorViewProps> = ({
                                     autoFaceTarget: e.target.checked,
                                   })
                                 }
-                                className="w-4 h-4 accent-cyan-400 rounded"
+                                className="w-4 h-4 accent-pick rounded"
                               />
                               <span>Tự động quay mặt về hướng Điểm B khi di chuyển</span>
                             </label>
@@ -2507,15 +2274,15 @@ export const EditorView: React.FC<EditorViewProps> = ({
                       );
                     })()
                   ) : (
-                    <p className="text-xs text-neutral-400">
+                    <p className="text-xs text-ink3">
                       Hiện tại nhân vật đang đứng tĩnh tại Điểm A. Bấm{" "}
-                      <strong className="text-cyan-300">+ Bật Di Chuyển A → B</strong> để thiết lập đường chạy hoặc lướt ma mị theo thời gian cảnh.
+                      <strong className="text-ink2">+ Bật Di Chuyển A → B</strong> để thiết lập đường chạy hoặc lướt ma mị theo thời gian cảnh.
                     </p>
                   )}
                 </div>
                 </div>
               ) : (
-                <div className="p-8 text-center text-xs text-neutral-500">
+                <div className="p-8 text-center text-xs text-ink3">
                   Chưa có nhân vật nào. Bấm "Thêm Nhân Vật" để tạo mới.
                 </div>
               )}
@@ -2525,17 +2292,17 @@ export const EditorView: React.FC<EditorViewProps> = ({
           {/* TAB 2: STRUCTURES */}
           {activeTab === "structures" && (
             <div className="flex flex-col gap-5">
-              <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-neutral-800">
+              <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-line">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-xs text-neutral-400 font-medium">Chọn công trình:</span>
+                  <span className="text-xs text-ink3 font-medium">Chọn công trình:</span>
                   {scene.environment_items.map((item, idx) => (
                     <button
                       key={`struct-btn-${idx}`}
                       onClick={() => selectEntityUnified({ type: "structure", index: idx })}
-                      className={`px-3 py-1.5 rounded-lg text-xs font-mono transition-all ${
+                      className={`px-3 py-1.5 rounded-lg text-xs transition-all ${
                         selectedStructureIdx === idx
-                          ? "bg-emerald-800 text-white font-bold shadow-md shadow-emerald-950/50"
-                          : "bg-neutral-800 hover:bg-neutral-700 text-neutral-300"
+                          ? "bg-picked text-ink font-semibold"
+                          : "bg-raised hover:bg-raised2 text-ink2"
                       }`}
                     >
                       #{idx + 1} {item.asset_id.split("_")[0]} ({item.slot})
@@ -2545,7 +2312,7 @@ export const EditorView: React.FC<EditorViewProps> = ({
 
                 <button
                   onClick={addStructure}
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-neutral-800 hover:bg-neutral-700 text-xs font-semibold text-emerald-300 border border-neutral-700 transition-all"
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-raised hover:bg-raised2 text-xs font-semibold text-ink2 border border-edge transition-all"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   <span>Thêm Công Trình</span>
@@ -2556,7 +2323,7 @@ export const EditorView: React.FC<EditorViewProps> = ({
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                   <div className="flex flex-col gap-4">
                     <div className="flex flex-col gap-1.5">
-                      <label className="text-xs font-semibold text-neutral-300">
+                      <label className="text-xs font-semibold text-ink2">
                         Loại Công Trình (Structure Asset):
                       </label>
                       <select
@@ -2566,71 +2333,14 @@ export const EditorView: React.FC<EditorViewProps> = ({
                             asset_id: e.target.value as StructureId,
                           })
                         }
-                        className="bg-black border border-neutral-800 rounded-lg p-2.5 text-xs text-neutral-200 focus:outline-none focus:border-red-600"
+                        className="bg-well border border-line rounded-lg p-2.5 text-xs text-ink focus:outline-none focus:border-pick"
                       >
-                        <option value="creepy_banyan_tree">Cây đa cổ thụ cành trơ trụi (creepy_banyan_tree)</option>
-                        <option value="ancient_tomb">Ngôi mộ cổ nứt nẻ và bia đá (ancient_tomb)</option>
-                        <option value="dilapidated_hut">Căn lều tranh xiêu vẹo (dilapidated_hut)</option>
-                        <option value="abandoned_shrine">Miếu hoang cô hồn cổ kính (abandoned_shrine)</option>
-                        <option value="broken_wooden_bridge">Cầu khỉ gãy nhịp qua đầm lầy (broken_wooden_bridge)</option>
-                        <option value="scarecrow_of_the_damned">Bù nhìn rơm bị quỷ ám (scarecrow_of_the_damned)</option>
-                        <option value="creepy_well">Giếng cạn oan hồn (creepy_well)</option>
-                        <option value="haunted_gallows_tree">Cây treo cổ rủ cành liễu (haunted_gallows_tree)</option>
-                        <option value="hospital_operating_bed">Giường mổ bệnh viện rỉ sét (hospital_operating_bed)</option>
-                        <option value="hotel_reception_desk">Quầy lễ tân khách sạn u ám (hotel_reception_desk)</option>
-                        <option value="supermarket_shelf_aisle">Dãy kệ hàng siêu thị hoang tàn (supermarket_shelf_aisle)</option>
-                        <option value="creepy_elevator_doors">Cửa thang máy rùng rợn hé mở (creepy_elevator_doors)</option>
-                        <option value="dining_table_chairs">Bàn ăn nhà hàng khăn rách (dining_table_chairs)</option>
-                        <option value="bus_interior">Buồng lái tài xế & máy bán vé xe bus (bus_interior)</option>
-                        <option value="creepy_bathtub">Bồn tắm rỉ sét ngập máu (creepy_bathtub)</option>
-                        <option value="market_stall_tent">Quầy hàng / Lều bạt chợ đêm (market_stall_tent)</option>
-                        <option value="abandoned_subway_station">Cổng vào & ga tàu điện ngầm bỏ hoang (abandoned_subway_station)</option>
-                        <option value="rusty_train_tracks_tunnel">Đường ray tàu & đường hầm rỉ sét (rusty_train_tracks_tunnel)</option>
-                        <option value="structure_old_apartment_gate">Cổng sắt chung cư cũ (structure_old_apartment_gate)</option>
-                        <option value="structure_wooden_sampan">Xuồng ba lá / Ghe nước miền Tây (structure_wooden_sampan)</option>
-                        <option value="structure_monkey_bridge">Cầu khỉ miền Tây (structure_monkey_bridge)</option>
-                        <option value="structure_wooden_coffin">Cỗ quan tài gỗ đặt trong nhà (structure_wooden_coffin)</option>
-                        <option value="structure_bamboo_bed_net">Giường tre nông thôn giăng mùng ngủ (structure_bamboo_bed_net)</option>
-                        <option value="structure_wooden_latch_door">Cánh cửa gỗ cũ cài then ngang (structure_wooden_latch_door)</option>
-                        <option value="structure_rural_passenger_bus">Xe đò khách cũ vùng quê (structure_rural_passenger_bus)</option>
-                        <option value="structure_coconut_banana_grove">Rặng dừa nước và bụi chuối (structure_coconut_banana_grove)</option>
-                        <option value="structure_wooden_chair">Ghế gỗ tựa (structure_wooden_chair)</option>
-                        <option value="structure_wooden_bed">Giường ngủ gỗ (structure_wooden_bed)</option>
-                        <option value="structure_small_wooden_table">Bàn gỗ nhỏ nông thôn (structure_small_wooden_table)</option>
-                        <option value="structure_wooden_window">Cửa sổ gỗ ván lùa/chống nông thôn (structure_wooden_window)</option>
-                        <option value="structure_ancestor_altar">Bàn thờ tổ tiên vách lá (structure_ancestor_altar)</option>
-                        <option value="structure_hammock">Võng dù miền quê đung đưa (structure_hammock)</option>
-                        <option value="structure_wooden_stairs">Cầu thang gỗ cũ kỹ rùng rợn (structure_wooden_stairs)</option>
-                        <option value="structure_overgrown_ruins">Nền nhà hoang um tùm cỏ dại (structure_overgrown_ruins)</option>
-                        <option value="structure_thatched_tile_house">Căn nhà lá lợp ngói máng cũ miền Tây (structure_thatched_tile_house)</option>
-                        <option value="structure_grocery_counter">Quầy gỗ tiệm tạp hóa truyền thống (structure_grocery_counter)</option>
-                        <option value="structure_rolling_shutter_door">Cửa cuốn sắt tiệm tạp hóa kèm ổ khóa (structure_rolling_shutter_door)</option>
-                        <option value="structure_columbarium_wall">Tường hộc gửi tro cốt trong chùa (structure_columbarium_wall)</option>
-                        <option value="structure_wooden_altar">Bàn thờ gỗ nhỏ (structure_wooden_altar)</option>
-                        <option value="structure_wooden_wardrobe">Tủ gỗ hai cánh cũ (structure_wooden_wardrobe)</option>
-                        <option value="structure_hospital_ward_bed">Giường bệnh viện thông thường (structure_hospital_ward_bed)</option>
-                        <option value="structure_grocery_shelves">Kệ hàng tiệm tạp hóa truyền thống (structure_grocery_shelves)</option>
-                        <option value="structure_alley_shophouse_facade">Mặt tiền nhà hẻm đô thị Sài Gòn cũ (structure_alley_shophouse_facade)</option>
-                        <option value="structure_motorbike">Xe máy (structure_motorbike)</option>
-                        <option value="structure_car_exterior">Xe hơi nhìn từ ngoài vào (structure_car_exterior)</option>
-                        <option value="structure_rusted_iron_gate">Cổng sắt sơn xanh khóa xích gỉ (structure_rusted_iron_gate)</option>
-                        <option value="structure_wall_electric_meter">Trụ tường gắn hộp công tơ điện cơ (structure_wall_electric_meter)</option>
-                        <option value="structure_wooden_stool_hanging_bulb">Ghế đẩu gỗ & bóng đèn tròn treo dây cuộn (structure_wooden_stool_hanging_bulb)</option>
-                        <option value="structure_white_sheet_furniture">Bộ bàn ghế gỗ phủ vải trắng (structure_white_sheet_furniture)</option>
-                        <option value="structure_mechanic_repair_stall">Sạp sửa xe & quán nước cóc đầu hẻm (structure_mechanic_repair_stall)</option>
-                        <option value="structure_two_story_abandoned_alley_house">Mặt tiền nhà 1 trệt 1 lầu bỏ hoang rêu phong cuối hẻm (structure_two_story_abandoned_alley_house)</option>
-                        <option value="structure_office_desk_files">Bàn làm việc hành chính điện lực kèm ghế (structure_office_desk_files)</option>
-                        <option value="structure_metal_filing_cabinet">Tủ sắt đứng đựng hồ sơ lưu trữ (structure_metal_filing_cabinet)</option>
-                        <option value="structure_locked_storage_locker">Ngăn tủ kho vật tư khóa hai ổ (structure_locked_storage_locker)</option>
-                        <option value="structure_clean_columbarium_wall">Tường hộc gửi tro cốt chùa trung tính (structure_clean_columbarium_wall)</option>
-                        <option value="structure_utility_pole_transformer">Cột điện bê tông & trạm biến áp đầu hẻm (structure_utility_pole_transformer)</option>
-                        <option value="structure_frosted_glass_door">Cửa chính kính mờ kéo rèm kín (góc nhìn trong nhà) (structure_frosted_glass_door)</option>
-                        <option value="structure_shipping_container">Thùng công ten nơ thép 12m (BN-8402) (structure_shipping_container)</option>
+                        {STRUCTURE_OPTIONS.map(([id, label]) => <option key={id} value={id}>{label}</option>)}
                       </select>
                     </div>
 
                     <div className="flex flex-col gap-1.5">
-                      <label className="text-xs font-semibold text-neutral-300">
+                      <label className="text-xs font-semibold text-ink2">
                         Vị Trí Neo Cho Phép (Ground Y=800px):
                       </label>
                       {(() => {
@@ -2646,7 +2356,7 @@ export const EditorView: React.FC<EditorViewProps> = ({
                                   offsetY: 0,
                                 })
                               }
-                              className="bg-black border border-neutral-800 rounded-lg p-2.5 text-xs text-neutral-200 focus:outline-none focus:border-red-600"
+                              className="bg-well border border-line rounded-lg p-2.5 text-xs text-ink focus:outline-none focus:border-pick"
                             >
                               {(["far_left", "mid_left", "center", "mid_right", "far_right"] as GroundSlotId[]).map(
                                 (sid) => {
@@ -2660,18 +2370,18 @@ export const EditorView: React.FC<EditorViewProps> = ({
                                 }
                               )}
                             </select>
-                            <span className="text-[11px] text-emerald-300/80 italic">{structRule.reason}</span>
+                            <span className="text-xs text-ink2 italic">{structRule.reason}</span>
                           </>
                         );
                       })()}
                     </div>
                   </div>
 
-                  <div className="flex flex-col gap-4 bg-black/40 border border-neutral-800/80 p-4 rounded-xl">
+                  <div className="flex flex-col gap-4 bg-well border border-line p-4 rounded-lg">
                     <div className="flex flex-col gap-1">
-                      <div className="flex justify-between text-xs text-neutral-300">
+                      <div className="flex justify-between text-xs text-ink2">
                         <span>Tinh chỉnh X (Offset trong vùng cho phép):</span>
-                        <span className="font-mono text-emerald-400">{selectedStructure.offsetX || 0}px</span>
+                        <span className=" text-ink2">{selectedStructure.offsetX || 0}px</span>
                       </div>
                       <input
                         type="range"
@@ -2684,12 +2394,12 @@ export const EditorView: React.FC<EditorViewProps> = ({
                             offsetX: parseInt(e.target.value, 10),
                           })
                         }
-                        className="w-full accent-red-600"
+                        className="w-full accent-pick"
                       />
                     </div>
 
                     <div className="flex flex-col gap-1.5">
-                      <label className="text-xs font-semibold text-neutral-300">
+                      <label className="text-xs font-semibold text-ink2">
                         Hướng Quay (Facing):
                       </label>
                       <div className="grid grid-cols-2 gap-2">
@@ -2698,8 +2408,8 @@ export const EditorView: React.FC<EditorViewProps> = ({
                           onClick={() => updateStructure(selectedStructureIdx, { facing: "left" })}
                           className={`py-2 px-3 rounded-lg text-xs font-semibold border transition-all ${
                             selectedStructure.facing === "left"
-                              ? "bg-red-700 border-red-500 text-white shadow-md shadow-red-950/40"
-                              : "bg-neutral-900 border-neutral-800 text-neutral-300 hover:bg-neutral-800"
+                              ? "bg-picked border-pick text-ink"
+                              : "bg-panel border-line text-ink2 hover:bg-raised2"
                           }`}
                         >
                           ⇦ Quay Trái (left)
@@ -2709,8 +2419,8 @@ export const EditorView: React.FC<EditorViewProps> = ({
                           onClick={() => updateStructure(selectedStructureIdx, { facing: "right" })}
                           className={`py-2 px-3 rounded-lg text-xs font-semibold border transition-all ${
                             (selectedStructure.facing || "right") === "right"
-                              ? "bg-red-700 border-red-500 text-white shadow-md shadow-red-950/40"
-                              : "bg-neutral-900 border-neutral-800 text-neutral-300 hover:bg-neutral-800"
+                              ? "bg-picked border-pick text-ink"
+                              : "bg-panel border-line text-ink2 hover:bg-raised2"
                           }`}
                         >
                           ⇨ Quay Phải (right)
@@ -2719,9 +2429,9 @@ export const EditorView: React.FC<EditorViewProps> = ({
                     </div>
 
                     <div className="flex flex-col gap-1">
-                      <div className="flex justify-between text-xs text-neutral-300">
+                      <div className="flex justify-between text-xs text-ink2">
                         <span>Kích thước (Scale):</span>
-                        <span className="font-mono text-amber-400">{(selectedStructure.scale || 1).toFixed(2)}x</span>
+                        <span className=" text-ink2">{(selectedStructure.scale || 1).toFixed(2)}x</span>
                       </div>
                       <input
                         type="range"
@@ -2734,13 +2444,13 @@ export const EditorView: React.FC<EditorViewProps> = ({
                             scale: parseFloat(e.target.value),
                           })
                         }
-                        className="w-full accent-red-600"
+                        className="w-full accent-pick"
                       />
                     </div>
 
                     <button
                       onClick={() => removeStructure(selectedStructureIdx)}
-                      className="mt-2 py-2 px-3 rounded-lg bg-red-950/60 hover:bg-red-900/80 text-red-300 text-xs font-medium flex items-center justify-center gap-1.5 border border-red-800/60 transition-all"
+                      className="mt-2 py-2 px-3 rounded-lg bg-well hover:bg-raised2 text-danger text-xs font-medium flex items-center justify-center gap-1.5 border border-line transition-all"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                       <span>Xóa công trình này</span>
@@ -2748,7 +2458,7 @@ export const EditorView: React.FC<EditorViewProps> = ({
                   </div>
                 </div>
               ) : (
-                <div className="p-8 text-center text-xs text-neutral-500">
+                <div className="p-8 text-center text-xs text-ink3">
                   Chưa có công trình nào. Bấm "Thêm Công Trình" để đặt bối cảnh.
                 </div>
               )}
@@ -2766,13 +2476,13 @@ export const EditorView: React.FC<EditorViewProps> = ({
                 const isDividerActive = Boolean(dividerCfg && dividerCfg.enabled !== false);
 
                 return (
-                  <div className="mt-6 p-4 rounded-xl bg-neutral-900/80 border border-neutral-800 flex flex-col gap-3">
+                  <div className="mt-6 p-4 rounded-lg bg-panel border border-line flex flex-col gap-3">
                     <div className="flex items-center justify-between">
                       <div className="flex flex-col">
-                        <span className="text-xs font-bold text-neutral-200">
+                        <span className="text-xs font-semibold text-ink">
                           Vách Ngăn Phân Chia 2 Không Gian (Space Divider):
                         </span>
-                        <span className="text-[11px] text-neutral-400">
+                        <span className="text-xs text-ink3">
                           Chia đôi sân khấu thành 2 không gian kiến trúc độc lập (vd: Ngoài hiên/bờ kênh vs Trong buồng nhà)
                         </span>
                       </div>
@@ -2787,8 +2497,8 @@ export const EditorView: React.FC<EditorViewProps> = ({
                         }}
                         className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all ${
                           isDividerActive
-                            ? "bg-emerald-700 border-emerald-500 text-white shadow-md shadow-emerald-950/40"
-                            : "bg-neutral-800 border-neutral-700 text-neutral-300 hover:bg-neutral-700"
+                            ? "bg-picked border-pick text-ink"
+                            : "bg-raised border-edge text-ink2 hover:bg-raised2"
                         }`}
                       >
                         {isDividerActive ? "✓ Đang Bật Chia 2 Không Gian" : "+ Bật Vách Ngăn Chia Không Gian"}
@@ -2796,15 +2506,15 @@ export const EditorView: React.FC<EditorViewProps> = ({
                     </div>
 
                     {isDividerActive && dividerCfg && (
-                      <div className="grid grid-cols-1 md:grid-cols-3 gap-3 pt-3 border-t border-neutral-800">
+                      <div className="grid grid-cols-1 md:grid-cols-3 gap-3 pt-3 border-t border-line">
                         <div className="flex flex-col gap-1">
-                          <label className="text-[11px] font-semibold text-neutral-300">
+                          <label className="text-xs font-semibold text-ink2">
                             Vị trí vách chia (Slot):
                           </label>
                           <select
                             value={dividerCfg.slot || "mid_left"}
                             onChange={(e) => updateSpaceDivider({ slot: e.target.value as GroundSlotId })}
-                            className="bg-black border border-neutral-800 rounded-lg p-2 text-xs text-neutral-200"
+                            className="bg-well border border-line rounded-lg p-2 text-xs text-ink"
                           >
                             <option value="far_left">far_left (X=250)</option>
                             <option value="mid_left">mid_left (X=600 - Khuyên dùng)</option>
@@ -2815,13 +2525,13 @@ export const EditorView: React.FC<EditorViewProps> = ({
                         </div>
 
                         <div className="flex flex-col gap-1">
-                          <label className="text-[11px] font-semibold text-neutral-300">
+                          <label className="text-xs font-semibold text-ink2">
                             Kiểu dáng vách ngăn:
                           </label>
                           <select
                             value={dividerCfg.style || "wooden_pillar"}
                             onChange={(e) => updateSpaceDivider({ style: e.target.value as SpaceDividerStyle })}
-                            className="bg-black border border-neutral-800 rounded-lg p-2 text-xs text-neutral-200"
+                            className="bg-well border border-line rounded-lg p-2 text-xs text-ink"
                           >
                             <option value="wooden_pillar">Cột gỗ lim lớn có bóng đổ (wooden_pillar)</option>
                             <option value="bamboo_partition">Vách nan nứa / liếp tre (bamboo_partition)</option>
@@ -2831,7 +2541,7 @@ export const EditorView: React.FC<EditorViewProps> = ({
                         </div>
 
                         <div className="flex flex-col gap-1">
-                          <label className="text-[11px] font-semibold text-neutral-300">
+                          <label className="text-xs font-semibold text-ink2">
                             Bề rộng vách ({dividerCfg.width || 64}px):
                           </label>
                           <input
@@ -2841,12 +2551,12 @@ export const EditorView: React.FC<EditorViewProps> = ({
                             step="4"
                             value={dividerCfg.width || 64}
                             onChange={(e) => updateSpaceDivider({ width: parseInt(e.target.value, 10) })}
-                            className="w-full accent-emerald-500"
+                            className="w-full accent-pick"
                           />
                         </div>
 
                         <div className="flex flex-col gap-1">
-                          <label className="text-[11px] font-semibold text-neutral-300">
+                          <label className="text-xs font-semibold text-ink2">
                             Nhãn không gian bên TRÁI:
                           </label>
                           <input
@@ -2854,12 +2564,12 @@ export const EditorView: React.FC<EditorViewProps> = ({
                             placeholder="Ví dụ: Ngoài Hiên / Bờ Kênh"
                             value={dividerCfg.label_left || ""}
                             onChange={(e) => updateSpaceDivider({ label_left: e.target.value })}
-                            className="bg-black border border-neutral-800 rounded-lg p-2 text-xs text-neutral-200"
+                            className="bg-well border border-line rounded-lg p-2 text-xs text-ink"
                           />
                         </div>
 
                         <div className="flex flex-col gap-1">
-                          <label className="text-[11px] font-semibold text-neutral-300">
+                          <label className="text-xs font-semibold text-ink2">
                             Nhãn không gian bên PHẢI:
                           </label>
                           <input
@@ -2867,12 +2577,12 @@ export const EditorView: React.FC<EditorViewProps> = ({
                             placeholder="Ví dụ: Trong Buồng / Gian Nhà"
                             value={dividerCfg.label_right || ""}
                             onChange={(e) => updateSpaceDivider({ label_right: e.target.value })}
-                            className="bg-black border border-neutral-800 rounded-lg p-2 text-xs text-neutral-200"
+                            className="bg-well border border-line rounded-lg p-2 text-xs text-ink"
                           />
                         </div>
 
                         <div className="flex flex-col gap-1">
-                          <label className="text-[11px] font-semibold text-neutral-300">
+                          <label className="text-xs font-semibold text-ink2">
                             Tinh chỉnh X (Offset: {dividerCfg.offsetX || 0}px):
                           </label>
                           <input
@@ -2882,7 +2592,7 @@ export const EditorView: React.FC<EditorViewProps> = ({
                             step="5"
                             value={dividerCfg.offsetX || 0}
                             onChange={(e) => updateSpaceDivider({ offsetX: parseInt(e.target.value, 10) })}
-                            className="w-full accent-emerald-500"
+                            className="w-full accent-pick"
                           />
                         </div>
                       </div>
@@ -2896,17 +2606,17 @@ export const EditorView: React.FC<EditorViewProps> = ({
           {/* TAB 3: DETAILS & PROPS */}
           {activeTab === "details" && (
             <div className="flex flex-col gap-5">
-              <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-neutral-800">
+              <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-line">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-xs text-neutral-400 font-medium">Chọn chi tiết:</span>
+                  <span className="text-xs text-ink3 font-medium">Chọn chi tiết:</span>
                   {sceneDetails.map((dt) => (
                     <button
                       key={`detail-btn-${dt.id}`}
                       onClick={() => selectEntityUnified({ type: "detail", id: dt.id })}
-                      className={`px-3 py-1.5 rounded-lg text-xs font-mono transition-all ${
+                      className={`px-3 py-1.5 rounded-lg text-xs transition-all ${
                         selectedDetailId === dt.id
-                          ? "bg-amber-700 text-white font-bold shadow-md shadow-amber-950/50"
-                          : "bg-neutral-800 hover:bg-neutral-700 text-neutral-300"
+                          ? "bg-picked text-ink font-semibold"
+                          : "bg-raised hover:bg-raised2 text-ink2"
                       }`}
                     >
                       {DETAIL_RULES[dt.asset_id]?.name || dt.asset_id} ({dt.slot})
@@ -2916,7 +2626,7 @@ export const EditorView: React.FC<EditorViewProps> = ({
 
                 <button
                   onClick={() => addDetail("detail_black_crow")}
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-neutral-800 hover:bg-neutral-700 text-xs font-semibold text-amber-300 border border-neutral-700 transition-all"
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-raised hover:bg-raised2 text-xs font-semibold text-ink2 border border-edge transition-all"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   <span>Thêm Chi Tiết Mới</span>
@@ -2924,13 +2634,13 @@ export const EditorView: React.FC<EditorViewProps> = ({
               </div>
 
               {/* Quick-Add Presets */}
-              <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
-                <span className="text-neutral-400 mr-1">Thêm nhanh đạo cụ:</span>
+              <div className="flex flex-wrap items-center gap-1.5 text-xs">
+                <span className="text-ink3 mr-1">Thêm nhanh đạo cụ:</span>
                 {(Object.keys(DETAIL_RULES) as DetailId[]).map((did) => (
                   <button
                     key={`add-${did}`}
                     onClick={() => addDetail(did)}
-                    className="px-2.5 py-1 rounded-md bg-neutral-800/80 hover:bg-amber-900/50 border border-neutral-700 text-neutral-300 hover:text-amber-200 transition-all"
+                    className="px-2.5 py-1 rounded-md bg-raised hover:bg-raised2 border border-edge text-ink2 hover:text-ink2 transition-all"
                   >
                     + {DETAIL_RULES[did]?.name || did}
                   </button>
@@ -2941,7 +2651,7 @@ export const EditorView: React.FC<EditorViewProps> = ({
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                   <div className="flex flex-col gap-4">
                     <div className="flex flex-col gap-1.5">
-                      <label className="text-xs font-semibold text-neutral-300">
+                      <label className="text-xs font-semibold text-ink2">
                         Loại Chi Tiết / Đạo Cụ (Detail Asset):
                       </label>
                       <select
@@ -2951,7 +2661,7 @@ export const EditorView: React.FC<EditorViewProps> = ({
                             asset_id: e.target.value as DetailId,
                           })
                         }
-                        className="bg-black border border-neutral-800 rounded-lg p-2.5 text-xs text-neutral-200 focus:outline-none focus:border-amber-500"
+                        className="bg-well border border-line rounded-lg p-2.5 text-xs text-ink focus:outline-none focus:border-pick"
                       >
                         {(Object.keys(DETAIL_RULES) as DetailId[]).map((did) => (
                           <option key={did} value={did}>
@@ -2962,7 +2672,7 @@ export const EditorView: React.FC<EditorViewProps> = ({
                     </div>
 
                     <div className="flex flex-col gap-1.5">
-                      <label className="text-xs font-semibold text-neutral-300">
+                      <label className="text-xs font-semibold text-ink2">
                         Vị Trí Neo Cho Phép (Layout Slot):
                       </label>
                       {(() => {
@@ -2978,7 +2688,7 @@ export const EditorView: React.FC<EditorViewProps> = ({
                                   offsetY: 0,
                                 })
                               }
-                              className="bg-black border border-neutral-800 rounded-lg p-2.5 text-xs text-neutral-200 focus:outline-none focus:border-amber-500"
+                              className="bg-well border border-line rounded-lg p-2.5 text-xs text-ink focus:outline-none focus:border-pick"
                             >
                               <optgroup label="Mặt Đất (Ground Y=800px)">
                                 {(["far_left", "mid_left", "center", "mid_right", "far_right"] as SlotId[]).map(
@@ -3005,14 +2715,14 @@ export const EditorView: React.FC<EditorViewProps> = ({
                                 })}
                               </optgroup>
                             </select>
-                            <span className="text-[11px] text-emerald-300/80 italic">{detailRule.reason}</span>
+                            <span className="text-xs text-ink2 italic">{detailRule.reason}</span>
                           </>
                         );
                       })()}
                     </div>
                   </div>
 
-                  <div className="flex flex-col gap-4 bg-black/40 border border-neutral-800/80 p-4 rounded-xl">
+                  <div className="flex flex-col gap-4 bg-well border border-line p-4 rounded-lg">
                     <div className="flex flex-col gap-1">
                       {(() => {
                         const detailRule = getAllowedSlotsForDetail(selectedDetail.asset_id);
@@ -3028,9 +2738,9 @@ export const EditorView: React.FC<EditorViewProps> = ({
                         if (isContinuous) {
                           return (
                             <>
-                              <div className="flex justify-between text-xs text-neutral-300">
+                              <div className="flex justify-between text-xs text-ink2">
                                 <span>Vị trí ngang trên Line (Tọa độ X):</span>
-                                <span className="font-mono text-emerald-400">
+                                <span className=" text-ink2">
                                   {Math.round(detailCoords.x)}px (gần {selectedDetail.slot})
                                 </span>
                               </div>
@@ -3050,10 +2760,9 @@ export const EditorView: React.FC<EditorViewProps> = ({
                                   updateDetail(selectedDetail.id, {
                                     slot: assigned.slot,
                                     offsetX: assigned.offsetX,
-                                    offsetY: 0,
                                   });
                                 }}
-                                className="w-full accent-amber-500"
+                                className="w-full accent-pick"
                               />
                             </>
                           );
@@ -3061,9 +2770,9 @@ export const EditorView: React.FC<EditorViewProps> = ({
 
                         return (
                           <>
-                            <div className="flex justify-between text-xs text-neutral-300">
+                            <div className="flex justify-between text-xs text-ink2">
                               <span>Tinh chỉnh X (Offset trong vùng cho phép):</span>
-                              <span className="font-mono text-emerald-400">{selectedDetail.offsetX || 0}px</span>
+                              <span className=" text-ink2">{selectedDetail.offsetX || 0}px</span>
                             </div>
                             <input
                               type="range"
@@ -3076,7 +2785,7 @@ export const EditorView: React.FC<EditorViewProps> = ({
                                   offsetX: parseInt(e.target.value, 10),
                                 })
                               }
-                              className="w-full accent-amber-500"
+                              className="w-full accent-pick"
                             />
                           </>
                         );
@@ -3084,34 +2793,33 @@ export const EditorView: React.FC<EditorViewProps> = ({
                     </div>
 
                     <div className="flex flex-col gap-1">
-                      <div className="flex justify-between text-xs text-neutral-300">
+                      <div className="flex justify-between text-xs text-ink2">
                         <span>Tinh chỉnh Y (Offset):</span>
-                        <span className="font-mono text-emerald-400">
+                        <span className=" text-ink2">
                           {getSlotType(selectedDetail.slot) === "air"
                             ? `${selectedDetail.offsetY || 0}px`
-                            : "Khóa Y=800px (Tiếp đất)"}
+                            : selectedDetail.offsetY ? `cao hơn đất ${-selectedDetail.offsetY}px` : "sát đất"}
                         </span>
                       </div>
                       <input
                         type="range"
-                        min="-160"
-                        max="180"
-                        step="5"
-                        disabled={getSlotType(selectedDetail.slot) === "ground"}
-                        value={getSlotType(selectedDetail.slot) === "air" ? selectedDetail.offsetY || 0 : 0}
+                        min={getSlotType(selectedDetail.slot) === "ground" ? -420 : -160}
+                        max={getSlotType(selectedDetail.slot) === "ground" ? 0 : 180}
+                        step="2"
+                        value={selectedDetail.offsetY || 0}
                         onChange={(e) =>
                           updateDetail(selectedDetail.id, {
                             offsetY: parseInt(e.target.value, 10),
                           })
                         }
-                        className="w-full accent-amber-500 disabled:opacity-40 disabled:cursor-not-allowed"
+                        className="w-full accent-pick disabled:opacity-40 disabled:cursor-not-allowed"
                       />
                     </div>
 
                     <div className="flex flex-col gap-1">
-                      <div className="flex justify-between text-xs text-neutral-300">
+                      <div className="flex justify-between text-xs text-ink2">
                         <span>Kích thước (Scale):</span>
-                        <span className="font-mono text-amber-400">{(selectedDetail.scale || 1).toFixed(2)}x</span>
+                        <span className=" text-ink2">{(selectedDetail.scale || 1).toFixed(2)}x</span>
                       </div>
                       <input
                         type="range"
@@ -3124,13 +2832,13 @@ export const EditorView: React.FC<EditorViewProps> = ({
                             scale: parseFloat(e.target.value),
                           })
                         }
-                        className="w-full accent-amber-500"
+                        className="w-full accent-pick"
                       />
                     </div>
 
                     <button
                       onClick={() => removeDetail(selectedDetail.id)}
-                      className="mt-2 py-2 px-3 rounded-lg bg-red-950/60 hover:bg-red-900/80 text-red-300 text-xs font-medium flex items-center justify-center gap-1.5 border border-red-800/60 transition-all"
+                      className="mt-2 py-2 px-3 rounded-lg bg-well hover:bg-raised2 text-danger text-xs font-medium flex items-center justify-center gap-1.5 border border-line transition-all"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                       <span>Xóa chi tiết này</span>
@@ -3138,7 +2846,7 @@ export const EditorView: React.FC<EditorViewProps> = ({
                   </div>
                 </div>
               ) : (
-                <div className="p-8 text-center text-xs text-neutral-500">
+                <div className="p-8 text-center text-xs text-ink3">
                   Chưa có chi tiết / đạo cụ nào trong cảnh này. Bấm "+ Quạ đen" hoặc nút thêm phía trên để bổ sung.
                 </div>
               )}
@@ -3149,14 +2857,14 @@ export const EditorView: React.FC<EditorViewProps> = ({
           {activeTab === "lighting" && (
             <div className="flex flex-col gap-5">
               {/* Reusable Named Environment Quick Apply */}
-              <div className="bg-gradient-to-r from-amber-950/40 via-purple-950/30 to-black border border-amber-600/40 p-4 rounded-xl flex flex-col gap-2.5">
+              <div className="bg-panel border border-line p-4 rounded-lg flex flex-col gap-2.5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
-                    <Compass className="w-4 h-4 text-amber-400" />
-                    <span className="text-xs font-bold text-white">
+                    <Compass className="w-4 h-4 text-ink2" />
+                    <span className="text-xs font-semibold text-ink">
                       Khóa Bối Cảnh Chung Dùng Lại (Chống Lệch Cảnh)
                     </span>
-                    <span className="text-[10px] bg-amber-950 text-amber-300 border border-amber-800/60 px-1.5 py-0.2 rounded font-mono">
+                    <span className="text-xs bg-well text-ink2 border border-line px-1.5 py-0.2 rounded">
                       Shared Set
                     </span>
                   </div>
@@ -3164,13 +2872,13 @@ export const EditorView: React.FC<EditorViewProps> = ({
                     <button
                       type="button"
                       onClick={() => onOpenAiDirector("environments_manager")}
-                      className="text-xs text-amber-300 hover:text-amber-200 underline font-mono flex items-center gap-1"
+                      className="text-xs text-ink2 hover:text-ink2 underline flex items-center gap-1"
                     >
                       <span>Quản lý thư viện ({loadStoredNamedEnvironments().length} bối cảnh)</span>
                     </button>
                   )}
                 </div>
-                <p className="text-[11px] text-neutral-400 m-0">
+                <p className="text-xs text-ink3 m-0">
                   Chọn bối cảnh có sẵn để áp dụng đồng bộ ngay lập tức cho cảnh này (Theme, Bầu trời, Công trình & Đạo cụ sẽ được khóa đúng chuẩn, giữ nguyên diễn viên):
                 </p>
                 <div className="flex flex-wrap items-center gap-2">
@@ -3183,16 +2891,16 @@ export const EditorView: React.FC<EditorViewProps> = ({
                       }
                     }}
                     defaultValue=""
-                    className="flex-1 bg-black border border-amber-700/80 rounded-lg p-2 text-xs text-amber-200 font-semibold focus:outline-none focus:border-amber-400"
+                    className="flex-1 bg-well border border-line rounded-lg p-2 text-xs text-ink2 font-semibold focus:outline-none focus:border-pick"
                   >
                     {loadStoredNamedEnvironments().length === 0 ? (
-                      <option value="" disabled>-- Chưa có bối cảnh rắc-co (Tạo trong AI Director) --</option>
+                      <option value="" disabled>-- Chưa có bối cảnh rắc-co (nạp ở bước Nạp phim) --</option>
                     ) : (
                       <>
                         <option value="" disabled>-- Chọn bối cảnh mẫu để khóa khung cảnh --</option>
                         {loadStoredNamedEnvironments().map((env) => (
                           <option key={env.id} value={env.id}>
-                            📍 {env.name} ({env.theme} | {env.lighting?.sky_preset || "mặc định"})
+                            {env.name} ({env.theme} | {env.lighting?.sky_preset || "mặc định"})
                           </option>
                         ))}
                       </>
@@ -3204,7 +2912,7 @@ export const EditorView: React.FC<EditorViewProps> = ({
               <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                 <div className="flex flex-col gap-4">
                   <div className="flex flex-col gap-1.5">
-                    <label className="text-xs font-semibold text-neutral-300">
+                    <label className="text-xs font-semibold text-ink2">
                       Chủ Đề Bối Cảnh (Theme):
                     </label>
                     <select
@@ -3212,61 +2920,52 @@ export const EditorView: React.FC<EditorViewProps> = ({
                       onChange={(e) =>
                         onChangeScene({ ...scene, theme: e.target.value as ThemeId })
                       }
-                      className="bg-black border border-neutral-800 rounded-lg p-2.5 text-xs text-neutral-200 focus:outline-none focus:border-red-600"
+                      className="bg-well border border-line rounded-lg p-2.5 text-xs text-ink focus:outline-none focus:border-pick"
                     >
-                      <option value="rural_graveyard">Bãi tha ma nông thôn (rural_graveyard)</option>
-                      <option value="abandoned_village">Đường làng hoang vắng (abandoned_village)</option>
-                      <option value="cursed_swamp">Đầm lầy u minh (cursed_swamp)</option>
-                      <option value="modern_indoor">Hành lang & Không gian trong nhà hiện đại (modern_indoor)</option>
-                      <option value="vehicle_interior">Khoang Xe Bus & Tàu Xe Kinh Dị (vehicle_interior)</option>
-                      <option value="urban_night_market">Khu Chợ Đêm & Đường Phố Đô Thị (urban_night_market)</option>
-                      <option value="thatched_house_interior">Không Gian Bên Trong Căn Nhà Lá (thatched_house_interior)</option>
-                      <option value="theme_old_saigon_canal_alley">Con hẻm cũ nghèo ven kênh Quận 8 Sài Gòn (theme_old_saigon_canal_alley)</option>
-                      <option value="theme_abandoned_saigon_house_interior">Nội thất nhà phố 1 trệt 1 lầu bỏ hoang Sài Gòn (theme_abandoned_saigon_house_interior)</option>
-                      <option value="theme_vietnamese_temple_interior">Không gian gian gửi tro cốt chùa Việt Nam (theme_vietnamese_temple_interior)</option>
+                      {THEME_OPTIONS.map(([id, label]) => <option key={id} value={id}>{label}</option>)}
                     </select>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <label className="flex flex-col gap-1.5 text-xs font-semibold text-neutral-300">
+                    <label className="flex flex-col gap-1.5 text-xs font-semibold text-ink2">
                       Nơi chốn (tường, cửa sổ, đồ treo):
                       <select
                         value={scene.place ?? ""}
                         onChange={(e) => onChangeScene({ ...scene, place: (e.target.value || undefined) as PlaceId | undefined })}
-                        className="bg-black border border-neutral-800 rounded-lg p-2.5 text-xs text-neutral-200 focus:outline-none focus:border-red-600"
+                        className="bg-well border border-line rounded-lg p-2.5 text-xs text-ink focus:outline-none focus:border-pick"
                       >
                         <option value="">Tự chọn ({PLACES[placeOf({ ...scene, place: undefined })].name})</option>
                         {VALID_PLACES.map((id) => <option key={id} value={id}>{PLACES[id].name}</option>)}
                       </select>
                     </label>
-                    <label className="flex flex-col gap-1.5 text-xs font-semibold text-neutral-300">
+                    <label className="flex flex-col gap-1.5 text-xs font-semibold text-ink2">
                       Tông màu phim:
                       <select
                         value={scene.tone ?? ""}
                         onChange={(e) => onChangeScene({ ...scene, tone: (e.target.value || undefined) as FilmToneId | undefined })}
-                        className="bg-black border border-neutral-800 rounded-lg p-2.5 text-xs text-neutral-200 focus:outline-none focus:border-red-600"
+                        className="bg-well border border-line rounded-lg p-2.5 text-xs text-ink focus:outline-none focus:border-pick"
                       >
                         <option value="">Theo bầu trời</option>
                         {VALID_TONES.map((id) => <option key={id} value={id}>{TONES[id].name}</option>)}
                       </select>
                     </label>
-                    <label className="flex flex-col gap-1.5 text-xs font-semibold text-neutral-300">
+                    <label className="flex flex-col gap-1.5 text-xs font-semibold text-ink2">
                       Luồng sáng trong phòng:
                       <select
                         value={scene.lighting.key_light ?? ""}
                         onChange={(e) => onChangeScene({ ...scene, lighting: { ...scene.lighting, key_light: (e.target.value || undefined) as KeyLightId | undefined } })}
-                        className="bg-black border border-neutral-800 rounded-lg p-2.5 text-xs text-neutral-200 focus:outline-none focus:border-red-600"
+                        className="bg-well border border-line rounded-lg p-2.5 text-xs text-ink focus:outline-none focus:border-pick"
                       >
                         <option value="">Tự chọn theo nơi chốn</option>
                         {VALID_KEY_LIGHTS.map((id) => <option key={id} value={id}>{KEY_LIGHT_NAMES[id]}</option>)}
                       </select>
                     </label>
-                    <label className="flex flex-col gap-1.5 text-xs font-semibold text-neutral-300">
+                    <label className="flex flex-col gap-1.5 text-xs font-semibold text-ink2">
                       Ánh sáng vào từ bên:
                       <select
                         value={scene.lighting.key_side ?? ""}
                         onChange={(e) => onChangeScene({ ...scene, lighting: { ...scene.lighting, key_side: (e.target.value || undefined) as KeySideId | undefined } })}
-                        className="bg-black border border-neutral-800 rounded-lg p-2.5 text-xs text-neutral-200 focus:outline-none focus:border-red-600"
+                        className="bg-well border border-line rounded-lg p-2.5 text-xs text-ink focus:outline-none focus:border-pick"
                       >
                         <option value="">Tự chọn bên trống</option>
                         <option value="left">Trái</option>
@@ -3276,7 +2975,7 @@ export const EditorView: React.FC<EditorViewProps> = ({
                   </div>
 
                 <div className="flex flex-col gap-1.5">
-                  <label className="text-xs font-semibold text-neutral-300">
+                  <label className="text-xs font-semibold text-ink2">
                     Bầu Trời & Ánh Sáng (Sky Preset):
                   </label>
                   <select
@@ -3290,26 +2989,18 @@ export const EditorView: React.FC<EditorViewProps> = ({
                         },
                       })
                     }
-                    className="bg-black border border-neutral-800 rounded-lg p-2.5 text-xs text-neutral-200 focus:outline-none focus:border-red-600"
+                    className="bg-well border border-line rounded-lg p-2.5 text-xs text-ink focus:outline-none focus:border-pick"
                   >
-                    <option value="blood_moon">Trăng Máu U Uất (blood_moon - Gradient đỏ rực, trăng máu khổng lồ)</option>
-                    <option value="foggy_night">Đêm Sương Lạnh Buốt (foggy_night - Gradient đen tím lạnh, trăng mờ nhạt)</option>
-                    <option value="stormy_dark">Bão Đêm Sấm Chớp (stormy_dark - Trời dông tối om, chớp giật)</option>
-                    <option value="eclipse_abyss">Nhật Thực Hắc Ám & Ma Trơi (eclipse_abyss - Lửa xanh lân tinh)</option>
-                    <option value="clear_day">Ngày Nắng Trong Tự Nhiên (clear_day - Trời xanh trong, nắng sáng, mây trắng)</option>
-                    <option value="golden_sunset">Hoàng Hôn Nắng Vàng (golden_sunset - Ráng chiều cam đỏ, tà dương buông)</option>
-                    <option value="morning_dawn">Bình Minh Rạng Đông (morning_dawn - Hừng đông tím hồng, nắng sớm dịu)</option>
-                    <option value="flickering_fluorescent">Đèn Tuýp Huỳnh Quang Chập Chờn (flickering_fluorescent - Bệnh viện, siêu thị)</option>
-                    <option value="dim_indoor_night">Ánh Vàng Đêm Mờ Ảo (dim_indoor_night - Khách sạn, nhà hàng)</option>
+                    {SKY_OPTIONS.map(([id, label]) => <option key={id} value={id}>{label}</option>)}
                   </select>
                 </div>
               </div>
 
-              <div className="flex flex-col gap-4 bg-black/40 border border-neutral-800/80 p-4 rounded-xl">
+              <div className="flex flex-col gap-4 bg-well border border-line p-4 rounded-lg">
                 <div className="flex flex-col gap-1">
-                  <div className="flex justify-between text-xs text-neutral-300">
+                  <div className="flex justify-between text-xs text-ink2">
                     <span>Mật độ sương mù (Fog Density):</span>
-                    <span className="font-mono text-cyan-400">{(scene.lighting.fog_density ?? 0).toFixed(2)}</span>
+                    <span className=" text-ink2">{(scene.lighting.fog_density ?? 0).toFixed(2)}</span>
                   </div>
                   <input
                     type="range"
@@ -3326,12 +3017,12 @@ export const EditorView: React.FC<EditorViewProps> = ({
                         },
                       })
                     }
-                    className="w-full accent-red-600"
+                    className="w-full accent-pick"
                   />
                 </div>
 
                 <div className="flex items-center justify-between pt-2">
-                  <span className="text-xs font-semibold text-neutral-300">
+                  <span className="text-xs font-semibold text-ink2">
                     Chớp Giật Sấm Sét (Thunder Flash):
                   </span>
                   <input
@@ -3346,17 +3037,17 @@ export const EditorView: React.FC<EditorViewProps> = ({
                         },
                       })
                     }
-                    className="w-4 h-4 accent-red-600 rounded"
+                    className="w-4 h-4 accent-pick rounded"
                   />
                 </div>
 
                 {/* Weather Effect Selector */}
-                <div className="flex flex-col gap-1.5 pt-3 border-t border-neutral-800">
+                <div className="flex flex-col gap-1.5 pt-3 border-t border-line">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-semibold text-neutral-300">
+                    <span className="text-xs font-semibold text-ink2">
                       Hiệu Ứng Khí Quyển & Thời Tiết (Weather):
                     </span>
-                    <span className="text-[10px] bg-red-950/80 text-red-300 border border-red-800/60 px-1.5 py-0.2 rounded font-mono">
+                    <span className="text-xs bg-well text-ink3 border border-line px-1.5 py-0.2 rounded">
                       Procedural SVG
                     </span>
                   </div>
@@ -3371,17 +3062,11 @@ export const EditorView: React.FC<EditorViewProps> = ({
                         },
                       })
                     }
-                    className="bg-black border border-neutral-800 rounded-lg p-2.5 text-xs text-neutral-200 focus:outline-none focus:border-red-600 font-mono"
+                    className="bg-well border border-line rounded-lg p-2.5 text-xs text-ink focus:outline-none focus:border-pick"
                   >
-                    <option value="none">Trời Yên Tĩnh (Không có hiệu ứng thời tiết)</option>
-                    <option value="heavy_rain">🌧️ Mưa Rào Bão Tối (Vệt mưa xiên & văng nước tiếp đất)</option>
-                    <option value="storm_thunder">⚡ Cuồng Phong Sấm Sét (Mưa dông dữ dội & chớp giật)</option>
-                    <option value="blood_rain">🩸 Mưa Máu Nguyền Rủa (Vệt máu đỏ & vũng máu loang trên đất)</option>
-                    <option value="floating_embers">🔥 Tàn Tro Lửa Âm Ty (Đốm than đỏ/vàng lập lòe cuộn gió)</option>
-                    <option value="drifting_ash">🌫️ Tro Tàn Oan Khuất (Bụi tro xám bạc lả tả kiểu Silent Hill)</option>
-                    <option value="haunted_mist">👻 Sương Mù Cuộn Xoáy (Dải sương mù lập thể ma quái đa tầng)</option>
+                    {WEATHER_OPTIONS.map(([id, label]) => <option key={id} value={id}>{label}</option>)}
                   </select>
-                  <p className="text-[11px] text-neutral-400">
+                  <p className="text-xs text-ink3">
                     Thời tiết được sinh 100% bằng code vector SVG và chuyển động đồng bộ cả trong khi phát trực tiếp lẫn khi xuất video WebM.
                   </p>
                 </div>
@@ -3394,19 +3079,19 @@ export const EditorView: React.FC<EditorViewProps> = ({
         {activeTab === "camera" && (
           <div className="flex flex-col gap-5">
             {/* Header info */}
-            <div className="bg-gradient-to-r from-cyan-950/40 via-neutral-900 to-black border border-cyan-800/50 rounded-xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-lg shadow-cyan-950/20">
+            <div className="bg-panel border border-line rounded-lg p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-cyan-950/80 border border-cyan-500/50 flex items-center justify-center shrink-0">
-                  <Camera className="w-5 h-5 text-cyan-300" />
+                <div className="w-10 h-10 rounded-lg bg-well border border-pick flex items-center justify-center shrink-0">
+                  <Camera className="w-5 h-5 text-ink2" />
                 </div>
                 <div>
-                  <h3 className="text-sm font-bold text-white flex items-center gap-2">
+                  <h3 className="text-sm font-semibold text-ink flex items-center gap-2">
                     <span>Hệ Thống Góc Máy Điện Ảnh (Cinematic Camera Engine)</span>
-                    <span className="text-[10px] bg-cyan-900/80 text-cyan-200 border border-cyan-700/60 px-2 py-0.5 rounded font-mono">
+                    <span className="text-xs bg-picked text-ink2 border border-line px-2 py-0.5 rounded">
                       Multi-Layer Parallax 2.5D
                     </span>
                   </h3>
-                  <p className="text-[11px] text-neutral-400 mt-0.5">
+                  <p className="text-xs text-ink3 mt-0.5">
                     Đổi cự ly toàn cảnh, trung cảnh, cận cảnh khuôn mặt ma mị, góc nghiêng Dutch Angle và rung giật jumpscare bằng 100% vector SVG sắc nét vô hạn!
                   </p>
                 </div>
@@ -3419,7 +3104,7 @@ export const EditorView: React.FC<EditorViewProps> = ({
                 <button
                   type="button"
                   onClick={() => onChangeScene({ ...scene, camera: undefined })}
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-neutral-900 hover:bg-neutral-800 border border-neutral-700 text-xs text-neutral-300 transition-all shrink-0"
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-panel hover:bg-raised2 border border-edge text-xs text-ink2 transition-all shrink-0"
                   title="Trả về Cảnh toàn chuẩn (1920x1080)"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
@@ -3429,21 +3114,21 @@ export const EditorView: React.FC<EditorViewProps> = ({
             </div>
 
             {/* Section 0: Scene Perspective Mode (Side Stage vs POV Handheld vs Tabletop Top-down) */}
-            <div className="bg-neutral-900/70 border border-neutral-800 rounded-xl p-3.5 flex flex-col gap-3">
+            <div className="bg-panel border border-line rounded-lg p-3.5 flex flex-col gap-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <label className="text-xs font-bold text-amber-300">
+                <label className="text-xs font-semibold text-ink2">
                   0. Góc Nhìn Sân Khấu (Perspective Mode):
                 </label>
-                <span className="text-[11px] text-neutral-400">
+                <span className="text-xs text-ink3">
                   Chuyển đổi giữa cảnh toàn nhìn ngang, góc nhìn thứ nhất cầm đồ, hoặc cảnh quay mặt bàn
                 </span>
               </div>
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-xs font-semibold text-neutral-300">Phong Cách Hình (của phân cảnh này):</span>
+                <span className="text-xs font-semibold text-ink2">Phong Cách Hình (của phân cảnh này):</span>
                 <select
                   value={scene.artStyle ?? DEFAULT_ART_STYLE}
                   onChange={(e) => onChangeScene({ ...scene, artStyle: e.target.value as ArtStyleId })}
-                  className="bg-black border border-neutral-800 rounded-lg px-2 py-1 text-xs text-neutral-200"
+                  className="bg-well border border-line rounded-lg px-2 py-1 text-xs text-ink"
                 >
                   <option value="silhouette">Bóng đen viền sáng, nền sương (mặc định)</option>
                   <option value="classic">Hình cũ có mặt mũi</option>
@@ -3522,12 +3207,12 @@ export const EditorView: React.FC<EditorViewProps> = ({
                       }}
                       className={`text-left p-2.5 rounded-lg border transition-all ${
                         isActive
-                          ? "bg-amber-950/50 border-amber-500/80 text-amber-100 shadow-md"
-                          : "bg-neutral-950/70 border-neutral-800 text-neutral-300 hover:border-neutral-700"
+                          ? "bg-well border-pick text-ink2"
+                          : "bg-well border-line text-ink2 hover:border-edge"
                       }`}
                     >
-                      <div className="text-xs font-bold">{mode.title}</div>
-                      <div className="text-[10px] text-neutral-400 mt-0.5 leading-snug">{mode.desc}</div>
+                      <div className="text-xs font-semibold">{mode.title}</div>
+                      <div className="text-xs text-ink3 mt-0.5 leading-snug">{mode.desc}</div>
                     </button>
                   );
                 })}
@@ -3545,13 +3230,13 @@ export const EditorView: React.FC<EditorViewProps> = ({
                 const updatePov = (patch: Partial<POVConfig>) =>
                   onChangeScene({ ...scene, pov_config: { ...pov, ...patch } });
                 return (
-                  <div className="mt-1 pt-3 border-t border-neutral-800 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+                  <div className="mt-1 pt-3 border-t border-line grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
                     <div>
-                      <label className="block text-[11px] text-neutral-400 mb-1">Dáng Tay POV</label>
+                      <label className="block text-xs text-ink3 mb-1">Dáng Tay POV</label>
                       <select
                         value={pov.hand_mode || "right_hand"}
                         onChange={(e) => updatePov({ hand_mode: e.target.value as POVHandMode })}
-                        className="w-full bg-neutral-950 border border-neutral-700 rounded-lg px-2.5 py-1.5 text-neutral-100"
+                        className="w-full bg-well border border-edge rounded-lg px-2.5 py-1.5 text-ink"
                       >
                         <option value="right_hand">Tay Phải (1 tay)</option>
                         <option value="left_hand">Tay Trái (1 tay)</option>
@@ -3560,11 +3245,11 @@ export const EditorView: React.FC<EditorViewProps> = ({
                       </select>
                     </div>
                     <div>
-                      <label className="block text-[11px] text-neutral-400 mb-1">Vật Đang Cầm</label>
+                      <label className="block text-xs text-ink3 mb-1">Vật Đang Cầm</label>
                       <select
                         value={pov.held_item || "item_flashlight"}
                         onChange={(e) => updatePov({ held_item: e.target.value as HeldItemId })}
-                        className="w-full bg-neutral-950 border border-neutral-700 rounded-lg px-2.5 py-1.5 text-neutral-100"
+                        className="w-full bg-well border border-edge rounded-lg px-2.5 py-1.5 text-ink"
                       >
                         {HELD_ITEM_CATALOG.map((item) => (
                           <option key={item.id} value={item.id}>
@@ -3574,11 +3259,11 @@ export const EditorView: React.FC<EditorViewProps> = ({
                       </select>
                     </div>
                     <div>
-                      <label className="block text-[11px] text-neutral-400 mb-1">Kiểu Tay Áo</label>
+                      <label className="block text-xs text-ink3 mb-1">Kiểu Tay Áo</label>
                       <select
                         value={pov.sleeve_style || "modern_casual"}
                         onChange={(e) => updatePov({ sleeve_style: e.target.value as POVSleeveStyle })}
-                        className="w-full bg-neutral-950 border border-neutral-700 rounded-lg px-2.5 py-1.5 text-neutral-100"
+                        className="w-full bg-well border border-edge rounded-lg px-2.5 py-1.5 text-ink"
                       >
                         {POV_SLEEVE_CATALOG.map((s) => (
                           <option key={s.id} value={s.id}>
@@ -3588,11 +3273,11 @@ export const EditorView: React.FC<EditorViewProps> = ({
                       </select>
                     </div>
                     <div>
-                      <label className="block text-[11px] text-neutral-400 mb-1">Chuyển Động Tay</label>
+                      <label className="block text-xs text-ink3 mb-1">Chuyển Động Tay</label>
                       <select
                         value={pov.hand_motion || "breathing_sway"}
                         onChange={(e) => updatePov({ hand_motion: e.target.value as POVHandMotion })}
-                        className="w-full bg-neutral-950 border border-neutral-700 rounded-lg px-2.5 py-1.5 text-neutral-100"
+                        className="w-full bg-well border border-edge rounded-lg px-2.5 py-1.5 text-ink"
                       >
                         {POV_HAND_MOTION_CATALOG.map((m) => (
                           <option key={m.id} value={m.id}>
@@ -3602,7 +3287,7 @@ export const EditorView: React.FC<EditorViewProps> = ({
                       </select>
                     </div>
                     <div className="sm:col-span-2">
-                      <label className="block text-[11px] text-neutral-400 mb-1">
+                      <label className="block text-xs text-ink3 mb-1">
                         Chữ trên giấy / màn hình điện thoại (tuỳ chọn)
                       </label>
                       <input
@@ -3610,16 +3295,16 @@ export const EditorView: React.FC<EditorViewProps> = ({
                         value={pov.note_text || ""}
                         onChange={(e) => updatePov({ note_text: e.target.value })}
                         placeholder="VD: ĐỪNG MỞ CỬA..."
-                        className="w-full bg-neutral-950 border border-neutral-700 rounded-lg px-2.5 py-1.5 text-neutral-100"
+                        className="w-full bg-well border border-edge rounded-lg px-2.5 py-1.5 text-ink"
                       />
                     </div>
                     <div className="flex items-end pb-1">
-                      <label className="flex items-center gap-2 cursor-pointer text-neutral-200">
+                      <label className="flex items-center gap-2 cursor-pointer text-ink">
                         <input
                           type="checkbox"
                           checked={pov.show_flashlight_beam !== false}
                           onChange={(e) => updatePov({ show_flashlight_beam: e.target.checked })}
-                          className="accent-amber-500"
+                          className="accent-pick"
                         />
                         <span>Hiện quầng/tia sáng đèn</span>
                       </label>
@@ -3659,14 +3344,14 @@ export const EditorView: React.FC<EditorViewProps> = ({
                 };
 
                 return (
-                  <div className="mt-1 pt-3 border-t border-neutral-800 flex flex-col gap-3 text-xs">
+                  <div className="mt-1 pt-3 border-t border-line flex flex-col gap-3 text-xs">
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                       <div>
-                        <label className="block text-[11px] text-neutral-400 mb-1">Bề Mặt Bàn</label>
+                        <label className="block text-xs text-ink3 mb-1">Bề Mặt Bàn</label>
                         <select
                           value={tbl.surface}
                           onChange={(e) => updateTbl({ surface: e.target.value as TabletopSurfaceId })}
-                          className="w-full bg-neutral-950 border border-neutral-700 rounded-lg px-2.5 py-1.5 text-neutral-100"
+                          className="w-full bg-well border border-edge rounded-lg px-2.5 py-1.5 text-ink"
                         >
                           {TABLETOP_SURFACE_CATALOG.map((s) => (
                             <option key={s.id} value={s.id}>
@@ -3676,7 +3361,7 @@ export const EditorView: React.FC<EditorViewProps> = ({
                         </select>
                       </div>
                       <div>
-                        <label className="block text-[11px] text-neutral-400 mb-1">Tay Đặt Mép Bàn (POV)</label>
+                        <label className="block text-xs text-ink3 mb-1">Tay Đặt Mép Bàn (POV)</label>
                         <select
                           value={tbl.edge_hands || "none"}
                           onChange={(e) =>
@@ -3684,7 +3369,7 @@ export const EditorView: React.FC<EditorViewProps> = ({
                               edge_hands: e.target.value as TabletopConfig["edge_hands"],
                             })
                           }
-                          className="w-full bg-neutral-950 border border-neutral-700 rounded-lg px-2.5 py-1.5 text-neutral-100"
+                          className="w-full bg-well border border-edge rounded-lg px-2.5 py-1.5 text-ink"
                         >
                           <option value="none">Không hiện tay</option>
                           <option value="both_resting">Hai tay đặt mép bàn</option>
@@ -3693,12 +3378,12 @@ export const EditorView: React.FC<EditorViewProps> = ({
                         </select>
                       </div>
                       <div className="flex items-end pb-1">
-                        <label className="flex items-center gap-2 cursor-pointer text-neutral-200">
+                        <label className="flex items-center gap-2 cursor-pointer text-ink">
                           <input
                             type="checkbox"
                             checked={tbl.ambient_lamp !== false}
                             onChange={(e) => updateTbl({ ambient_lamp: e.target.checked })}
-                            className="accent-amber-500"
+                            className="accent-pick"
                           />
                           <span>Quầng sáng đèn ấm giữa bàn</span>
                         </label>
@@ -3706,7 +3391,7 @@ export const EditorView: React.FC<EditorViewProps> = ({
                     </div>
 
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-[11px] text-neutral-400">Thêm đồ lên bàn (kéo thả trực tiếp trên màn hình):</span>
+                      <span className="text-xs text-ink3">Thêm đồ lên bàn (kéo thả trực tiếp trên màn hình):</span>
                       <select
                         defaultValue=""
                         onChange={(e) => {
@@ -3715,7 +3400,7 @@ export const EditorView: React.FC<EditorViewProps> = ({
                             e.target.value = "";
                           }
                         }}
-                        className="bg-neutral-950 border border-amber-700/60 rounded-lg px-2.5 py-1 text-amber-200"
+                        className="bg-well border border-line rounded-lg px-2.5 py-1 text-ink2"
                       >
                         <option value="" disabled>
                           + Chọn đạo cụ mặt bàn...
@@ -3735,22 +3420,22 @@ export const EditorView: React.FC<EditorViewProps> = ({
                           return (
                             <div
                               key={p.id}
-                              className="flex flex-wrap items-center justify-between gap-2 bg-neutral-950/80 border border-neutral-800 rounded-lg p-2"
+                              className="flex flex-wrap items-center justify-between gap-2 bg-well border border-line rounded-lg p-2"
                             >
-                              <span className="font-semibold text-amber-200 text-[11px]">
+                              <span className="font-semibold text-ink2 text-xs">
                                 {meta?.name || p.asset_id}
                               </span>
                               <div className="flex items-center gap-1.5">
-                                <label className="text-[10px] text-neutral-400">Xoay:</label>
+                                <label className="text-xs text-ink3">Xoay:</label>
                                 <input
                                   type="number"
                                   value={p.rotation || 0}
                                   min={-180}
                                   max={180}
                                   onChange={(e) => updateProp(p.id, { rotation: Number(e.target.value) || 0 })}
-                                  className="w-14 bg-neutral-900 border border-neutral-700 rounded px-1.5 py-0.5 text-[11px]"
+                                  className="w-14 bg-panel border border-edge rounded px-1.5 py-0.5 text-xs"
                                 />
-                                <label className="text-[10px] text-neutral-400">Cỡ:</label>
+                                <label className="text-xs text-ink3">Cỡ:</label>
                                 <input
                                   type="number"
                                   step="0.1"
@@ -3758,12 +3443,12 @@ export const EditorView: React.FC<EditorViewProps> = ({
                                   max="2.5"
                                   value={p.scale ?? 1}
                                   onChange={(e) => updateProp(p.id, { scale: Number(e.target.value) || 1 })}
-                                  className="w-12 bg-neutral-900 border border-neutral-700 rounded px-1.5 py-0.5 text-[11px]"
+                                  className="w-12 bg-panel border border-edge rounded px-1.5 py-0.5 text-xs"
                                 />
                                 <button
                                   type="button"
                                   onClick={() => removeProp(p.id)}
-                                  className="text-red-400 hover:text-red-300 px-1.5 py-0.5 text-[11px]"
+                                  className="text-danger hover:text-danger px-1.5 py-0.5 text-xs"
                                   title="Xóa đạo cụ"
                                 >
                                   ✕
@@ -3782,12 +3467,12 @@ export const EditorView: React.FC<EditorViewProps> = ({
             {/* Section 1: Shot Size Presets */}
             <div className="flex flex-col gap-2.5">
               <div className="flex items-center justify-between">
-                <label className="text-xs font-bold text-cyan-200">
+                <label className="text-xs font-semibold text-ink2">
                   1. Chọn Cỡ Cảnh Chuẩn (Shot Sizes):
                 </label>
-                <span className="text-[11px] text-neutral-400 font-mono">
+                <span className="text-xs text-ink3">
                   Đang chọn:{" "}
-                  <strong className="text-cyan-300">
+                  <strong className="text-ink2">
                     {CAMERA_SHOT_PRESETS[scene.camera?.shot || "wide"]?.name || "Toàn cảnh"}
                   </strong>
                 </span>
@@ -3813,25 +3498,25 @@ export const EditorView: React.FC<EditorViewProps> = ({
                             },
                           });
                         }}
-                        className={`flex flex-col text-left p-3 rounded-xl border transition-all ${
+                        className={`flex flex-col text-left p-3 rounded-lg border transition-all ${
                           isSelected
-                            ? "bg-cyan-950/80 border-cyan-400 shadow-md shadow-cyan-950/50"
-                            : "bg-black/60 border-neutral-800 hover:border-neutral-700 hover:bg-neutral-900/60"
+                            ? "bg-well border-pick"
+                            : "bg-well border-line hover:border-edge hover:bg-raised2"
                         }`}
                       >
                         <div className="flex items-center justify-between gap-1 mb-1">
                           <span
-                            className={`text-xs font-bold ${
-                              isSelected ? "text-cyan-300" : "text-neutral-200"
+                            className={`text-xs font-semibold ${
+                              isSelected ? "text-ink2" : "text-ink"
                             }`}
                           >
                             {info.name.split("(")[0].trim()}
                           </span>
-                          <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-black/60 text-neutral-400 border border-neutral-800">
+                          <span className="text-xs px-1.5 py-0.5 rounded bg-well text-ink3 border border-line">
                             {info.defaultZoom}x
                           </span>
                         </div>
-                        <p className="text-[10px] text-neutral-400 line-clamp-2 leading-relaxed">
+                        <p className="text-xs text-ink3 line-clamp-2 leading-relaxed">
                           {info.description}
                         </p>
                       </button>
@@ -3842,9 +3527,9 @@ export const EditorView: React.FC<EditorViewProps> = ({
             </div>
 
             {/* Section 2: Target Focus Lock */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-black/40 border border-neutral-800 p-4 rounded-xl">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-well border border-line p-4 rounded-lg">
               <div className="flex flex-col gap-1.5">
-                <label className="text-xs font-semibold text-neutral-300">
+                <label className="text-xs font-semibold text-ink2">
                   2. Khóa Tiêu Điểm Theo Nhân Vật (Target Actor):
                 </label>
                 <select
@@ -3861,22 +3546,22 @@ export const EditorView: React.FC<EditorViewProps> = ({
                       },
                     });
                   }}
-                  className="bg-black border border-neutral-700 rounded-lg p-2.5 text-xs text-neutral-200 focus:outline-none focus:border-cyan-500 font-mono"
+                  className="bg-well border border-edge rounded-lg p-2.5 text-xs text-ink focus:outline-none focus:border-pick"
                 >
                   <option value="">-- Trung tâm sân khấu (Không khóa nhân vật) --</option>
                   {scene.actors.map((actor) => (
                     <option key={`focus-actor-${actor.id}`} value={actor.id}>
-                      🎯 Nhân vật: {actor.id} ({actor.slot} | {actor.base})
+                      Nhân vật: {actor.id} ({actor.slot} | {actor.base})
                     </option>
                   ))}
                 </select>
-                <p className="text-[10px] text-neutral-400">
+                <p className="text-xs text-ink3">
                   Khi chọn nhân vật, ống kính tự động nhắm thẳng tầm mặt. Nếu nhân vật di chuyển từ A → B, camera sẽ tự động trượt theo!
                 </p>
               </div>
 
               <div className="flex flex-col gap-1.5">
-                <label className="text-xs font-semibold text-neutral-300">
+                <label className="text-xs font-semibold text-ink2">
                   Khóa Tiêu Điểm Theo Mốc Neo Slot (Target Slot):
                 </label>
                 <select
@@ -3893,10 +3578,10 @@ export const EditorView: React.FC<EditorViewProps> = ({
                       },
                     });
                   }}
-                  className={`bg-black border border-neutral-700 rounded-lg p-2.5 text-xs font-mono focus:outline-none focus:border-cyan-500 ${
+                  className={`bg-well border border-edge rounded-lg p-2.5 text-xs focus:outline-none focus:border-pick ${
                     scene.camera?.target_actor_id
-                      ? "opacity-40 cursor-not-allowed text-neutral-500"
-                      : "text-neutral-200"
+                      ? "opacity-40 cursor-not-allowed text-ink3"
+                      : "text-ink"
                   }`}
                 >
                   <option value="">-- Trung tâm màn hình (Center) --</option>
@@ -3906,7 +3591,7 @@ export const EditorView: React.FC<EditorViewProps> = ({
                     </option>
                   ))}
                 </select>
-                <p className="text-[10px] text-neutral-400">
+                <p className="text-xs text-ink3">
                   {scene.camera?.target_actor_id
                     ? "(Đang ưu tiên bám theo nhân vật)"
                     : "Khóa khung nhìn vào một vị trí cụ thể trên sân khấu."}
@@ -3915,12 +3600,12 @@ export const EditorView: React.FC<EditorViewProps> = ({
             </div>
 
             {/* Section 3: Lens Sliders & Angle */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 bg-neutral-950 border border-neutral-800 p-4 rounded-xl">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 bg-well border border-line p-4 rounded-lg">
               {/* Zoom Slider */}
               <div className="flex flex-col gap-2">
                 <div className="flex justify-between items-center text-xs">
-                  <span className="font-semibold text-neutral-300">Độ Phóng Đại (Zoom):</span>
-                  <span className="font-mono text-cyan-400 font-bold">
+                  <span className="font-semibold text-ink2">Độ Phóng Đại (Zoom):</span>
+                  <span className=" text-ink2 font-semibold">
                     {(scene.camera?.zoom ?? CAMERA_SHOT_PRESETS[scene.camera?.shot || "wide"]?.defaultZoom ?? 1.0).toFixed(2)}x
                   </span>
                 </div>
@@ -3937,9 +3622,9 @@ export const EditorView: React.FC<EditorViewProps> = ({
                       camera: { ...current, zoom: parseFloat(e.target.value) },
                     });
                   }}
-                  className="w-full accent-cyan-400 cursor-pointer"
+                  className="w-full accent-pick cursor-pointer"
                 />
-                <div className="flex justify-between text-[10px] text-neutral-500 font-mono">
+                <div className="flex justify-between text-xs text-ink3">
                   <span>0.8x (Bao quát)</span>
                   <span>1.0x</span>
                   <span>2.8x (Cận)</span>
@@ -3950,8 +3635,8 @@ export const EditorView: React.FC<EditorViewProps> = ({
               {/* Dutch Angle Slider */}
               <div className="flex flex-col gap-2">
                 <div className="flex justify-between items-center text-xs">
-                  <span className="font-semibold text-neutral-300">Góc Nghiêng Ma Mị (Dutch Angle):</span>
-                  <span className="font-mono text-cyan-400 font-bold">
+                  <span className="font-semibold text-ink2">Góc Nghiêng Ma Mị (Dutch Angle):</span>
+                  <span className=" text-ink2 font-semibold">
                     {(scene.camera?.dutch_angle ?? CAMERA_SHOT_PRESETS[scene.camera?.shot || "wide"]?.defaultDutch ?? 0).toFixed(1)}°
                   </span>
                 </div>
@@ -3968,9 +3653,9 @@ export const EditorView: React.FC<EditorViewProps> = ({
                       camera: { ...current, dutch_angle: parseFloat(e.target.value) },
                     });
                   }}
-                  className="w-full accent-cyan-400 cursor-pointer"
+                  className="w-full accent-pick cursor-pointer"
                 />
-                <div className="flex justify-between text-[10px] text-neutral-500 font-mono">
+                <div className="flex justify-between text-xs text-ink3">
                   <span>-15° (Nghiêng trái)</span>
                   <span>0° (Thẳng)</span>
                   <span>+15° (Nghiêng phải)</span>
@@ -3980,8 +3665,8 @@ export const EditorView: React.FC<EditorViewProps> = ({
               {/* Shake Intensity */}
               <div className="flex flex-col gap-2">
                 <div className="flex justify-between items-center text-xs">
-                  <span className="font-semibold text-neutral-300">Rung Lắc Ống Kính (Tremor / Shake):</span>
-                  <span className={`font-mono font-bold ${scene.camera?.shake && scene.camera.shake !== "none" ? "text-amber-400" : "text-emerald-400"}`}>
+                  <span className="font-semibold text-ink2">Rung Lắc Ống Kính (Tremor / Shake):</span>
+                  <span className={` font-semibold ${scene.camera?.shake && scene.camera.shake !== "none" ? "text-ink2" : "text-ink2"}`}>
                     {scene.camera?.shake || "none"}
                   </span>
                 </div>
@@ -3994,12 +3679,9 @@ export const EditorView: React.FC<EditorViewProps> = ({
                       camera: { ...current, shake: e.target.value as CameraShakeIntensity },
                     });
                   }}
-                  className="bg-black border border-neutral-700 rounded-lg p-2 text-xs text-neutral-200 focus:outline-none focus:border-cyan-500 font-mono"
+                  className="bg-well border border-edge rounded-lg p-2 text-xs text-ink focus:outline-none focus:border-pick"
                 >
-                  <option value="none">Tĩnh Lặng (Không rung - Khuyên dùng)</option>
-                  <option value="subtle_handheld">📹 Máy Quay Cầm Tay (Dao động nhẹ tự nhiên)</option>
-                  <option value="creepy_tremor">👻 Rùng Rợn / Tà Khí (Run rẩy rùng mình)</option>
-                  <option value="heavy_jumpscare">⚡ Động Đất / Jumpscare (Chấn động dữ dội)</option>
+                  {SHAKE_OPTIONS.map(([id, label]) => <option key={id} value={id}>{label}</option>)}
                 </select>
 
                 <div className="flex flex-wrap gap-2 pt-1">
@@ -4012,7 +3694,7 @@ export const EditorView: React.FC<EditorViewProps> = ({
                           camera: { ...current, shake: "none" },
                         });
                       }}
-                      className="px-2.5 py-1 text-[11px] font-medium rounded bg-neutral-800 hover:bg-neutral-700 text-neutral-200 border border-neutral-700 transition-all"
+                      className="px-2.5 py-1 text-xs font-medium rounded bg-raised hover:bg-raised2 text-ink border border-edge transition-all"
                     >
                       Tắt rung cảnh này
                     </button>
@@ -4020,24 +3702,24 @@ export const EditorView: React.FC<EditorViewProps> = ({
                   {onDisableAllShake && (
                     <button
                       onClick={onDisableAllShake}
-                      className="px-2.5 py-1 text-[11px] font-medium rounded bg-amber-950/70 hover:bg-amber-900/90 text-amber-300 border border-amber-800/60 transition-all"
+                      className="px-2.5 py-1 text-xs font-medium rounded bg-well hover:bg-raised2 text-ink2 border border-line transition-all"
                     >
                       Tắt rung toàn bộ phân cảnh trong phim
                     </button>
                   )}
                 </div>
 
-                <span className="text-[10px] text-neutral-400">
+                <span className="text-xs text-ink3">
                   Mặc định luôn là &quot;Không rung&quot; để hình ảnh tĩnh và sắc nét. Chỉ bật rung khi có động đất, nổ hoặc jumpscare.
                 </span>
               </div>
             </div>
 
             {/* Section 3B: Người cầm máy (quán tính, khoảng trống, tiền cảnh, lấy nét) */}
-            <div className="bg-neutral-950 border border-neutral-800 p-4 rounded-xl flex flex-col gap-3">
+            <div className="bg-well border border-line p-4 rounded-lg flex flex-col gap-3">
               <div>
-                <h4 className="text-xs font-bold text-white">Người Cầm Máy</h4>
-                <p className="text-[11px] text-neutral-400">
+                <h4 className="text-xs font-semibold text-ink">Người Cầm Máy</h4>
+                <p className="text-xs text-ink3">
                   Áp dụng cho cả cảnh. Từng góc máy ở mục 5 có thể đặt riêng.
                 </p>
               </div>
@@ -4051,18 +3733,18 @@ export const EditorView: React.FC<EditorViewProps> = ({
             </div>
 
             {/* Section 4: Dynamic Camera Motion over Time */}
-            <div className="bg-neutral-950 border border-neutral-800 p-4 rounded-xl flex flex-col gap-3">
+            <div className="bg-well border border-line p-4 rounded-lg flex flex-col gap-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <h4 className="text-xs font-bold text-white flex items-center gap-2">
+                  <h4 className="text-xs font-semibold text-ink flex items-center gap-2">
                     <span>Chuyển Động Máy Quay Theo Thời Gian (Dynamic Camera Motion)</span>
                     {scene.camera?.motion && scene.camera.motion.type !== "static" && (
-                      <span className="text-[10px] bg-emerald-900/80 text-emerald-200 px-1.5 py-0.2 rounded font-mono">
+                      <span className="text-xs bg-picked text-ink2 px-1.5 py-0.2 rounded">
                         Active Motion
                       </span>
                     )}
                   </h4>
-                  <p className="text-[11px] text-neutral-400">
+                  <p className="text-xs text-ink3">
                     Máy quay tự động zoom tiến vào (Dolly In), lùi xa (Pull Out) hoặc lia quét từ từ trong suốt thời lượng cảnh.
                   </p>
                 </div>
@@ -4077,7 +3759,7 @@ export const EditorView: React.FC<EditorViewProps> = ({
                         camera: { ...current, motion: undefined },
                       });
                     }}
-                    className="text-xs text-red-400 hover:text-red-300 transition-all font-medium"
+                    className="text-xs text-danger hover:text-danger transition-all font-medium"
                   >
                     Tắt chuyển động
                   </button>
@@ -4100,7 +3782,7 @@ export const EditorView: React.FC<EditorViewProps> = ({
                         },
                       });
                     }}
-                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-cyan-800 hover:bg-cyan-700 text-white text-xs font-semibold transition-all"
+                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-picked hover:bg-picked2 text-ink text-xs font-semibold transition-all"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     <span>+ Thêm Chuyển Động Camera</span>
@@ -4109,9 +3791,9 @@ export const EditorView: React.FC<EditorViewProps> = ({
               </div>
 
               {scene.camera?.motion && (
-                <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 pt-2 border-t border-neutral-850">
+                <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 pt-2 border-t border-line">
                   <div className="flex flex-col gap-1.5">
-                    <label className="text-[11px] font-semibold text-neutral-300">
+                    <label className="text-xs font-semibold text-ink2">
                       Kiểu Chuyển Động:
                     </label>
                     <select
@@ -4129,24 +3811,14 @@ export const EditorView: React.FC<EditorViewProps> = ({
                           },
                         });
                       }}
-                      className="bg-black border border-neutral-700 rounded-lg p-2 text-xs text-neutral-200 font-mono"
+                      className="bg-well border border-edge rounded-lg p-2 text-xs text-ink"
                     >
-                      <option value="push_in">Zoom Dần Vào (Push In / Dolly In)</option>
-                      <option value="pull_out">Zoom Dần Ra (Pull Out / Dolly Out)</option>
-                      <option value="pan_left">Lia Ống Kính Sang Trái</option>
-                      <option value="pan_right">Lia Ống Kính Sang Phải</option>
-                      <option value="tilt_up">Lia Ngước Lên Trời (Tilt Up)</option>
-                      <option value="tilt_down">Lia Chúc Xuống Đất (Tilt Down)</option>
-                      <option value="crash_zoom">Lao Vào Rồi Dừng Khựng (Crash Zoom)</option>
-                      <option value="dolly_zoom">Nền Phình Ra, Choáng Váng (Dolly Zoom)</option>
-                      <option value="arc">Vòng Quanh Nhân Vật (Arc)</option>
-                      <option value="drift">Trôi Ngang Rất Chậm (Drift)</option>
-                      <option value="follow_actor">Bám Theo Nhân Vật Di Chuyển</option>
+                      {CAMERA_MOTION_OPTIONS.map(([id, label]) => <option key={id} value={id}>{label}</option>)}
                     </select>
                   </div>
 
                   <div className="flex flex-col gap-1.5">
-                    <label className="text-[11px] font-semibold text-neutral-300">
+                    <label className="text-xs font-semibold text-ink2">
                       Zoom Đích (End Zoom):
                     </label>
                     <input
@@ -4168,12 +3840,12 @@ export const EditorView: React.FC<EditorViewProps> = ({
                           },
                         });
                       }}
-                      className="bg-black border border-neutral-700 rounded-lg p-2 text-xs text-cyan-300 font-mono font-bold"
+                      className="bg-well border border-edge rounded-lg p-2 text-xs text-ink2 font-semibold"
                     />
                   </div>
 
                   <div className="flex flex-col gap-1.5">
-                    <label className="text-[11px] font-semibold text-neutral-300">
+                    <label className="text-xs font-semibold text-ink2">
                       Thời Gian (Bắt đầu → Kết thúc):
                     </label>
                     <div className="flex items-center gap-1.5">
@@ -4196,9 +3868,9 @@ export const EditorView: React.FC<EditorViewProps> = ({
                             },
                           });
                         }}
-                        className="w-16 bg-black border border-neutral-700 rounded-lg p-2 text-xs text-neutral-200 font-mono text-center"
+                        className="w-16 bg-well border border-edge rounded-lg p-2 text-xs text-ink text-center"
                       />
-                      <span className="text-neutral-500 font-mono">→</span>
+                      <span className="text-ink3">→</span>
                       <input
                         type="number"
                         min="0"
@@ -4218,14 +3890,14 @@ export const EditorView: React.FC<EditorViewProps> = ({
                             },
                           });
                         }}
-                        className="w-16 bg-black border border-neutral-700 rounded-lg p-2 text-xs text-neutral-200 font-mono text-center"
+                        className="w-16 bg-well border border-edge rounded-lg p-2 text-xs text-ink text-center"
                       />
-                      <span className="text-[11px] text-neutral-400 font-mono">giây</span>
+                      <span className="text-xs text-ink3">giây</span>
                     </div>
                   </div>
 
                   <div className="flex flex-col gap-1.5">
-                    <label className="text-[11px] font-semibold text-neutral-300">
+                    <label className="text-xs font-semibold text-ink2">
                       Đường Cong Gia Tốc (Easing):
                     </label>
                     <select
@@ -4243,7 +3915,7 @@ export const EditorView: React.FC<EditorViewProps> = ({
                           },
                         });
                       }}
-                      className="bg-black border border-neutral-700 rounded-lg p-2 text-xs text-neutral-200 font-mono"
+                      className="bg-well border border-edge rounded-lg p-2 text-xs text-ink"
                     >
                       <option value="ease_in_out">Mượt Mà Hai Đầu (Ease In Out)</option>
                       <option value="linear">Đều Đặn Tuyến Tính (Linear)</option>
@@ -4256,19 +3928,19 @@ export const EditorView: React.FC<EditorViewProps> = ({
             </div>
 
             {/* Section 5: Multi-Shot Camera Timeline (AI-Directed or Custom Keyframes) */}
-            <div className="bg-gradient-to-br from-purple-950/30 to-cyan-950/20 border border-purple-800/50 rounded-xl p-4 flex flex-col gap-3">
+            <div className="bg-panel border border-line rounded-lg p-4 flex flex-col gap-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <label className="text-xs font-bold text-purple-200 flex items-center gap-2">
+                  <label className="text-xs font-semibold text-ink2 flex items-center gap-2">
                     <span>5. Đa Góc Máy Trong 1 Cảnh (Multi-Shot Camera Timeline):</span>
                     {scene.camera?.keyframes && scene.camera.keyframes.length > 0 && (
-                      <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-purple-900/70 text-purple-200 border border-purple-700/60">
+                      <span className="text-xs px-2 py-0.5 rounded bg-picked text-ink2 border border-line">
                         {scene.camera.keyframes.length} góc máy
                       </span>
                     )}
                   </label>
-                  <p className="text-[11px] text-neutral-400 mt-0.5">
-                    AI Director tự động đạo diễn chuỗi cắt/lướt góc máy theo nhịp diễn biến của cảnh. Bạn cũng có thể bấm từng mốc để xem thử hoặc tinh chỉnh thêm.
+                  <p className="text-xs text-ink3 mt-0.5">
+                    Công cụ tự động đạo diễn chuỗi cắt/lướt góc máy theo nhịp diễn biến của cảnh. Bạn cũng có thể bấm từng mốc để xem thử hoặc tinh chỉnh thêm.
                   </p>
                 </div>
 
@@ -4324,7 +3996,7 @@ export const EditorView: React.FC<EditorViewProps> = ({
                         setPreviewTime(nextTime + 0.05);
                       }
                     }}
-                    className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-purple-700 hover:bg-purple-600 text-white text-[11px] font-semibold transition-all"
+                    className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-picked hover:bg-picked2 text-ink text-xs font-semibold transition-all"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     <span>Thêm Góc Máy</span>
@@ -4338,7 +4010,7 @@ export const EditorView: React.FC<EditorViewProps> = ({
                         const { keyframes: _removed, ...rest } = scene.camera;
                         onChangeScene({ ...scene, camera: rest });
                       }}
-                      className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-neutral-900 hover:bg-red-950/70 text-neutral-300 hover:text-red-300 border border-neutral-700 text-[11px] transition-all"
+                      className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-panel hover:bg-raised2 text-ink2 hover:text-danger border border-edge text-xs transition-all"
                       title="Xóa timeline đa góc máy để quay về chế độ 1 góc máy đơn"
                     >
                       <Trash2 className="w-3 h-3" />
@@ -4379,24 +4051,24 @@ export const EditorView: React.FC<EditorViewProps> = ({
                           key={`cam-kf-${idx}`}
                           className={`flex flex-wrap items-center gap-2 p-2.5 rounded-lg border transition-all ${
                             isActiveNow
-                              ? "bg-purple-950/60 border-purple-400/80 shadow-md shadow-purple-950/40"
-                              : "bg-black/60 border-neutral-800 hover:border-neutral-700"
+                              ? "bg-well border-pick"
+                              : "bg-well border-line hover:border-edge"
                           }`}
                         >
                           <button
                             type="button"
                             onClick={() => setPreviewTime(Math.min(sceneDuration, kf.startTimeSec + 0.05))}
-                            className="px-2 py-1 rounded bg-purple-900/70 hover:bg-purple-800 text-purple-200 font-mono text-[11px] font-bold shrink-0"
+                            className="px-2 py-1 rounded bg-picked hover:bg-picked2 text-ink2 text-xs font-semibold shrink-0"
                             title="Bấm để tua màn hình xem góc máy này"
                           >
                             #{idx + 1} • {kf.startTimeSec.toFixed(1)}s–{segEnd.toFixed(1)}s
                           </button>
 
-                          {kf.auto && <span title="Công cụ tự thêm góc máy này vì JSON thiếu góc" className="px-1.5 py-0.5 rounded bg-cyan-950 border border-cyan-800 text-[10px] text-cyan-300">tự bù</span>}
+                          {kf.auto && <span title="Công cụ tự thêm góc máy này vì JSON thiếu góc" className="px-1.5 py-0.5 rounded bg-well border border-line text-xs text-ink2">tự bù</span>}
 
                           {/* Start time */}
                           <div className="flex items-center gap-1">
-                            <span className="text-[10px] text-neutral-400">Từ:</span>
+                            <span className="text-xs text-ink3">Từ:</span>
                             <input
                               type="number"
                               min={0}
@@ -4409,16 +4081,16 @@ export const EditorView: React.FC<EditorViewProps> = ({
                                   startTimeSec: Math.max(0, Math.min(sceneDuration - 0.5, parseFloat(e.target.value) || 0)),
                                 })
                               }
-                              className="w-14 bg-black border border-neutral-700 disabled:opacity-50 rounded px-1.5 py-1 text-[11px] text-neutral-200 font-mono text-center"
+                              className="w-14 bg-well border border-edge disabled:opacity-50 rounded px-1.5 py-1 text-xs text-ink text-center"
                             />
-                            <span className="text-[10px] text-neutral-500">s</span>
+                            <span className="text-xs text-ink3">s</span>
                           </div>
 
                           {/* Shot size */}
                           <select
                             value={kf.shot}
                             onChange={(e) => updateKf({ shot: e.target.value as CameraShotType })}
-                            className="bg-black border border-neutral-700 rounded px-2 py-1 text-[11px] text-cyan-200 font-medium"
+                            className="bg-well border border-edge rounded px-2 py-1 text-xs text-ink2 font-medium"
                           >
                             {(Object.entries(CAMERA_SHOT_PRESETS) as [CameraShotType, typeof CAMERA_SHOT_PRESETS[CameraShotType]][]).map(
                               ([k, info]) => (
@@ -4436,7 +4108,7 @@ export const EditorView: React.FC<EditorViewProps> = ({
                               const prop = e.target.value.startsWith("prop:") ? e.target.value.slice(5) : undefined;
                               updateKf({ target_actor_id: prop ? undefined : e.target.value || undefined, target_prop: prop });
                             }}
-                            className="bg-black border border-neutral-700 rounded px-2 py-1 text-[11px] text-neutral-200"
+                            className="bg-well border border-edge rounded px-2 py-1 text-xs text-ink"
                           >
                             <option value="">Toàn cảnh / Tâm</option>
                             {scene.actors.map((a) => (
@@ -4467,11 +4139,11 @@ export const EditorView: React.FC<EditorViewProps> = ({
                                   transitionDurationSec: tr === "smooth" ? (kf.transitionDurationSec ?? 1.0) : undefined,
                                 });
                               }}
-                              className="bg-black border border-neutral-700 rounded px-2 py-1 text-[11px] text-amber-300 font-mono"
+                              className="bg-well border border-edge rounded px-2 py-1 text-xs text-ink2"
                               title="Kiểu chuyển từ góc trước sang góc này"
                             >
-                              <option value="cut">⚡ Cắt dứt khoát (Cut)</option>
-                              <option value="smooth">🌊 Lướt mượt (Smooth)</option>
+                              <option value="cut">Cắt dứt khoát (Cut)</option>
+                              <option value="smooth">Lướt mượt (Smooth)</option>
                               <option value="whip">Quất máy (Whip)</option>
                               <option value="blink">Chớp mắt (Blink)</option>
                             </select>
@@ -4492,7 +4164,7 @@ export const EditorView: React.FC<EditorViewProps> = ({
                                   },
                                 });
                               }}
-                              className="ml-auto p-1 rounded text-neutral-500 hover:text-red-400 hover:bg-red-950/50 transition-all"
+                              className="ml-auto p-1 rounded text-ink3 hover:text-danger hover:bg-raised2 transition-all"
                               title="Xóa góc máy này"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
@@ -4512,7 +4184,7 @@ export const EditorView: React.FC<EditorViewProps> = ({
                     })}
                 </div>
               ) : (
-                <div className="text-[11px] text-neutral-400 bg-black/40 border border-neutral-800/80 rounded-lg px-3 py-2.5">
+                <div className="text-xs text-ink3 bg-well border border-line rounded-lg px-3 py-2.5">
                   Cảnh này hiện đang dùng <strong>1 góc máy duy nhất</strong>. Khi tạo phim bằng <strong>AI Đạo Diễn</strong> (chế độ Auto), AI sẽ tự suy luận và đạo diễn 2–4 góc máy cho những cảnh dài/nhiều diễn biến — hoặc bạn có thể bấm <em>"+ Thêm Góc Máy"</em> để tự thêm thủ công.
                 </div>
               )}
@@ -4524,17 +4196,17 @@ export const EditorView: React.FC<EditorViewProps> = ({
           {activeTab === "story" && (
             <div className="flex flex-col gap-4">
               {/* Scene Duration Control */}
-              <div className="bg-cyan-950/20 border border-cyan-800/40 rounded-xl p-4 flex flex-col gap-3">
+              <div className="bg-well border border-line rounded-lg p-4 flex flex-col gap-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <label className="text-xs font-bold text-cyan-200 block">
+                    <label className="text-xs font-semibold text-ink2 block">
                       Thời Lượng Cảnh Này (duration_sec):
                     </label>
-                    <span className="text-[11px] text-neutral-400">
+                    <span className="text-xs text-ink3">
                       Quy định thời gian phát trước khi tự chuyển cảnh, tổng chiều dài timeline A → B và thời lượng xuất video.
                     </span>
                   </div>
-                  <div className="flex items-center gap-1.5 font-mono">
+                  <div className="flex items-center gap-1.5">
                     <input
                       type="number"
                       min="1"
@@ -4542,9 +4214,9 @@ export const EditorView: React.FC<EditorViewProps> = ({
                       step="0.5"
                       value={sceneDuration}
                       onChange={(e) => updateSceneDuration(parseFloat(e.target.value))}
-                      className="w-16 bg-black border border-cyan-700/70 rounded-lg px-2 py-1 text-center text-xs font-bold text-cyan-300 focus:outline-none focus:border-cyan-400"
+                      className="w-16 bg-well border border-line rounded-lg px-2 py-1 text-center text-xs font-semibold text-ink2 focus:outline-none focus:border-pick"
                     />
-                    <span className="text-xs text-neutral-300">giây</span>
+                    <span className="text-xs text-ink2">giây</span>
                   </div>
                 </div>
 
@@ -4555,19 +4227,19 @@ export const EditorView: React.FC<EditorViewProps> = ({
                   step="0.5"
                   value={Math.min(30, sceneDuration)}
                   onChange={(e) => updateSceneDuration(parseFloat(e.target.value))}
-                  className="w-full accent-cyan-400"
+                  className="w-full accent-pick"
                 />
 
                 <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="text-[11px] text-neutral-400 mr-1">Mốc nhanh:</span>
+                  <span className="text-xs text-ink3 mr-1">Mốc nhanh:</span>
                   {[3, 5, 6, 8, 10, 15].map((sec) => (
                     <button
                       key={`dur-preset-${sec}`}
                       onClick={() => updateSceneDuration(sec)}
-                      className={`px-2.5 py-1 rounded-md text-[11px] font-mono border transition-all ${
+                      className={`px-2.5 py-1 rounded-md text-xs border transition-all ${
                         sceneDuration === sec
-                          ? "bg-cyan-700 border-cyan-400 text-white font-bold"
-                          : "bg-neutral-900 border-neutral-800 text-neutral-300 hover:bg-neutral-800"
+                          ? "bg-picked border-pick text-ink font-semibold"
+                          : "bg-panel border-line text-ink2 hover:bg-raised2"
                       }`}
                     >
                       {sec}s
@@ -4577,7 +4249,7 @@ export const EditorView: React.FC<EditorViewProps> = ({
               </div>
 
               <div className="flex flex-col gap-1.5">
-                <label className="text-xs font-semibold text-neutral-300">
+                <label className="text-xs font-semibold text-ink2">
                   Tiêu Đề Cảnh:
                 </label>
                 <input
@@ -4585,12 +4257,12 @@ export const EditorView: React.FC<EditorViewProps> = ({
                   value={scene.title || ""}
                   onChange={(e) => onChangeScene({ ...scene, title: e.target.value })}
                   placeholder="Ví dụ: Cảnh 1: Lạc Bước Bãi Tha Ma"
-                  className="bg-black border border-neutral-800 rounded-lg p-2.5 text-xs text-neutral-200 focus:outline-none focus:border-red-600"
+                  className="bg-well border border-line rounded-lg p-2.5 text-xs text-ink focus:outline-none focus:border-pick"
                 />
               </div>
 
               <div className="flex flex-col gap-2">
-                <label className="text-xs font-semibold text-neutral-300">
+                <label className="text-xs font-semibold text-ink2">
                   Lời Thoại / Phụ Đề Điện Ảnh (Hiển thị đáy màn hình):
                 </label>
                 <input
@@ -4598,7 +4270,7 @@ export const EditorView: React.FC<EditorViewProps> = ({
                   value={scene.dialogue || ""}
                   onChange={(e) => onChangeScene({ ...scene, dialogue: e.target.value })}
                   placeholder="Lời thoại rùng rợn..."
-                  className="bg-black border border-neutral-800 rounded-lg p-2.5 text-xs text-neutral-200 focus:outline-none focus:border-red-600"
+                  className="bg-well border border-line rounded-lg p-2.5 text-xs text-ink focus:outline-none focus:border-pick"
                 />
 
                 {/* Automatic Sequential Subtitle Cue Breakdown Preview */}
@@ -4606,12 +4278,12 @@ export const EditorView: React.FC<EditorViewProps> = ({
                   const editorCues = generateTimedSubtitleCues(scene.dialogue, scene.duration_sec || 6);
                   if (editorCues.length <= 1) return null;
                   return (
-                    <div className="flex flex-col gap-1.5 p-3 bg-purple-950/25 border border-purple-800/40 rounded-xl animate-in fade-in">
+                    <div className="flex flex-col gap-1.5 p-3 bg-well border border-line rounded-lg animate-in fade-in">
                       <div className="flex items-center justify-between">
-                        <span className="text-[11px] font-semibold text-purple-300 flex items-center gap-1.5">
-                          <span>🎬 Đã tự động chia nhỏ ({editorCues.length} phân đoạn hiển thị tuần tự):</span>
+                        <span className="text-xs font-semibold text-ink2 flex items-center gap-1.5">
+                          <span>Đã tự động chia nhỏ ({editorCues.length} phân đoạn hiển thị tuần tự):</span>
                         </span>
-                        <span className="text-[10px] text-neutral-400 font-mono">
+                        <span className="text-xs text-ink3">
                           Bấm để tua xem thử
                         </span>
                       </div>
@@ -4627,18 +4299,18 @@ export const EditorView: React.FC<EditorViewProps> = ({
                               onClick={() => setPreviewTime(cue.startTimeSec + 0.1)}
                               className={`flex items-start justify-between gap-2 p-1.5 rounded-lg text-xs cursor-pointer transition-all ${
                                 isActive
-                                  ? "bg-purple-900/60 border border-purple-500/80 text-white font-medium shadow-sm"
-                                  : "bg-black/40 hover:bg-neutral-900 text-neutral-300 border border-neutral-800/60"
+                                  ? "bg-picked border border-pick text-ink font-medium"
+                                  : "bg-well hover:bg-raised2 text-ink2 border border-line"
                               }`}
                               title="Bấm để tua màn hình xem thử đoạn này"
                             >
                               <div className="flex items-center gap-2 min-w-0">
-                                <span className="w-5 h-5 rounded-md bg-neutral-800 text-neutral-300 font-mono text-[10px] font-bold flex items-center justify-center shrink-0">
+                                <span className="w-5 h-5 rounded-md bg-raised text-ink2 text-xs font-semibold flex items-center justify-center shrink-0">
                                   {cue.index}
                                 </span>
                                 <span className="italic leading-relaxed truncate">"{cue.text}"</span>
                               </div>
-                              <span className="font-mono text-[10px] text-amber-300 shrink-0">
+                              <span className=" text-xs text-ink2 shrink-0">
                                 {cue.startTimeSec.toFixed(1)}s - {cue.endTimeSec.toFixed(1)}s
                               </span>
                             </div>
@@ -4650,10 +4322,10 @@ export const EditorView: React.FC<EditorViewProps> = ({
                 })()}
 
                 {/* Subtitle Style & Animation Controls */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-1 p-3 bg-neutral-950/70 border border-neutral-800/80 rounded-xl">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-1 p-3 bg-well border border-line rounded-lg">
                   {/* Style selector */}
                   <div className="flex flex-col gap-1.5">
-                    <span className="text-[11px] font-semibold text-neutral-400">
+                    <span className="text-xs font-semibold text-ink3">
                       Phong Cách Viền Bóng Điện Ảnh:
                     </span>
                     <select
@@ -4664,20 +4336,20 @@ export const EditorView: React.FC<EditorViewProps> = ({
                           subtitle_style: e.target.value as SubtitleStyleId,
                         })
                       }
-                      className="bg-neutral-900 border border-neutral-800 text-neutral-200 text-xs rounded-lg p-2 focus:outline-none focus:border-red-600 font-mono"
+                      className="bg-panel border border-line text-ink text-xs rounded-lg p-2 focus:outline-none focus:border-pick"
                     >
                       <option value="auto">Tự động (Theo Bầu Trời Cảnh)</option>
-                      <option value="blood_red">🩸 Viền Bóng Đỏ Máu (Trăng Máu / Oan Hồn)</option>
-                      <option value="smoky_grey">🌫️ Viền Bóng Xám Khói (Sương Đêm / Âm Ty)</option>
-                      <option value="emerald_phantom">💚 Lân Tinh Quỷ Dị (Nhật Thực / Cương Thi)</option>
-                      <option value="candle_amber">🕯️ Vàng Nến Âm Ty (Bùa Chu Sa / Nến Hồn)</option>
-                      <option value="cyan_fluorescent">⚡ Xanh Băng Huỳnh Quang (Bệnh Viện / Xe Buýt)</option>
+                      <option value="blood_red">Viền Bóng Đỏ Máu (Trăng Máu / Oan Hồn)</option>
+                      <option value="smoky_grey">Viền Bóng Xám Khói (Sương Đêm / Âm Ty)</option>
+                      <option value="emerald_phantom">Lân Tinh Quỷ Dị (Nhật Thực / Cương Thi)</option>
+                      <option value="candle_amber">Vàng Nến Âm Ty (Bùa Chu Sa / Nến Hồn)</option>
+                      <option value="cyan_fluorescent">Xanh Băng Huỳnh Quang (Bệnh Viện / Xe Buýt)</option>
                     </select>
                   </div>
 
                   {/* Animation selector */}
                   <div className="flex flex-col gap-1.5">
-                    <span className="text-[11px] font-semibold text-neutral-400">
+                    <span className="text-xs font-semibold text-ink3">
                       Hiệu Ứng Xuất Hiện (Animation):
                     </span>
                     <select
@@ -4688,24 +4360,24 @@ export const EditorView: React.FC<EditorViewProps> = ({
                           subtitle_anim: e.target.value as SubtitleAnimId,
                         })
                       }
-                      className="bg-neutral-900 border border-neutral-800 text-neutral-200 text-xs rounded-lg p-2 focus:outline-none focus:border-red-600 font-mono"
+                      className="bg-panel border border-line text-ink text-xs rounded-lg p-2 focus:outline-none focus:border-pick"
                     >
-                      <option value="typewriter_fade">✨ Gõ Chữ & Hiện Mờ (Typewriter Fade - Điện Ảnh)</option>
-                      <option value="word_by_word">🔤 Từng Từ Nối Tiếp (Word by Word)</option>
-                      <option value="smooth_fade">🌫️ Mờ Dần Toàn Câu (Smooth Fade)</option>
+                      <option value="typewriter_fade">Gõ Chữ & Hiện Mờ (Typewriter Fade - Điện Ảnh)</option>
+                      <option value="word_by_word">Từng Từ Nối Tiếp (Word by Word)</option>
+                      <option value="smooth_fade">Mờ Dần Toàn Câu (Smooth Fade)</option>
                       <option value="static">⏸️ Hiển Thị Tĩnh (Static Full)</option>
                     </select>
                   </div>
 
                   {/* Live Style Preview Strip */}
                   {scene.dialogue && (
-                    <div className="col-span-1 sm:col-span-2 pt-2 border-t border-neutral-800/80 flex flex-col gap-1">
-                      <span className="text-[10px] text-neutral-400 font-mono">
+                    <div className="col-span-1 sm:col-span-2 pt-2 border-t border-line flex flex-col gap-1">
+                      <span className="text-xs text-ink3">
                         Xem trước phụ đề chữ trắng basic:
                       </span>
-                      <div className="p-3 rounded-lg text-center bg-black/60 border border-neutral-900">
+                      <div className="p-3 rounded-lg text-center bg-well border border-line">
                         <span
-                          className="text-white text-sm md:text-base font-normal tracking-wide select-none leading-relaxed"
+                          className="text-ink text-sm md:text-base font-normal select-none leading-relaxed"
                           style={{
                             fontFamily:
                               "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
@@ -4724,7 +4396,7 @@ export const EditorView: React.FC<EditorViewProps> = ({
               <SceneSoundPanel scene={scene} onChangeScene={onChangeScene} onUseMusicForWholeFilm={onUseMusicForWholeFilm} />
 
               <div className="flex flex-col gap-1.5">
-                <label className="text-xs font-semibold text-neutral-300">
+                <label className="text-xs font-semibold text-ink2">
                   Ghi Chú Đạo Diễn / Diễn Biến Cảnh:
                 </label>
                 <textarea
@@ -4732,26 +4404,26 @@ export const EditorView: React.FC<EditorViewProps> = ({
                   onChange={(e) => onChangeScene({ ...scene, narrative_note: e.target.value })}
                   rows={3}
                   placeholder="Ghi chú bối cảnh và cảm xúc nhân vật..."
-                  className="bg-black border border-neutral-800 rounded-lg p-2.5 text-xs text-neutral-200 focus:outline-none focus:border-red-600 resize-none"
+                  className="bg-well border border-line rounded-lg p-2.5 text-xs text-ink focus:outline-none focus:border-pick resize-none"
                 />
               </div>
 
               {/* JSON Import Shortcut */}
-              <div className="mt-2 bg-gradient-to-br from-purple-950/40 via-red-950/30 to-black border border-purple-800/60 rounded-xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-lg shadow-purple-950/20">
+              <div className="mt-2 bg-panel border border-line rounded-lg p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
                 <div className="flex items-start gap-3">
-                  <div className="w-9 h-9 rounded-xl bg-purple-900/60 border border-purple-500/40 flex items-center justify-center shrink-0 mt-0.5">
-                    <Compass className="w-5 h-5 text-amber-300" />
+                  <div className="w-9 h-9 rounded-lg bg-picked border border-pick flex items-center justify-center shrink-0 mt-0.5">
+                    <Compass className="w-5 h-5 text-ink2" />
                   </div>
                   <div>
                     <div className="flex items-center gap-2">
-                      <h4 className="text-xs font-bold text-white">
+                      <h4 className="text-xs font-semibold text-ink">
                         Nạp Kịch Bản & Rắc-co Bằng JSON
                       </h4>
-                      <span className="text-[10px] bg-purple-900/80 text-purple-200 border border-purple-700/60 px-1.5 py-0.2 rounded font-mono">
+                      <span className="text-xs bg-picked text-ink2 border border-line px-1.5 py-0.2 rounded">
                         Bước 0 & Bước 1
                       </span>
                     </div>
-                    <p className="text-[11px] text-neutral-400 mt-1">
+                    <p className="text-xs text-ink3 mt-1">
                       Nạp file JSON Rắc-co (Bước 0) hoặc file JSON Cảnh Quay (Bước 1) để tạo nhanh toàn bộ phim.
                     </p>
                   </div>
@@ -4761,19 +4433,19 @@ export const EditorView: React.FC<EditorViewProps> = ({
                   <button
                     type="button"
                     onClick={() => onOpenAiDirector?.("pre_production")}
-                    className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-neutral-900 hover:bg-neutral-800 text-neutral-200 text-xs font-semibold border border-neutral-700 transition-all"
+                    className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-panel hover:bg-raised2 text-ink text-xs font-semibold border border-edge transition-all"
                   >
-                    <Compass className="w-3.5 h-3.5 text-amber-300" />
+                    <Compass className="w-3.5 h-3.5 text-ink2" />
                     <span>Bước 0: JSON Rắc-co</span>
                   </button>
 
                   <button
                     type="button"
                     onClick={() => onOpenAiDirector?.("description_film")}
-                    className="flex items-center gap-2 px-3.5 py-2 rounded-lg bg-gradient-to-r from-purple-700 via-pink-700 to-red-700 hover:from-purple-600 hover:via-pink-600 hover:to-red-600 text-white text-xs font-bold shadow-md shadow-purple-950/50 border border-purple-400/40 transition-all hover:scale-[1.02] active:scale-[0.98]"
+                    className="flex items-center gap-2 px-3.5 py-2 rounded-lg bg-picked text-ink text-xs font-semibold border border-pick transition-all hover:scale-[1.02] active:scale-[0.98]"
                   >
-                    <Sparkles className="w-4 h-4 text-amber-300" />
-                    <span>📥 Bước 1: JSON Cảnh Quay</span>
+                    <Sparkles className="w-4 h-4 text-ink2" />
+                    <span>Bước 1: JSON Cảnh Quay</span>
                   </button>
                 </div>
               </div>

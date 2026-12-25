@@ -2,7 +2,7 @@ import React from "react";
 import type { AmbientSoundId, DirectorSceneScript, MusicId, SceneAudioConfig } from "../engine/types";
 import { resolveSceneAmbience, resolveSceneMusic } from "../engine/AudioSynthesizer";
 
-const MUSIC_LABELS: Record<MusicId, string> = {
+export const MUSIC_LABELS: Record<MusicId, string> = {
   none: "Không có nhạc",
   mus_warm: "Ấm áp, gia đình (mus_warm)",
   mus_sad: "Buồn, chia ly (mus_sad)",
@@ -29,13 +29,15 @@ const AMBIENCE_LABELS: Record<AmbientSoundId, string> = {
 };
 
 interface SceneSoundPanelProps {
+  /** Cột hẹp: xếp dọc, không có khung */
+  narrow?: boolean;
   scene: DirectorSceneScript;
   onChangeScene: (scene: DirectorSceneScript) => void;
   onUseMusicForWholeFilm?: (music: MusicId, volume: number) => void;
 }
 
 /** Chọn nhạc nền và tiếng nền của cảnh */
-export const SceneSoundPanel: React.FC<SceneSoundPanelProps> = ({ scene, onChangeScene, onUseMusicForWholeFilm }) => {
+export const SceneSoundPanel: React.FC<SceneSoundPanelProps> = ({ scene, onChangeScene, onUseMusicForWholeFilm, narrow = false }) => {
   const { music, volume: musicVolume } = resolveSceneMusic(scene);
   const { ambience, volume: ambienceVolume } = resolveSceneAmbience(scene);
   const change = (patch: Partial<SceneAudioConfig>) =>
@@ -44,12 +46,12 @@ export const SceneSoundPanel: React.FC<SceneSoundPanelProps> = ({ scene, onChang
   const row = <T extends string>(
     label: string, labels: Record<T, string>, value: T, volume: number, onPick: (id: T) => void, onVolume: (v: number) => void
   ) => (
-    <div className="grid grid-cols-1 sm:grid-cols-[110px_1fr_170px] items-center gap-2 text-xs text-neutral-300">
+    <div className={`grid grid-cols-1 ${narrow ? "" : "sm:grid-cols-[110px_1fr_170px]"} items-center gap-2 text-xs text-ink2`}>
       <span className="font-semibold">{label}</span>
       <select
         value={value}
         onChange={(e) => onPick(e.target.value as T)}
-        className="bg-black border border-neutral-800 rounded-lg p-2 text-neutral-200 focus:outline-none focus:border-red-600"
+        className="bg-well border border-line rounded-lg p-2 text-ink focus:outline-none focus:border-pick"
       >
         {(Object.keys(labels) as T[]).map((id) => (
           <option key={id} value={id}>{labels[id]}</option>
@@ -59,25 +61,25 @@ export const SceneSoundPanel: React.FC<SceneSoundPanelProps> = ({ scene, onChang
         <input
           type="range" min={0} max={1} step={0.05} value={volume} disabled={value === "none"}
           onChange={(e) => onVolume(Number(e.target.value))}
-          className="flex-1 accent-red-600"
+          className="flex-1 accent-pick"
         />
-        <span className="font-mono w-9 text-right">{Math.round(volume * 100)}%</span>
+        <span className=" w-9 text-right">{Math.round(volume * 100)}%</span>
       </label>
     </div>
   );
 
   return (
-    <div className="bg-neutral-950/60 border border-neutral-800 rounded-xl p-4 flex flex-col gap-3">
-      <span className="text-xs font-bold text-neutral-100">Nhạc Và Tiếng Nền</span>
+    <div className={`flex flex-col gap-3 ${narrow ? "" : "bg-well border border-line rounded-lg p-4"}`}>
+      {!narrow && <span className="text-xs font-semibold text-ink">Nhạc Và Tiếng Nền</span>}
       {row("Nhạc nền", MUSIC_LABELS, music, musicVolume, (id) => change({ music: id }), (v) => change({ music_volume: v }))}
       {row("Tiếng nền", AMBIENCE_LABELS, ambience, ambienceVolume, (id) => change({ ambience: id }), (v) => change({ ambience_volume: v }))}
-      <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-neutral-400">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-ink3">
         <span>Nhạc tự nhỏ lại khi có giọng đọc. Các cảnh liền nhau dùng cùng một bản thì nhạc chạy liền mạch.</span>
         {onUseMusicForWholeFilm && (
           <button
             type="button"
             onClick={() => onUseMusicForWholeFilm(music, musicVolume)}
-            className="px-3 py-1.5 rounded-lg bg-neutral-800 hover:bg-neutral-700 text-neutral-100 font-semibold"
+            className="px-3 py-1.5 rounded-lg bg-raised hover:bg-raised2 text-ink font-semibold"
           >
             Dùng bản nhạc này cho cả phim
           </button>

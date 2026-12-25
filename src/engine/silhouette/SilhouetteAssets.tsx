@@ -253,6 +253,8 @@ const STRUCTURES: Partial<Record<StructureId, Draw>> = {
       <path fill={INK} d="M150,-202H155V-8H150ZM190,-202H195V-8H190ZM146,-82H159V-74H146ZM186,-82H199V-74H186ZM126,-178H136V-168H126ZM126,-110H136V-100H126ZM126,-42H136V-32H126ZM204,-178H214V-168H204ZM204,-110H214V-100H204ZM204,-42H214V-32H204Z" />
       <path fill="none" stroke="#8FA3AB" strokeWidth="2.5" d="M167,-96C167,-86 177,-86 177,-96" />
       <circle cx="172" cy="-96" r="3.5" fill={INK} />
+      {/* Mã thùng sơn trắng đã tróc, sát mép cửa: vật chứng của cả phim nên phải đọc được */}
+      <text x="106" y="-168" textAnchor="end" fill={PAPER} opacity="0.86" fontSize="25" fontWeight="bold" fontFamily="'Arial Narrow', Arial, sans-serif" letterSpacing="2">BN-8402</text>
     </>
   ),
   structure_office_desk_files: () => (
@@ -330,6 +332,15 @@ const DETAILS: Partial<Record<DetailId, Draw>> = {
   ),
   detail_curtain_silhouette: (t) => <LitWindow x={-46} y={-104} w={92} h={100} t={t} />,
   detail_ceramic_ash_urn: () => <path fill={INK} d="M-14,0C-26,-14 -26,-36 -12,-44V-48H12V-44C26,-36 26,-14 14,0ZM-16,-50H16L8,-58H-8ZM-4,-62H4V-56H-4Z" />,
+  // Dây xoắn cuộn sau lưng máy, không thòng xuống dưới mặt bàn
+  detail_landline_phone_base: () => (
+    <>
+      <path fill="none" stroke={INK} strokeWidth="3" d="M-24,-20C-38,-18 -38,-3 -30,-3S-24,-10 -18,-5" />
+      <path fill={INK} d="M-22,0L-15,-19H15L22,0Z" />
+      <path fill={INK} d="M-28,-17C-29,-26 -21,-29 -13,-27C-5,-25 5,-25 13,-27C21,-29 29,-26 28,-17L16,-16C15,-20 10,-21 0,-21S-15,-20 -16,-16Z" />
+      <path fill={INK_SOFT} d="M-9,-15H9L12,-4H-12Z" />
+    </>
+  ),
   detail_cctv_monitor: (t, _, { screen }) => {
     const tint = { on: "#22313A", static: "#5C6C72", white: "#F1F7F8", gray: "#77858A", alert: "#22313A", off: "#0D1317" }[screen];
     const glow = { on: 0.28, static: 0.5, white: 1, gray: 0.55, alert: 0.4, off: 0 }[screen];

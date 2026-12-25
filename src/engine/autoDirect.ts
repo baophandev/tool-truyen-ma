@@ -105,7 +105,7 @@ const THINGS: [string, ItemDetailId][] = [
   ["tấm ảnh", "item_framed_old_photo"], ["bức ảnh", "item_framed_old_photo"], ["khung ảnh", "item_framed_old_photo"], ["tấm hình", "item_framed_old_photo"], ["chìa khóa", "item_bunch_of_keys"], ["chìa khoá", "item_bunch_of_keys"],
   ["ly bia", "item_beer_glass"], ["ly nước", "item_beer_glass"], ["cái ly", "item_beer_glass"], ["chiếc ly", "item_beer_glass"], ["cốc nước", "item_beer_glass"], ["chén chè", "item_black_bean_sweet_soup"], ["chai dầu", "item_green_medicated_oil"],
   ["hộp thiếc", "item_tin_cookie_box"], ["hộp bánh", "item_tin_cookie_box"], ["gói hàng", "item_delivery_parcel"], ["hũ tro", "item_ceramic_ash_urn_held"], ["hũ cốt", "item_ceramic_ash_urn_held"], ["cái hũ", "item_ceramic_ash_urn_held"], ["chiếc hũ", "item_ceramic_ash_urn_held"],
-  ["bàn tính", "item_wooden_abacus"], ["cờ lê", "item_wrench"], ["cây kìm", "item_insulated_pliers"], ["con dao", "item_scalpel"], ["cây rìu", "item_axe"], ["chiếc rìu", "item_axe"], ["lưỡi liềm", "item_rusty_sickle"], ["cây dù", "item_tattered_umbrella"], ["chiếc ô", "item_tattered_umbrella"],
+  ["bàn tính", "item_wooden_abacus"], ["cờ lê", "item_wrench"], ["mỏ hàn", "item_cutting_torch"], ["bình giữ nhiệt", "item_thermos_flask"], ["phích nước", "item_thermos_flask"], ["cây kìm", "item_insulated_pliers"], ["con dao", "item_scalpel"], ["cây rìu", "item_axe"], ["chiếc rìu", "item_axe"], ["lưỡi liềm", "item_rusty_sickle"], ["cây dù", "item_tattered_umbrella"], ["chiếc ô", "item_tattered_umbrella"],
   ["con búp bê", "item_tattered_doll"], ["búp bê", "item_tattered_doll"], ["lá bùa", "item_yellow_talisman"], ["cây nhang", "item_incense_sticks"], ["nén nhang", "item_incense_sticks"], ["quạt mo", "item_areca_palm_fan"], ["cái quạt", "item_folded_paper_fan"],
   ["xấp tiền", "item_folded_cash_bundle"], ["cọc tiền", "item_folded_cash_bundle"], ["vé số", "item_lottery_tickets"], ["chiếc khăn", "item_hand_towel"], ["cái chuông", "item_ritual_bell"], ["chiếc chuông", "item_ritual_bell"], ["đèn", "item_oil_lamp"], ["sổ", "item_ledger_book"],
 ];
@@ -328,15 +328,24 @@ export interface SceneCheck {
   issues: string[];
   /** Động tác mà tay không có gì để chạm */
   misses: string[];
+  /** Cũng những chỗ đó, viết cho người đang sửa cảnh: không có mã, và chỉ ra chỗ cần bấm vào */
+  problems: SceneProblem[];
+}
+export interface SceneProblem {
+  text: string;
+  /** Giây nên tua tới */
+  at?: number;
+  where: "actor" | "camera" | "events";
+  actorId?: string;
 }
 
 /** Chấm một cảnh, chỉ tính những gì JSON tự ghi (bỏ qua phần công cụ thêm, trừ khi `withAuto`). */
 export function checkScene(raw: DirectorSceneScript, withAuto = false): SceneCheck {
   const scene = withAuto ? raw : stripAuto(raw);
   const duration = scene.duration_sec || 6;
-  const out: SceneCheck = { scene_id: scene.scene_id, title: scene.title ?? scene.scene_id, score: 100, issues: [], misses: [] };
+  const out: SceneCheck = { scene_id: scene.scene_id, title: scene.title ?? scene.scene_id, score: 100, issues: [], misses: [], problems: [] };
   if ((scene.perspective ?? "side_stage") !== "side_stage") return out;
-  const lose = (points: number, issue: string) => { out.score -= points; out.issues.push(issue); };
+  const lose = (points: number, issue: string, problem?: SceneProblem) => { out.score -= points; out.issues.push(issue); if (problem) out.problems.push(problem); };
   const cues = readNarration(scene);
   const frames = scene.camera?.keyframes ?? [];
   const want = anglesFor(duration);
@@ -344,33 +353,45 @@ export function checkScene(raw: DirectorSceneScript, withAuto = false): SceneChe
 
   if (isSceneOfPeople(scene)) {
     const people = scene.actors.filter(canAct);
+    const lead = people[0]?.id;
+    const nameOf = (id?: string) => scene.actors.find((a) => a.id === id)?.name ?? "Nhân vật";
     const most = Math.max(...people.map((a) => (a.actions?.length ?? 0) + (a.motion ? 1 : 0)));
     const wanted = duration < 5 ? 1 : 2;
-    if (most < wanted) lose(most === 0 ? 30 : 15, most === 0 ? `Nhân vật không làm gì suốt ${duration} giây. Cần ít nhất ${wanted} động tác trong "actions".` : `Mới có ${most} động tác trong ${duration} giây, cần ít nhất ${wanted}.`);
+    if (most < wanted) lose(most === 0 ? 30 : 15, most === 0 ? `Nhân vật không làm gì suốt ${duration} giây. Cần ít nhất ${wanted} động tác trong "actions".` : `Mới có ${most} động tác trong ${duration} giây, cần ít nhất ${wanted}.`, { text: most === 0 ? `Nhân vật đứng yên suốt ${duration} giây` : `Mới có ${most} động tác trong ${duration} giây`, where: "actor", actorId: lead });
     const missing = cues.filter((c) => c.kind !== "mood" && !covered(scene, c));
     const total = cues.filter((c) => c.kind !== "mood").length;
     if (missing.length) {
       out.score -= Math.round((20 * missing.length) / total);
-      missing.forEach((c) => out.issues.push(`Lời kể có "${c.words}" mà hình chưa làm: thêm ${suggest(c)}.`));
+      missing.forEach((c) => {
+        out.issues.push(`Lời kể có "${c.words}" mà hình chưa làm: thêm ${suggest(c)}.`);
+        out.problems.push(unseen(c));
+      });
     }
     const feels = people.some((a) => a.actions?.some((x) => x.mood || GESTURES[x.do]?.mood));
-    if (!feels && duration >= 5) lose(15, `Tâm trạng không đổi lần nào. Đặt "mood" lúc mở cảnh rồi đổi bằng "mood" trong một mục "actions".`);
+    if (!feels && duration >= 5) lose(15, `Tâm trạng không đổi lần nào. Đặt "mood" lúc mở cảnh rồi đổi bằng "mood" trong một mục "actions".`, { text: "Tâm trạng không đổi suốt cảnh", where: "actor", actorId: lead });
     const close = frames.some((k) => CLOSE.includes(k.shot) || (k.zoom ?? 0) >= 2.8 || k.target_prop) || CLOSE.includes(scene.camera?.shot ?? "wide");
-    if (!close && duration >= 6) lose(15, `Không có góc cận nào. Thêm "face", "bust", "hands" vào nhân vật, hoặc "close_up" kèm "target_prop" vào món đồ được nhắc.`);
+    if (!close && duration >= 6) lose(15, `Không có góc cận nào. Thêm "face", "bust", "hands" vào nhân vật, hoặc "close_up" kèm "target_prop" vào món đồ được nhắc.`, { text: "Không có góc cận nào", where: "camera" });
     const { notes } = settleScene(scene);
     out.misses = notes.filter((n) => n.miss).map((n) => `${n.text}, lúc giây ${n.atSec.toFixed(1)}. Thêm món đó vào cảnh, hoặc đổi động tác khác.`);
     out.misses.forEach((m) => lose(10, m));
+    notes.filter((n) => n.miss).forEach((n) => out.problems.push({ text: n.text, at: n.atSec, where: "actor", actorId: n.actorId }));
+    notes.filter((n) => n.moved > 90).forEach((n) => out.problems.push({ text: `${nameOf(n.actorId)} đứng xa món cần chạm, công cụ đã đưa lại gần`, at: n.atSec, where: "actor", actorId: n.actorId }));
     notes.filter((n) => n.moved > 90).forEach((n) => out.issues.push(`${scene.actors.find((a) => a.id === n.actorId)?.name ?? n.actorId} đứng quá xa món cần chạm lúc giây ${n.atSec.toFixed(1)} (lệch ${n.moved}px). Công cụ đã tự đưa lại gần.`));
-    if (angles < want) lose(Math.round((20 * (want - angles)) / Math.max(1, want - 1)), `Dài ${duration} giây mà có ${angles} góc máy, cần ${want}.`);
+    if (angles < want) lose(Math.round((20 * (want - angles)) / Math.max(1, want - 1)), `Dài ${duration} giây mà có ${angles} góc máy, cần ${want}.`, { text: `Dài ${duration} giây mà chỉ có ${angles} góc máy, nên có ${want}`, where: "camera" });
   } else {
-    if (angles < Math.min(want, 3)) lose(45, `Cảnh không người, dài ${duration} giây mà có ${angles} góc máy. Cần ${Math.min(want, 3)} góc, mỗi góc nhìn một thứ khác.`);
+    if (angles < Math.min(want, 3)) lose(45, `Cảnh không người, dài ${duration} giây mà có ${angles} góc máy. Cần ${Math.min(want, 3)} góc, mỗi góc nhìn một thứ khác.`, { text: `Dài ${duration} giây mà chỉ có ${angles} góc máy, nên có ${Math.min(want, 3)}`, where: "camera" });
     const missing = cues.filter((c) => c.kind === "event" && !covered(scene, c));
-    missing.forEach((c) => out.issues.push(`Lời kể có "${c.words}" mà hình chưa làm: thêm ${suggest(c)}.`));
-    if (!scene.events?.length && duration >= 6) lose(25, `Cảnh không người mà không có gì xảy ra. Thêm "events": đèn chập chờn, chớp loé, đồ vật hiện ra hoặc rung.`);
+    missing.forEach((c) => {
+      out.issues.push(`Lời kể có "${c.words}" mà hình chưa làm: thêm ${suggest(c)}.`);
+      out.problems.push(unseen(c));
+    });
+    if (!scene.events?.length && duration >= 6) lose(25, `Cảnh không người mà không có gì xảy ra. Thêm "events": đèn chập chờn, chớp loé, đồ vật hiện ra hoặc rung.`, { text: "Cảnh không có người mà cũng không có gì xảy ra", where: "events" });
   }
   out.score = Math.max(0, out.score);
   return out;
 }
+
+const unseen = (c: Cue): SceneProblem => ({ text: `Lời kể có "${c.words}" mà hình chưa làm`, at: c.at, where: c.kind === "event" ? "events" : "actor", actorId: c.actorId });
 
 const suggest = (c: Cue) => {
   const item = c.kind === "event" ? c.event! : c.action!;

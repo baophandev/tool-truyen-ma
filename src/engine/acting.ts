@@ -1,7 +1,7 @@
 import type { ActorAction, ActorActionId, ActorConfig, CharacterPoseId, FacingDirection, HandState, MoodId } from "./types";
 import { blinkAt, mixMood, MOODS, startingMood, type MoodSpec } from "./silhouette/expression";
 import { lerp, seededRandom, smoothstep } from "./silhouette/geometry";
-import type { PoseTargets } from "./silhouette/skeleton";
+import { BODY_PROFILES, getPoseTargets, solveSkeleton, type PoseTargets } from "./silhouette/skeleton";
 
 /**
  * DIỄN XUẤT THEO MỐC GIỜ
@@ -30,6 +30,8 @@ interface Overlay {
   /** 1 = đầu cùng hướng thân, -1 = ngoái ra sau */
   head?: number;
   shrug?: number;
+  elbowF?: number;
+  elbowB?: number;
 }
 interface GestureSpec {
   name: string;
@@ -41,7 +43,24 @@ interface GestureSpec {
   lasts?: number;
   /** Giây để vào động tác. Nhỏ = giật mình, lớn = từ tốn */
   attack?: number;
+  /** Tay đặt lên đầu. Số trong `draw` đo theo nam người lớn, người còng hay trẻ con thì dời theo chỗ cái đầu thật */
+  onHead?: boolean;
   draw: (p: PoseTargets, u: number, lasts: number) => Overlay;
+}
+
+const headShift = new Map<string, Vec>();
+function headShiftOf(base: ActorConfig["base"]): Vec {
+  let shift = headShift.get(base);
+  if (!shift) {
+    const reach = (id: ActorConfig["base"]): Vec => {
+      const body = BODY_PROFILES[id] ?? BODY_PROFILES.male_adult;
+      const sk = solveSkeleton(getPoseTargets("pose_standing", { time: 0 }), body);
+      return [(sk.head.x - sk.shoulder.x) / body.armLength, (sk.head.y - sk.shoulder.y) / body.armLength];
+    };
+    const [a, b] = [reach(base), reach("male_adult")];
+    headShift.set(base, (shift = [a[0] - b[0], a[1] - b[1]]));
+  }
+  return shift;
 }
 
 /** Vai cao bao nhiêu so với mặt đất, để tay đặt đúng mặt bàn dù đang đứng hay ngồi */
@@ -122,9 +141,9 @@ export const GESTURES: Partial<Record<ActorActionId, GestureSpec>> = {
   search: { name: "Lục tìm", attack: 0.4, draw: (p, u) => { const lean = seated(p) ? 24 : 34; return { lean: lean + Math.sin(u * 2.1) * 3, nod: 10 + Math.sin(u * 1.3) * 6, ...desk(p, lean, [112 + Math.sin(u * 6.2) * 30, 8 + Math.cos(u * 6.2) * 9], [92 - Math.sin(u * 5.1) * 26, 8]) }; } },
   light_lighter: { name: "Bật lửa, châm thuốc", lasts: 2, attack: 0.4, draw: (_, u) => ({ lean: 5, nod: 13, handF: [56, -28 + Math.sin(u * 3) * 1.5], handB: [62, -14] }) },
   drink: { name: "Uống", lasts: 2, attack: 0.55, draw: (_, u) => ({ lean: -2, nod: -12 - smoothstep(u - 0.5) * 8, handF: [50, -46], handB: [2, 164] }) },
-  phone: { name: "Nghe điện thoại", attack: 0.45, draw: (_, u) => ({ lean: 3, nod: 8 + Math.sin(u * 1.7) * 2, handF: [24, -52], handB: [30, 96] }) },
+  phone: { name: "Nghe điện thoại", onHead: true, attack: 0.45, draw: (_, u) => ({ lean: 3, nod: 8 + Math.sin(u * 1.7) * 2, handF: [24, -52], handB: [30, 96], elbowF: 0.42 }) },
   think: { name: "Chống cằm suy nghĩ", attack: 0.6, draw: (p, u) => ({ lean: seated(p) ? 14 : 3, nod: 11 + Math.sin(u * 0.8) * 2, handF: [48, -22], handB: [64, 52] }) },
-  hold_head: { name: "Ôm đầu", mood: "pain", attack: 0.45, draw: (_, u) => ({ lean: 13, nod: 24, handF: [36, -72 + Math.sin(u * 2) * 2], handB: [18, -78] }) },
+  hold_head: { name: "Ôm đầu", onHead: true, mood: "pain", attack: 0.45, draw: (_, u) => ({ lean: 13, nod: 24, handF: [42, -66 + Math.sin(u * 2) * 2], handB: [60, -76], elbowF: 0.5, elbowB: 0.35 }) },
   cover_face: { name: "Ôm mặt khóc", mood: "crying", attack: 0.5, draw: (_, u) => ({ lean: 17 + Math.sin(u * 7.5) * 1.3, nod: 28, handF: [54, -34], handB: [46, -26] }) },
   clutch_chest: { name: "Ôm ngực", mood: "pain", attack: 0.3, draw: (_, u) => ({ lean: 10 + Math.sin(u * 4.4) * 1.8, nod: 13, handF: [36, 34], handB: [50, 62] }) },
   pray: { name: "Chắp tay khấn", attack: 0.6, draw: (_, u) => { const bow = (1 - Math.cos(u * 1.7)) / 2; return { lean: 3 + bow * 17, nod: 10 + bow * 10, handF: [70, 4], handB: [66, 8] }; } },
@@ -163,7 +182,7 @@ export const GESTURES: Partial<Record<ActorActionId, GestureSpec>> = {
   sigh: { name: "Thở dài", mood: "tired", lasts: 2.4, attack: 0.5, draw: (p, u) => { const k = Math.sin(Math.min(1, u / 1) * Math.PI); return { lean: p.lean + lerp(8, -7, k), nod: lerp(20, -10, k), shrug: lerp(-10, 17, k) }; } },
   yawn: { name: "Ngáp", mood: "tired", lasts: 2, attack: 0.5, draw: (p, u) => ({ lean: p.lean - 7, nod: -20, shrug: 9 * Math.sin(u * 1.6), handF: [46, -44] }) },
   cough: { name: "Ho", mood: "pain", lasts: 1.8, attack: 0.18, draw: (p, u) => { const h = Math.max(0, Math.sin(u * 11)) ** 2; return { lean: p.lean + 9 + h * 11, nod: 14 + h * 9, shrug: h * 13, handF: [50, -30], handB: [38, 82] }; } },
-  listen: { name: "Nghiêng tai nghe", mood: "suspicious", attack: 0.4, draw: (p, u) => ({ lean: p.lean + 11, nod: 4 + Math.sin(u) * 1.5, handF: [18, -58] }) },
+  listen: { name: "Nghiêng tai nghe", onHead: true, mood: "suspicious", attack: 0.4, draw: (p, u) => ({ lean: p.lean + 11, nod: 4 + Math.sin(u) * 1.5, handF: [10, -66], elbowF: 0.55 }) },
   cover_mouth: { name: "Bịt miệng", mood: "shocked", attack: 0.18, draw: (p) => ({ lean: p.lean - 4, nod: 5, shrug: 12, handF: [54, -32], handB: [46, 44] }) },
   wipe_tears: { name: "Lau nước mắt", mood: "sad", lasts: 1.8, attack: 0.4, draw: (_, u) => ({ nod: 16, handF: [46 + Math.sin(u * 5) * 9, -58 + Math.sin(u * 5) * 6] }) },
   rub_eyes: { name: "Dụi mắt", mood: "tired", lasts: 1.8, attack: 0.4, draw: (_, u) => ({ nod: 19, handF: [47, -56 + Math.sin(u * 9) * 6], shrug: 4 }) },
@@ -425,12 +444,17 @@ export interface ActingContext {
   locate?: (action: ActorAction) => { x: number; y: number } | undefined;
 }
 
+/** Việc kéo dài, mở cảnh là thấy đang làm. Giật mình, đập bàn, với tay thì vẫn phải thấy lúc bắt đầu */
+const UNDERWAY: ActorActionId[] = ["write", "type", "drag", "search", "read", "lean_in", "think", "phone", "cross_arms", "hands_on_hips", "hold_head", "cover_face", "pray", "listen", "look_down"];
+
 /** Đắp hơi thở, cảm xúc và cử chỉ lên tư thế nền. */
 export function applyActing(base: PoseTargets, actor: ActorConfig, ctx: ActingContext): ActedPose {
   const { time, duration, moving, pose, locate } = ctx;
   const { gestures, moods } = compileActing(actor, duration);
   const weightAt = (g: ActiveGesture, t: number) => {
     const attack = GESTURES[g.id]?.attack ?? 0.45;
+    // Động tác đặt ở giây 0 nghĩa là việc đã đang diễn ra khi cảnh mở, nên không vung tay vào từ đầu
+    if (g.start <= 0.05 && UNDERWAY.includes(g.id)) return 1 - smoothstep((t - g.end) / RELEASE);
     return settle((t - g.start) / attack, attack < 0.42) * (1 - smoothstep((t - g.end) / RELEASE));
   };
   const weights = gestures
@@ -481,6 +505,11 @@ export function applyActing(base: PoseTargets, actor: ActorConfig, ctx: ActingCo
     const lifting = aim?.grip && (g.action.lift || g.action.place);
     const u0 = Math.max(0, Math.min(time, g.held ?? Infinity) - g.start);
     const o: Overlay = spec.draw(base, u0, lasts);
+    if (spec.onHead) {
+      const [dx, dy] = headShiftOf(actor.base);
+      if (o.handF) o.handF = [o.handF[0] + dx, o.handF[1] + dy];
+      if (o.handB && o.handB[1] < 0) o.handB = [o.handB[0] + dx, o.handB[1] + dy];
+    }
     if (lifting) {
       const k = reachAndBack(u0, g.id === "pick_up" || g.id === "put_down" ? lasts : 1);
       const mixed = (from: Vec, to: Vec): Vec => [lerp(from[0], to[0], k), lerp(from[1], to[1], k)];
@@ -500,6 +529,7 @@ export function applyActing(base: PoseTargets, actor: ActorConfig, ctx: ActingCo
       ...p, ...legs,
       lean: n(p.lean, moving && o.lean !== undefined ? base.lean + (o.lean - base.lean) * 0.5 : o.lean, w),
       nod: n(p.nod, o.nod, wHead), shrug: n(p.shrug ?? 0, o.shrug, w),
+      elbowF: n(p.elbowF ?? 0, o.elbowF ?? (o.handF ? 0 : undefined), wHand), elbowB: n(p.elbowB ?? 0, o.elbowB ?? (o.handB ? 0 : undefined), wHand),
       handF: v(p.handF, o.handF, wHand), handB: v(p.handB, o.handB, wHand),
     };
     head = n(head, o.head ?? 1, wHead);

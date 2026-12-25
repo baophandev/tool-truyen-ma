@@ -1,0 +1,418 @@
+import React from "react";
+import { Trash2 } from "lucide-react";
+import type {
+  AccentColorId, AccentPartId, ActorAction, ActorActionId, ActorConfig, CameraKeyframe, CameraMotionType, CameraShotType, CameraTransitionType, CharacterBaseId, CharacterFaceId, CharacterPoseId, CostumeId,
+  DirectorSceneScript, FacingDirection, FilmToneId, HeadItemId, HeldHand, HeldItemId, KeyLightId, KeySideId, LegItemId, MoodId, MusicId, PlaceId, SceneEvent, SceneEventId, ScreenState, ShoulderItemId,
+  SkyPresetId, StructureId, TabletopPropId, ThemeId, WeatherEffectId, CameraShakeIntensity,
+} from "../../engine/types";
+import { ACTION_IDS, actionName, MOVES } from "../../engine/acting";
+import { resolveSceneMusic } from "../../engine/AudioSynthesizer";
+import { CAMERA_SHOT_PRESETS } from "../../engine/cameraUtils";
+import { applyCharacterToActor, loadStoredNamedCharacters } from "../../engine/characterPresets";
+import { GROUND_Y } from "../../engine/constants";
+import { settleScene, surfacesOf } from "../../engine/contacts";
+import { HEAD_ITEM_CATALOG, LEG_ITEM_CATALOG, SHOULDER_ITEM_CATALOG } from "../../engine/graphics/BodySocketItems";
+import { HELD_ITEM_CATALOG } from "../../engine/graphics/HandheldItems";
+import { TABLETOP_PROP_CATALOG } from "../../engine/graphics/TabletopLayer";
+import { getDefaultCostumeForBase, getSlotCoordinates } from "../../engine/layoutRouter";
+import { coordsToSlotAssignment, DETAIL_RULES, findOpenGroundX, getAllowedSlotsForActor, getAllowedSlotsForDetail, getAllowedSlotsForStructure, getSlotType, isAirPose, STRUCTURE_RULES } from "../../engine/placementRules";
+import { KEY_LIGHT_NAMES, PLACES, placeOf, TONES, VALID_KEY_LIGHTS, VALID_PLACES, VALID_TONES } from "../../engine/places";
+import { layersOf, patchActor, patchDetail, patchEntity, patchStructure, restack, sameEntity, setSceneDuration, type SceneEntity } from "../../engine/sceneEdits";
+import { EVENT_IDS, EVENT_NAMES, SCREEN_NAMES } from "../../engine/sceneEvents";
+import { MOOD_IDS, MOODS } from "../../engine/silhouette/expression";
+import { ACCENT_COLOR_CATALOG } from "../../engine/silhouette/style";
+import { ACCENT_PART_CATALOG } from "../../engine/silhouette/wardrobe";
+import { getCachedVoiceEntry } from "../../engine/ttsService";
+import { BASE_OPTIONS, CAMERA_MOTION_OPTIONS, COSTUME_OPTIONS, FACE_OPTIONS, MOVING_POSE_OPTIONS, POSE_OPTIONS, SHAKE_OPTIONS, shortLabel, SKY_OPTIONS, THEME_OPTIONS, WEATHER_OPTIONS, type Option } from "../assetOptions";
+import { CameraOperatorControls } from "../CameraOperatorControls";
+import { MUSIC_LABELS, SceneSoundPanel } from "../SceneSoundPanel";
+import { AssetPicker } from "./AssetPicker";
+import { endOfAction, lengthOf, nameOfActor, nameOfEntity, patchAction, patchEvent, patchShot, retimeShot, shotsOf, targetsIn, tenth, withShots, type Change, type Selection } from "./edits";
+import { button, Fold, Note, Num, percent, Pick, Slide, Text, Tick, type Choice } from "./ui";
+
+export interface InspectorProps {
+  scene: DirectorSceneScript;
+  /** Số thứ tự để đọc, bắt đầu từ 1 */
+  number: number;
+  selection: Selection;
+  onSelect: (sel: Selection) => void;
+  onChange: Change;
+  /** Đổi đồ trên người của một nhân vật ở mọi cảnh */
+  onDressEverywhere: (actor: ActorConfig, patch: Partial<ActorConfig>) => void;
+  onUseMusicForWholeFilm: (music: MusicId, volume: number) => void;
+  onRestoreScene?: () => void;
+  onOpenFullPanel: () => void;
+  sceneTools: React.ReactNode;
+}
+
+const short = <T extends string>(options: Option<T>[]): Choice[] => options.map(([id, label]) => [id, shortLabel(label)]);
+const catalog = (list: { id: string; name: string }[]): Choice[] => list.map((x) => [x.id, x.name]);
+const SIDES: Choice[] = [["left", "Trái"], ["right", "Phải"]];
+const SHOTS = (Object.keys(CAMERA_SHOT_PRESETS) as CameraShotType[]).map((id): Choice => [id, shortLabel(CAMERA_SHOT_PRESETS[id].name)]);
+const CUTS: Choice[] = [["cut", "Cắt thẳng"], ["smooth", "Lướt mượt sang"], ["whip", "Quất máy sang"], ["blink", "Chớp mắt"]];
+const SCENE_CUTS: Choice[] = [["", "Cắt thẳng"], ["fade_black", "Hiện dần từ màn đen"], ["dip_red", "Loé đỏ"], ["vignette_close", "Mở dần từ tâm"], ["flash_white", "Loé trắng"], ["smooth", "Lướt mượt"]];
+const EASES: Choice[] = [["ease_in_out", "Êm cả hai đầu"], ["linear", "Đều"], ["ease_in", "Chậm rồi nhanh"], ["ease_out", "Nhanh rồi hãm"]];
+const moods: Choice[] = MOOD_IDS.map((id) => [id, MOODS[id].name]);
+const ROOM_EVENTS: SceneEventId[] = ["lights_off", "lights_on", "flicker", "flash"];
+
+const Title: React.FC<{ name: string; note?: string }> = ({ name, note }) => (
+  <div>
+    <h1 className="m-0 text-xl leading-tight font-semibold text-ink">{name}</h1>
+    {note && <p className="m-0 mt-1 text-[13px] text-ink2">{note}</p>}
+  </div>
+);
+const Remove: React.FC<{ name: string; onClick: () => void }> = ({ name, onClick }) => (
+  <button type="button" className={`${button} self-start text-danger!`} onClick={onClick}><Trash2 className="w-4 h-4" />{name}</button>
+);
+
+/** Chỗ đứng theo pixel, độ to nhỏ và lớp trước sau. Dùng chung cho người, đồ và công trình */
+const PlaceFold: React.FC<{ scene: DirectorSceneScript; entity: SceneEntity; onChange: Change; children?: React.ReactNode }> = ({ scene, entity, onChange, children }) => {
+  const item = entity.type === "actor" ? scene.actors.find((a) => a.id === entity.id) : entity.type === "structure" ? scene.environment_items[entity.index] : scene.details?.find((d) => d.id === entity.id);
+  if (!item) return null;
+  const at = getSlotCoordinates(item.slot, item.offsetX, item.offsetY);
+  const layers = layersOf(scene);
+  const layer = layers.findIndex((l) => sameEntity(l.entity, entity));
+  const place = (x: number, y: number) => {
+    const allowed = entity.type === "actor" ? getAllowedSlotsForActor(item as ActorConfig) : entity.type === "structure" ? getAllowedSlotsForStructure((item as { asset_id: StructureId }).asset_id) : getAllowedSlotsForDetail(scene.details!.find((d) => d.id === entity.id)!.asset_id);
+    const ground = getSlotType(item.slot) === "ground";
+    const pool = allowed.allowedSlots.filter((s) => (getSlotType(s) === "ground") === ground);
+    const to = coordsToSlotAssignment(x, ground ? GROUND_Y : y, pool);
+    const patch = { slot: to.slot, offsetX: to.offsetX, offsetY: ground ? Math.min(0, Math.round(y - GROUND_Y)) : to.offsetY };
+    const label = `Đã dời ${nameOfEntity(scene, entity)}`;
+    if (entity.type === "actor") onChange(patchActor(scene, entity.id, patch), label);
+    else if (entity.type === "structure") onChange(patchStructure(scene, entity.index, { ...patch, slot: patch.slot as "center" }), label);
+    else onChange(patchDetail(scene, entity.id, patch), label);
+  };
+  return (
+    <Fold name="Vị trí và lớp trước sau">
+      <Note>Kéo trực tiếp trên hình là nhanh nhất. Các ô này để chỉnh thật khít.</Note>
+      <div className="grid grid-cols-2 gap-2">
+        <Num name="Từ mép trái (0 đến 1920)" value={at.x} min={80} max={1840} step={10} onSet={(x) => place(x!, at.y)} />
+        {entity.type !== "structure" && <Num name="Cao hơn mặt đất" value={GROUND_Y - at.y} min={0} max={660} step={5} onSet={(h) => place(at.x, GROUND_Y - h!)} />}
+      </div>
+      <div className="flex gap-2">
+        <button type="button" className={`${button} flex-1`} disabled={layer === layers.length - 1} onClick={() => onChange(restack(scene, entity, 1), "Đã đưa ra trước")}>Đưa ra trước</button>
+        <button type="button" className={`${button} flex-1`} disabled={layer === 0} onClick={() => onChange(restack(scene, entity, -1), "Đã đưa ra sau")}>Đưa ra sau</button>
+      </div>
+      {children}
+    </Fold>
+  );
+};
+
+const ActorPanel: React.FC<InspectorProps & { actor: ActorConfig }> = ({ scene, number, actor, onChange, onSelect, onDressEverywhere }) => {
+  const [everywhere, setEverywhere] = React.useState(true);
+  const name = nameOfActor(actor);
+  const set = (patch: Partial<ActorConfig>, what: string) => onChange(patchActor(scene, actor.id, patch), `Đã đổi ${what} của ${name}`);
+  const dress = (patch: Partial<ActorConfig>, what: string) => (everywhere ? onDressEverywhere(actor, patch) : set(patch, what));
+  const notes = React.useMemo(() => settleScene(scene).notes.filter((n) => n.actorId === actor.id), [scene, actor.id]);
+  const others = scene.actors.filter((a) => a.id !== actor.id && !a.carried_by);
+  const furniture = [...new Set(scene.environment_items.map((e) => e.asset_id))].map((id): Choice => [id, STRUCTURE_RULES[id]?.name ?? id]);
+  return (
+    <>
+      <Title name={name} note={`Đổi ở đây chỉ ảnh hưởng cảnh ${number}`} />
+      <Pick name="Tư thế" value={actor.pose} options={short(POSE_OPTIONS)} onPick={(v) => set({ pose: v as CharacterPoseId, carried_by: v === "pose_piggyback_ride" ? others[0]?.id : undefined }, "tư thế")} />
+      {actor.pose === "pose_piggyback_ride" && <Pick name="Người cõng" value={actor.carried_by ?? ""} options={[["", "Chưa chọn"], ...others.map((a): Choice => [a.id, nameOfActor(a)])]} onPick={(v) => set({ carried_by: v || undefined }, "người cõng")} />}
+      <Pick name="Quay mặt sang" value={actor.facing} options={SIDES} onPick={(v) => set({ facing: v as FacingDirection }, "hướng mặt")} />
+      <Pick name="Tâm trạng lúc mở cảnh" value={actor.mood ?? ""} options={[["", "Theo khuôn mặt"], ...moods]} onPick={(v) => set({ mood: (v || undefined) as MoodId | undefined }, "tâm trạng")} />
+      <Pick name="Cầm trên tay" value={actor.heldItem ?? "none"} options={catalog(HELD_ITEM_CATALOG)} onPick={(v) => set({ heldItem: v as HeldItemId }, "đồ cầm tay")} />
+      {notes.map((n, i) => <p key={i} className={`m-0 text-[13px] ${n.miss ? "text-danger" : "text-ink2"}`}>Giây {tenth(n.atSec).toLocaleString("vi-VN")}: {n.text}.</p>)}
+      <div className="border-t border-line">
+        <PlaceFold scene={scene} entity={{ type: "actor", id: actor.id }} onChange={onChange}>
+          <Slide name="Kích thước" value={actor.scale ?? 1} min={0.4} max={1.8} step={0.05} show={percent} onSet={(scale) => set({ scale }, "kích thước")} />
+          <Slide name="Độ rõ (thấp thì mờ như bóng ma)" value={actor.opacity ?? 1} min={0.1} max={1} step={0.05} show={percent} onSet={(opacity) => set({ opacity }, "độ rõ")} />
+          <Pick name="Ngồi, nằm trên" value={actor.interact_with ?? "none"} options={[["none", "Không dựa vào món nào"], ...furniture]} onPick={(v) => set({ interact_with: v as StructureId }, "chỗ ngồi")} />
+          <Pick name="Tay cầm đồ" value={actor.heldHand ?? "right"} options={[["right", "Tay phía trước"], ["left", "Tay phía sau"]]} onPick={(v) => set({ heldHand: v as HeldHand }, "tay cầm")} />
+          <Tick name="Quay lưng về máy quay" on={actor.view === "back"} onSet={(on) => set({ view: on ? "back" : undefined }, "hướng lưng")} />
+          <Tick name="Đứng im như tượng khi không có động tác" on={actor.idle === "still"} onSet={(on) => set({ idle: on ? "still" : undefined }, "cách đứng")} />
+        </PlaceFold>
+        <Fold name="Trang phục, giữ chung cả phim">
+          <Tick name={`Đổi ở mọi cảnh có ${name}`} on={everywhere} onSet={setEverywhere} />
+          <Note>{everywhere ? "Chỉ những cảnh đang mặc giống cảnh này mới đổi theo. Hoàn tác một lần là trả lại hết." : `Chỉ đổi trong cảnh ${number}.`}</Note>
+          <Pick name="Quần áo" value={actor.costume ?? getDefaultCostumeForBase(actor.base)} options={short(COSTUME_OPTIONS)} onPick={(v) => dress({ costume: v as CostumeId }, "quần áo")} />
+          <Pick name="Dáng người" value={actor.base} options={short(BASE_OPTIONS)} onPick={(v) => dress({ base: v as CharacterBaseId }, "dáng người")} />
+          <Pick name="Khuôn mặt, tóc" value={actor.face} options={short(FACE_OPTIONS)} onPick={(v) => dress({ face: v as CharacterFaceId }, "khuôn mặt")} />
+          <Pick name="Trên vai" value={actor.shoulderItem ?? "none"} options={catalog(SHOULDER_ITEM_CATALOG)} onPick={(v) => dress({ shoulderItem: v as ShoulderItemId }, "đồ trên vai")} />
+          <Pick name="Trên đầu" value={actor.headItem ?? "none"} options={catalog(HEAD_ITEM_CATALOG)} onPick={(v) => dress({ headItem: v as HeadItemId }, "đồ trên đầu")} />
+          <Pick name="Ở chân" value={actor.legItem ?? "none"} options={catalog(LEG_ITEM_CATALOG)} onPick={(v) => dress({ legItem: v as LegItemId }, "đồ ở chân")} />
+          <Pick name="Màu nhận dạng" value={actor.accentColor ?? "none"} options={catalog(ACCENT_COLOR_CATALOG)} onPick={(v) => dress({ accentColor: v as AccentColorId }, "màu nhận dạng")} />
+          <Pick name="Món mang màu đó" value={actor.accentPart ?? "auto"} options={catalog(ACCENT_PART_CATALOG)} onPick={(v) => dress({ accentPart: v as AccentPartId }, "món mang màu")} />
+        </Fold>
+      </div>
+      <Remove name="Bỏ người này khỏi cảnh" onClick={() => { onChange({ ...scene, actors: scene.actors.filter((a) => a.id !== actor.id).map((a) => (a.carried_by === actor.id ? { ...a, carried_by: undefined } : a)) }, `Đã bỏ ${name}`); onSelect({ kind: "scene" }); }} />
+    </>
+  );
+};
+
+const PropPanel: React.FC<InspectorProps & { entity: Exclude<SceneEntity, { type: "actor" }> }> = ({ scene, number, entity, onChange, onSelect }) => {
+  const name = nameOfEntity(scene, entity);
+  const remove = (next: DirectorSceneScript) => { onChange(next, `Đã bỏ ${name}`); onSelect({ kind: "scene" }); };
+  if (entity.type === "structure") {
+    const item = scene.environment_items[entity.index];
+    const set = (patch: Partial<typeof item>, label: string) => onChange(patchStructure(scene, entity.index, patch), label);
+    return (
+      <>
+        <Title name={name} note={`Đồ lớn trong cảnh ${number}`} />
+        <Slide name="Kích thước" value={item.scale ?? 1} min={0.4} max={2} step={0.05} show={percent} onSet={(scale) => set({ scale }, `Đã đổi cỡ ${name}`)} />
+        <Pick name="Quay sang" value={item.facing ?? "right"} options={SIDES} onPick={(v) => set({ facing: v as FacingDirection }, `Đã xoay ${name}`)} />
+        <Tick name="Rung lắc suốt cảnh" on={Boolean(item.isShaking)} onSet={(on) => set({ isShaking: on || undefined }, `Đã đổi ${name}`)} />
+        <div className="border-t border-line">
+          <Fold name="Đổi sang món khác"><AssetPicker kind="structure" current={item.asset_id} onPick={(asset_id) => set({ asset_id }, `Đã đổi sang ${STRUCTURE_RULES[asset_id].name}`)} /></Fold>
+          <PlaceFold scene={scene} entity={entity} onChange={onChange} />
+        </div>
+        <Remove name="Bỏ khỏi cảnh" onClick={() => remove({ ...scene, environment_items: scene.environment_items.filter((_, i) => i !== entity.index) })} />
+      </>
+    );
+  }
+  if (entity.type === "detail") {
+    const item = scene.details!.find((d) => d.id === entity.id)!;
+    const set = (patch: Partial<typeof item>, label: string) => onChange(patchDetail(scene, item.id, patch), label);
+    const at = getSlotCoordinates(item.slot, item.offsetX, item.offsetY);
+    const tops = surfacesOf(scene).filter((t) => t.id !== item.id);
+    const under = getSlotType(item.slot) === "air" ? "air" : tops.find((t) => Math.abs(t.y - at.y) < 8 && at.x > t.x0 - 20 && at.x < t.x1 + 20)?.id ?? (Math.abs(at.y - GROUND_Y) < 4 ? "ground" : "free");
+    const putOn = (id: string) => {
+      const top = tops.find((t) => t.id === id);
+      const x = top ? Math.max(top.x0 + 12, Math.min(top.x1 - 12, at.x)) : at.x;
+      const to = coordsToSlotAssignment(x, GROUND_Y, getAllowedSlotsForDetail(item.asset_id).allowedSlots.filter((s) => getSlotType(s) === "ground"));
+      set({ slot: to.slot, offsetX: to.offsetX, offsetY: top ? Math.round(top.y - GROUND_Y) : 0 }, `Đã đặt ${name} lên ${top ? top.name : "mặt đất"}`);
+    };
+    const spots: Choice[] = [["ground", "Mặt đất"], ...tops.map((t): Choice => [t.id, t.name]), ...(under === "free" ? [["free", "Chỗ tự đặt"] as Choice] : [])];
+    return (
+      <>
+        <Title name={name} note="Kéo ngang thì vẫn nằm trên bàn, kéo lên xuống để nhấc hoặc hạ" />
+        {under === "air" ? <Note>Món này đang treo trên cao.</Note> : <Pick name="Nằm trên" value={under} options={spots} onPick={(v) => v !== "free" && putOn(v)} />}
+        <Slide name="Kích thước" value={item.scale ?? 1} min={0.3} max={2.5} step={0.05} show={percent} onSet={(scale) => set({ scale }, `Đã đổi cỡ ${name}`)} />
+        <div className="border-t border-line">
+          <Fold name="Đổi sang món khác"><AssetPicker kind="detail" current={item.asset_id} onPick={(asset_id) => set({ asset_id }, `Đã đổi sang ${DETAIL_RULES[asset_id].name}`)} /></Fold>
+          <PlaceFold scene={scene} entity={entity} onChange={onChange} />
+        </div>
+        <Remove name="Bỏ khỏi cảnh" onClick={() => remove({ ...scene, details: scene.details!.filter((d) => d.id !== item.id) })} />
+      </>
+    );
+  }
+  const table = scene.tabletop_config!;
+  const item = table.props.find((p) => p.id === entity.id)!;
+  const set = (patch: Partial<typeof item>, label: string) => onChange({ ...scene, tabletop_config: { ...table, props: table.props.map((p) => (p.id === item.id ? { ...p, ...patch } : p)) } }, label);
+  return (
+    <>
+      <Title name={name} note="Cảnh nhìn từ trên xuống mặt bàn, kéo món đồ tới đâu cũng được" />
+      <Pick name="Món đồ" value={item.asset_id} options={catalog(TABLETOP_PROP_CATALOG)} onPick={(v) => set({ asset_id: v as TabletopPropId }, "Đã đổi món trên bàn")} />
+      <Text name="Chữ trên món đồ" value={item.label ?? ""} onSet={(label) => set({ label: label || undefined }, "Đã đổi chữ trên món đồ")} />
+      <Slide name="Kích thước" value={item.scale ?? 1} min={0.3} max={3} step={0.05} show={percent} onSet={(scale) => onChange(patchEntity(scene, entity, { scale }), `Đã đổi cỡ ${name}`)} />
+      <Slide name="Xoay" value={item.rotation ?? 0} min={-180} max={180} step={1} show={(n) => `${n} độ`} onSet={(rotation) => set({ rotation }, `Đã xoay ${name}`)} />
+      <Remove name="Bỏ khỏi bàn" onClick={() => remove({ ...scene, tabletop_config: { ...table, props: table.props.filter((p) => p.id !== item.id) } })} />
+    </>
+  );
+};
+
+const LinePanel: React.FC<InspectorProps> = ({ scene, onChange }) => (
+  <>
+    <Title name="Lời kể" note="Phụ đề đổi theo ngay trên hình" />
+    <Text name="Lời kể của cảnh" rows={6} value={scene.dialogue ?? ""} onSet={(dialogue) => onChange({ ...scene, dialogue }, "Đã sửa lời kể")} />
+    {getCachedVoiceEntry(scene) && <Note>Cảnh này đã có giọng đọc. Sửa chữ thì phụ đề đổi, còn giọng vẫn đọc lời cũ cho tới khi bạn nạp giọng mới.</Note>}
+    <Num name="Cảnh dài bao nhiêu giây" value={lengthOf(scene)} min={1} max={60} step={0.5} onSet={(n) => onChange(setSceneDuration(scene, n!), "Đã đổi độ dài cảnh")} />
+  </>
+);
+
+const ShotPanel: React.FC<InspectorProps & { index: number }> = ({ scene, index, onChange, onSelect }) => {
+  const shots = shotsOf(scene);
+  const shot = shots[index];
+  const end = shots[index + 1]?.startTimeSec ?? lengthOf(scene);
+  const set = (patch: Partial<CameraKeyframe>, label = "Đã đổi góc máy") => onChange(patchShot(scene, index, patch), label);
+  const zoom = shot.zoom ?? CAMERA_SHOT_PRESETS[shot.shot]?.defaultZoom ?? 1;
+  const people = scene.actors.map((a): Choice => [`actor:${a.id}`, nameOfActor(a)]);
+  const things = targetsIn(scene).filter(([id]) => !scene.actors.some((a) => a.id === id) && !scene.tabletop_config?.props.some((p) => p.id === id)).map(([id, name]): Choice => [`prop:${id}`, name]);
+  const looking = shot.target_actor_id ? `actor:${shot.target_actor_id}` : shot.target_prop ? `prop:${shot.target_prop}` : "";
+  return (
+    <>
+      <Title name={`Góc máy ${index + 1}`} note={`Từ giây ${tenth(shot.startTimeSec).toLocaleString("vi-VN")} đến giây ${tenth(end).toLocaleString("vi-VN")}`} />
+      {shot.auto && <Note>Góc này do công cụ tự thêm vì JSON thiếu.</Note>}
+      {/* Đổi cỡ cảnh thì bỏ mức phóng riêng, nếu không hình sẽ chẳng đổi */}
+      <Pick name="Cỡ cảnh" value={shot.shot} options={SHOTS} onPick={(v) => set({ shot: v as CameraShotType, zoom: undefined }, "Đã đổi cỡ cảnh")} />
+      <Pick name="Nhìn vào" value={looking} options={[["", "Cả sân khấu"], ...people, ...things]} onPick={(v) => set({ target_actor_id: v.startsWith("actor:") ? v.slice(6) : undefined, target_prop: v.startsWith("prop:") ? v.slice(5) : undefined, target_slot: undefined, pan_x: undefined, pan_y: undefined }, "Đã đổi chỗ máy nhìn")} />
+      {index > 0 && <Pick name="Chuyển sang góc này bằng" value={shot.transition ?? "cut"} options={CUTS} onPick={(v) => set({ transition: v as CameraTransitionType, transitionDurationSec: v === "smooth" ? shot.transitionDurationSec ?? 1 : undefined }, "Đã đổi cách chuyển góc")} />}
+      <Pick name="Máy chuyển động" value={shot.motion?.type ?? "static"} options={[["static", "Đứng yên"], ...short(CAMERA_MOTION_OPTIONS).filter(([id]) => id !== "static")]} onPick={(v) => set({ motion: v === "static" ? undefined : { startTimeSec: shot.startTimeSec, endTimeSec: end, easing: "ease_in_out", ...shot.motion, type: v as CameraMotionType } }, "Đã đổi chuyển động máy")} />
+      <div className="border-t border-line">
+        <Fold name="Chỉnh khung hình và giờ">
+          <Slide name="Phóng to" value={zoom} min={0.5} max={20} step={0.1} show={(n) => `${n.toLocaleString("vi-VN")} lần`} onSet={(v) => set({ zoom: v }, "Đã đổi mức phóng")} />
+          <Slide name="Dịch ngang" value={shot.pan_x ?? 0} min={-600} max={600} step={5} onSet={(v) => set({ pan_x: v || undefined }, "Đã dịch khung hình")} />
+          <Slide name="Dịch dọc" value={shot.pan_y ?? 0} min={-400} max={400} step={5} onSet={(v) => set({ pan_y: v || undefined }, "Đã dịch khung hình")} />
+          <Slide name="Nghiêng máy" value={shot.dutch_angle ?? 0} min={-25} max={25} step={1} show={(n) => `${n} độ`} onSet={(v) => set({ dutch_angle: v || undefined }, "Đã nghiêng máy")} />
+          {index > 0 && <Num name="Bắt đầu ở giây" value={shot.startTimeSec} min={0} max={lengthOf(scene)} onSet={(t) => onChange(retimeShot(scene, index, t!), "Đã đổi giờ góc máy")} />}
+          {shot.motion && (
+            <>
+              <Num name="Kết thúc ở mức phóng" value={shot.motion.endZoom} empty="Tự động" min={0.5} max={20} onSet={(endZoom) => set({ motion: { ...shot.motion!, endZoom } })} />
+              <Pick name="Nhịp chuyển động" value={shot.motion.easing ?? "ease_in_out"} options={EASES} onPick={(v) => set({ motion: { ...shot.motion!, easing: v as "linear" } })} />
+            </>
+          )}
+        </Fold>
+        <Fold name="Rung máy, lấy nét, quay xuyên qua">
+          <Pick name="Rung máy" value={shot.shake ?? "none"} options={short(SHAKE_OPTIONS)} onPick={(v) => set({ shake: v as CameraShakeIntensity }, "Đã đổi độ rung")} />
+          <CameraOperatorControls narrow perShot={shots.length > 1} scene={scene} value={shot} shake={shot.shake} duration={lengthOf(scene)} nameOfActor={nameOfActor} onChange={(patch) => set(patch)} />
+        </Fold>
+      </div>
+      {shots.length > 1 && <Remove name="Bỏ góc máy này" onClick={() => { onChange(withShots(scene, shots.filter((_, i) => i !== index)), "Đã bỏ góc máy"); onSelect({ kind: "shot", index: Math.max(0, index - 1) }); }} />}
+    </>
+  );
+};
+
+const ActionPanel: React.FC<InspectorProps & { actor: ActorConfig; index: number }> = ({ scene, actor, index, onChange, onSelect }) => {
+  const action = actor.actions![index];
+  const duration = lengthOf(scene);
+  const set = (patch: Partial<ActorAction>, label = "Đã đổi động tác") => onChange(patchAction(scene, actor.id, index, patch), label);
+  const pickMove = (id: ActorActionId) => {
+    const at = MOVES[id] && !action.toSlot ? { toSlot: actor.slot, toOffsetX: actor.offsetX ?? 0 } : MOVES[id] ? {} : { toSlot: undefined, toOffsetX: undefined };
+    set({ do: id, ...at }, `Đã đổi động tác thành: ${actionName(id).toLowerCase()}`);
+  };
+  return (
+    <>
+      <Title name={`Động tác của ${nameOfActor(actor)}`} note={`Từ giây ${tenth(action.atSec).toLocaleString("vi-VN")} đến giây ${tenth(endOfAction(actor, index, duration)).toLocaleString("vi-VN")}`} />
+      {action.auto && <Note>Động tác này do công cụ tự thêm vì JSON thiếu.</Note>}
+      <Pick name="Làm gì" value={action.do} options={ACTION_IDS.map((id): Choice => [id, actionName(id)])} onPick={(v) => pickMove(v as ActorActionId)} />
+      {MOVES[action.do]
+        ? <Note>Tua tới lúc đã đi xong rồi kéo người trên hình để đổi chỗ tới.</Note>
+        : <Pick name="Chạm vào, nhìn vào" value={action.on ?? ""} options={[["", "Tự tìm món cần chạm"], ["none", "Không chạm vào đâu"], ...(action.do === "put_down" ? [["ground", "Đặt xuống đất"] as Choice] : []), ...targetsIn(scene).filter(([id]) => id !== actor.id)]} onPick={(v) => set({ on: v || undefined })} />}
+      <Pick name="Tâm trạng từ lúc này" value={action.mood ?? ""} options={[["", "Giữ nguyên"], ...moods]} onPick={(v) => set({ mood: (v || undefined) as MoodId | undefined }, "Đã đổi tâm trạng")} />
+      <div className="border-t border-line">
+        <Fold name="Giờ, hướng mặt, đổi đồ trên tay">
+          <div className="grid grid-cols-2 gap-2">
+            <Num name="Bắt đầu ở giây" value={action.atSec} min={0} max={duration} onSet={(v) => set({ atSec: v! }, "Đã đổi giờ động tác")} />
+            <Num name="Kéo dài (giây)" value={action.lastsSec} empty="Tự động" min={0.2} max={duration} onSet={(v) => set({ lastsSec: v }, "Đã đổi giờ động tác")} />
+          </div>
+          <Pick name="Quay mặt sang" value={action.facing ?? ""} options={[["", "Giữ nguyên"], ...SIDES]} onPick={(v) => set({ facing: (v || undefined) as FacingDirection | undefined })} />
+          <Pick name="Đổi đồ trên tay thành" value={action.hold ?? ""} options={[["", "Giữ nguyên"], ...catalog(HELD_ITEM_CATALOG)]} onPick={(v) => set({ hold: (v || undefined) as HeldItemId | undefined })} />
+        </Fold>
+      </div>
+      <Remove name="Bỏ động tác này" onClick={() => {
+        // Danh sách rỗng khác với không có: rỗng là đứng yên, không có là công cụ tự cho cử động nhỏ
+        const left = actor.actions!.filter((_, i) => i !== index);
+        onChange(patchActor(scene, actor.id, { actions: left.length ? left : undefined }), "Đã bỏ động tác");
+        onSelect({ kind: "entity", entity: { type: "actor", id: actor.id } });
+      }} />
+    </>
+  );
+};
+
+const MotionPanel: React.FC<InspectorProps & { actor: ActorConfig }> = ({ scene, actor, onChange, onSelect }) => {
+  const motion = actor.motion!;
+  const set = (patch: Partial<typeof motion>) => onChange(patchActor(scene, actor.id, { motion: { ...motion, ...patch } }), "Đã đổi cách đi");
+  return (
+    <>
+      <Title name={`${nameOfActor(actor)} đi sang chỗ khác`} note="Tua tới lúc đi xong rồi kéo người trên hình để đổi chỗ tới" />
+      <Pick name="Dáng khi đi" value={motion.movingPose ?? actor.pose} options={short(MOVING_POSE_OPTIONS.filter(([id]) => isAirPose(id) === isAirPose(actor.pose)))} onPick={(v) => set({ movingPose: v as CharacterPoseId })} />
+      <Pick name="Nhịp đi" value={motion.easing ?? "ease_in_out"} options={EASES} onPick={(v) => set({ easing: v as "linear" })} />
+      <Tick name="Tự quay mặt về phía đang đi" on={motion.autoFaceTarget !== false} onSet={(on) => set({ autoFaceTarget: on })} />
+      <Remove name="Bỏ đoạn đi này" onClick={() => { onChange(patchActor(scene, actor.id, { motion: undefined }), "Đã bỏ đoạn đi"); onSelect({ kind: "entity", entity: { type: "actor", id: actor.id } }); }} />
+    </>
+  );
+};
+
+const EventPanel: React.FC<InspectorProps & { index: number }> = ({ scene, index, onChange, onSelect }) => {
+  const event = scene.events![index];
+  const duration = lengthOf(scene);
+  const set = (patch: Partial<SceneEvent>, label = "Đã đổi sự kiện") => onChange(patchEvent(scene, index, patch), label);
+  const room = ROOM_EVENTS.includes(event.do);
+  return (
+    <>
+      <Title name="Chuyện xảy ra trong cảnh" note={`Lúc giây ${tenth(event.atSec).toLocaleString("vi-VN")}`} />
+      {event.auto && <Note>Sự kiện này do công cụ tự thêm vì JSON thiếu.</Note>}
+      <Pick name="Chuyện gì" value={event.do} options={EVENT_IDS.map((id): Choice => [id, EVENT_NAMES[id]])} onPick={(v) => set({ do: v as SceneEventId, target: ROOM_EVENTS.includes(v as SceneEventId) ? event.target : event.target ?? targetsIn(scene)[0]?.[0], state: v === "screen" ? event.state ?? "static" : undefined })} />
+      <Pick name="Với món nào" value={event.target ?? ""} options={[...(room ? [["", "Cả căn phòng"] as Choice] : []), ...targetsIn(scene)]} onPick={(v) => set({ target: v || undefined })} />
+      {event.do === "screen" && <Pick name="Màn hình thành" value={event.state ?? "static"} options={Object.entries(SCREEN_NAMES)} onPick={(v) => set({ state: v as ScreenState })} />}
+      {event.do === "move" && (
+        <div className="grid grid-cols-2 gap-2">
+          <Num name="Dịch sang phải" value={event.toOffsetX ?? 0} min={-1800} max={1800} step={10} onSet={(v) => set({ toOffsetX: v })} />
+          <Num name="Dịch xuống" value={event.toOffsetY ?? 0} min={-700} max={700} step={10} onSet={(v) => set({ toOffsetY: v })} />
+        </div>
+      )}
+      <div className="grid grid-cols-2 gap-2">
+        <Num name="Bắt đầu ở giây" value={event.atSec} min={0} max={duration} onSet={(v) => set({ atSec: v! }, "Đã đổi giờ sự kiện")} />
+        <Num name="Kéo dài (giây)" value={event.lastsSec} empty="Tự động" min={0.1} max={duration} onSet={(v) => set({ lastsSec: v }, "Đã đổi giờ sự kiện")} />
+      </div>
+      <Remove name="Bỏ sự kiện này" onClick={() => { onChange({ ...scene, events: scene.events!.length > 1 ? scene.events!.filter((_, i) => i !== index) : undefined }, "Đã bỏ sự kiện"); onSelect({ kind: "scene" }); }} />
+    </>
+  );
+};
+
+const ScenePanel: React.FC<InspectorProps> = ({ scene, number, onChange, onSelect, onUseMusicForWholeFilm, onRestoreScene, onOpenFullPanel, sceneTools }) => {
+  const light = (patch: Partial<DirectorSceneScript["lighting"]>, label = "Đã đổi ánh sáng") => onChange({ ...scene, lighting: { ...scene.lighting, ...patch } }, label);
+  const { music, volume } = resolveSceneMusic(scene);
+  const flat = scene.perspective === "tabletop_topdown";
+  const cast = loadStoredNamedCharacters().filter((c) => !scene.actors.some((a) => a.id === c.id));
+  const addActor = (id: string) => {
+    const known = cast.find((c) => c.id === id);
+    const x = findOpenGroundX(scene.actors.filter((a) => !isAirPose(a.pose)).map((a) => getSlotCoordinates(a.slot, a.offsetX, a.offsetY).x));
+    let n = scene.actors.length + 1;
+    while (scene.actors.some((a) => a.id === `actor_${n}`)) n++;
+    const to = coordsToSlotAssignment(x, GROUND_Y, getAllowedSlotsForActor({ base: "male_adult", pose: "pose_standing" }).allowedSlots);
+    const plain: ActorConfig = { id: known?.id ?? `actor_${n}`, base: "male_adult", costume: "outfit_modern_casual", face: "face_calm", pose: "pose_standing", facing: x < 960 ? "right" : "left", slot: to.slot, offsetX: to.offsetX, offsetY: 0, scale: 1 };
+    const actor = known ? { ...applyCharacterToActor(plain, known), name: known.name.replace(/\s*\(.*$/, "") } : plain;
+    onChange({ ...scene, actors: [...scene.actors, actor] }, `Đã thêm ${nameOfActor(actor)}`);
+    onSelect({ kind: "entity", entity: { type: "actor", id: actor.id } });
+  };
+  return (
+    <>
+      <Title name={`Cả cảnh ${number}`} note="Những thứ chung, không thuộc món nào" />
+      <Pick name="Nơi chốn" value={scene.place ?? ""} options={[["", `Tự chọn (${PLACES[placeOf({ ...scene, place: undefined })].name})`], ...VALID_PLACES.map((id): Choice => [id, PLACES[id].name])]} onPick={(v) => onChange({ ...scene, place: (v || undefined) as PlaceId | undefined }, "Đã đổi nơi chốn")} />
+      <Pick name="Ánh sáng trong phòng" value={scene.lighting.key_light ?? ""} options={[["", "Tự chọn theo nơi chốn"], ...VALID_KEY_LIGHTS.map((id): Choice => [id, KEY_LIGHT_NAMES[id]])]} onPick={(v) => light({ key_light: (v || undefined) as KeyLightId | undefined })} />
+      <Pick name="Sáng từ bên" value={scene.lighting.key_side ?? ""} options={[["", "Tự chọn bên trống"], ...SIDES]} onPick={(v) => light({ key_side: (v || undefined) as KeySideId | undefined })} />
+      <Pick name="Nhạc nền" value={music} options={Object.entries(MUSIC_LABELS).map(([id, label]): Choice => [id, shortLabel(label)])} onPick={(v) => onChange({ ...scene, audio: { ...scene.audio, music: v as MusicId, music_volume: volume } as DirectorSceneScript["audio"] }, "Đã đổi nhạc nền")} />
+      <Num name="Cảnh dài bao nhiêu giây" value={lengthOf(scene)} min={1} max={60} step={0.5} onSet={(n) => onChange(setSceneDuration(scene, n!), "Đã đổi độ dài cảnh")} />
+      <div className="border-t border-line">
+        <Fold name="Các món đang có, thêm món mới">
+          <div className="flex flex-wrap gap-1.5">
+            {(flat ? (scene.tabletop_config?.props ?? []).map((p): SceneEntity => ({ type: "tabletop_prop", id: p.id })) : layersOf(scene).map((l) => l.entity)).map((entity, i) => (
+              <button key={i} type="button" className={button} onClick={() => onSelect({ kind: "entity", entity })}>{nameOfEntity(scene, entity)}</button>
+            ))}
+          </div>
+          {!flat && (
+            <>
+              <Pick name="Thêm người" value="-" options={[["-", "Chọn người"], ...cast.map((c): Choice => [c.id, c.name]), ["", "Người mới, chưa có trong rắc-co"]]} onPick={(v) => v !== "-" && addActor(v)} />
+              <Fold name="Thêm đồ nhỏ"><AssetPicker kind="detail" onPick={(asset_id) => {
+                let n = (scene.details?.length ?? 0) + 1;
+                while (scene.details?.some((d) => d.id === `do_${n}`)) n++;
+                onChange({ ...scene, details: [...(scene.details ?? []), { id: `do_${n}`, asset_id, slot: DETAIL_RULES[asset_id].allowedSlots.includes("center") ? "center" : DETAIL_RULES[asset_id].allowedSlots[0], offsetX: 0, offsetY: 0, scale: 1 }] }, `Đã thêm ${DETAIL_RULES[asset_id].name}`);
+                onSelect({ kind: "entity", entity: { type: "detail", id: `do_${n}` } });
+              }} /></Fold>
+              <Fold name="Thêm đồ lớn, công trình"><AssetPicker kind="structure" onPick={(asset_id) => {
+                onChange({ ...scene, environment_items: [...scene.environment_items, { asset_id, slot: STRUCTURE_RULES[asset_id].allowedSlots.at(-1)!, offsetX: 0, offsetY: 0, scale: 1 }] }, `Đã thêm ${STRUCTURE_RULES[asset_id].name}`);
+                onSelect({ kind: "entity", entity: { type: "structure", index: scene.environment_items.length } });
+              }} /></Fold>
+            </>
+          )}
+        </Fold>
+        <Fold name="Trời, thời tiết, tông màu">
+          <Pick name="Bầu trời" value={scene.lighting.sky_preset} options={short(SKY_OPTIONS)} onPick={(v) => light({ sky_preset: v as SkyPresetId }, "Đã đổi bầu trời")} />
+          <Pick name="Thời tiết" value={scene.lighting.weather ?? scene.weather ?? "none"} options={short(WEATHER_OPTIONS)} onPick={(v) => onChange({ ...scene, weather: v as WeatherEffectId, lighting: { ...scene.lighting, weather: v as WeatherEffectId } }, "Đã đổi thời tiết")} />
+          <Pick name="Tông màu" value={scene.tone ?? ""} options={[["", "Theo bầu trời"], ...VALID_TONES.map((id): Choice => [id, TONES[id].name])]} onPick={(v) => onChange({ ...scene, tone: (v || undefined) as FilmToneId | undefined }, "Đã đổi tông màu")} />
+          <Pick name="Bối cảnh chung" value={scene.theme} options={short(THEME_OPTIONS)} onPick={(v) => onChange({ ...scene, theme: v as ThemeId }, "Đã đổi bối cảnh")} />
+          <Slide name="Sương mù" value={scene.lighting.fog_density ?? 0} min={0} max={1} step={0.05} show={percent} onSet={(v) => light({ fog_density: v }, "Đã đổi sương mù")} />
+          <Tick name="Có chớp" on={Boolean(scene.lighting.thunder_flash)} onSet={(on) => light({ thunder_flash: on }, "Đã đổi chớp")} />
+        </Fold>
+        <Fold name="Âm lượng nhạc, tiếng nền"><SceneSoundPanel narrow scene={scene} onChangeScene={(s) => onChange(s, "Đã đổi âm thanh")} onUseMusicForWholeFilm={onUseMusicForWholeFilm} /></Fold>
+        <Fold name="Tên cảnh, cách mở cảnh">
+          <Text name="Tên cảnh" value={scene.title ?? ""} onSet={(title) => onChange({ ...scene, title }, "Đã đổi tên cảnh")} />
+          <Pick name="Mở cảnh bằng" value={scene.transitionIn ?? ""} options={SCENE_CUTS} onPick={(v) => onChange({ ...scene, transitionIn: (v || undefined) as CameraTransitionType | undefined }, "Đã đổi cách mở cảnh")} />
+        </Fold>
+      </div>
+      {sceneTools}
+      <button type="button" className={button} disabled={!onRestoreScene} onClick={onRestoreScene} title="Trả cảnh này về đúng như lúc nạp JSON. Hoàn tác được">Lấy lại cảnh lúc mới nạp</button>
+      <button type="button" className="self-start text-[13px] text-link underline" onClick={onOpenFullPanel}>Mở bảng đầy đủ kiểu cũ</button>
+      {(scene.perspective === "pov_handheld" || flat) && <Note>{flat ? "Loại mặt bàn, bàn tay ở mép bàn" : "Bàn tay, tay áo và món đang cầm của cảnh nhìn bằng mắt nhân vật"} chỉnh trong bảng đầy đủ.</Note>}
+    </>
+  );
+};
+
+/** Cột phải: chỉ vài ô hay dùng của món đang chọn, phần còn lại gập lại */
+export const Inspector: React.FC<InspectorProps> = React.memo((props) => {
+  const { scene, selection: sel } = props;
+  const actorId = sel.kind === "action" || sel.kind === "motion" ? sel.actorId : sel.kind === "entity" && sel.entity.type === "actor" ? sel.entity.id : undefined;
+  const actor = scene.actors.find((a) => a.id === actorId);
+  if (sel.kind === "line") return <LinePanel {...props} />;
+  if (sel.kind === "shot") return <ShotPanel key={sel.index} {...props} index={sel.index} />;
+  if (sel.kind === "event") return <EventPanel key={sel.index} {...props} index={sel.index} />;
+  if (sel.kind === "action" && actor) return <ActionPanel key={`${actor.id}${sel.index}`} {...props} actor={actor} index={sel.index} />;
+  if (sel.kind === "motion" && actor) return <MotionPanel key={actor.id} {...props} actor={actor} />;
+  if (sel.kind === "entity" && actor) return <ActorPanel key={actor.id} {...props} actor={actor} />;
+  if (sel.kind === "entity" && sel.entity.type !== "actor") return <PropPanel key={JSON.stringify(sel.entity)} {...props} entity={sel.entity} />;
+  return <ScenePanel {...props} />;
+});

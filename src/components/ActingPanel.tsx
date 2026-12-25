@@ -19,14 +19,14 @@ interface Props {
   onPreview: (atSec: number) => void;
 }
 
-const box = "bg-black border border-neutral-700 rounded px-2 py-1 text-[11px] text-neutral-200 min-w-0";
+const box = "bg-well border border-edge rounded px-2 py-1 text-xs text-ink min-w-0";
 const ROOM_EVENTS: SceneEventId[] = ["lights_off", "lights_on", "flicker", "flash"];
 
 const Seconds: React.FC<{ label: string; value: number | undefined; max: number; placeholder?: string; onChange: (v: number | undefined) => void }> = ({ label, value, max, placeholder, onChange }) => (
-  <label className="flex items-center gap-1 text-[10px] text-neutral-400">
+  <label className="flex items-center gap-1 text-xs text-ink3">
     {label}
     <input
-      type="number" min={0} max={max} step={0.1} value={value ?? ""} placeholder={placeholder} className={`${box} w-16 font-mono`}
+      type="number" min={0} max={max} step={0.1} value={value ?? ""} placeholder={placeholder} className={`${box} w-16`}
       onChange={(e) => onChange(e.target.value === "" ? undefined : Math.max(0, Math.min(max, parseFloat(e.target.value))))}
     />
   </label>
@@ -36,7 +36,7 @@ const Seconds: React.FC<{ label: string; value: number | undefined; max: number;
 export const ActingPanel: React.FC<Props> = ({ scene, actor, duration, onChangeActor, onChangeScene, onPreview }) => {
   const actions = actor.actions ?? [];
   const events = scene.events ?? [];
-  const badge = <span title="Công cụ tự thêm vì JSON thiếu. Bấm thùng rác để bỏ" className="px-1.5 py-0.5 rounded bg-cyan-950 border border-cyan-800 text-[10px] text-cyan-300">tự bù</span>;
+  const badge = <span title="Công cụ tự thêm vì JSON thiếu. Bấm thùng rác để bỏ" className="px-1.5 py-0.5 rounded bg-well border border-line text-xs text-ink2">tự bù</span>;
   const autoCount = countAuto(scene);
   const placement = settleScene(scene).notes.filter((n) => n.actorId === actor.id);
   const setActions = (next: ActorAction[] | undefined) => onChangeActor({ actions: next });
@@ -50,23 +50,23 @@ export const ActingPanel: React.FC<Props> = ({ scene, actor, duration, onChangeA
     ...scene.actors.map((a): [string, string] => [a.id, a.name ?? a.id]),
     ...(scene.tabletop_config?.props ?? []).map((p): [string, string] => [p.id, p.id]),
   ];
-  const row = "flex flex-wrap items-center gap-2 bg-neutral-950/70 border border-neutral-800 rounded-lg px-2 py-1.5";
+  const row = "flex flex-wrap items-center gap-2 bg-well border border-line rounded-lg px-2 py-1.5";
   const tools = (atSec: number, remove: () => void) => (
     <span className="ml-auto flex gap-1">
-      <button type="button" title="Xem thử từ đây" onClick={() => onPreview(Math.max(0, atSec - 0.5))} className="p-1 rounded bg-neutral-800 hover:bg-neutral-700 text-cyan-200"><Play className="w-3 h-3" /></button>
-      <button type="button" title="Xóa" onClick={remove} className="p-1 rounded bg-red-950/60 hover:bg-red-900/70 text-red-200"><Trash2 className="w-3 h-3" /></button>
+      <button type="button" title="Xem thử từ đây" onClick={() => onPreview(Math.max(0, atSec - 0.5))} className="p-1 rounded bg-raised hover:bg-raised2 text-ink2"><Play className="w-3 h-3" /></button>
+      <button type="button" title="Xóa" onClick={remove} className="p-1 rounded bg-well hover:bg-raised2 text-ink2"><Trash2 className="w-3 h-3" /></button>
     </span>
   );
-  const add = "flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-amber-700 hover:bg-amber-600 text-white text-[11px] font-semibold";
+  const add = "flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-picked hover:bg-picked2 text-ink text-xs font-semibold";
   const lastAt = (list: { atSec: number }[]) => Math.min(Math.max(0, duration - 1), Math.round((list.length ? Math.max(...list.map((x) => x.atSec)) + 2 : 0.5) * 10) / 10);
 
   return (
-    <div className="bg-amber-950/15 border border-amber-800/40 rounded-2xl p-4 flex flex-col gap-4">
+    <div className="bg-well border border-line rounded-lg p-4 flex flex-col gap-4">
       <div className="flex flex-col gap-2">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="text-xs font-bold text-amber-200">Diễn xuất của {actor.name ?? actor.id}</span>
+          <span className="text-xs font-semibold text-ink2">Diễn xuất của {actor.name ?? actor.id}</span>
           <span className="flex gap-2">
-            <label className="flex items-center gap-1 text-[11px] text-neutral-300">
+            <label className="flex items-center gap-1 text-xs text-ink2">
               <input type="checkbox" checked={actor.idle === "still"} onChange={(e) => onChangeActor({ idle: e.target.checked ? "still" : undefined })} />
               Đứng im như tượng
             </label>
@@ -77,14 +77,14 @@ export const ActingPanel: React.FC<Props> = ({ scene, actor, duration, onChangeA
             <button type="button" className={add} onClick={() => setActions([...actions, { do: "look_around", atSec: lastAt(actions) }])}><Plus className="w-3 h-3" />Thêm động tác</button>
           </span>
         </div>
-        {!actor.actions && <p className="text-[11px] text-neutral-400">Chưa có động tác nào, nên công cụ tự cho nhân vật vài cử động nhỏ. Thêm động tác để tự chỉ đạo.</p>}
+        {!actor.actions && <p className="text-xs text-ink3">Chưa có động tác nào, nên công cụ tự cho nhân vật vài cử động nhỏ. Thêm động tác để tự chỉ đạo.</p>}
         {autoCount > 0 && (
-          <p className="text-[11px] text-cyan-200 flex flex-wrap items-center gap-2 m-0">
+          <p className="text-xs text-ink2 flex flex-wrap items-center gap-2 m-0">
             Cảnh này có {autoCount} chỗ công cụ tự bù vì JSON thiếu.
             <button type="button" className="underline" onClick={() => onChangeScene(stripAuto(scene))}>Bỏ hết, về đúng JSON</button>
           </p>
         )}
-        {placement.map((n, i) => <p key={i} className={`text-[11px] m-0 ${n.miss ? "text-red-300" : "text-neutral-400"}`}>Lúc {n.atSec.toFixed(1)} giây, {n.text}.</p>)}
+        {placement.map((n, i) => <p key={i} className={`text-xs m-0 ${n.miss ? "text-danger" : "text-ink3"}`}>Lúc {n.atSec.toFixed(1)} giây, {n.text}.</p>)}
         {actions.map((a, i) => (
           <div key={i} className={row}>
             {a.auto && badge}
@@ -103,7 +103,7 @@ export const ActingPanel: React.FC<Props> = ({ scene, actor, duration, onChangeA
                 <select className={box} value={a.toSlot ?? "center"} onChange={(e) => patchAction(i, { toSlot: e.target.value as SlotId })}>
                   {Object.values(GROUND_SLOTS).map((s) => <option key={s.id} value={s.id}>tới {s.id}</option>)}
                 </select>
-                <input type="number" step={10} title="Lệch ngang" value={a.toOffsetX ?? 0} className={`${box} w-16 font-mono`} onChange={(e) => patchAction(i, { toOffsetX: parseFloat(e.target.value) || 0 })} />
+                <input type="number" step={10} title="Lệch ngang" value={a.toOffsetX ?? 0} className={`${box} w-16`} onChange={(e) => patchAction(i, { toOffsetX: parseFloat(e.target.value) || 0 })} />
               </>
             )}
             <select className={box} value={a.facing ?? ""} onChange={(e) => patchAction(i, { facing: (e.target.value || undefined) as FacingDirection | undefined })}>
@@ -128,9 +128,9 @@ export const ActingPanel: React.FC<Props> = ({ scene, actor, duration, onChangeA
         ))}
       </div>
 
-      <div className="flex flex-col gap-2 pt-3 border-t border-amber-900/40">
+      <div className="flex flex-col gap-2 pt-3 border-t border-line">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="text-xs font-bold text-amber-200">Sự kiện giữa cảnh (đèn, màn hình, cửa, đồ vật)</span>
+          <span className="text-xs font-semibold text-ink2">Sự kiện giữa cảnh (đèn, màn hình, cửa, đồ vật)</span>
           <button type="button" className={add} onClick={() => setEvents([...events, { do: "flicker", atSec: lastAt(events) }])}><Plus className="w-3 h-3" />Thêm sự kiện</button>
         </div>
         {events.map((ev, i) => (
@@ -155,8 +155,8 @@ export const ActingPanel: React.FC<Props> = ({ scene, actor, duration, onChangeA
             <Seconds label="kéo dài" value={ev.lastsSec} max={duration} placeholder="tự động" onChange={(v) => patchEvent(i, { lastsSec: v || undefined })} />
             {ev.do === "move" && (
               <>
-                <input type="number" step={10} title="Dịch ngang" value={ev.toOffsetX ?? 0} className={`${box} w-16 font-mono`} onChange={(e) => patchEvent(i, { toOffsetX: parseFloat(e.target.value) || 0 })} />
-                <input type="number" step={10} title="Dịch dọc" value={ev.toOffsetY ?? 0} className={`${box} w-16 font-mono`} onChange={(e) => patchEvent(i, { toOffsetY: parseFloat(e.target.value) || 0 })} />
+                <input type="number" step={10} title="Dịch ngang" value={ev.toOffsetX ?? 0} className={`${box} w-16`} onChange={(e) => patchEvent(i, { toOffsetX: parseFloat(e.target.value) || 0 })} />
+                <input type="number" step={10} title="Dịch dọc" value={ev.toOffsetY ?? 0} className={`${box} w-16`} onChange={(e) => patchEvent(i, { toOffsetY: parseFloat(e.target.value) || 0 })} />
               </>
             )}
             {tools(ev.atSec, () => setEvents(events.filter((_, k) => k !== i)))}

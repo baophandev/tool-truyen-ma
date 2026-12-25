@@ -12,7 +12,7 @@ Mỗi khi thêm mới hoặc chỉnh sửa bất kỳ asset nào (Công trình, 
    **`src/engine/graphics/`** *(bản cũ, `artStyle: "classic"`)*: Dựng hình bằng procedural SVG JSX thuần code (100% pure code, không dùng ảnh PNG/JPG ngoài).
 4. **`src/engine/placementRules.ts`**: Định nghĩa quy tắc vùng cho phép (`allowedSlots`) và lý do ngữ nghĩa.
 5. **`src/engine/layoutRouter.ts`**: Đưa vào mảng `VALID_*` tương ứng và cập nhật hàm `validateDirectorScript` để script chứa asset mới hợp lệ.
-6. **`src/components/EditorView.tsx`**: Bổ sung lựa chọn vào dropdown của Studio để người dùng chọn và kéo thả được.
+6. **`src/components/assetOptions.ts`**: Bổ sung lựa chọn vào dropdown của Studio để người dùng chọn và kéo thả được.
 7. **`public/asset_manifest.json`**: Cập nhật từ điển JSON cho máy.
 
 **Trước khi vẽ hoặc sửa asset, BẮT BUỘC đọc hết Skill** (bảng màu, hệ toạ độ, mẫu code cho đồ vật và nhân vật, file phải sửa theo từng loại). Vẽ xong phải chạy `node .agents/skills/asset-management/scripts/check-asset.mjs <mã>` và sửa hết mục LỖI: [`.agents/skills/asset-management/SKILL.md`](.agents/skills/asset-management/SKILL.md).

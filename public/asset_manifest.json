@@ -1892,6 +1892,14 @@
         "name": "Cờ lê sửa xe kim loại"
       },
       {
+        "id": "item_cutting_torch",
+        "name": "Mỏ hàn cắt đang phụt lửa"
+      },
+      {
+        "id": "item_thermos_flask",
+        "name": "Bình giữ nhiệt"
+      },
+      {
         "id": "item_bunch_of_keys",
         "name": "Chùm chìa khóa cũ"
       },

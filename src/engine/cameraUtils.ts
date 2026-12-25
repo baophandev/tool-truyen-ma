@@ -324,7 +324,12 @@ function trackActor(
     };
     const lookX = (t: number) => part(t).x + (evaluateActorAtTime(actor, t, durationSec).facing === "left" ? -roomPx : roomPx);
     if (config.follow === "locked") return { x: lookX(t0) + panX, y: part(t0).y + panY };
-    return { x: smoothOverPast(lookX, t0, response) + panX, y: smoothOverPast((t) => part(t).y, t0, response) + panY };
+    // Người chồm tới, giật lùi nhanh thì máy chỉ được trễ trong một khoảng nhỏ của khung, không để mặt hay tay trôi ra góc
+    const keepClose = (now: number, late: number, frame: number) => now + EASY_LIMIT(late - now, (0.13 * frame) / zoom);
+    return {
+      x: keepClose(lookX(t0), smoothOverPast(lookX, t0, response), CANVAS_WIDTH) + panX,
+      y: keepClose(part(t0).y, smoothOverPast((t) => part(t).y, t0, response), CANVAS_HEIGHT) + panY,
+    };
   }
   const adultHead = headOffset("male_adult", "pose_standing").y;
 

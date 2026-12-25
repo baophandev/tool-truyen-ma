@@ -49,6 +49,8 @@ export const HELD_ITEM_CATALOG: HeldItemMeta[] = [
   { id: "item_folded_cash_bundle", name: "Xấp tiền giấy cũ gấp tư / cọc tiền buộc dây thun", desc: "Xấp tiền giấy cũ nhàu nhĩ gấp làm tư hoặc cọc tiền buộc dây thun vàng" },
   { id: "item_folder_documents", name: "Tập hồ sơ biên bản cắt điện", desc: "Bìa hồ sơ giấy kẹp các tờ biên bản ố vàng có đóng dấu đỏ" },
   { id: "item_wrench", name: "Cờ lê sửa xe kim loại", desc: "Cây cờ lê hai đầu bằng thép cứng cầm trên tay thợ sửa xe" },
+  { id: "item_cutting_torch", name: "Mỏ hàn cắt đang phụt lửa", desc: "Mỏ hàn cắt kim loại cổ cong, đầu mỏ phụt ngọn lửa sáng và bắn tia lửa" },
+  { id: "item_thermos_flask", name: "Bình giữ nhiệt", desc: "Bình giữ nhiệt có nắp cốc úp trên, quai xách bên hông, đai vàng nâu" },
   { id: "item_bunch_of_keys", name: "Chùm chìa khóa cũ", desc: "Khoen sắt xâu nhiều chìa khóa cửa cũ kỹ cầm trên tay" },
   { id: "item_krama_bundle", name: "Gói tro cốt bọc khăn rằn buộc nút chết", desc: "Gói vải khăn rằn caro cũ kỹ bọc khối tròn nhỏ, buộc thắt một nút chết chặt ở đỉnh" },
   { id: "item_electric_meter", name: "Công tơ điện cơ tháo rời", desc: "Hộp công tơ điện cơ mặt kính tròn lộ đĩa nhôm và dãy số cơ học" },

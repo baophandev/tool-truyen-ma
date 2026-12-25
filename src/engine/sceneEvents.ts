@@ -30,8 +30,20 @@ export interface PropState {
 
 const RESTING: PropState = { opacity: 1, dx: 0, dy: 0, shake: 0, open: 0, lit: 1, screen: "on", arrived: Infinity };
 
-/** Chập chờn không đều nhưng lặp lại giống hệt ở mỗi lần xem */
-const flickerAt = (t: number) => (Math.sin(t * 31) + Math.sin(t * 47.3 + 1) + Math.sin(t * 13.7 + 2) > 0.5 ? 1 : 0.15);
+/** Một nhịp tối rồi sáng lại. Không ngắn hơn 0,4 giây: chớp quá 3 lần mỗi giây thì mỏi mắt và có thể hại người nhạy với ánh sáng */
+const FLICKER_BEAT = 0.42;
+/**
+ * Chập chờn không đều nhưng lặp lại giống hệt ở mỗi lần xem. `u` là số giây kể từ lúc đèn bắt đầu chập chờn.
+ * Mỗi nhịp hụt sáng một lần, lúc sâu lúc nông, sáng lên từ từ hơn là tắt đi như bóng đèn thật.
+ */
+const flickerAt = (u: number) => {
+  const beat = Math.floor(u / FLICKER_BEAT);
+  const k = u - beat * FLICKER_BEAT;
+  const odd = Math.abs(Math.sin((beat + 1) * 12.9898) * 43758.5453) % 1;
+  const depth = 0.45 + 0.4 * odd;
+  const dip = 0.12 + 0.1 * ((odd * 7) % 1);
+  return 1 - depth * smoothstep(k / 0.04) * (1 - smoothstep((k - dip) / 0.12));
+};
 
 export function propStateAt(events: SceneEvent[] | undefined, ids: (string | undefined)[], time: number): PropState {
   const own = events?.filter((e) => e.target !== undefined && ids.includes(e.target));
@@ -54,7 +66,7 @@ export function propStateAt(events: SceneEvent[] | undefined, ids: (string | und
       case "shake": if (u < (e.lastsSec ?? 1)) s.shake = 1 - 0.5 * (u / (e.lastsSec ?? 1)); break;
       case "lights_off": s.lit = 0; break;
       case "lights_on": s.lit = 1; break;
-      case "flicker": if (u < (e.lastsSec ?? 1.5)) s.lit = flickerAt(time); break;
+      case "flicker": if (u < (e.lastsSec ?? 1.5)) s.lit = flickerAt(u); break;
       case "screen": if (e.lastsSec === undefined || u < e.lastsSec) s.screen = e.state ?? "static"; break;
     }
   }
@@ -73,8 +85,8 @@ export function roomLightAt(events: SceneEvent[] | undefined, time: number, unst
     if (u < 0) continue;
     if (e.do === "lights_off") { dark = smoothstep(u / (e.lastsSec ?? 0.08)); steady = false; }
     // Đèn huỳnh quang nháy hai cái rồi mới sáng hẳn
-    if (e.do === "lights_on") { dark = u < 0.5 ? (Math.sin(u * 34) > 0.3 ? 0.35 : 0.95) : 0; steady = u > 0.5; }
-    if (e.do === "flicker" && u < (e.lastsSec ?? 1.5)) dark = Math.max(dark, 1 - flickerAt(time));
+    if (e.do === "lights_on") { dark = u < 0.5 ? (Math.sin(u * 22) > 0.3 ? 0.35 : 0.95) : 0; steady = u > 0.5; }
+    if (e.do === "flicker" && u < (e.lastsSec ?? 1.5)) dark = Math.max(dark, 1 - flickerAt(u));
     if (e.do === "flash") flash = Math.max(flash, Math.exp(-u * 7) * 0.85);
   }
   // Bóng đèn ống cũ: thỉnh thoảng hụt sáng rất nhẹ

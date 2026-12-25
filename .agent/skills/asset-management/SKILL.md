@@ -75,16 +75,16 @@ Mọi loại đều phải có đủ 4 chỗ chung, cộng thêm chỗ riêng c�
 
 | Loại, tiền tố mã | Union trong types.ts | Vẽ ở (`src/engine/silhouette/`) | Chỗ riêng phải thêm |
 | :--- | :--- | :--- | :--- |
-| Công trình `structure_` | `StructureId` | `SilhouetteAssets.tsx`, bảng `STRUCTURES` | `placementRules.ts` (`STRUCTURE_RULES`), `EditorView.tsx` (`<option>`) |
+| Công trình `structure_` | `StructureId` | `SilhouetteAssets.tsx`, bảng `STRUCTURES` | `placementRules.ts` (`STRUCTURE_RULES`), `assetOptions.ts` (`STRUCTURE_OPTIONS`) |
 | Đạo cụ cảnh `detail_` | `DetailId` | `SilhouetteAssets.tsx`, bảng `DETAILS` | `placementRules.ts` (`DETAIL_RULES`), menu tự lấy từ đó |
 | Đồ cầm tay `item_` | `HeldItemId` | `SilhouetteHeldItem.tsx`, bảng `NATIVE` | `graphics/HandheldItems.tsx`: chỉ thêm dòng vào `HELD_ITEM_CATALOG` |
 | Đồ đội đầu `head_` | `HeadItemId` | `SilhouetteCharacter.tsx`, `HeadGear` | `graphics/BodySocketItems.tsx`: dòng trong `HEAD_ITEM_CATALOG`; `wardrobe.ts`: `TINTABLE_HATS` |
 | Đồ trên vai, lưng `shoulder_` | `ShoulderItemId` | `SilhouetteCharacter.tsx`, `ShoulderGear` **và** `BackFigure` | `graphics/BodySocketItems.tsx`: `SHOULDER_ITEM_CATALOG`; `wardrobe.ts`: `TINTABLE_BAGS` |
 | Đồ gắn chân `leg_` | `LegItemId` | `graphics/BodySocketItems.tsx`, `LegItemRenderer` | `LEG_ITEM_CATALOG` cùng file |
-| Trang phục `outfit_` | `CostumeId` | `wardrobe.ts`, bảng `WARDROBE` | `constants.ts` (`COSTUME_PALETTES`, chép bộ gần nhất), `EditorView.tsx` |
-| Nét mặt, tóc `face_` | `CharacterFaceId` | `SilhouetteCharacter.tsx` (`HAIR`), `wardrobe.ts` (`HAIR_BY_FACE`) | `EditorView.tsx` |
-| Dáng người | `CharacterBaseId` | `skeleton.ts`, bảng `BODY_PROFILES` | `constants.ts` (`BASE_APPEARANCE`), `EditorView.tsx` |
-| Tư thế `pose_` | `CharacterPoseId` | `skeleton.ts`, hàm `getPoseTargets` | `EditorView.tsx` ở **hai** danh sách (đứng yên, khi di chuyển) |
+| Trang phục `outfit_` | `CostumeId` | `wardrobe.ts`, bảng `WARDROBE` | `constants.ts` (`COSTUME_PALETTES`, chép bộ gần nhất), `assetOptions.ts` |
+| Nét mặt, tóc `face_` | `CharacterFaceId` | `SilhouetteCharacter.tsx` (`HAIR`), `wardrobe.ts` (`HAIR_BY_FACE`) | `assetOptions.ts` |
+| Dáng người | `CharacterBaseId` | `skeleton.ts`, bảng `BODY_PROFILES` | `constants.ts` (`BASE_APPEARANCE`), `assetOptions.ts` |
+| Tư thế `pose_` | `CharacterPoseId` | `skeleton.ts`, hàm `getPoseTargets` | `assetOptions.ts` ở **hai** danh sách (đứng yên, khi di chuyển) |
 
 - **Nơi chốn `place`** (phông, tường, cửa sổ, vật sát máy) không phải asset. Thêm một nơi thì sửa: `types.ts` (`PlaceId`), `places.ts` (`PLACES`: tên, trong nhà hay ngoài trời, luồng sáng, sàn, chữ nhận ra), vẽ ở `Scenery.tsx` (`ROOMS`, thêm `WINDOWS` nếu có cửa sổ) hoặc `SilhouetteWorld.tsx` (`ROWS`), vật sát máy ở `NEAR` trong `SilhouetteWorld.tsx`, rồi ghi mã vào bảng 8.5a của file `03`, mục 3.1 của `test bóc tách.txt` và mục 7.1 của `test.txt`.
 - Tường, đồ treo trong phòng phải nhạt và mờ hơn nhân vật. Không vẽ món nào có dáng giống người đứng.

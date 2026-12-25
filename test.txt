@@ -1063,6 +1063,8 @@ Rà từng cảnh, sửa xong mới xuất:
 ## ĐỊNH DẠNG ĐẦU RA
 
 1. **Một khối ` ```json [ ... ] ``` ` duy nhất**, chứa mảng **6 đến 8 cảnh**, đứng trước mọi thứ khác.
+   - `scene_id` đánh số **liên tục cả phim**, không đếm lại từ 01 ở lượt mới: lượt 1 kết thúc ở `canh_08_...` thì lượt 2 mở bằng `canh_09_...`. Không hai cảnh nào trùng mã.
+   - Trong `dialogue`, ngoặc kép của kịch bản phải viết `\"`, xuống dòng viết `\n`.
 2. Ngay bên dưới, một dòng tiến độ: `Đã xong lượt X trên khoảng N (Hồi H, Y cảnh, dùng hết A trên B từ của kịch bản). Nhắn "Tiếp tục" để xuất lượt sau.`
 3. Rồi khối **Bàn giao cuối lượt**:
    - 6 đến 10 chữ cuối của lời kể đã dùng.
@@ -1070,6 +1072,14 @@ Rà từng cảnh, sửa xong mới xuất:
    - Từng nhân vật có mặt (trạng thái ở **cuối** cảnh cuối): `id`, `slot`, `offsetX`, `facing`, `pose`, `face`, `mood`, `accentColor`, `accentPart`, đồ trên người.
    - Vật motif đã xuất hiện mấy lần, lần gần nhất mang nghĩa gì.
    - Cỡ cảnh và kiểu máy của hai cảnh cuối. Đã dùng bao nhiêu cú giật, bao nhiêu lần trăng máu.
+
+## KHI NGƯỜI DÙNG DÁN LỜI NHẮC CỦA CÔNG CỤ
+
+Công cụ dò từng chữ của phim với kịch bản rồi soạn sẵn lời nhắc. Luôn tin số liệu trong lời nhắc hơn trí nhớ của bạn về các lượt trước.
+
+- **"Tiếp tục, xuất lượt kế tiếp":** bắt đầu đúng từ chữ được nêu, đánh số `scene_id` tiếp từ số được nêu, và lấy khối tình trạng cuối cảnh làm khối Bàn giao. Dùng được cả khi đây là cuộc trò chuyện mới.
+- **"Công cụ dò với kịch bản gốc":** đoạn bị sót thì viết cảnh mới với `scene_id` mới; cảnh sai chữ thì xuất lại cả cảnh với `scene_id` cũ và `dialogue` đúng nguyên văn. Các mốc `onWords` phải theo lời mới. Không đi tiếp lượt mới.
+- **"Khối JSON vừa rồi bị ngắt":** xuất lại từ cảnh bị ngắt tới hết lượt, đúng định dạng cũ.
 
 ## KHI NGƯỜI DÙNG DÁN LỜI NHẮC SỬA CẢNH
 

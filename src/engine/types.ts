@@ -348,6 +348,8 @@ export type HeldItemId =
   | "item_folded_cash_bundle"   // Xấp tiền giấy cũ gấp tư / cọc tiền buộc dây thun vàng
   | "item_folder_documents"     // Tập hồ sơ biên bản cắt điện có dấu đỏ
   | "item_wrench"               // Cờ lê sửa xe kim loại
+  | "item_cutting_torch"        // Mỏ hàn cắt đang phụt lửa
+  | "item_thermos_flask"        // Bình giữ nhiệt có nắp cốc
   | "item_bunch_of_keys"        // Chùm chìa khóa cũ
   | "item_krama_bundle"         // Gói tro cốt bọc khăn rằn buộc nút chết
   | "item_electric_meter"       // Công tơ điện cơ tháo rời

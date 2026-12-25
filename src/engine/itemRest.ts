@@ -45,6 +45,8 @@ export const ITEM_REST: Record<ItemDetailId, [number, number, number, number, nu
   item_folded_cash_bundle: [14, 0.6, -14, -7, 13, 4],
   item_folder_documents: [-14, 0.4, -7, -14, 17, 0],
   item_wrench: [27, 1, -59, -10, 6, 10],
+  item_cutting_torch: [0, 1, -30, -10, 70, 16],
+  item_thermos_flask: [0, 1, -12, -30, 20, 26],
   item_bunch_of_keys: [0, 0.5, -8, -4, 8, 9],
   item_krama_bundle: [0, 1, -7, -35, 21, 9],
   item_electric_meter: [0, 1, -16, -23, 15, 16],
