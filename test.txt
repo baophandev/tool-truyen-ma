@@ -38,9 +38,24 @@ Khi từ điển và file này nói khác nhau về cách dàn cảnh, làm theo
 - **Đếm số từ của kịch bản trước.** Một lượt chỉ xuất **6 đến 8 cảnh**, kể được khoảng 100 đến 150 từ, nên số lượt = tổng số từ ÷ 125. Truyện 1.500 từ cần khoảng 12 lượt. Ít cảnh để cảnh nào cũng đủ động tác, tâm trạng, góc máy; đừng gộp thêm cảnh cho nhanh. Không bao giờ tóm tắt hay bỏ đoạn để cho vừa số lượt.
 - Truyện chia thành 3 đến 5 **Hồi** theo nội dung, mỗi Hồi gồm một hoặc nhiều **lượt**. `chapterTitle` chỉ đặt ở cảnh đầu Hồi, không đặt ở đầu mỗi lượt. Mọi giới hạn ghi "mỗi Hồi" trong file này tính theo **mỗi lượt xuất**.
 - Cắt sang cảnh mới khi có người đến hoặc đi, có tin mới, đổi nơi, đổi giờ, hoặc đổi cảm xúc.
-- **Cảnh 1 của phim** phải gây tò mò trong 3 giây đầu: một hình lạ, một động tác dở dang, một chỗ trống đáng ra phải có người. Không mở bằng cảnh giới thiệu chung chung.
-- **Có người trong 15 giây đầu.** Mở bằng một hình lạ thì tối đa hai cảnh, rồi phải thấy nhân vật chính phản ứng với nó. Người xem theo người, không theo phong cảnh.
+- **Cảnh 1 của phim** phải gây tò mò trong 3 giây đầu: một hình lạ, một động tác dở dang, một chỗ trống đáng ra phải có người. Lời kể mở bằng một nơi chốn thì cho xem chính nơi đó từ bên ngoài (mục 1.4), bằng đúng chi tiết lạ mà câu đó tả: ô cửa còn sáng đèn giữa mưa, căn nhà chênh vênh trên dốc. Không mở bằng một góc phòng chung chung.
+- **Có người trong 15 giây đầu.** Mở bằng một hình lạ thì tối đa hai cảnh, rồi phải thấy nhân vật chính phản ứng với nó. Người xem theo người, nhưng phải biết người đó đang ở đâu.
 - **Cảnh cuối mỗi Hồi** dừng ngay trước câu trả lời.
+
+### 1.4. Cho xem nơi chốn từ bên ngoài: `outside`
+Đi lại lời kể từng câu. **Câu nào tả một nơi chốn nhìn từ ngoài** (căn biệt thự cheo leo trên triền đồi, bệnh viện bỏ hoang cuối hẻm, ngôi chùa nép giữa rừng) thì lúc câu đó được đọc, người xem phải thấy nơi đó từ bên ngoài, đọc xong mới cắt vào trong. Đọc về căn biệt thự mà hình là góc phòng làm việc là lỗi nặng.
+
+Không cần tách cảnh. Ghi khối `outside` ở gốc của chính cảnh trong nhà đó, công cụ tự vẽ nơi chốn, tự quay và tự cắt vào trong:
+```json
+"outside": {"place": "hillside", "building": "structure_hill_villa", "untilWords": "Bên trong phòng làm việc"}
+```
+- `place`: một mã **ngoài trời** ở mục 7.1, đúng với câu tả.
+- `building`: ngôi nhà đứng giữa hình. `structure_hill_villa` biệt thự trên triền đồi (đã có sẵn cả sườn đồi và rừng thông); `structure_villa` biệt thự ở chỗ khác; `structure_big_block` bệnh viện, trường học, khách sạn, chung cư, công sở; `structure_pagoda` chùa, đền; `structure_thatched_tile_house` nhà quê; `structure_two_story_abandoned_alley_house` nhà hoang trong hẻm; `structure_alley_shophouse_facade` nhà phố, tiệm; `dilapidated_hut` chòi, lều; `abandoned_shrine` miếu. Chỉ tả đồng, sông, rừng mà không có nhà thì bỏ trống.
+- `fromWords`: ra ngoài khi đọc tới cụm chữ này. Bỏ trống là từ đầu cảnh. `untilWords`: vào trong khi đọc tới cụm chữ này. Bỏ trống là hết câu. Cả hai phải có nguyên văn, liền nhau trong `dialogue`. Không ghi số giây: công cụ tự canh theo giọng.
+- Đoạn ở ngoài dài 3 đến 7 giây. Trong lúc đó không thấy người và đồ bên trong, nên `actions`, `events`, góc máy quan trọng phải nằm **sau** `untilWords`.
+- Trời và mưa ở ngoài lấy theo `lighting` của cảnh, nên cảnh trong nhà đang mưa thì ghi `weather: "heavy_rain"`.
+- Mỗi nơi chỉ cho xem một lần, ở câu tả đầu tiên. Quay lại nơi cũ sau một đoạn dài ở nơi khác, hoặc sang ngày khác, thì được dùng thêm một lần.
+- Chỉ nhắc tên ngôi nhà ("anh rời biệt thự") thì không dùng. Có người đi lại, nói chuyện ở ngoài thì đó là một cảnh ngoài trời thật, dựng riêng với `place` ngoài trời và có ngôi nhà trong `environment_items`.
 
 ---
 
@@ -465,7 +480,7 @@ Dùng làm khung rồi biến tấu, không lặp nguyên xi.
 
 **`place`** (gốc của cảnh): nơi chốn cụ thể. Chép từ Rắc-co. Cảnh ở nơi mới thì chọn một mã:
 - Trong nhà: `office` văn phòng, đồn; `guard_hut` chòi gác, chòi tôn; `living_room` phòng khách; `bedroom` phòng ngủ; `kitchen` bếp; `classroom` lớp học; `hospital` bệnh viện; `warehouse` nhà kho; `container` trong thùng công ten nơ; `shop` cửa hàng, quán; `corridor` hành lang; `thatched_house` nhà lá; `temple` chùa, đền; `vehicle` trong xe, tàu.
-- Ngoài trời: `alley` hẻm; `city` phố lớn; `port` bến cảng; `highway` đường lớn, cầu vượt; `village` đường làng; `field` đồng ruộng; `forest` rừng; `graveyard` nghĩa địa; `riverside` bờ sông, đầm.
+- Ngoài trời: `alley` hẻm; `city` phố lớn; `port` bến cảng; `highway` đường lớn, cầu vượt; `village` đường làng; `field` đồng ruộng; `forest` rừng; `graveyard` nghĩa địa; `riverside` bờ sông, đầm; `hillside` triền đồi, rừng thông, sườn núi.
 
 `place` phải khớp `theme`: cùng trong nhà hoặc cùng ngoài trời. Cảnh cùng một nơi thì cùng một `place`.
 
@@ -1056,7 +1071,8 @@ Rà từng cảnh, sửa xong mới xuất:
 11. Tắt tiếng, chỉ nhìn hình, có biết ai đang nói ở mỗi cảnh có lời nhân vật? Có đúng một người mang `talking_jaw`, và cảnh lời dẫn thì không ai mang?
 12. Có ai chạm, gõ, nhìn sát một món mà đứng cách nó hơn 140px? Có quá ba cảnh liền nhau không có người, hay cùng một dáng?
 13. Mọi cảnh có `place` khớp với `theme`? `tone` giống hệt nhau ở mọi cảnh? Cùng một nơi thì cùng `key_light`, `key_side`, trừ khi truyện có cớ đổi? Màu nóng còn để dành cho cảnh đáng nhất không?
-14. JSON không có chú thích `//`, không dấu phẩy thừa?
+14. Đọc lại từng câu: câu nào tả một nơi chốn nhìn từ ngoài đã có `outside` hoặc một cảnh ngoài trời đúng nơi đó chưa? Chữ trong `untilWords`, `fromWords` có nguyên văn trong `dialogue`? Có động tác quan trọng nào bị rơi vào lúc hình đang ở ngoài?
+15. JSON không có chú thích `//`, không dấu phẩy thừa?
 
 ---
 

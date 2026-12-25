@@ -93,7 +93,7 @@ export const ManyPanel: React.FC<Props> = ({ scenes, current, picture, onSelectS
 
   const sample = (person && scenes[current].actors.find((a) => a.id === who)) ?? person;
   const picks = (id: string) => {
-    if (!sample || job.crop === "scene") return <ScenePicture scene={{ ...job.write(scenes[current], id), camera: undefined as never }} />;
+    if (!sample || job.crop === "scene") return <ScenePicture scene={{ ...job.write(scenes[current], id), camera: undefined as never, outside: undefined }} />;
     return job.crop === "held" ? holding(sample)(id) : wearing(sample, job.id.split("/")[1] as keyof ActorConfig, job.crop as Crop)(id);
   };
   const pickJob = (id: string) => { setJobId(id); setValue(null); setOff(new Set()); setDone(""); };

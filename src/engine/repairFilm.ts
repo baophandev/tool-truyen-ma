@@ -3,6 +3,7 @@ import { canAct, checkScene, readNarration as read, type Cue, type Addition, typ
 import { settleScene as settle, surfacesOf, type SettledScene } from "./contacts";
 import { isSameScene, joinScenes } from "./filmAssembly";
 import { getSlotCoordinates } from "./layoutRouter";
+import { facadeIndoors, missingOutside, outsideName } from "./outside";
 import { evaluateActorAtTime, legsOf } from "./motionUtils";
 import { PLACES } from "./places";
 import { DETAIL_RULES } from "./placementRules";
@@ -443,6 +444,17 @@ export function repairFilm(input: DirectorSceneScript[], options: RepairOptions 
     if (length <= now) return;
     desk.fix(i, "length", `Kéo dài từ ${now} lên ${length} giây, vì lời kể đọc bình thường hết ${Math.round(need)} giây`, () => stretchScene(scenes[i], length));
   });
+  scenes.forEach((s, i) => {
+    const wrong = onStage(s) ? facadeIndoors(s) : null;
+    if (wrong) desk.fix(i, "facade", `Đưa ${outsideName({ place: "village", building: wrong.building })} ra khỏi phòng, cho xem từ bên ngoài`, () => wrong.scene);
+  });
+  // Lời kể tả nơi chốn nhìn từ ngoài mà hình chỉ ở trong: chỉ nhắc. Có thêm hay không, thêm hình nào là người dùng quyết
+  for (const { index, shot, said, undrawn } of missingOutside(scenes)) {
+    const lead = `Lời kể tả "${said}" mà phim chưa cho xem nơi đó từ bên ngoài`;
+    desk.doubt(index, shot
+      ? { text: `${lead}. Công cụ có sẵn hình ${outsideName(shot)}${shot.building && shot.building !== "structure_hill_villa" ? `, cảnh quanh là ${PLACES[shot.place].name.toLowerCase()}` : ""}`, where: "events", outside: shot }
+      : { text: `${lead}. Công cụ chưa có hình ${undrawn} nên không thêm được`, where: "events" });
+  }
   // Truyện xưng "tôi": người đứng một mình trong các cảnh có chữ tôi là người kể
   const alone = scenes.filter((s) => s.actors.filter(canAct).length === 1 && tellsAsI(s)).map((s) => s.actors.find(canAct)!.id);
   if (alone.length > 1 && new Set(alone).size === 1) scenes.forEach((s, i) => { if (may(i) && !s.narrator_id && s.actors.length && tellsAsI(s)) scenes[i] = { ...s, narrator_id: alone[0] }; });

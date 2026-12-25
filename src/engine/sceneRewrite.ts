@@ -57,7 +57,7 @@ export function readRewrite(text: string, current: DirectorSceneScript): Rewrite
   const { normalized, errors, warnings } = validateDirectorScript({ ...raw, scene_id: current.scene_id, duration_sec: raw.duration_sec ?? current.duration_sec });
   if (!normalized) return fail(`Cảnh chưa dùng được: ${errors.join("; ")}`);
   // Những phần Gemini hay bỏ quên thì lấy lại từ cảnh cũ
-  const kept = Object.fromEntries((["title", "chapterTitle", "genre", "place", "tone", "artStyle", "transitionIn"] as const).filter((k) => raw[k] === undefined && current[k] !== undefined).map((k) => [k, current[k]]));
+  const kept = Object.fromEntries((["title", "chapterTitle", "genre", "place", "outside", "tone", "artStyle", "transitionIn"] as const).filter((k) => raw[k] === undefined && current[k] !== undefined).map((k) => [k, current[k]]));
   return { scene: { ...normalized, ...kept }, warnings };
 }
 
@@ -71,7 +71,7 @@ export function differences(before: DirectorSceneScript, after: DirectorSceneScr
   const [a, b] = [before, after].map((s) => JSON.parse(clean(s)) as DirectorSceneScript);
   if (!same(a.dialogue, b.dialogue)) out.push(`Lời kể: "${b.dialogue ?? ""}"`);
   if (!same(a.duration_sec, b.duration_sec)) out.push(`Độ dài: ${a.duration_sec} giây thành ${b.duration_sec} giây`);
-  const place = (s: DirectorSceneScript) => [s.place, s.theme, s.tone, s.lighting, s.weather, s.perspective];
+  const place = (s: DirectorSceneScript) => [s.place, s.outside, s.theme, s.tone, s.lighting, s.weather, s.perspective];
   if (!same(place(a), place(b))) out.push("Nơi chốn, ánh sáng, thời tiết");
   for (const actor of b.actors) {
     const old = a.actors.find((x) => x.id === actor.id);

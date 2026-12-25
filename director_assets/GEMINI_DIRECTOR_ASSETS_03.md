@@ -332,6 +332,16 @@ Công cụ tự vẽ phông xa, tường, cửa sổ, đồ treo và vật mờ 
 | `forest` | Rừng cây | Ngoài trời | `none` |
 | `graveyard` | Nghĩa địa | Ngoài trời | `none` |
 | `riverside` | Bến sông, đầm nước | Ngoài trời | `none` |
+| `hillside` | Triền đồi, rừng thông | Ngoài trời | `none` |
+
+**`outside`** (gốc của cảnh, không bắt buộc): mấy giây cho xem nơi chốn từ bên ngoài trong lúc lời kể tả nó, rồi hình tự cắt vào trong.
+
+| Trường | Nghĩa |
+| :--- | :--- |
+| `place` | Một mã ngoài trời ở bảng trên |
+| `building` | Công trình đứng giữa hình, thường là `structure_hill_villa`, `structure_villa`, `structure_big_block`, `structure_pagoda`, `structure_thatched_tile_house`, `structure_two_story_abandoned_alley_house`, `structure_alley_shophouse_facade`, `dilapidated_hut`, `abandoned_shrine`. Bỏ trống thì chỉ có phong cảnh |
+| `fromWords` | Cụm chữ trong `dialogue`, đọc tới đó thì ra ngoài. Bỏ trống là từ đầu cảnh |
+| `untilWords` | Cụm chữ trong `dialogue`, đọc tới đó thì vào trong. Bỏ trống là hết câu |
 
 Trong nhà mà ghi `weather: "heavy_rain"` thì mưa chảy trên kính cửa sổ, không rơi trong phòng. Phụ đề to, tối đa hai dòng, chiếm sát đáy khung.
 
@@ -372,6 +382,10 @@ Mỗi mục: `do`, `atSec` hoặc `onWords`, `target` (bỏ trống ở nhóm đ
 ### 8.6. Công trình & đạo cụ mới
 | Mã | Tên tiếng Việt | Bóng trông thế nào | Slot | Cách dùng |
 | :--- | :--- | :--- | :--- | :--- |
+| `structure_hill_villa` | Biệt thự trên triền đồi | Sườn đồi rộng ~1.000px, trên cao là biệt thự kiểu Pháp mái dốc, ống khói, một ô cửa kính sáng đèn, hai bên là thông | Đất (`ALL_GROUND_SLOT_IDS`), nên ở `center` | Chỉ ngoài trời, đi với `place: "hillside"` |
+| `structure_villa` | Biệt thự kiểu Pháp | Nhà hai tầng rộng ~370px cao 300px, đầu hồi dốc bên trái, mái dài, ống khói, hiên kính bên phải | Đất (`ALL_GROUND_SLOT_IDS`) | Chỉ ngoài trời |
+| `structure_big_block` | Khối nhà nhiều tầng | Khối chữ nhật năm tầng rộng ~490px cao 430px, hàng cửa sổ đều, vài ô sáng, sảnh ở giữa | Đất (`ALL_GROUND_SLOT_IDS`) | Bệnh viện, trường, khách sạn, chung cư, công sở nhìn từ ngoài |
+| `structure_pagoda` | Ngôi chùa mái cong | Hai tầng mái cong hai đầu, cửa giữa sáng đèn, bậc tam cấp, rộng ~480px cao 350px | Đất (`ALL_GROUND_SLOT_IDS`) | Chùa, đền, tu viện nhìn từ ngoài |
 | `structure_shipping_container` | Thùng công ten nơ thép 12m (BN-8402) | Khối hộp chữ nhật dài ~440px cao 210px, vách tôn sóng dọc, đầu phải có hai cánh cửa sắt kèm thanh gài dọc và dây chì niêm phong nhỏ chính giữa | Đất (`ALL_GROUND_SLOT_IDS`) | Đặt ngoài sân bãi cảng, kho hàng, bãi container |
 | `prop_four_seal_clearance_order` | Tờ lệnh thông quan bốn con dấu (con dấu xám 407) | Tờ giấy lệnh gấp tư vuốt phẳng top-down, phía dưới chia 4 ô vuông thẳng hàng; 3 ô đầu đóng dấu đỏ, ô thứ 4 bên phải là khung chữ nhật mờ màu xám tro ghi `407` kèm hai nét gạch chéo song song mảnh | Tabletop (`tabletop.props[]`) | Đặt trên mặt bàn trong cảnh đặc tả `tabletop` |
 | `detail_steaming_teacup_tray` | Khay trà nóng, tách gốm bốc khói, đĩa chanh & thìa bạc | Khay nhỏ đặt bàn rộng ~104px, tách trà gốm có quai C bên trái bốc làn khói trắng mỏng bay lên, đĩa nhỏ đựng lát chanh và thìa bạc bên phải | Đất (`ALL_GROUND_SLOT_IDS`) | Đặt trên mặt bàn (dùng `offsetY` âm, ví dụ `-75`) |

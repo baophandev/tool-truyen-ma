@@ -2,7 +2,7 @@ import React from "react";
 import { Footprints, Plus, Trash2 } from "lucide-react";
 import type {
   AccentColorId, AccentPartId, ActorAction, ActorActionId, ActorConfig, CameraKeyframe, CameraMotionType, CameraShotType, CameraTransitionType, CharacterBaseId, CharacterFaceId, CharacterPoseId, CostumeId,
-  DetailId, DirectorSceneScript, FacingDirection, FilmToneId, HeadItemId, HeldHand, HeldItemId, KeyLightId, KeySideId, LegItemId, MoodId, MusicId, PlaceId, SceneEvent, SceneEventId, ScreenState, ShoulderItemId,
+  DetailId, DirectorSceneScript, FacingDirection, FilmToneId, HeadItemId, HeldHand, HeldItemId, KeyLightId, KeySideId, LegItemId, MoodId, MusicId, OutsideShot, PlaceId, SceneEvent, SceneEventId, ScreenState, ShoulderItemId,
   SkyPresetId, StructureId, TabletopPropId, ThemeId, WeatherEffectId, CameraShakeIntensity,
 } from "../../engine/types";
 import { ACTION_IDS, actionName, MOVES, POSTURES } from "../../engine/acting";
@@ -17,6 +17,7 @@ import { HELD_ITEM_CATALOG } from "../../engine/graphics/HandheldItems";
 import { TABLETOP_PROP_CATALOG } from "../../engine/graphics/TabletopLayer";
 import { getDefaultCostumeForBase, getSlotCoordinates } from "../../engine/layoutRouter";
 import { coordsToSlotAssignment, DETAIL_RULES, findOpenGroundX, getAllowedSlotsForActor, getAllowedSlotsForDetail, getAllowedSlotsForStructure, getSlotType, isAirPose, STRUCTURE_RULES } from "../../engine/placementRules";
+import { OUTSIDE_BUILDINGS, OUTSIDE_PLACES, outsideName, outsideSpan } from "../../engine/outside";
 import { KEY_LIGHT_NAMES, PLACES, placeOf, TONES, VALID_KEY_LIGHTS, VALID_PLACES, VALID_TONES } from "../../engine/places";
 import { layersOf, patchActor, patchDetail, patchEntity, patchStructure, restack, sameEntity, setSceneDuration, type SceneEntity } from "../../engine/sceneEdits";
 import { EVENT_IDS, EVENT_NAMES, SCREEN_NAMES } from "../../engine/sceneEvents";
@@ -261,7 +262,7 @@ const ShotPanel: React.FC<InspectorProps & { index: number }> = ({ scene, index,
       <Title name={`Góc máy ${index + 1}`} note={`Từ giây ${tenth(shot.startTimeSec).toLocaleString("vi-VN")} đến giây ${tenth(end).toLocaleString("vi-VN")}`} />
       {shot.auto && <Note>Góc này do công cụ tự thêm vì JSON thiếu.</Note>}
       {/* Đổi cỡ cảnh thì bỏ mức phóng riêng, nếu không hình sẽ chẳng đổi */}
-      <Look name="Cỡ cảnh" shape="wide" bare picture={(id) => <ScenePicture scene={patchShot(scene, index, { shot: id as CameraShotType, zoom: undefined, motion: undefined })} at={shot.startTimeSec + (end - shot.startTimeSec) / 2} />} value={shot.shot} options={SHOTS} onPick={(v) => set({ shot: v as CameraShotType, zoom: undefined }, "Đã đổi cỡ cảnh")} />
+      <Look name="Cỡ cảnh" shape="wide" bare picture={(id) => <ScenePicture scene={patchShot({ ...scene, outside: undefined }, index, { shot: id as CameraShotType, zoom: undefined, motion: undefined })} at={shot.startTimeSec + (end - shot.startTimeSec) / 2} />} value={shot.shot} options={SHOTS} onPick={(v) => set({ shot: v as CameraShotType, zoom: undefined }, "Đã đổi cỡ cảnh")} />
       <Look name="Nhìn vào" picture={(id) => (id ? <TargetPicture scene={scene} id={id.replace(/^(actor|prop):/, "")} /> : <NonePicture />)} value={looking} options={[["", "Cả sân khấu"], ...people, ...things]} onPick={(v) => set({ target_actor_id: v.startsWith("actor:") ? v.slice(6) : undefined, target_prop: v.startsWith("prop:") ? v.slice(5) : undefined, target_slot: undefined, pan_x: undefined, pan_y: undefined }, "Đã đổi chỗ máy nhìn")} />
       {index > 0 && <Pick name="Chuyển sang góc này bằng" value={shot.transition ?? "cut"} options={CUTS} onPick={(v) => set({ transition: v as CameraTransitionType, transitionDurationSec: v === "smooth" ? shot.transitionDurationSec ?? 1 : undefined }, "Đã đổi cách chuyển góc")} />}
       <Pick name="Máy chuyển động" value={shot.motion?.type ?? "static"} options={[["static", "Đứng yên"], ...short(CAMERA_MOTION_OPTIONS).filter(([id]) => id !== "static")]} onPick={(v) => set({ motion: v === "static" ? undefined : { startTimeSec: shot.startTimeSec, endTimeSec: end, easing: "ease_in_out", ...shot.motion, type: v as CameraMotionType } }, "Đã đổi chuyển động máy")} />
@@ -387,7 +388,7 @@ const EventPanel: React.FC<InspectorProps & { index: number }> = ({ scene, index
     <>
       <Title name="Chuyện xảy ra trong cảnh" note={`Lúc giây ${tenth(event.atSec).toLocaleString("vi-VN")}`} />
       {event.auto && <Note>Sự kiện này do công cụ tự thêm vì JSON thiếu.</Note>}
-      <Look name="Chuyện gì" shape="wide" bare picture={(id) => <ScenePicture scene={{ ...patchEvent(scene, index, become(id)), camera: undefined as never }} at={Math.min(duration - 0.05, event.atSec + 0.5)} />} value={event.do} options={EVENT_IDS.map((id): Choice => [id, EVENT_NAMES[id]])} onPick={(v) => set(become(v))} />
+      <Look name="Chuyện gì" shape="wide" bare picture={(id) => <ScenePicture scene={{ ...patchEvent(scene, index, become(id)), camera: undefined as never, outside: undefined }} at={Math.min(duration - 0.05, event.atSec + 0.5)} />} value={event.do} options={EVENT_IDS.map((id): Choice => [id, EVENT_NAMES[id]])} onPick={(v) => set(become(v))} />
       <Look name="Với món nào" picture={(id) => (id ? <TargetPicture scene={scene} id={id} /> : <NonePicture />)} value={event.target ?? ""} options={[...(room ? [["", "Cả căn phòng"] as Choice] : []), ...targetsIn(scene)]} onPick={(v) => set({ target: v || undefined })} />
       {event.do === "screen" && <Pick name="Màn hình thành" value={event.state ?? "static"} options={Object.entries(SCREEN_NAMES)} onPick={(v) => set({ state: v as ScreenState })} />}
       {event.do === "move" && (
@@ -405,11 +406,40 @@ const EventPanel: React.FC<InspectorProps & { index: number }> = ({ scene, index
   );
 };
 
+/** Mấy giây cho xem nơi chốn từ bên ngoài trước khi vào cảnh */
+const OutsidePart: React.FC<Pick<InspectorProps, "scene" | "onChange">> = ({ scene, onChange }) => {
+  const shot = scene.outside;
+  const span = outsideSpan(scene);
+  const set = (next: OutsideShot | undefined) => onChange({ ...scene, outside: next }, next ? "Đã đổi hình nhìn từ ngoài" : "Đã bỏ hình nhìn từ ngoài");
+  const own = (patch: Partial<OutsideShot>): OutsideShot => ({ place: "village", ...shot, ...patch });
+  /** Hình nơi đó đứng riêng, không phụ thuộc lời kể */
+  const look = (next: OutsideShot) => <ScenePicture scene={{ ...scene, dialogue: "", chapterTitle: undefined, transitionIn: undefined, outside: { place: next.place, building: next.building } }} at={1} />;
+  return (
+    <>
+      <Look
+        name="Nhìn từ bên ngoài trước" shape="wide" bare value={shot?.place ?? ""}
+        options={[["", "Không, ở trong luôn"], ...OUTSIDE_PLACES.map((id): Choice => [id, PLACES[id].name])]}
+        picture={(id) => (id ? look(own({ place: id as PlaceId })) : <ScenePicture scene={{ ...scene, outside: undefined }} at={1} />)}
+        onPick={(v) => set(v ? own({ place: v as PlaceId }) : undefined)}
+      />
+      {shot && (
+        <Look
+          name="Ngôi nhà ở đó" shape="wide" bare value={shot.building ?? ""}
+          options={[["", "Không có nhà"], ...OUTSIDE_BUILDINGS.map((id): Choice => { const name = outsideName({ place: shot.place, building: id }); return [id, name.charAt(0).toUpperCase() + name.slice(1)]; })]}
+          picture={(id) => look(own({ building: (id || undefined) as StructureId | undefined }))}
+          onPick={(v) => set(own({ building: (v || undefined) as StructureId | undefined }))}
+        />
+      )}
+      {shot && span && <Note>Hình ở bên ngoài từ giây {span[0].toFixed(1).replace(".", ",")} đến giây {span[1].toFixed(1).replace(".", ",")}, đi theo lời kể.</Note>}
+    </>
+  );
+};
+
 const ScenePanel: React.FC<InspectorProps> = ({ scene, number, onChange, onSelect, onUseMusicForWholeFilm, onRestoreScene, onOpenFullPanel, sceneTools }) => {
   const light = (patch: Partial<DirectorSceneScript["lighting"]>, label = "Đã đổi ánh sáng") => onChange({ ...scene, lighting: { ...scene.lighting, ...patch } }, label);
   const { music, volume } = resolveSceneMusic(scene);
   /** Cả cảnh sau khi đổi, nhìn từ xa cho thấy hết phòng */
-  const seen = (next: Partial<DirectorSceneScript>) => <ScenePicture scene={{ ...scene, camera: undefined as never, ...next }} />;
+  const seen = (next: Partial<DirectorSceneScript>) => <ScenePicture scene={{ ...scene, camera: undefined as never, outside: undefined, ...next }} />;
   const lit = (patch: Partial<DirectorSceneScript["lighting"]>) => seen({ lighting: { ...scene.lighting, ...patch } });
   const flat = scene.perspective === "tabletop_topdown";
   const cast = loadStoredNamedCharacters().filter((c) => !scene.actors.some((a) => a.id === c.id));
@@ -432,6 +462,7 @@ const ScenePanel: React.FC<InspectorProps> = ({ scene, number, onChange, onSelec
     <>
       <Title name={`Cả cảnh ${number}`} note="Những thứ chung, không thuộc món nào" />
       <Look name="Nơi chốn" shape="wide" bare picture={(id) => seen({ place: (id || undefined) as PlaceId | undefined })} value={scene.place ?? ""} options={[["", `Tự chọn (${PLACES[placeOf({ ...scene, place: undefined })].name})`], ...VALID_PLACES.map((id): Choice => [id, PLACES[id].name])]} onPick={(v) => onChange({ ...scene, place: (v || undefined) as PlaceId | undefined }, "Đã đổi nơi chốn")} />
+      {!flat && <OutsidePart scene={scene} onChange={onChange} />}
       <Look name="Ánh sáng trong phòng" shape="wide" bare picture={(id) => lit({ key_light: (id || undefined) as KeyLightId | undefined })} value={scene.lighting.key_light ?? ""} options={[["", "Tự chọn theo nơi chốn"], ...VALID_KEY_LIGHTS.map((id): Choice => [id, KEY_LIGHT_NAMES[id]])]} onPick={(v) => light({ key_light: (v || undefined) as KeyLightId | undefined })} />
       <Look name="Sáng từ bên" shape="wide" bare picture={(id) => lit({ key_side: (id || undefined) as KeySideId | undefined })} value={scene.lighting.key_side ?? ""} options={[["", "Tự chọn bên trống"], ...SIDES]} onPick={(v) => light({ key_side: (v || undefined) as KeySideId | undefined })} />
       <Pick name="Nhạc nền" value={music} options={Object.entries(MUSIC_LABELS).map(([id, label]): Choice => [id, shortLabel(label)])} onPick={(v) => onChange({ ...scene, audio: { ...scene.audio, music: v as MusicId, music_volume: volume } as DirectorSceneScript["audio"] }, "Đã đổi nhạc nền")} />

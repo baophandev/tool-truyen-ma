@@ -3,6 +3,7 @@ import type { DirectorLightingConfig, FilmToneId, PlaceId } from "../types";
 import { CANVAS_HEIGHT, CANVAS_WIDTH, GROUND_Y } from "../constants";
 import { seededRandom } from "./geometry";
 import { PLACES } from "../places";
+import { pine } from "./Buildings";
 import { Room, W0, W1 } from "./Scenery";
 import { flashAt, getPalette, INK, isIndoor, LAMP, LAMP_CORE, mix } from "./style";
 
@@ -169,6 +170,20 @@ const fence = (step: number, h: number) => {
   for (let x = W0, i = 0; x < W1; x += step, i++) d += `M${x},${BASE}V${GROUND_Y - h + ((i * 7) % 5) * 4}l5,-9l5,9V${BASE}Z`;
   return d;
 };
+/** Hàng thông mọc theo một triền dốc */
+const pines = (rand: () => number, step: number, h: number, base: (x: number) => number) => {
+  let d = "";
+  for (let x = W0; x < W1; x += step * (0.5 + rand())) d += pine(x, GROUND_Y - base(x), h * (0.65 + rand() * 0.6), rand);
+  return d;
+};
+const ridge = (y: (x: number) => number) => {
+  let d = `M${W0},${BASE}`;
+  for (let x = W0; x <= W1 + 40; x += 40) d += `L${x},${(GROUND_Y - y(x)).toFixed(0)}`;
+  return `${d}V${BASE}Z`;
+};
+/** Độ cao của hai triền đồi phía sau */
+const FAR_RIDGE = (x: number) => 330 + Math.sin(x * 0.0031 + 0.6) * 90 + Math.sin(x * 0.0083) * 26;
+const MID_RIDGE = (x: number) => 150 + Math.sin(x * 0.0026 + 3.4) * 84 + Math.sin(x * 0.0097 + 1) * 14;
 const bushes = (rand: () => number, h: number) => treeRow(rand, h * 0.3, h, false);
 
 /** Ba dãy phía sau: xa, giữa, và sát chân sân khấu. `lit` là các ô đèn vàng. */
@@ -183,6 +198,7 @@ const ROWS: Partial<Record<PlaceId, (r: () => number, walls: Wall[]) => Rows>> =
   forest: (r) => ({ far: trunks(r, 90, 14) + treeRow(r, 160, 80, false), mid: trunks(r, 190, 26) + canopyTop(r, 90), near: bushes(r, 70) + canopyTop(r, 10) }),
   graveyard: (r) => ({ far: treeRow(r, 170, 80, false), mid: hillRow(r, 120, true), near: bushes(r, 20) }),
   riverside: (r, walls) => ({ far: treeRow(r, 190, 90, true), mid: treeRow(r, 60, 60, false) + huts(r, 3, walls), near: bushes(r, 26) + `${box(1400, GROUND_Y - 70, 420, 9)}${[1410, 1520, 1630, 1740, 1806].map((x) => box(x, GROUND_Y - 96, 8, 140)).join("")}`, lit: litWindows(r, walls, 4, 24) }),
+  hillside: (r) => ({ far: ridge(FAR_RIDGE) + pines(r, 34, 74, FAR_RIDGE), mid: ridge(MID_RIDGE) + pines(r, 58, 150, MID_RIDGE), near: bushes(r, 26) }),
 };
 
 interface PlaceProps { place: PlaceId; tone?: FilmToneId; lighting: DirectorLightingConfig }
@@ -336,7 +352,7 @@ const NEAR: Record<PlaceId, string> = (() => {
     office: table, guard_hut: boxes, living_room: seat, bedroom: seat, kitchen: table, classroom: L("M-300,1300V960H380l16,24V1300ZM1500,1300V984l16,-24H2220V1300ZM1700,960v-150h22v150Z"), hospital: L("M-300,-300H40Q90,300 60,700Q50,1000 120,1300H-300Z"),
     warehouse: boxes, container: boxes, shop: shelfEdge, corridor: L("M-300,-300H90V1300H-300ZM90,-300h22V1300H90Z"), thatched_house: L("M-300,-300H60V1300H-300ZM2220,1300V960Q2100,930 1960,960Q1840,980 1830,1300Z"), temple: L("M-300,-300H80V1300H-300ZM80,960h60V1300H80Z"), vehicle: seat,
     alley: L("M-600,1300V-300H-20V1300ZM-20,420H70V444H-20ZM1700,1300q-10,-250 60,-280h110q80,20 70,280Z"), city: L("M2220,1300V880H1880q-60,10 -90,90l-60,60V1300ZM-300,1300V-300H-10V1300Z"), port: L("M-300,1300V690H150V1300ZM2220,1300V960H1760V1300Z"), highway: rail,
-    village: leaves, field: leaves, forest: L("M-300,1300V-300H30Q80,300 40,620Q70,980 150,1300ZM2220,1300V860Q2020,850 1960,960Q1860,980 1840,1300Z"), graveyard: L("M-300,1300V760H60q50,-70 100,0V1300ZM2220,1300V900H1900V1300Z"), riverside: leaves,
+    village: leaves, field: leaves, forest: L("M-300,1300V-300H30Q80,300 40,620Q70,980 150,1300ZM2220,1300V860Q2020,850 1960,960Q1860,980 1840,1300Z"), graveyard: L("M-300,1300V760H60q50,-70 100,0V1300ZM2220,1300V900H1900V1300Z"), riverside: leaves, hillside: leaves,
   };
 })();
 

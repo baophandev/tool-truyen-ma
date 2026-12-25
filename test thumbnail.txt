@@ -124,7 +124,7 @@ Hai người đối mặt thì cho **hai tâm trạng trái nhau**: một ngư�
 ## PHẦN 7. CÁC TRƯỜNG CÒN LẠI
 
 - **`idea`:** một câu cho người dùng đọc: vì sao người ta sẽ bấm vào ảnh này.
-- **`place`:** nơi chốn sau lưng nhân vật. Trong nhà: `office`, `guard_hut`, `living_room`, `bedroom`, `kitchen`, `classroom`, `hospital`, `warehouse`, `container`, `shop`, `corridor`, `thatched_house`, `temple`, `vehicle`. Ngoài trời: `alley`, `city`, `port`, `highway`, `village`, `field`, `forest`, `graveyard`, `riverside`.
+- **`place`:** nơi chốn sau lưng nhân vật. Trong nhà: `office`, `guard_hut`, `living_room`, `bedroom`, `kitchen`, `classroom`, `hospital`, `warehouse`, `container`, `shop`, `corridor`, `thatched_house`, `temple`, `vehicle`. Ngoài trời: `alley`, `city`, `port`, `highway`, `village`, `field`, `forest`, `graveyard`, `riverside`, `hillside`.
 - **`font`:** `block` dày và gắt (ma, trinh thám, phiêu lưu), `story` có chân, trầm (gia đình, cổ tích), `round` tròn và vui (hài, thiếu nhi). Cả bốn ảnh cùng một `font`, để kênh có nét riêng.
 - **`badge`:** nhãn nhỏ như `TẬP 3`. Chỉ ghi khi người dùng nói phim có nhiều tập, còn lại để `""`.
 

@@ -26,7 +26,7 @@ const STRUCTURE_BOX: Partial<Record<StructureId, Box>> = {
   structure_locked_storage_locker: [-74, -211, 74, 0], structure_wooden_wardrobe: [-83, -220, 83, 0], structure_rolling_shutter_door: [-123, -249, 123, 0],
   structure_rusted_iron_gate: [-142, -262, 142, 0], structure_old_apartment_gate: [-100, -260, 100, 0], structure_shipping_container: [-224, -214, 224, 0],
   structure_thatched_tile_house: [-180, -130, 180, 0], dilapidated_hut: [-168, -150, 172, 0], structure_alley_shophouse_facade: [-150, -318, 146, 0],
-  structure_two_story_abandoned_alley_house: [-156, -330, 155, 0], abandoned_shrine: [-124, -176, 124, 0], ancient_tomb: [-62, -268, 62, 0],
+  structure_two_story_abandoned_alley_house: [-156, -330, 155, 0], abandoned_shrine: [-124, -176, 124, 0], structure_hill_villa: [-440, -452, 420, 0], structure_villa: [-168, -302, 202, 0], structure_big_block: [-244, -404, 244, 0], structure_pagoda: [-216, -346, 216, 0], ancient_tomb: [-62, -268, 62, 0],
   structure_columbarium_wall: [-147, -252, 147, 0], structure_clean_columbarium_wall: [-161, -323, 161, 0], structure_grocery_shelves: [-121, -224, 121, 0],
   supermarket_shelf_aisle: [-136, -411, 136, 0], structure_wall_electric_meter: [-54, -280, 54, 0], structure_wooden_window: [-76, -268, 76, -100],
   structure_utility_pole_transformer: [-9, -438, 9, 0], structure_car_exterior: [-184, -125, 184, 0], structure_rural_passenger_bus: [-264, -260, 264, 0],
@@ -55,6 +55,7 @@ const WORKTOPS: string[] = ["structure_office_desk_files", "structure_small_wood
 const DOORS: string[] = [
   "structure_frosted_glass_door", "structure_wooden_latch_door", "creepy_elevator_doors", "structure_rolling_shutter_door", "structure_rusted_iron_gate", "structure_old_apartment_gate",
   "structure_thatched_tile_house", "dilapidated_hut", "structure_two_story_abandoned_alley_house", "structure_alley_shophouse_facade",
+  "structure_villa", "structure_big_block", "structure_pagoda",
 ];
 const CABINETS: string[] = ["structure_wooden_wardrobe", "structure_metal_filing_cabinet", "structure_locked_storage_locker", "structure_shipping_container"];
 /** Cửa vẽ được cảnh mở ra */

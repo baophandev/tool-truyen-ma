@@ -8,7 +8,7 @@ import { EVENT_NAMES } from "./sceneEvents";
 import { MOODS, startingMood } from "./silhouette/expression";
 import { wordTimes } from "./speechTiming";
 import { doerAt, linesOf, mentionsIn, quotedWords } from "./whoIsWho";
-import type { ActorAction, ActorActionId, ActorConfig, CameraKeyframe, CameraShotType, DirectorSceneScript, FilmGenreId, MoodId, SceneEvent, DetailId, ItemDetailId, StructureId, AudioSfxCue, SoundEffectId } from "./types";
+import type { ActorAction, ActorActionId, ActorConfig, CameraKeyframe, CameraShotType, DirectorSceneScript, FilmGenreId, MoodId, SceneEvent, DetailId, ItemDetailId, StructureId, AudioSfxCue, SoundEffectId, OutsideShot } from "./types";
 
 /**
  * SÀN CHẤT LƯỢNG CHO JSON DO AI VIẾT
@@ -334,6 +334,8 @@ export interface SceneProblem {
   at?: number;
   where: "actor" | "camera" | "events";
   actorId?: string;
+  /** Hình nhìn từ bên ngoài thêm được cho cảnh này. Chỉ thêm khi người dùng bấm */
+  outside?: OutsideShot;
 }
 
 /** Chấm một cảnh, chỉ tính những gì JSON tự ghi (bỏ qua phần công cụ thêm, trừ khi `withAuto`). */

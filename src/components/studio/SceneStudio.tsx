@@ -4,6 +4,7 @@ import type { ActorConfig, CharacterPoseId, DirectorSceneScript, MusicId, Select
 import type { SceneProblem } from "../../engine/autoDirect";
 import { soundEngine } from "../../engine/AudioSynthesizer";
 import { getSlotCoordinates } from "../../engine/layoutRouter";
+import { outsideAt } from "../../engine/outside";
 import { isAirPose } from "../../engine/placementRules";
 import { layersOf, patchActor, patchDetail, patchStructure, type SceneEntity } from "../../engine/sceneEdits";
 import { SceneRenderer } from "../../engine/SceneRenderer";
@@ -306,7 +307,7 @@ export const SceneStudio: React.FC<SceneStudioProps> = (props) => {
     watch(stop);
   };
   /** Dừng lại để sửa thì bỏ lớp chuyển cảnh, nếu không giây đầu chỉ thấy màn đen. Xem cả sân khấu thì bỏ máy quay */
-  const shown = useMemo<DirectorSceneScript>(() => ({ ...(preview ?? scene), ...(playing ? {} : { transitionIn: undefined }), ...(wide ? { camera: undefined } : {}) }), [scene, preview, playing, wide]);
+  const shown = useMemo<DirectorSceneScript>(() => ({ ...(preview ?? scene), ...(playing ? {} : { transitionIn: undefined }), ...(wide ? { camera: undefined, outside: undefined } : {}) }), [scene, preview, playing, wide]);
   const box: SceneEntity | null = selection.kind === "entity" ? selection.entity : selection.kind === "action" || selection.kind === "motion" ? { type: "actor", id: selection.actorId } : null;
 
   /**
@@ -343,7 +344,9 @@ export const SceneStudio: React.FC<SceneStudioProps> = (props) => {
   const flight = useMemo(() => (walker ? flightOf(scene, walker.id) : []), [scene, walker]);
   const posedRoute = posing ? routeOf(scene, posing.actorId) : [];
   const posed = posedRoute.find((s) => s.key === posing?.key);
-  const editing = !playing && !preview && (!tool || tool === "review");
+  /** Hình đang ở bên ngoài thì người và đồ của cảnh không có trong khung */
+  const outside = Boolean(outsideAt(shown, time));
+  const editing = !playing && !preview && !outside && (!tool || tool === "review");
 
   const tools = (
     <div className="grid grid-cols-2 gap-2">
@@ -394,6 +397,7 @@ export const SceneStudio: React.FC<SceneStudioProps> = (props) => {
               onUpdateTabletopPropPosition={(id, x, y) => scene.tabletop_config && change({ ...scene, tabletop_config: { ...scene.tabletop_config, props: scene.tabletop_config.props.map((p) => (p.id === id ? { ...p, x, y } : p)) } }, "Đã dời món trên bàn")}
             />
             {preview && <span className="absolute z-30 top-2 left-2 rounded-md bg-warn text-onpick font-semibold text-[13px] px-2 py-0.5 pointer-events-none">Xem trước, chưa đổi phim</span>}
+            {outside && !playing && !preview && <span className="absolute z-30 top-2 left-2 rounded-md bg-panel border border-edge text-ink font-semibold text-[13px] px-2 py-0.5 pointer-events-none">Đang nhìn từ bên ngoài. Bấm Cả sân khấu để sửa bên trong</span>}
             {editing && !order && box && <SelectionBox stage={stage} entity={box} name={nameOfEntity(scene, box)} onGo={walker && canWalk(walker) ? () => go({ actorId: walker.id, move: "walk" }) : undefined} />}
             {editing && walker && canWalk(walker) && (
               <RouteLayer

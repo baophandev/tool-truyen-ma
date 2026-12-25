@@ -121,10 +121,15 @@ Viết ba ý, mỗi ý một câu ngắn, vì bước Đạo diễn sẽ đọc:
 ### 3.1. Đủ nơi chốn
 - Mỗi không gian khác nhau là một `environment`: nơi chính, nơi hồi tưởng, giấc mơ, nơi song song. Cùng một nơi thì dùng chung một `id`, kể cả khác ngày. Khác giờ hay khác thời tiết thì ghi vào `description`, bước sau tự đổi ánh sáng.
 - Một nhà có hai không gian quay riêng (ngoài sân và trong nhà) là hai bối cảnh.
+- **Nơi chốn được tả từ bên ngoài.** Đọc lại từng câu, câu nào tả hình dáng hoặc vị trí của một nơi (căn biệt thự cheo leo trên triền đồi, bệnh viện bỏ hoang cuối hẻm, ngôi chùa giữa rừng) thì phim phải cho người xem thấy nơi đó từ ngoài vài giây rồi mới vào trong. Bóc như sau:
+  - Truyện chỉ diễn ra bên trong: không tạo bối cảnh riêng. Trong `description` của bối cảnh trong nhà, thêm một câu mở đầu bằng `Nhìn từ ngoài:`, ghi mã nơi ngoài trời, mã ngôi nhà và nguyên văn chữ tả. Ví dụ: "Nhìn từ ngoài: `hillside`, `structure_hill_villa`, căn biệt thự nằm cheo leo trên triền đồi Đà Lạt, đêm mưa." Bước Đạo diễn đọc câu này để ghi khối `outside`.
+  - Có người đi lại, nói chuyện ở ngoài: tạo thêm một bối cảnh ngoài trời, có chính ngôi nhà đó trong `environment_items`.
+  - Mã ngôi nhà: `structure_hill_villa` biệt thự trên triền đồi (có sẵn cả sườn đồi, đặt ở `center`); `structure_villa` biệt thự ở chỗ khác; `structure_big_block` bệnh viện, trường học, khách sạn, chung cư, công sở; `structure_pagoda` chùa, đền; `structure_thatched_tile_house` nhà quê; `structure_two_story_abandoned_alley_house` nhà hoang trong hẻm; `structure_alley_shophouse_facade` nhà phố, tiệm; `dilapidated_hut` chòi, lều; `abandoned_shrine` miếu.
+  - Bốn mã `structure_hill_villa`, `structure_villa`, `structure_big_block`, `structure_pagoda` là nhà nhìn từ ngoài, không bao giờ đặt trong bối cảnh trong nhà.
 
 - Mỗi bối cảnh ghi thêm **`place`**: nơi chốn cụ thể. Công cụ dựa vào đó vẽ sẵn tường, cửa sổ, đồ treo, dãy nhà xa và vật mờ sát ống kính, nên không cần khai thêm công trình để lấp chỗ trống. Chọn đúng một mã:
   - Trong nhà: `office` văn phòng, đồn; `guard_hut` chòi gác, chòi tôn; `living_room` phòng khách; `bedroom` phòng ngủ; `kitchen` bếp; `classroom` lớp học; `hospital` bệnh viện; `warehouse` nhà kho; `container` trong thùng công ten nơ; `shop` cửa hàng, quán; `corridor` hành lang; `thatched_house` nhà lá; `temple` chùa, đền; `vehicle` trong xe, tàu.
-  - Ngoài trời: `alley` hẻm; `city` phố lớn; `port` bến cảng; `highway` đường lớn, cầu vượt; `village` đường làng; `field` đồng ruộng; `forest` rừng; `graveyard` nghĩa địa; `riverside` bờ sông, đầm.
+  - Ngoài trời: `alley` hẻm; `city` phố lớn; `port` bến cảng; `highway` đường lớn, cầu vượt; `village` đường làng; `field` đồng ruộng; `forest` rừng; `graveyard` nghĩa địa; `riverside` bờ sông, đầm; `hillside` triền đồi, rừng thông, sườn núi.
 - `place` và `theme` phải cùng trong nhà hoặc cùng ngoài trời. Không có mã nào đúng hẳn thì lấy mã gần nhất, không tự đặt mã mới.
 
 ### 3.2. Bố cục cho người diễn
@@ -194,7 +199,7 @@ Món làm nền, món chỉ thoáng qua, và nhóm bóng mờ, vật phát sáng
 1. Mỗi người có hành động trong kịch bản đều có trong `characters`?
 2. Che tên đi, chỉ nhìn bóng, có phân biệt được mọi cặp nhân vật từng đứng chung cảnh, nhất là những cặp đối đáp?
 3. Mỗi nhân vật chính một màu riêng, không trùng ai, và đang thật sự mang món được tô màu?
-4. Mỗi nơi chốn có một `environment` kèm `place` đúng mã ở mục 3.1, đúng một nguồn sáng chính, ít nhất hai điểm đến và lối đi trống?
+4. Mỗi nơi chốn có một `environment` kèm `place` đúng mã ở mục 3.1, đúng một nguồn sáng chính, ít nhất hai điểm đến và lối đi trống? Câu nào tả nơi chốn nhìn từ ngoài đã có dòng `Nhìn từ ngoài:` hoặc một bối cảnh ngoài trời riêng chưa?
 5. Dò từng `theme`, `asset_id`, `costume`, `face`, `default...Item` trong Khối 1: mã nào không tìm thấy nguyên văn trong từ điển thì thay ngay bằng `fallback_id` và khai món đó ở Khối 2. Đừng tin trí nhớ, mã nghe hợp lý vẫn có thể không tồn tại.
 6. Mọi `slot` nằm trong cột Slot được phép của asset đó?
 7. Món bản cũ nào có món mới thay được đã thay chưa? `redrawAssets` chỉ gồm mã có trong danh sách bản cũ và đang dùng ở Khối 1?

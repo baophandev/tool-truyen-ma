@@ -7,6 +7,9 @@ const LEAD_IN = 0.5;
 
 const clean = (w: string) => w.toLowerCase().normalize("NFC").replace(/[^\p{L}\p{N}]/gu, "");
 
+/** Từng chữ của lời kể, đã bỏ dấu câu, kèm dạng viết gốc */
+export const spokenWords = (text: string): { word: string; raw: string }[] => text.split(/\s+/).map((raw) => ({ word: clean(raw), raw })).filter((w) => w.word);
+
 /** Từng chữ của lời kể và giây nó được đọc tới */
 export function wordTimes(dialogue: string, duration: number): { word: string; raw: string; at: number }[] {
   const tokens = dialogue.split(/\s+/).filter((w) => clean(w));

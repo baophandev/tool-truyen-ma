@@ -35,7 +35,7 @@ export type ThemeId =
 export type PlaceId =
   | "office" | "guard_hut" | "living_room" | "bedroom" | "kitchen" | "classroom" | "hospital"
   | "warehouse" | "container" | "shop" | "corridor" | "thatched_house" | "temple" | "vehicle"
-  | "alley" | "city" | "port" | "highway" | "village" | "field" | "forest" | "graveyard" | "riverside";
+  | "alley" | "city" | "port" | "highway" | "village" | "field" | "forest" | "graveyard" | "riverside" | "hillside";
 
 /** Tông màu chung của cả phim. Đèn, lửa vẫn ấm nên lúc có đèn sẽ nổi hẳn lên */
 export type FilmToneId = "teal" | "indigo" | "moss" | "amber" | "rose" | "ash";
@@ -113,7 +113,11 @@ export type StructureId =
   | "structure_clean_columbarium_wall"
   | "structure_utility_pole_transformer"
   | "structure_frosted_glass_door"
-  | "structure_shipping_container";
+  | "structure_shipping_container"
+  | "structure_hill_villa"
+  | "structure_villa"
+  | "structure_big_block"
+  | "structure_pagoda";
 
 export type DetailId =
   | "detail_black_crow"
@@ -876,6 +880,14 @@ export interface SceneAudioConfig {
 /** "silhouette" (mặc định): bóng đen viền sáng, nền sương nhiều lớp. "classic": hình cũ có mặt mũi. */
 export type ArtStyleId = "silhouette" | "classic";
 
+/** Mấy giây cho xem nơi chốn từ bên ngoài, trong lúc lời kể tả nơi đó. Xong thì hình cắt vào trong. Cách tính giờ ở outside.ts */
+export interface OutsideShot {
+  place: PlaceId; // Nơi ngoài trời
+  building?: StructureId; // Ngôi nhà đứng giữa hình
+  fromWords?: string; // Ra ngoài khi đọc tới cụm chữ này. Bỏ trống là từ đầu cảnh
+  untilWords?: string; // Vào trong khi đọc tới cụm chữ này. Bỏ trống là hết câu
+}
+
 export interface DirectorSceneScript {
   scene_id: string;
   genre?: FilmGenreId; // Chỉ cần ghi ở cảnh đầu phim
@@ -887,6 +899,7 @@ export interface DirectorSceneScript {
   perspective?: ScenePerspective; // Mặc định "side_stage" (cảnh nhìn ngang); hỗ trợ "pov_handheld" & "tabletop_topdown"
   theme: ThemeId;
   place?: PlaceId; // Nơi chốn cụ thể, bỏ trống thì công cụ tự đoán
+  outside?: OutsideShot; // Mấy giây nhìn nơi này từ bên ngoài, khi lời kể tả nó
   tone?: FilmToneId; // Tông màu của phim, bỏ trống thì theo sky_preset
   weather?: WeatherEffectId; // Hiệu ứng thời tiết cấp phân cảnh (none, heavy_rain, storm_thunder, haunted_mist...)
   lighting: DirectorLightingConfig;

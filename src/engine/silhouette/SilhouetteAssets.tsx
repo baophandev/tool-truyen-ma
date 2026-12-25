@@ -7,6 +7,7 @@ import { isItem, ITEM_REST } from "../itemRest";
 import { RIG_SCALE } from "./skeleton";
 import { SilhouetteHeldItem } from "./SilhouetteHeldItem";
 import { blob, ribbon, seededRandom } from "./geometry";
+import { BigBlock, HillVilla, Pagoda, Villa } from "./Buildings";
 import { CLOTH_RED, INK, INK_SOFT, LAMP, LAMP_CORE, PAPER } from "./style";
 
 /**
@@ -67,6 +68,10 @@ const canopy = [
 ].join("");
 
 const STRUCTURES: Partial<Record<StructureId, Draw>> = {
+  structure_hill_villa: (_, __, { lit }) => <HillVilla lit={lit > 0.5} />,
+  structure_villa: (_, __, { lit }) => <Villa lit={lit > 0.5} />,
+  structure_big_block: (_, __, { lit }) => <BigBlock lit={lit > 0.5} />,
+  structure_pagoda: (_, __, { lit }) => <Pagoda lit={lit > 0.5} />,
   structure_two_story_abandoned_alley_house: () => (
     <>
       <path fill={INK_SOFT} d="M-140,0V-190H-134V-372L0,-420L134,-372V-190H140V0Z" />

@@ -43,6 +43,7 @@ import { evaluateActorAtTime } from "./motionUtils";
 import { poseActor } from "./silhouette/actorPose";
 import { propsNow, settleScene } from "./contacts";
 import { aimable, detailKey, hangScene, structureKey } from "./hangings";
+import { outsideAt } from "./outside";
 import { aimAtProps, evaluateCameraAtTime, CAMERA_SHOT_PRESETS, depthFromZIndex, FOCUS_DEPTH, focusBlurPx } from "./cameraUtils";
 import { CameraForeground, Eyelids } from "./graphics/CameraForeground";
 import {
@@ -118,7 +119,13 @@ interface DragSession {
   shift: { x: number; y: number };
 }
 
-export const SceneRenderer: React.FC<SceneRendererProps> = ({
+/** Đang ở mấy giây nhìn nơi chốn từ bên ngoài thì vẽ nơi đó. Không có món nào của cảnh trong hình nên cũng không kéo, không chọn được */
+export const SceneRenderer: React.FC<SceneRendererProps> = (props) => {
+  const outside = outsideAt(props.script, props.currentTime);
+  return outside ? <SceneStage {...props} script={outside} interactiveDrag={false} selectedEntity={undefined} onSelectEntity={undefined} /> : <SceneStage {...props} />;
+};
+
+const SceneStage: React.FC<SceneRendererProps> = ({
   script,
   showGizmo = false,
   showSubtitles = true,
@@ -1550,6 +1557,7 @@ export const SceneRenderer: React.FC<SceneRendererProps> = ({
               weather={lighting.weather || (lighting.sky_preset === "stormy_dark" ? "storm_thunder" : "none")}
               currentTime={currentTime}
               thunderFlash={lighting.thunder_flash}
+              splash={Math.max(0, 1 - Math.abs((GROUND_Y - cameraState.target.y) * cameraState.zoom + CANVAS_HEIGHT / 2 - GROUND_Y) / 60)}
             />
           </g>
         )}

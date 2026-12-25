@@ -6,6 +6,8 @@ interface WeatherLayerProps {
   weather?: WeatherEffectId;
   currentTime?: number;
   thunderFlash?: boolean;
+  /** Giọt bắn trên mặt đất: máy vào gần thì mặt đất đã ra khỏi khung nên không vẽ */
+  splash?: number;
 }
 
 // Fixed pseudo-random seeds for 60 rain streaks to ensure 100% deterministic frame rendering
@@ -65,6 +67,7 @@ export const WeatherLayer: React.FC<WeatherLayerProps> = ({
   weather = "none",
   currentTime,
   thunderFlash = false,
+  splash = 1,
 }) => {
   if (!weather || weather === "none") return null;
 
@@ -147,7 +150,7 @@ export const WeatherLayer: React.FC<WeatherLayerProps> = ({
           </g>
 
           {/* Ground Splashes on Y = 800px (Giọt nước bắn tung tóe tiếp đất) */}
-          <g className="weather-ground-splashes">
+          <g className="weather-ground-splashes" opacity={splash}>
             {SPLASH_LOCATIONS.map((loc, idx) => {
               const splashTime = currentTime !== undefined ? (currentTime + loc.delay) % 0.5 : 0.25;
               const splashScale = Math.sin((splashTime / 0.5) * Math.PI);

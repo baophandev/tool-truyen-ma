@@ -4,6 +4,7 @@ import { MOOD_IDS } from "./silhouette/expression";
 import { EVENT_IDS, SCREEN_STATES } from "./sceneEvents";
 import { resolveOnWords } from "./speechTiming";
 import { ITEM_REST } from "./itemRest";
+import { readOutside } from "./outside";
 import { VALID_KEY_LIGHTS, VALID_PLACES, VALID_TONES } from "./places";
 import { ALL_SLOTS, GROUND_SLOTS, AIR_SLOTS, GROUND_Y, MAX_ZOOM } from "./constants";
 import type {
@@ -210,6 +211,10 @@ const VALID_STRUCTURES: StructureId[] = [
   "structure_white_sheet_furniture",
   "structure_mechanic_repair_stall",
   "structure_two_story_abandoned_alley_house",
+  "structure_hill_villa",
+  "structure_villa",
+  "structure_big_block",
+  "structure_pagoda",
   "structure_office_desk_files",
   "structure_metal_filing_cabinet",
   "structure_locked_storage_locker",
@@ -1686,6 +1691,7 @@ export function validateDirectorScript(script: any): {
     }
   }
 
+  const outside = readOutside(script.outside, dialogue ?? "", VALID_STRUCTURES, warn);
   const normalized: DirectorSceneScript = {
     scene_id,
     ...(VALID_GENRES.includes(script.genre) ? { genre: script.genre } : {}),
@@ -1699,6 +1705,7 @@ export function validateDirectorScript(script: any): {
     ...(perspective !== "side_stage" ? { perspective } : {}),
     theme,
     ...(VALID_PLACES.includes(script.place) ? { place: script.place } : {}),
+    ...(outside ? { outside } : {}),
     ...(VALID_TONES.includes(script.tone) ? { tone: script.tone } : {}),
     weather,
     lighting: {

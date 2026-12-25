@@ -204,7 +204,7 @@ export const Timeline: React.FC<Props> = ({ scene, time, selection, onSelect, on
     if (row.key === "events") return (
       <AddLook
         className={plus} label="Thêm sự kiện tại giây đang xem" title={`Thêm sự kiện ở giây ${at.toLocaleString("vi-VN")}`} shape="wide" options={EVENT_IDS.map((id): Choice => [id, EVENT_NAMES[id]])} onPick={addEvent}
-        picture={(id) => <ScenePicture scene={{ ...scene, camera: undefined as never, events: [...(scene.events ?? []), newEvent(id)] }} at={at + 0.5} />}
+        picture={(id) => <ScenePicture scene={{ ...scene, camera: undefined as never, outside: undefined, events: [...(scene.events ?? []), newEvent(id)] }} at={at + 0.5} />}
       ><Plus className="w-4 h-4" /></AddLook>
     );
     const actor = scene.actors.find((a) => a.id === row.key)!;

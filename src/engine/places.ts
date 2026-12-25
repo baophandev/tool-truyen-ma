@@ -39,6 +39,7 @@ export const PLACES: Record<PlaceId, PlaceInfo> = {
   forest: { name: "Rừng cây", indoor: false, light: "none", floor: "earth", words: ["rừng", "bìa rừng", "rẫy", "vườn cây"] },
   graveyard: { name: "Nghĩa địa", indoor: false, light: "none", floor: "earth", words: ["nghĩa địa", "nghĩa trang", "bãi tha ma", "ngôi mộ"] },
   riverside: { name: "Bến sông, đầm nước", indoor: false, light: "none", floor: "earth", words: ["bến sông", "bờ sông", "con kênh", "bờ kênh", "đầm", "bờ biển", "ao làng"] },
+  hillside: { name: "Triền đồi, rừng thông", indoor: false, light: "none", floor: "earth", words: ["triền đồi", "sườn đồi", "ngọn đồi", "đồi thông", "rừng thông", "sườn núi", "đồi chè"] },
 };
 export const VALID_PLACES = Object.keys(PLACES) as PlaceId[];
 

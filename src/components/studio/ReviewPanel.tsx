@@ -56,6 +56,7 @@ export const ReviewPanel: React.FC<Props> = ({ weak, total, current, picture, on
     {weak.map(({ scene, index, problems, mended, fixes }) => {
       const src = picture(scene);
       const { scene: filled, added, helps } = fill(scene);
+      const outside = problems.find((p) => p.outside)?.outside;
       return (
         <section key={scene.scene_id} aria-label={`Cảnh ${index + 1}`} className={`flex flex-col gap-1.5 p-2 rounded-lg border ${index === current ? "border-pick" : "border-line"}`}>
           <button type="button" onClick={() => onOpen(index)} className="flex items-center gap-2 text-left">
@@ -69,6 +70,7 @@ export const ReviewPanel: React.FC<Props> = ({ weak, total, current, picture, on
           </ul>
           <div className="flex flex-wrap gap-1.5">
             <button type="button" className={button} onClick={() => onSeen(scene)}>Đã ổn</button>
+            {outside && <button type="button" className={button} onClick={() => onFix(index, { ...scene, outside }, `Đã thêm hình nhìn từ ngoài cho cảnh ${index + 1}`)}>Thêm hình nhìn từ ngoài</button>}
             {fixes.length > 0 && <button type="button" className={button} title={fixes.map((f) => f.text).join("\n")} onClick={() => onFix(index, mended, `Công cụ đã sửa ${fixes.length} chỗ ở cảnh ${index + 1}`)}>Để công cụ tự sửa {fixes.length} chỗ</button>}
             {helps && <button type="button" className={button} title={added.map((a) => a.text).join("\n")} onClick={() => onFix(index, filled, `Công cụ đã bù thêm cho cảnh ${index + 1}`)}>Để công cụ tự thêm</button>}
             <button type="button" className={button} onClick={() => onAskGemini(index, problems.map((p) => `- ${p.text}.`).join("\n"))}>Nhờ Gemini</button>

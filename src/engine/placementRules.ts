@@ -279,6 +279,26 @@ export const STRUCTURE_RULES: Record<StructureId, StructureRule> = {
     allowedSlots: ALL_GROUND_SLOT_IDS,
     reason: "Góc sạp sửa xe nhỏ đầu hẻm với thùng đồ nghề, lốp xe cũ, bàn nhựa thấp và ly thủy tinh, neo mặt đất Y=800px.",
   },
+  structure_hill_villa: {
+    name: "Biệt thự trên triền đồi",
+    allowedSlots: ALL_GROUND_SLOT_IDS,
+    reason: "Cả một sườn đồi thông, trên cao là căn biệt thự kiểu Pháp có một ô cửa kính còn sáng đèn. Rộng hơn nửa sân khấu nên đặt giữa. Chỉ dùng ngoài trời, neo mặt đất Y=800px.",
+  },
+  structure_villa: {
+    name: "Biệt thự kiểu Pháp",
+    allowedSlots: ALL_GROUND_SLOT_IDS,
+    reason: "Biệt thự hai tầng mái dốc, ống khói, hiên kính, nhìn từ ngoài. Chỉ dùng ngoài trời, neo mặt đất Y=800px.",
+  },
+  structure_big_block: {
+    name: "Khối nhà nhiều tầng",
+    allowedSlots: ALL_GROUND_SLOT_IDS,
+    reason: "Mặt tiền bệnh viện, trường học, khách sạn, chung cư, công sở nhìn từ ngoài, vài ô cửa còn đèn. Chỉ dùng ngoài trời, neo mặt đất Y=800px.",
+  },
+  structure_pagoda: {
+    name: "Ngôi chùa mái cong",
+    allowedSlots: ALL_GROUND_SLOT_IDS,
+    reason: "Ngôi chùa hai tầng mái cong nhìn từ ngoài, cửa giữa có ánh đèn. Chỉ dùng ngoài trời, neo mặt đất Y=800px.",
+  },
   structure_two_story_abandoned_alley_house: {
     name: "Mặt tiền nhà 1 trệt 1 lầu bỏ hoang rêu phong cuối hẻm",
     allowedSlots: ALL_GROUND_SLOT_IDS,

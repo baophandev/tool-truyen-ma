@@ -41,6 +41,10 @@ const HOUSE_PANES: Partial<Record<StructureId, { box: [number, number, number, n
   structure_two_story_abandoned_alley_house: [{ box: [-54, -344, 54, -240] }, { box: [-122, -140, -66, -76] }, { box: [66, -140, 122, -76] }],
   structure_alley_shophouse_facade: [{ box: [30, -292, 112, -200] }, { box: [-114, -286, -36, -206], lit: true }],
   structure_thatched_tile_house: [{ box: [-150, -90, -90, -40] }, { box: [90, -90, 150, -40] }],
+  structure_hill_villa: [{ box: [-116, -326, -52, -264], lit: true }, { box: [62, -302, 100, -256] }],
+  structure_villa: [{ box: [-116, -176, -52, -114], lit: true }, { box: [62, -152, 100, -106] }],
+  structure_big_block: [{ box: [-216, -278, -186, -242] }, { box: [-102, -278, -72, -242], lit: true }],
+  structure_pagoda: [{ box: [-30, -112, 30, -20], lit: true }],
   dilapidated_hut: [{ box: [77, -95, 129, -41] }],
 };
 
