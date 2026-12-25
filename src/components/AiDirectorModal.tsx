@@ -7,6 +7,7 @@ import type {
 import { validateDirectorScript } from "../engine/layoutRouter";
 import { dressFilm } from "../engine/places";
 import { fillFilm } from "../engine/autoDirect";
+import { repairFilm, repairIncoming } from "../engine/repairFilm";
 import { rawScenesOf, readGeminiReply, type GeminiReply } from "../engine/geminiReply";
 import { isSameScene, uniqueIds, type JoinResult } from "../engine/filmAssembly";
 import { FilmCheckPanel } from "./FilmCheckPanel";
@@ -155,13 +156,22 @@ export const AiDirectorModal: React.FC<AiDirectorModalProps> = ({
   const [skipFill, setSkipFill] = useState<Set<string>>(new Set());
   // Nơi chốn, phía ánh sáng, tông màu: điền từ Rắc-co và lời kể cho cảnh nào JSON chưa ghi
   const dressed = useMemo(() => dressFilm(parsedScenes ?? [], namedEnvironments), [parsedScenes, namedEnvironments]);
-  const film = useMemo(() => fillFilm(dressed, skipFill), [dressed, skipFill]);
-  const readyScenes = fill ? film.scenes : dressed;
+  // Sửa chỗ JSON ghi trái với lời kể hoặc trái với cảnh bên cạnh, rồi mới bù chỗ thiếu
+  const [mend, setMend] = useState<boolean>(true);
+  const repaired = useMemo(() => repairFilm(dressed, { cast: namedCharacters, skip: skipFill }), [dressed, namedCharacters, skipFill]);
+  const mended = mend ? repaired.scenes : dressed;
+  const film = useMemo(() => fillFilm(mended, skipFill), [mended, skipFill]);
+  const readyScenes = fill ? film.scenes : mended;
   /** Nối tiếp hoặc thay cảnh trong phim đang có: tông màu theo phim đó. Thay cả phim thì không dính gì tới phim cũ. */
-  const joiningScenes = () => {
-    const joined = dressFilm(parsedScenes ?? [], namedEnvironments, filmScenes);
-    return fill ? fillFilm(joined, skipFill).scenes : joined;
-  };
+  const joining = useMemo(() => {
+    if (!filmScenes.length || !parsedScenes?.length) return null;
+    const joined = dressFilm(parsedScenes, namedEnvironments, filmScenes);
+    // Cảnh đang có trong phim chỉ để đối chiếu, không bị sửa theo
+    const repair = repairIncoming(filmScenes, joined, script, { cast: namedCharacters, skip: skipFill });
+    const base = mend ? repair.scenes : joined;
+    const filled = fillFilm(base, skipFill);
+    return { repair, scenes: fill ? filled.scenes : base, added: filled.added };
+  }, [filmScenes, parsedScenes, namedEnvironments, namedCharacters, script, skipFill, mend, fill]);
 
   if (!isOpen) return null;
 
@@ -478,7 +488,7 @@ export const AiDirectorModal: React.FC<AiDirectorModalProps> = ({
 
   const handleConfirmJoin = () => {
     if (!parsedScenes || parsedScenes.length === 0) return;
-    const r = onJoinScenes(joiningScenes());
+    const r = onJoinScenes(joining?.scenes ?? readyScenes);
     clearParsed();
     setScenesNotice(
       [
@@ -609,7 +619,7 @@ export const AiDirectorModal: React.FC<AiDirectorModalProps> = ({
                 )}
                 {parsedScenes && parsedScenes.length > 0 && (
                   <>
-                    <FilmCheckPanel scenes={parsedScenes} filled={readyScenes} added={film.added} fill={fill} onToggleFill={setFill} skip={skipFill} onChangeSkip={setSkipFill} />
+                    <FilmCheckPanel scenes={parsedScenes} filled={joining?.scenes ?? readyScenes} added={joining?.added ?? film.added} repair={joining?.repair ?? repaired} mend={mend} onToggleMend={setMend} fill={fill} onToggleFill={setFill} skip={skipFill} onChangeSkip={setSkipFill} />
                     <section className="flex flex-col gap-2">
                       <Heading>{parsedScenes.length} cảnh vừa đọc, dài {Math.round(totalParsedDuration)} giây</Heading>
                       <ol className="m-0 p-0 list-none rounded-lg border border-line divide-y divide-line">

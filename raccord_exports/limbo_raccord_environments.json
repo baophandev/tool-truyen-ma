@@ -1,0 +1,55 @@
+[
+  {
+    "id": "env_phong_lam_viec",
+    "name": "Phòng làm việc biệt thự Đà Lạt",
+    "description": "Không gian phòng làm việc gỗ sồi sang trọng nhưng u ám trong đêm mưa lớn. Điểm đến A là bàn làm việc (structure_office_desk_files) ở mid_left nơi ông Hoàng nằm gục; điểm đến B là cánh cửa gỗ khóa trái (structure_wooden_latch_door) ở far_right; điểm đến C là khung cửa sổ đóng kín (structure_wooden_window) ở far_left có vệt mưa chảy trên kính. Lối đi trống ở center rộng hơn 300px cho việc di chuyển và đối chất. Nguồn sáng chính là ánh đèn vàng mờ ấm trong phòng (dim_indoor_night) kết hợp luồng sáng từ cửa sổ bên trái. Âm thanh nền là tiếng mưa rào đập lộp bộp vào kính và đồng hồ tích tắc.",
+    "theme": "modern_indoor",
+    "place": "office",
+    "lighting": {
+      "sky_preset": "dim_indoor_night",
+      "fog_density": 0.2,
+      "thunder_flash": false,
+      "weather": "heavy_rain",
+      "key_light": "window",
+      "key_side": "left"
+    },
+    "environment_items": [
+      {
+        "asset_id": "structure_wooden_window",
+        "slot": "far_left",
+        "offsetX": -20,
+        "scale": 1
+      },
+      {
+        "asset_id": "structure_office_desk_files",
+        "slot": "mid_left",
+        "offsetX": 40,
+        "scale": 1.2
+      },
+      {
+        "asset_id": "structure_wooden_latch_door",
+        "slot": "mid_right",
+        "offsetX": 220,
+        "scale": 1.05
+      }
+    ],
+    "details": [
+      {
+        "id": "det_ban_tra_am_chen",
+        "asset_id": "detail_porridge_bowl",
+        "slot": "mid_left",
+        "offsetX": 90,
+        "offsetY": -75,
+        "scale": 0.85
+      },
+      {
+        "id": "det_lo_thuoc",
+        "asset_id": "detail_matchbox",
+        "slot": "mid_left",
+        "offsetX": 140,
+        "offsetY": -75,
+        "scale": 0.8
+      }
+    ]
+  }
+]

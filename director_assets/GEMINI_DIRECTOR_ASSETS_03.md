@@ -253,6 +253,9 @@ Dùng được ngay như mọi mã trong phần 01 và 02.
 | `item_silver_axe` | rìu bạc: lưỡi trắng bạc, có quầng sáng lạnh. Tính là một món có màu |
 | `item_cutting_torch` | mỏ hàn cắt: cổ cong, đầu mỏ phụt lửa sáng, tia lửa bắn ra. Dùng cho thợ hàn, cắt thép; kèm động tác `push` có `on` là món đang bị cắt. Tính là một món có màu |
 | `item_thermos_flask` | bình giữ nhiệt: thân trụ cao, nắp cốc úp trên, quai bên hông, đai vàng nâu. Cầm tay, hoặc đặt trên bàn qua `details` |
+| `item_silver_spoon` | chiếc thìa bạc ngả màu xám: cán mảnh, đầu thìa tròn bầu tối màu xám xịt, cầm tay săm soi |
+| `item_iron_fireplace_poker` | thanh sắt lò sưởi phá khóa: thanh sắt dài thẳng có vòng tay cầm và đầu dẹt hơi cong để cạy phá khóa |
+| `item_spare_key` | chìa khóa dự phòng nhỏ: một chiếc chìa khóa đồng nhỏ đơn lẻ kẹp giữa hai ngón tay |
 
 ### 8.3. Nhạc nền (`audio.music`, `audio.music_volume`)
 Nhạc do chính công cụ tổng hợp ra, không lấy từ bản thu nào. Cảnh liền nhau cùng một mã thì nhạc chạy liền mạch. `music_volume` mặc định 0.4, tự nhỏ lại khi có giọng đọc.
@@ -371,5 +374,8 @@ Mỗi mục: `do`, `atSec` hoặc `onWords`, `target` (bỏ trống ở nhóm đ
 | :--- | :--- | :--- | :--- | :--- |
 | `structure_shipping_container` | Thùng công ten nơ thép 12m (BN-8402) | Khối hộp chữ nhật dài ~440px cao 210px, vách tôn sóng dọc, đầu phải có hai cánh cửa sắt kèm thanh gài dọc và dây chì niêm phong nhỏ chính giữa | Đất (`ALL_GROUND_SLOT_IDS`) | Đặt ngoài sân bãi cảng, kho hàng, bãi container |
 | `prop_four_seal_clearance_order` | Tờ lệnh thông quan bốn con dấu (con dấu xám 407) | Tờ giấy lệnh gấp tư vuốt phẳng top-down, phía dưới chia 4 ô vuông thẳng hàng; 3 ô đầu đóng dấu đỏ, ô thứ 4 bên phải là khung chữ nhật mờ màu xám tro ghi `407` kèm hai nét gạch chéo song song mảnh | Tabletop (`tabletop.props[]`) | Đặt trên mặt bàn trong cảnh đặc tả `tabletop` |
+| `detail_steaming_teacup_tray` | Khay trà nóng, tách gốm bốc khói, đĩa chanh & thìa bạc | Khay nhỏ đặt bàn rộng ~104px, tách trà gốm có quai C bên trái bốc làn khói trắng mỏng bay lên, đĩa nhỏ đựng lát chanh và thìa bạc bên phải | Đất (`ALL_GROUND_SLOT_IDS`) | Đặt trên mặt bàn (dùng `offsetY` âm, ví dụ `-75`) |
+| `detail_sleeping_pill_bottle` | Lọ thuốc an thần nhỏ đổ lăn lóc | Lọ thủy tinh nhỏ có nhãn trắng nằm nghiêng đổ ngang, nắp lọ bật rời bên cạnh cùng hai viên thuốc nhỏ | Đất (`ALL_GROUND_SLOT_IDS`) | Đặt trên mặt bàn (`offsetY` âm) hoặc trên sàn |
+| `detail_ceramic_tea_warmer` | Đế hâm nóng gốm sứ cắm điện dưới gầm bàn | Đế tròn dẹt cao ~24px rộng ~56px có chấm đèn báo đỏ/vàng rất yếu và dây cắm gọn vào ổ điện âm tường bên phải | Đất (`ALL_GROUND_SLOT_IDS`) | Đặt dưới gầm bàn hoặc sát chân tường ở trục Ground `Y=800` |
 
 `"actors": []` nghĩa là cảnh không có người: công cụ để trống, không tự thêm ai.

@@ -1,4 +1,5 @@
 import { pipeline, env } from "@huggingface/transformers";
+import { spellOutNumbers } from "./cutCheck";
 
 // Ensure remote HuggingFace models can be fetched and cached in browser storage
 env.allowLocalModels = false;
@@ -11,49 +12,32 @@ export interface WhisperWordTimestamp {
 }
 
 interface WorkerRequest {
-  type: "transcribe";
-  audio16k: Float32Array;
-  language?: string;
+  id: number;
+  type: "warmup" | "transcribe";
+  audio16k?: Float32Array;
 }
 
-let cachedPipeline: any = null;
-let cachedModelId = "";
+const MODEL_ID = "Xenova/whisper-base";
+let loading: Promise<any> | null = null;
 
-async function getAsrPipeline(onProgress: (msg: string) => void) {
-  const modelId = "Xenova/whisper-base";
-  if (cachedPipeline && cachedModelId === modelId) {
-    return cachedPipeline;
-  }
-
-  const hasWebGpu = typeof navigator !== "undefined" && "gpu" in navigator;
-  const devices: Array<"webgpu" | "wasm"> = hasWebGpu ? ["webgpu", "wasm"] : ["wasm"];
-
-  let lastErr: unknown = null;
-  for (const device of devices) {
-    try {
-      onProgress(`Đang tải mô hình Whisper-Base (${device.toUpperCase()})...`);
-      const asr = await (pipeline as any)("automatic-speech-recognition", modelId, {
-        device,
-        dtype: device === "webgpu" ? "fp32" : "q8",
-        progress_callback: (info: any) => {
-          if (info?.status === "progress" && typeof info.progress === "number") {
-            onProgress(
-              `Đang tải mô hình Whisper (${Math.round(info.progress)}%)...`
-            );
-          } else if (info?.status === "ready") {
-            onProgress(`Đã sẵn sàng Whisper (${device.toUpperCase()})`);
-          }
-        },
-      });
-      cachedPipeline = asr;
-      cachedModelId = modelId;
-      return asr;
-    } catch (err) {
-      lastErr = err;
-    }
-  }
-
-  throw lastErr || new Error("Không thể khởi tạo Whisper trên trình duyệt.");
+/**
+ * Chạy bằng CPU với bản mô hình nén (q8). Trên card đồ hoạ tích hợp, WebGPU chậm hơn khoảng hai lần
+ * mà nghe ra gần như cùng một lời, lại phải tải bản mô hình nặng gấp mấy lần.
+ */
+function getAsrPipeline(onProgress: (msg: string) => void): Promise<any> {
+  loading ??= (pipeline as any)("automatic-speech-recognition", MODEL_ID, {
+    device: "wasm",
+    dtype: "q8",
+    progress_callback: (info: any) => {
+      if (info?.status === "progress" && typeof info.progress === "number") {
+        onProgress(info.progress < 100 ? `Đang tải bộ nghe giọng (${Math.round(info.progress)}%)...` : "Đang khởi động bộ nghe giọng...");
+      }
+    },
+  }).catch((err: unknown) => {
+    loading = null;
+    throw err;
+  });
+  return loading!;
 }
 
 function expandChunksToWords(chunks: any[], totalAudioSec: number): WhisperWordTimestamp[] {
@@ -75,7 +59,7 @@ function expandChunksToWords(chunks: any[], totalAudioSec: number): WhisperWordT
         ? Math.max(startSec + 0.05, ts[1])
         : Math.max(startSec + 0.1, nextStart);
 
-    const tokens = rawText.split(/\s+/).filter(Boolean);
+    const tokens = spellOutNumbers(rawText).split(/\s+/).filter(Boolean);
     if (tokens.length === 0) continue;
 
     if (tokens.length === 1) {
@@ -148,28 +132,24 @@ function sliceAudioIntoFastWindows(audio16k: Float32Array): Array<{ startSec: nu
 }
 
 self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
-  const msg = event.data;
-  if (!msg || msg.type !== "transcribe") return;
+  const { id, type, audio16k } = event.data ?? {};
+  if (type !== "warmup" && type !== "transcribe") return;
+  const progress = (message: string) => self.postMessage({ id, type: "progress", message });
 
   try {
-    const asr = await getAsrPipeline((progressMsg) => {
-      self.postMessage({ type: "progress", message: progressMsg });
-    });
-
-    const windows = sliceAudioIntoFastWindows(msg.audio16k);
+    const asr = await getAsrPipeline(progress);
     const allWords: WhisperWordTimestamp[] = [];
-    const textParts: string[] = [];
+    const windows = type === "transcribe" && audio16k ? sliceAudioIntoFastWindows(audio16k) : [];
 
     for (let idx = 0; idx < windows.length; idx++) {
       const w = windows[idx];
-      const pct = Math.round(((idx + 1) / windows.length) * 100);
-      self.postMessage({
-        type: "progress",
-        message: `Đang phân tích giọng nói: đoạn ${idx + 1}/${windows.length} (${pct}%)...`,
-      });
+      if (windows.length > 1) {
+        const pct = Math.round(((idx + 1) / windows.length) * 100);
+        progress(`Đang phân tích giọng nói: đoạn ${idx + 1}/${windows.length} (${pct}%)...`);
+      }
 
       const result = await asr(w.slice, {
-        language: msg.language || "vietnamese",
+        language: "vietnamese",
         task: "transcribe",
         return_timestamps: true,
       });
@@ -179,28 +159,13 @@ self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
         ? result.chunks
         : [{ text: result?.text || "", timestamp: [0, sliceDurSec] }];
 
-      const words = expandChunksToWords(chunks, sliceDurSec);
-      for (const wd of words) {
-        allWords.push({
-          text: wd.text,
-          startSec: wd.startSec + w.startSec,
-          endSec: wd.endSec + w.startSec,
-        });
-      }
-      if (result?.text) {
-        textParts.push(String(result.text).trim());
+      for (const wd of expandChunksToWords(chunks, sliceDurSec)) {
+        allWords.push({ text: wd.text, startSec: wd.startSec + w.startSec, endSec: wd.endSec + w.startSec });
       }
     }
 
-    self.postMessage({
-      type: "result",
-      words: allWords,
-      rawText: textParts.join(" "),
-    });
+    self.postMessage({ id, type: "result", words: allWords });
   } catch (err: any) {
-    self.postMessage({
-      type: "error",
-      error: err?.message || String(err),
-    });
+    self.postMessage({ id, type: "error", error: err?.message || String(err) });
   }
 };

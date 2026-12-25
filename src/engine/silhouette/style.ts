@@ -111,5 +111,5 @@ export const isIndoor = (place: PlaceId): boolean => PLACES[place].indoor;
 export const LIGHT_SOURCES = new Set<string>([
   "structure_wooden_stool_hanging_bulb", "structure_ancestor_altar", "structure_wooden_altar", "abandoned_shrine",
   "detail_oil_lamp", "detail_blood_lantern", "detail_alley_street_lamp", "detail_warm_lit_frosted_window",
-  "detail_tiny_3watt_bulb", "detail_flickering_ceiling_lamp",
+  "detail_tiny_3watt_bulb", "detail_flickering_ceiling_lamp", "detail_ceramic_tea_warmer",
 ]);

@@ -1,7 +1,8 @@
 import type { CameraMotionConfig, CameraOperatorOptions, DirectorSceneScript } from "./types";
 import { estimateVoiceDurationSec } from "./voicePacingUtils";
-import type { WhisperWordTimestamp } from "./whisperWorker";
 import { alignDialoguesToWhisperWords } from "./whisperAligner";
+import { wordsUntilCut } from "./cutCheck";
+import { transcribe16k } from "./whisperClient";
 
 /**
  * LOCAL VOICEOVER UPLOAD, SILENCE SPLITTING & TIMELINE SYNC ENGINE
@@ -305,49 +306,77 @@ async function resampleAudioBufferTo16kMono(buffer: AudioBuffer): Promise<Float3
   return rendered.getChannelData(0);
 }
 
+/** Dưới mức này thì hai quãng nghỉ khó phân biệt nếu chỉ dựa vào số chữ, phải nghe thử */
+const DOUBTFUL_MARGIN = 1.5;
+/** Người đọc nhanh chậm thất thường thì phải nghe thử nhiều chỗ hơn */
+const DOUBTFUL_MARGIN_UNEVEN = 2.5;
+const UNEVEN_MISS = 1.1;
+/** Độ dài một lần nghe thử, đủ cho hơn chục chữ */
+const CHECK_CLIP_SEC = 5;
+
 /**
- * Runs Whisper ASR inside a dedicated Web Worker so React UI stays responsive.
+ * Nghe thử những chỗ cắt còn phân vân, mỗi chỗ vài giây, thay vì nghe cả file.
+ * Trả về null khi lời nghe được không khớp lời thoại, lúc đó phải nghe cả file.
  */
-function transcribeWithWhisperWorker(
+async function confirmDoubtfulCuts(
   audio16k: Float32Array,
+  sampleRate: number,
+  dialogues: string[],
+  sceneNumbers: number[],
+  first: SilenceSplit,
+  solve: (pins: Map<number, number>) => SilenceSplit,
   onProgress?: (msg: string) => void
-): Promise<WhisperWordTimestamp[]> {
-  return new Promise((resolve, reject) => {
-    const worker = new Worker(new URL("./whisperWorker.ts", import.meta.url), {
-      type: "module",
-    });
+): Promise<SilenceSplit | null> {
+  const pins = new Map<number, number>();
+  const unclear = new Set<number>();
+  const threshold = first.worstMiss > UNEVEN_MISS ? DOUBTFUL_MARGIN_UNEVEN : DOUBTFUL_MARGIN;
+  let split = first;
 
-    worker.onmessage = (e: MessageEvent<any>) => {
-      const data = e.data;
-      if (!data) return;
-      if (data.type === "progress") {
-        onProgress?.(data.message);
-      } else if (data.type === "result") {
-        worker.terminate();
-        resolve(data.words || []);
-      } else if (data.type === "error") {
-        worker.terminate();
-        reject(new Error(data.error || "Whisper transcription failed"));
-      }
-    };
+  for (;;) {
+    const open = split.doubts.filter((d) => !pins.has(d.cut) && !unclear.has(d.cut)).sort((a, b) => a.margin - b.margin);
+    // Luôn phải có ít nhất một chỗ nghe ra đúng lời, để nhận ra ngay khi chọn nhầm file giọng hoặc người đọc bỏ câu
+    const next = open[0] && (open[0].margin < threshold || pins.size === 0) ? open[0] : null;
+    if (!next) return split;
+    const left = open.filter((d) => d.margin < threshold).length;
+    onProgress?.(`Đang nghe kiểm tra chỗ cắt giữa cảnh ${sceneNumbers[next.cut - 1]} và ${sceneNumbers[next.cut]}${left > 1 ? `, còn ${left} chỗ` : ""}...`);
 
-    worker.onerror = (err) => {
-      worker.terminate();
-      reject(new Error(err.message || "Whisper worker error"));
-    };
+    const cut = next.cut;
+    const before = dialogues.slice(0, cut).join(" "), after = dialogues.slice(cut).join(" ");
+    // Bắt đầu nghe ngay từ chỗ đang chọn: nghe ra đúng câu của cảnh sau là đúng chỗ. Nếu không thì
+    // dời tới quãng nghỉ hợp với lời nghe được nhất rồi nghe lại, tối đa ba lần
+    const evidence = split.pauses.map((p) => p.costOfCut(cut) - split.pauses.reduce((m, q) => Math.min(m, q.costOfCut(cut)), Infinity));
+    const heardFrom = new Set<number>();
+    let at = split.pauses.findIndex((p) => p.sample === next.sample);
+    while (at >= 0 && !heardFrom.has(at) && heardFrom.size < 3) {
+      const from = split.pauses[at];
+      const startSec = from.sample / sampleRate;
+      const clip = audio16k.subarray(Math.round(startSec * 16000), Math.round((startSec + CHECK_CLIP_SEC) * 16000));
+      const heard = await transcribe16k(clip, onProgress);
+      const words = wordsUntilCut(heard.map((w) => w.text), before, after);
+      if (words === null) { at = -1; break; }
+      heardFrom.add(at);
+      split.pauses.forEach((p, i) => {
+        // Số chữ tới một quãng nghỉ chỉ là ước lượng, càng xa càng kém chắc
+        const off = (p.wordsBefore - from.wordsBefore - words) / (1 + 0.15 * Math.abs(words));
+        evidence[i] += Math.min(20, 2 * off * off);
+      });
+      at = evidence.indexOf(Math.min(...evidence));
+    }
 
-    // Transfer copy of buffer so main thread remains clean
-    const copy = new Float32Array(audio16k);
-    worker.postMessage({ type: "transcribe", audio16k: copy, language: "vietnamese" }, [
-      copy.buffer,
-    ]);
-  });
+    const trial = at >= 0 ? solve(new Map(pins).set(cut, split.pauses[at].sample)) : null;
+    if (trial?.reliable) {
+      pins.set(cut, split.pauses[at].sample);
+      split = trial;
+    } else unclear.add(cut);
+    if (unclear.size >= 2 && unclear.size > pins.size) return null;
+    if (unclear.size === 1 && pins.size === 0 && !split.doubts.some((d) => !unclear.has(d.cut))) return null;
+  }
 }
 
 /**
  * Uploads ONE single full narration audio file for the entire film,
- * transcribes word timestamps via Whisper Web Worker + aligns to script dialogues
- * (with automatic DP silence fallback), caches every scene's voice, and rescales timelines.
+ * cuts it at pauses by syllable count, listens to the doubtful cuts with Whisper
+ * (or to the whole file when the reading does not follow the script), caches every scene's voice, and rescales timelines.
  */
 export async function uploadSingleFullAudioForAllScenes(
   scenes: DirectorSceneScript[],
@@ -392,7 +421,14 @@ export async function uploadSingleFullAudioForAllScenes(
     try {
       options?.onProgress?.("Đang chuẩn bị âm thanh 16kHz cho Whisper...");
       const audio16k = await resampleAudioBufferTo16kMono(fullBuffer);
-      const words = await transcribeWithWhisperWorker(audio16k, options?.onProgress);
+      const checked = dpResult.reliable
+        ? await confirmDoubtfulCuts(audio16k, fullBuffer.sampleRate, dialogues, targetIndices.map((i) => i + 1), dpResult, (pins) => splitBatchAudioBySilenceWithMeta(fullBuffer, dialogues, pins), options?.onProgress)
+        : null;
+      if (checked) {
+        splitSamples = checked.splitSamples;
+        method = "whisper";
+      }
+      const words = checked ? [] : await transcribe16k(audio16k, options?.onProgress);
 
       if (words.length > 0) {
         options?.onProgress?.("Đang so khớp lời đọc với kịch bản JSON...");
@@ -600,18 +636,42 @@ function computeAdaptiveSilenceThreshold(rms: Float32Array): number {
   return Math.max(0.003, noiseFloor + Math.max(0, speechLevel - noiseFloor) * 0.08);
 }
 
+/** Một chỗ cắt và mức chắc chắn của nó so với quãng nghỉ hợp thứ nhì. margin càng nhỏ thì càng khó phân biệt */
+interface CutDoubt {
+  /** Chỗ cắt nằm giữa cảnh cut - 1 và cảnh cut */
+  cut: number;
+  sample: number;
+  margin: number;
+}
+
+interface SilenceSplit {
+  splitSamples: number[];
+  silencePointsSamples: number[];
+  /** Mọi quãng nghỉ có thể cắt, và ước lượng số chữ đã đọc tới đó */
+  pauses: Array<{ sample: number; wordsBefore: number; costOfCut: (cut: number) => number }>;
+  doubts: CutDoubt[];
+  /** Cảnh lệch số chữ nhiều nhất, tính theo mức lệch cho phép */
+  worstMiss: number;
+  /** false khi file có quá ít quãng nghỉ nên phải đoán chỗ cắt */
+  reliable: boolean;
+}
+
+const NOTHING_TO_CHECK: Pick<SilenceSplit, "pauses" | "doubts" | "worstMiss" | "reliable"> = { pauses: [], doubts: [], worstMiss: 0, reliable: false };
+
 /**
  * Splits a single-pass AudioBuffer into N segments using Global Dynamic Programming
  * over detected silence gaps, returning both split sample offsets and all silence candidates.
+ * `pins` holds cuts already confirmed by listening (cut index -> sample).
  */
 function splitBatchAudioBySilenceWithMeta(
   batchBuffer: AudioBuffer,
-  dialogues: string[]
-): { splitSamples: number[]; silencePointsSamples: number[] } {
+  dialogues: string[],
+  pins?: Map<number, number>
+): SilenceSplit {
   const sr = batchBuffer.sampleRate;
   const data = batchBuffer.getChannelData(0);
   if (dialogues.length <= 1) {
-    return { splitSamples: [0, data.length], silencePointsSamples: [] };
+    return { splitSamples: [0, data.length], silencePointsSamples: [], ...NOTHING_TO_CHECK };
   }
 
   const winSize = Math.max(1, Math.floor(sr * 0.02)); // 20ms windows
@@ -622,7 +682,7 @@ function splitBatchAudioBySilenceWithMeta(
       even.push(Math.floor((i / dialogues.length) * data.length));
     }
     even.push(data.length);
-    return { splitSamples: even, silencePointsSamples: [] };
+    return { splitSamples: even, silencePointsSamples: [], ...NOTHING_TO_CHECK };
   }
 
   const rms = new Float32Array(numWins);
@@ -685,7 +745,8 @@ function splitBatchAudioBySilenceWithMeta(
   const estRatios = estDurations.map((d) => d / totalEstDur);
 
   // Add synthetic proportional fallback anchors if silence candidates are too sparse
-  if (candidates.length < N - 1) {
+  const padded = candidates.length < N - 1;
+  if (padded) {
     let cum = 0;
     for (let k = 0; k < N - 1; k++) {
       cum += estRatios[k];
@@ -716,69 +777,100 @@ function splitBatchAudioBySilenceWithMeta(
   ];
   const M = nodes.length; // >= N + 1
 
-  // dp[k][j] = min global cost to assign first k segments ending at node j
+  // Chi phí nếu khúc thứ k (tính từ 1) đọc từ quãng nghỉ p tới quãng nghỉ j. Trả về null khi dài quá xa số chữ
   const INF = 1e12;
-  const dp: number[][] = Array.from({ length: N + 1 }, () => new Array(M).fill(INF));
-  const parent: number[][] = Array.from({ length: N + 1 }, () => new Array(M).fill(-1));
-  dp[0][0] = 0;
-
   const minSegWins = Math.floor(0.3 / 0.02); // >= 300ms per scene
-
-  for (let k = 1; k <= N; k++) {
+  const segmentCost = (k: number, p: number, j: number): number | null => {
     const expected = syllables[k - 1] * winsPerSyllable;
+    const voiced = voicedUpTo[nodes[j].win] - voicedUpTo[nodes[p].win];
+    if (voiced > expected * 3 + 100) return null;
+    if (nodes[j].win - nodes[p].win < minSegWins) return INF;
     // Câu ngắn lệch vài phần mười giây là thường, câu dài thì cho lệch theo tỉ lệ
-    const tolerance = 0.12 * expected + 0.3 / 0.02;
-    const jMin = k;
-    const jMax = k === N ? M - 1 : M - 1 - (N - k);
-    const jStart = k === N ? M - 1 : jMin;
+    const miss = (voiced - expected) / (0.12 * expected + 0.3 / 0.02);
+    // Cắt ở cuối câu thì ưu tiên quãng nghỉ dài. Chỉ để phân xử khi hai chỗ hợp số chữ ngang nhau
+    const pauseBonus = k < N && endsSentence[k - 1] ? Math.min(1.6, nodes[j].lenWins * 0.04) : 0;
+    return miss * miss - pauseBonus;
+  };
 
-    for (let j = jStart; j <= jMax; j++) {
-      // Cắt ở cuối câu thì ưu tiên quãng nghỉ dài. Chỉ để phân xử khi hai chỗ hợp số chữ ngang nhau
-      const pauseBonus = k < N && endsSentence[k - 1] ? Math.min(1.6, nodes[j].lenWins * 0.04) : 0;
+  // Chỗ cắt đã nghe kiểm tra rồi thì chỉ được nằm đúng quãng nghỉ đó
+  const allowed = (k: number, j: number) => !pins?.has(k) || nodes[j].win * winSize === pins.get(k);
 
+  // before[k][j]: chi phí thấp nhất để k khúc đầu kết thúc ở j. after[k][j]: chi phí thấp nhất cho các khúc còn lại, bắt đầu từ j
+  const table = () => Array.from({ length: N + 1 }, () => new Float64Array(M).fill(INF));
+  const before = table();
+  const after = table();
+  const parent = Array.from({ length: N + 1 }, () => new Int32Array(M).fill(-1));
+  before[0][0] = 0;
+  after[N][M - 1] = 0;
+  for (let k = 1; k <= N; k++) {
+    for (let j = k === N ? M - 1 : k; j <= M - 1 - (N - k); j++) {
+      if (!allowed(k, j)) continue;
+      // Càng lùi khúc càng dài thêm, nên gặp chỗ quá dài là dừng luôn cho phim dài khỏi chậm
       for (let p = j - 1; p >= k - 1; p--) {
-        const voiced = voicedUpTo[nodes[j].win] - voicedUpTo[nodes[p].win];
-        // Dài gấp ba số chữ thì chắc chắn sai, càng lùi càng dài thêm nên dừng luôn cho phim dài khỏi chậm
-        if (voiced > expected * 3 + 100 && dp[k][j] < INF) break;
-        if (dp[k - 1][p] >= INF) continue;
-        const segWins = nodes[j].win - nodes[p].win;
-        if (segWins < minSegWins) continue;
-
-        const miss = (voiced - expected) / tolerance;
-        const segCost = miss * miss - pauseBonus;
-        const totalCost = dp[k - 1][p] + segCost;
-
-        if (totalCost < dp[k][j]) {
-          dp[k][j] = totalCost;
+        const cost = segmentCost(k, p, j);
+        if (cost === null) break;
+        if (before[k - 1][p] + cost < before[k][j]) {
+          before[k][j] = before[k - 1][p] + cost;
           parent[k][j] = p;
         }
+      }
+    }
+  }
+  for (let k = N; k >= 1; k--) {
+    for (let p = k === 1 ? 0 : k - 1; p <= (k === 1 ? 0 : M - 1 - (N - k + 1)); p++) {
+      if (!allowed(k - 1, p)) continue;
+      for (let j = p + 1; j <= M - 1; j++) {
+        const cost = segmentCost(k, p, j);
+        if (cost === null) break;
+        if (after[k][j] + cost < after[k - 1][p]) after[k - 1][p] = after[k][j] + cost;
       }
     }
   }
 
   // Backtrack optimal split points
   const splitWins = new Array(N + 1).fill(0);
-  splitWins[N] = activeEndWin;
-  let curNode = M - 1;
-  for (let k = N; k >= 1; k--) {
-    const prevNode = parent[k][curNode];
-    if (prevNode === -1) {
-      // Safe proportional fallback if DP had no valid path
-      let cum = 0;
-      for (let i = 0; i <= N; i++) {
-        splitWins[i] = i === 0 ? 0 : i === N ? numWins : activeStartWin + Math.round(cum * activeSpanWins);
-        if (i < N) cum += estRatios[i];
-      }
-      break;
+  const doubts: CutDoubt[] = [];
+  const solved = before[N][M - 1] < INF;
+  let worstMiss = 0;
+  if (!solved) {
+    // Safe proportional fallback if DP had no valid path
+    let cum = 0;
+    for (let i = 0; i <= N; i++) {
+      splitWins[i] = i === 0 ? 0 : i === N ? numWins : activeStartWin + Math.round(cum * activeSpanWins);
+      if (i < N) cum += estRatios[i];
     }
-    splitWins[k - 1] = k - 1 === 0 ? 0 : nodes[prevNode].win;
-    curNode = prevNode;
+  } else {
+    let node = M - 1;
+    for (let k = N; k >= 2; k--) {
+      node = parent[k][node];
+      splitWins[k - 1] = nodes[node].win;
+      const best = before[k - 1][node] + after[k - 1][node];
+      let rivalCost = INF;
+      for (let j = 0; j < M; j++) {
+        const cost = before[k - 1][j] + after[k - 1][j];
+        if (j !== node && cost < rivalCost) rivalCost = cost;
+      }
+      doubts.push({ cut: k - 1, sample: nodes[node].win * winSize, margin: rivalCost - best });
+    }
+    for (let k = 1; k <= N; k++) {
+      const voiced = voicedUpTo[k === N ? numWins : splitWins[k]] - voicedUpTo[splitWins[k - 1]];
+      const expected = syllables[k - 1] * winsPerSyllable;
+      worstMiss = Math.max(worstMiss, Math.abs(voiced - expected) / (0.12 * expected + 0.3 / 0.02));
+    }
   }
   splitWins[N] = numWins;
 
   return {
     splitSamples: splitWins.map((w, i) => (i === N ? data.length : w * winSize)),
     silencePointsSamples,
+    pauses: nodes.slice(1, -1).map((n, i) => ({
+      sample: n.win * winSize,
+      wordsBefore: voicedUpTo[n.win] / winsPerSyllable,
+      costOfCut: (cut: number) => before[cut][i + 1] + after[cut][i + 1],
+    })),
+    doubts,
+    worstMiss,
+    reliable: solved && !padded,
   };
 }
 
@@ -836,7 +928,11 @@ export function rescaleSceneToVoiceDuration(
     }));
 
   const rescaledActors = (scene.actors || []).map((scriptedActor) => {
-    const actor = scriptedActor.actions ? { ...scriptedActor, actions: rescaleBeats(scriptedActor.actions) } : scriptedActor;
+    const actor = {
+      ...scriptedActor,
+      ...(scriptedActor.actions ? { actions: rescaleBeats(scriptedActor.actions) } : {}),
+      ...(scriptedActor.speaks ? { speaks: scriptedActor.speaks.map((l) => ({ atSec: round2(l.atSec * ratio), lastsSec: round2(l.lastsSec * ratio) })) } : {}),
+    };
     if (!actor.motion) return actor;
     const mStart = round2(Math.max(0, (actor.motion.startTimeSec ?? 0.2) * ratio));
     const rawEnd = round2((actor.motion.endTimeSec ?? Math.max(0.5, oldDuration - 1.5)) * ratio);

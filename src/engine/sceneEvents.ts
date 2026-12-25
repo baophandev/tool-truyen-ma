@@ -61,7 +61,8 @@ export function propStateAt(events: SceneEvent[] | undefined, ids: (string | und
       case "show": s.opacity = k(0.5); s.arrived = u; break;
       case "hide": s.opacity = 1 - k(0.5); break;
       case "move": s.dx += (e.toOffsetX ?? 0) * k(1); s.dy += (e.toOffsetY ?? 0) * k(1); break;
-      case "open": s.open = k(0.9); break;
+      // Mở sẵn từ cảnh trước thì khung hình đầu tiên đã phải thấy mở
+      case "open": s.open = e.atSec <= 0 && (e.lastsSec ?? 1) <= 0.05 ? 1 : k(0.9); break;
       case "close": s.open = 1 - k(0.7); break;
       case "shake": if (u < (e.lastsSec ?? 1)) s.shake = 1 - 0.5 * (u / (e.lastsSec ?? 1)); break;
       case "lights_off": s.lit = 0; break;

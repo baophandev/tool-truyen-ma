@@ -433,6 +433,21 @@ export const DETAIL_RULES: Record<DetailId, DetailRule> = {
     allowedSlots: ALL_GROUND_SLOT_IDS,
     reason: "Tô/bát cháo trắng bốc làn khói ấm mỏng cùng chiếc muỗng sứ đặt trên mặt bàn gỗ nông thôn (hỗ trợ offsetY âm, ví dụ -75 để đặt khớp mặt bàn) hoặc tiếp đất Y=800px.",
   },
+  detail_steaming_teacup_tray: {
+    name: "Khay trà nóng, tách gốm bốc khói, đĩa chanh & thìa bạc",
+    allowedSlots: ALL_GROUND_SLOT_IDS,
+    reason: "Khay trà nhỏ đặt trên mặt bàn làm việc (hỗ trợ offsetY âm, ví dụ -75) hoặc tiếp đất Y=800px, gồm tách gốm bốc khói, đĩa lát chanh và thìa bạc.",
+  },
+  detail_sleeping_pill_bottle: {
+    name: "Lọ thuốc an thần nhỏ đổ lăn lóc",
+    allowedSlots: ALL_GROUND_SLOT_IDS,
+    reason: "Lọ thủy tinh nhỏ nằm nghiêng đổ ngang cùng nắp bật rời trên mặt bàn (offsetY âm) hoặc trên sàn Y=800px.",
+  },
+  detail_ceramic_tea_warmer: {
+    name: "Đế hâm nóng gốm sứ cắm điện dưới gầm bàn",
+    allowedSlots: ALL_GROUND_SLOT_IDS,
+    reason: "Đế hâm nóng gốm sứ tròn dẹt cắm dây vào ổ điện âm tường, đặt dưới gầm bàn hoặc sát chân tường ở trục Ground Y=800px.",
+  },
   detail_npc_silhouette_standing: {
     name: "Bóng người NPC đứng (Cơ thể thuần)",
     allowedSlots: ALL_GROUND_SLOT_IDS,

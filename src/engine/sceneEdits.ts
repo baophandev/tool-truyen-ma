@@ -1,3 +1,4 @@
+import { detailKey, hangScene, isWindowItem, structureKey } from "./hangings";
 import type { ActorConfig, ActorMotionConfig, DetailItemConfig, DirectorSceneScript, EnvironmentItemConfig, GroundSlotId, SelectedEntity } from "./types";
 import { getSlotCoordinates } from "./layoutRouter";
 import {
@@ -38,10 +39,18 @@ export function patchActor(scene: DirectorSceneScript, actorId: string, updates:
   return { ...scene, actors };
 }
 
+/** Người dùng dời món đồ, tự chọn hoặc đổi cỡ một cửa sổ: từ nay chỗ của nó là chủ ý, lúc vẽ không tự xếp lại nữa */
+const isOwnChoice = (old: string | undefined, u: { slot?: unknown; offsetX?: unknown; offsetY?: unknown; scale?: unknown; asset_id?: string }) =>
+  u.slot !== undefined || u.offsetX !== undefined || u.offsetY !== undefined || (u.asset_id !== undefined && isWindowItem(u.asset_id)) || (u.scale !== undefined && isWindowItem(old ?? ""));
+
 export function patchStructure(scene: DirectorSceneScript, index: number, updates: Partial<EnvironmentItemConfig>): DirectorSceneScript {
+  const own = isOwnChoice(scene.environment_items[index]?.asset_id, updates);
+  const hung = own ? hangScene(scene) : undefined;
   const environment_items = scene.environment_items.map((item, i) => {
     if (i !== index) return item;
-    const merged: EnvironmentItemConfig = { ...item, ...updates };
+    // Bắt đầu từ chỗ đang thấy trên hình, để món đồ không nhảy về chỗ cũ
+    const from = hung && !hung.gone.has(structureKey(i)) ? hung.environment_items[i] : item;
+    const merged: EnvironmentItemConfig = { ...from, ...updates, ...(own ? { by_hand: true } : {}) };
     const { allowedSlots } = getAllowedSlotsForStructure(merged.asset_id);
     if (updates.asset_id !== undefined && !isSlotAllowed(merged.slot, allowedSlots)) {
       const at = getSlotCoordinates(merged.slot, merged.offsetX, merged.offsetY);
@@ -53,9 +62,12 @@ export function patchStructure(scene: DirectorSceneScript, index: number, update
 }
 
 export function patchDetail(scene: DirectorSceneScript, detailId: string, updates: Partial<DetailItemConfig>): DirectorSceneScript {
-  const details = (scene.details ?? []).map((dt) => {
+  const own = isOwnChoice(scene.details?.find((d) => d.id === detailId)?.asset_id, updates);
+  const hung = own ? hangScene(scene) : undefined;
+  const details = (scene.details ?? []).map((dt, i) => {
     if (dt.id !== detailId) return dt;
-    const merged: DetailItemConfig = { ...dt, ...updates };
+    const from = hung && !hung.gone.has(detailKey(dt.id)) ? hung.details[i] : dt;
+    const merged: DetailItemConfig = { ...from, ...updates, ...(own ? { by_hand: true } : {}) };
     const { allowedSlots } = getAllowedSlotsForDetail(merged.asset_id);
     if (updates.asset_id !== undefined && !isSlotAllowed(merged.slot, allowedSlots)) {
       const at = getSlotCoordinates(merged.slot, merged.offsetX, merged.offsetY);

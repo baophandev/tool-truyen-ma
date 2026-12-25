@@ -216,7 +216,7 @@ const ROOMS: Partial<Record<PlaceId, { wall: string; piece: string; deep: string
   },
   living_room: {
     wall: stains("living", 13) + R(W0, F - 250, W1 - W0, 6),
-    piece: `${R(W0, F - 26, W1 - W0, 38)}${R(W0, 66, W1 - W0, 12)}${door(560, 160, 350)}${frame(230, 230, 96, 122, 8)}${frame(346, 206, 118, 150, 9)}${frame(250, 372, 80, 62, 7)}${clock(880, 226, 38)}${R(866, 268, 28, 86)}`,
+    piece: `${R(W0, F - 26, W1 - W0, 38)}${R(W0, 66, W1 - W0, 12)}${frame(230, 230, 96, 122, 8)}${frame(346, 206, 118, 150, 9)}${frame(250, 372, 80, 62, 7)}${clock(880, 226, 38)}${R(866, 268, 28, 86)}`,
     deep: `${R(1680, F - 330, 230, 330)}${R(1666, F - 344, 258, 16)}M1700,${F - 344}v-30q0,-9 9,-9h84q9,0 9,9v30ZM1826,${F - 344}q-8,-34 6,-50v-14h20v14q14,16 6,50Z${R(60, F - 150, 250, 14)}${R(40, F - 96, 290, 58)}M40,${F - 200}h18v164h-18ZM312,${F - 150}h18v114h-18Z${R(52, F - 40, 10, 40)}${R(310, F - 40, 10, 40)}${plant(1030, 0.9)}M1130,190H1510v9H1130ZM1140,196h48q-6,190 -30,390h-26q14,-210 8,-390ZM1452,196h48q-6,180 8,390h-26q-24,-200 -30,-390Z`,
     pale: `${R(247, 247, 62, 88)}${R(364, 224, 82, 114)}${R(1694, F - 306, 94, 130)}${R(1802, F - 306, 94, 130)}`,
   },
@@ -240,9 +240,9 @@ const ROOMS: Partial<Record<PlaceId, { wall: string; piece: string; deep: string
   },
   hospital: {
     wall: R(W0, F - 300, W1 - W0, 312),
-    piece: `${R(W0, F - 306, W1 - W0, 9)}${R(W0, F - 26, W1 - W0, 38)}${door(500, 170, 370)}${R(538, 368, 94, 26)}${R(W0, 130, W1 - W0, 8)}`,
+    piece: `${R(W0, F - 306, W1 - W0, 9)}${R(W0, F - 26, W1 - W0, 38)}${R(W0, 130, W1 - W0, 8)}`,
     deep: `M40,138H1000v7H40ZM60,142h190q-14,240 6,500h-34q-10,-60 -26,0h-30q-8,-60 -26,0h-34q-10,-60 -24,0h-36q20,-260 14,-500ZM820,${F}v-6h32v-350h-26q-10,0 -10,10h-5q0,-15 15,-15h62q15,0 15,15h-5q0,-10 -10,-10h-28v350h32v6ZM808,${F - 340}h22v44q-11,14 -22,0ZM904,${F - 340}h22v44q-11,14 -22,0Z${R(1600, F - 130, 260, 14)}${R(1606, F - 190, 9, 190)}${R(1846, F - 160, 9, 160)}${R(1610, F - 78, 240, 7)}M1616,${F - 130}q20,-26 64,-20h170v22h-234Z${R(300, F - 100, 130, 8)}${R(306, F - 94, 6, 94)}${R(418, F - 94, 6, 94)}${R(306, F - 50, 118, 6)}${jars(306, F - 100, 118, "hos")}`,
-    pale: `${R(520, 440, 60, 110)}M1696,246h26v26h26v26h-26v26h-26v-26h-26v-26h26Z`,
+    pale: `M1696,246h26v26h26v26h-26v26h-26v-26h-26v-26h26Z`,
   },
   warehouse: {
     wall: corrugated() ,
@@ -262,9 +262,9 @@ const ROOMS: Partial<Record<PlaceId, { wall: string; piece: string; deep: string
   },
   corridor: {
     wall: R(W0, F - 260, W1 - W0, 272),
-    piece: `${R(W0, F - 266, W1 - W0, 8)}${R(W0, F - 24, W1 - W0, 36)}${R(W0, 110, W1 - W0, 14)}${door(80)}${door(480)}${door(880)}${door(1280)}`,
+    piece: `${R(W0, F - 266, W1 - W0, 8)}${R(W0, F - 24, W1 - W0, 36)}${R(W0, 110, W1 - W0, 14)}`,
     deep: `${plant(760, 0.9)}${R(300, F - 360, 80, 110)}${R(324, 124, 6, 316)}M1700,${F}v-84q0,-20 20,-20h20q20,0 20,20v84Z${R(1722, F - 120, 16, 18)}`,
-    pale: `${[136, 536, 936, 1336].map((x) => R(x, 440, 38, 20)).join("")}${R(312, F - 346, 56, 82)}`,
+    pale: `${R(312, F - 346, 56, 82)}`,
   },
   thatched_house: {
     wall: row(W0, W1, 30, (x) => R(x, -200, 6, F + 230)) + row(300, F, 130, (y) => R(W0, y, W1 - W0, 8)),
@@ -277,6 +277,13 @@ const ROOMS: Partial<Record<PlaceId, { wall: string; piece: string; deep: string
     deep: `M330,${F}v-120h60v-60h50v-52h-14l34,-42h40l34,42h-14v52h50v60h60v120ZM466,${F - 274}q-20,-44 8,-60q-10,-34 26,-36q36,2 26,36q28,16 8,60Z${[230, 760].map((x) => `${R(x - 24, 150, 48, 300)}M${x - 34},144h68v10h-68ZM${x - 34},448h68v10h-68Z`).join("")}${[900, 1290].map((x) => `${R(x - 1.5, 106, 3, 90)}M${x - 20},196h40l14,20v44l-14,20h-40l-14,-20v-44Z${R(x - 10, 280, 20, 34)}`).join("")}`,
     pale: `${[230, 760].map((x) => row(186, 420, 44, (y) => `M${x - 9},${y}h18v4h-7v8h9v4h-9v12h-4v-12h-9v-4h9v-8h-7Z`)).join("")}`,
   },
+};
+
+/** Cửa ra vào vẽ sẵn trên tường. Tách riêng để nhường chỗ khi cảnh có cánh cửa thật ở đó */
+export const BACKDROP_DOORS: Partial<Record<PlaceId, { x: number; w: number; h: number; piece?: string; pale?: string }[]>> = {
+  living_room: [{ x: 560, w: 160, h: 350 }],
+  hospital: [{ x: 500, w: 170, h: 370, piece: R(538, 368, 94, 26), pale: R(520, 440, 60, 110) }],
+  corridor: [80, 480, 880, 1280].map((x) => ({ x, w: 150, h: 340, pale: R(x + 56, 440, 38, 20) })),
 };
 
 const RoomShapes: React.FC<{ place: PlaceId; c: Tint }> = React.memo(({ place, c }) => {
@@ -303,13 +310,15 @@ const RoomNear: React.FC<{ place: PlaceId; c: Tint }> = React.memo(({ place, c }
 export const roomTint = (p: SilhouettePalette): Tint => ({ line: p.mid, piece: mix(p.mid, INK, 0.1), deep: mix(p.mid, INK, 0.5), pale: p.haze });
 
 /** Thứ có đèn hoặc chuyển động trong phòng */
-const RoomLive: React.FC<RoomProps & { c: Tint }> = ({ place, t, lit, c }) => {
+const RoomLive: React.FC<RoomProps & { c: Tint; yielded?: ReadonlySet<string> }> = ({ place, t, lit, c, yielded }) => {
+  const lamp = !yielded?.has("lamp");
+  const blades = !yielded?.has("fan");
   switch (place) {
-    case "office": return <Tube x={760} y={96} lit={lit} c={c} />;
-    case "guard_hut": return <Tube x={800} y={150} w={210} lit={lit} c={c} />;
-    case "classroom": return <><Tube x={420} y={70} lit={lit * 0.8} c={c} /><path fill={c.deep} d={fan(1010, 100, t)} /></>;
-    case "hospital": return <Tube x={760} y={80} w={320} lit={lit} c={c} />;
-    case "living_room": return <path fill={c.deep} d={fan(800, 110, t * 0.5)} />;
+    case "office": return lamp ? <Tube x={760} y={96} lit={lit} c={c} /> : null;
+    case "guard_hut": return lamp ? <Tube x={800} y={150} w={210} lit={lit} c={c} /> : null;
+    case "classroom": return <>{lamp && <Tube x={420} y={70} lit={lit * 0.8} c={c} />}{blades && <path fill={c.deep} d={fan(1010, 100, t)} />}</>;
+    case "hospital": return lamp ? <Tube x={760} y={80} w={320} lit={lit} c={c} /> : null;
+    case "living_room": return blades ? <path fill={c.deep} d={fan(800, 110, t * 0.5)} /> : null;
     case "shop": return <><Pendant x={420} y={150} lit={lit * 0.9} c={c} /><Pendant x={1080} y={170} lit={lit * 0.9} c={c} /></>;
     case "kitchen": return <Pendant x={800} y={170} lit={lit * 0.9} c={c} />;
     case "corridor": return <>{[330, 730, 1130].map((x) => <Pendant key={x} x={x} y={158} lit={lit * 0.75} c={c} r={230} />)}</>;
@@ -339,16 +348,19 @@ const Cabin: React.FC<{ sky: SkyPresetId; c: Tint; t: number; rain: boolean }> =
 };
 
 /** Toàn bộ phía sau của một căn phòng. `flip`: ánh sáng vào từ bên trái. */
-export const Room: React.FC<{ place: PlaceId; sky: SkyPresetId; p: SilhouettePalette; time: number; lit: number; rain: boolean; flash: number; flip: boolean }> = ({ place, sky, p, time, lit, rain, flash, flip }) => {
+export const Room: React.FC<{ place: PlaceId; sky: SkyPresetId; p: SilhouettePalette; time: number; lit: number; rain: boolean; flash: number; flip: boolean; /** Thứ của phông không vẽ nữa vì cảnh đã có món đó, xem hangings.ts */ yielded?: ReadonlySet<string> }> = ({ place, sky, p, time, lit, rain, flash, flip, yielded }) => {
   const c = roomTint(p);
+  const doors = BACKDROP_DOORS[place]?.filter((_, i) => !yielded?.has(`door${i}`)) ?? [];
   const win = WINDOWS[place];
   return (
     <g transform={flip ? `translate(${CANVAS_WIDTH},0) scale(-1,1)` : undefined}>
       <RoomShapes place={place} c={c} />
+      {doors.map((d) => <path key={d.x} fill={c.piece} d={door(d.x, d.w, d.h) + (d.piece ?? "")} />)}
       {place === "vehicle" && <Cabin sky={sky} c={c} t={time} rain={rain} />}
       {win && <WindowPane win={win} sky={sky} c={c} time={time} rain={rain} flash={flash} id={`set-win-${place}`} />}
       <RoomNear place={place} c={c} />
-      <RoomLive place={place} p={p} t={time} lit={lit} c={c} />
+      {doors.map((d) => d.pale && <path key={d.x} fill={c.pale} opacity="0.5" d={d.pale} />)}
+      <RoomLive place={place} p={p} t={time} lit={lit} c={c} yielded={yielded} />
       {/* Chân tường chìm vào bóng, đỉnh tường tối dần: căn phòng có chiều cao */}
       <rect x={W0 - 300} y={-300} width={W1 - W0 + 600} height="620" fill="url(#sil-set-top)" />
       <rect x={W0 - 300} y={F - 200} width={W1 - W0 + 600} height="240" fill="url(#sil-set-foot)" />

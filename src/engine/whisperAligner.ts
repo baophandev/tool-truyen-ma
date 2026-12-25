@@ -3,7 +3,11 @@ import type { WhisperWordTimestamp } from "./whisperWorker";
 /**
  * Normalizes a Vietnamese word into lowercase + accent-stripped form for fuzzy matching.
  */
-function normalizeViToken(token: string): { exact: string; base: string } {
+const normalized = new Map<string, { exact: string; base: string }>();
+
+export function normalizeViToken(token: string): { exact: string; base: string } {
+  const known = normalized.get(token);
+  if (known) return known;
   const cleaned = token
     .toLowerCase()
     .replace(/[“”"'.,!?;:()\[\]{}…–—\-]/g, "")
@@ -12,7 +16,10 @@ function normalizeViToken(token: string): { exact: string; base: string } {
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
     .replace(/đ/g, "d");
-  return { exact: cleaned, base };
+  const result = { exact: cleaned, base };
+  if (normalized.size > 20000) normalized.clear();
+  normalized.set(token, result);
+  return result;
 }
 
 function levenshtein(a: string, b: string): number {
@@ -37,7 +44,7 @@ function levenshtein(a: string, b: string): number {
  * Similarity score in [-1.5 .. +2.5] between a script word and a Whisper-transcribed word.
  * Tolerates Vietnamese tone errors ("hụi" vs "hội") and minor AI word-bending.
  */
-function wordMatchScore(scriptTok: string, asrTok: string): number {
+export function wordMatchScore(scriptTok: string, asrTok: string): number {
   const s = normalizeViToken(scriptTok);
   const w = normalizeViToken(asrTok);
   if (!s.base || !w.base) return -0.5;
@@ -107,12 +114,23 @@ export function alignDialoguesToWhisperWords(
     trace[j] = 3;
   }
 
+  // Một chữ lặp lại rất nhiều lần trong phim dài, nên mỗi cặp chữ chỉ chấm điểm một lần
+  const wordIds = new Map<string, number>();
+  const asrWordIds = whisperWords.map((w) => {
+    if (!wordIds.has(w.text)) wordIds.set(w.text, wordIds.size);
+    return wordIds.get(w.text)!;
+  });
+  const asrVocabulary = [...wordIds.keys()];
+  const scoresOf = new Map<string, Float64Array>();
+
   for (let i = 1; i <= S; i++) {
     const sWord = scriptWords[i - 1];
+    let scores = scoresOf.get(sWord);
+    if (!scores) scoresOf.set(sWord, (scores = Float64Array.from(asrVocabulary, (w) => wordMatchScore(sWord, w))));
     const row = i * cols;
     const prevRow = (i - 1) * cols;
     for (let j = 1; j <= W; j++) {
-      const diag = dp[prevRow + j - 1] + wordMatchScore(sWord, whisperWords[j - 1].text);
+      const diag = dp[prevRow + j - 1] + scores[asrWordIds[j - 1]];
       const up = dp[prevRow + j] + GAP_SCRIPT;
       const left = dp[row + j - 1] + GAP_ASR;
 

@@ -13,6 +13,7 @@ import {
   hasActiveFullAudioSession,
   shiftSceneSplitBoundary,
 } from "../engine/ttsService";
+import { warmUpWhisper } from "../engine/whisperClient";
 import { Maximize2, Pause, Play, SkipBack, SkipForward, Upload, Volume2, VolumeX, X } from "lucide-react";
 import { SceneStrip } from "./studio/SceneStrip";
 import { button, Fold, Heading, Note, Notice, primary, Segments, sidebar, Tick } from "./studio/ui";
@@ -151,7 +152,7 @@ export const PlayerView: React.FC<PlayerViewProps> = ({
     e.target.value = "";
     if (!file || !onUpdateScenes) return;
     try {
-      setUploadFeedback("Đang khởi chạy Whisper nhận diện & so khớp kịch bản...");
+      setUploadFeedback("Đang đọc file giọng...");
       const { scenes: nextScenes, matchedCount, method } =
         await uploadSingleFullAudioForAllScenes(scenes, file, DEFAULT_TTS_VOICE, {
           useWhisper: true,
@@ -161,8 +162,8 @@ export const PlayerView: React.FC<PlayerViewProps> = ({
       restartVoice();
       setUploadFeedback(
         method === "whisper"
-          ? `Đã khớp Whisper + kịch bản (${matchedCount}/${scenes.length} cảnh)`
-          : `Đã cắt DP theo khoảng lặng (${matchedCount}/${scenes.length} cảnh)`
+          ? `Đã khớp giọng với lời thoại (${matchedCount}/${scenes.length} cảnh)`
+          : `Đã cắt theo quãng nghỉ (${matchedCount}/${scenes.length} cảnh), chưa nghe kiểm tra được`
       );
       window.setTimeout(() => setUploadFeedback(""), 5000);
     } catch (err: any) {
@@ -294,7 +295,7 @@ export const PlayerView: React.FC<PlayerViewProps> = ({
             {uploadFeedback
               ? <Notice tone={uploadFeedback.startsWith("Lỗi") ? "danger" : "good"}>{uploadFeedback}</Notice>
               : <Note>{hasVoice ? ttsStatus?.message : "Phim chưa có giọng. Tải một file cho cả phim, công cụ tự cắt theo lời từng cảnh."}</Note>}
-            <button type="button" className={button} onClick={() => fullAudioInputRef.current?.click()}><Upload className="w-4 h-4" />Tải một file cho cả phim</button>
+            <button type="button" className={button} onClick={() => { warmUpWhisper(); fullAudioInputRef.current?.click(); }}><Upload className="w-4 h-4" />Tải một file cho cả phim</button>
             <button type="button" className={button} title="Ghép theo tên file scene_01, scene_02, hoặc theo thứ tự" onClick={() => batchAudioInputRef.current?.click()}><Upload className="w-4 h-4" />Tải nhiều file, mỗi cảnh một file</button>
             <div className="flex gap-1.5">
               <button type="button" className={`${button} flex-1`} onClick={() => singleAudioInputRef.current?.click()}><Upload className="w-4 h-4" />{ownVoice ? `Đổi giọng cảnh ${currentSceneIndex + 1} (${ownVoice.durationSec.toFixed(1)} giây)` : `Tải riêng cho cảnh ${currentSceneIndex + 1}`}</button>

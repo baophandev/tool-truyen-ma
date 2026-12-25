@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useDeferredValue, useMemo, useRef, useState } from "react";
 import { ArrowDown, ArrowUp, Copy, Pause, Play, Plus, Trash2, Volume2, VolumeX, X } from "lucide-react";
 import type { ActorConfig, CharacterPoseId, DirectorSceneScript, MusicId, SelectedEntity, SlotId } from "../../engine/types";
 import type { SceneProblem } from "../../engine/autoDirect";
@@ -78,7 +78,9 @@ export const SceneStudio: React.FC<SceneStudioProps> = (props) => {
   const preview = draft?.scene_id === scene.scene_id ? draft : null;
   /** Cảnh người dùng đã bấm Đã ổn. Sửa cảnh thì máy chấm lại */
   const [okay, setOkay] = useState<ReadonlySet<DirectorSceneScript>>(new Set());
-  const weak = useMemo(() => weakScenes(scenes, okay), [scenes, okay]);
+  // So cả phim hơi lâu nên chờ hình vẽ xong đã, kéo thả không bị khựng
+  const settledScenes = useDeferredValue(scenes);
+  const weak = useMemo(() => weakScenes(settledScenes, okay), [settledScenes, okay]);
   /** Điều muốn nhờ Gemini, chỉ dùng cho đúng cảnh đã viết nó */
   const [wish, setWish] = useState({ sceneId: "", text: "" });
   /** Tới cảnh khác rồi mới chọn món, vì sang cảnh là chọn lại từ đầu */

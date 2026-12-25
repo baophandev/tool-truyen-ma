@@ -77,7 +77,8 @@ export function poseActor(actor: ActorConfig, state: ActorPoseState, time: numbe
       ? { ...p, lean: 0, nod: 0, handF: [178, 0] as [number, number], handB: [172, 8] as [number, number] }
       : p;
   };
-  const talkingJaw = Boolean(speaking) || actor.facialAction === "talking_jaw";
+  const inLine = actor.speaks?.some((l) => time >= l.atSec && time < l.atSec + l.lastsSec);
+  const talkingJaw = Boolean(speaking) || (inLine ?? actor.facialAction === "talking_jaw");
   const breath = Math.sin(time * 1.7 + actor.id.length);
   const heldItem = state.heldItem ?? actor.heldItem;
   const held = heldItem && heldItem !== "none" ? heldItem : undefined;

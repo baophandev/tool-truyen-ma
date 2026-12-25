@@ -1,12 +1,13 @@
 import { GESTURES, MOVES, POSTURES, actionName } from "./acting";
 import { hasDoor, hasTable, settleScene } from "./contacts";
 import { getSlotCoordinates, validateDirectorScript } from "./layoutRouter";
-import { evaluateActorAtTime } from "./motionUtils";
+import { evaluateActorAtTime, legsOf } from "./motionUtils";
 import { carryOf, sameThing } from "./itemRest";
 import { DETAIL_RULES, STRUCTURE_RULES } from "./placementRules";
 import { EVENT_NAMES } from "./sceneEvents";
 import { MOODS, startingMood } from "./silhouette/expression";
 import { wordTimes } from "./speechTiming";
+import { doerAt, linesOf, mentionsIn, quotedWords } from "./whoIsWho";
 import type { ActorAction, ActorActionId, ActorConfig, CameraKeyframe, CameraShotType, DirectorSceneScript, FilmGenreId, MoodId, SceneEvent, DetailId, ItemDetailId, StructureId, AudioSfxCue, SoundEffectId } from "./types";
 
 /**
@@ -54,7 +55,7 @@ const VERBS: Verb[] = [
   { says: ["lùi lại", "lùi dần", "lùi mấy", "lùi một", "lùi về", "lùi bước"], do: "back_away", mood: "afraid" },
   { says: ["rón rén", "nhón chân"], do: "sneak", mood: "suspicious" },
   { says: ["bước tới", "bước lại", "bước ra", "bước vào", "bước đến", "tiến tới", "tiến lại", "tiến đến", "đi tới", "đi lại phía", "đi về phía", "đi ra", "đi vào"], do: "walk" },
-  { says: ["chạy tới", "chạy ra", "chạy vào", "chạy lại", "lao tới", "lao ra", "lao vào", "bỏ chạy", "chạy về"], do: "run" },
+  { says: ["chạy tới", "chạy ra", "chạy vào", "chạy lại", "chạy theo", "đuổi theo", "lao theo", "lao tới", "lao ra", "lao vào", "bỏ chạy", "chạy về"], do: "run" },
   { says: ["tắt đèn", "tắt phụt", "bật đèn", "giật dây"], do: "reach_up" },
   { says: ["với tay", "vươn tay", "đưa tay"], do: "reach" },
   { says: ["chỉ tay", "chỉ vào", "chỉ về", "chỉ ra"], do: "point" },
@@ -157,7 +158,7 @@ const PRONOUNS = new Set(["anh", "chi", "co", "ong", "ba", "han", "no", "cau", "
 const NEGATION = new Set(["không", "chưa", "chẳng", "đừng", "khỏi", "chả"]);
 
 /** Người thật sự diễn được: không phải ma, xác, người đang được cõng */
-const canAct = (a: ActorConfig) => !a.carried_by && a.idle !== "still" && !/^(ghost_|jiangshi|demon)/.test(a.base) && !/lying|hanging|floating|piggyback|driving|riding|swim|climb/.test(a.pose) && !a.slot.startsWith("air");
+export const canAct = (a: ActorConfig) => !a.carried_by && a.idle !== "still" && !/^(ghost_|jiangshi|demon)/.test(a.base) && !/lying|hanging|floating|piggyback|driving|riding|swim|climb/.test(a.pose) && !a.slot.startsWith("air");
 const isSceneOfPeople = (s: DirectorSceneScript) => (s.perspective ?? "side_stage") === "side_stage" && s.actors.some(canAct);
 const nameTokens = (a: ActorConfig) => new Set([...(a.name ?? "").split(/\s+/), ...a.id.replace(/^(char|nv|actor)_/, "").split("_")].map(plain).filter((w) => w.length > 1 && !PRONOUNS.has(w)));
 const screenOf = (s: DirectorSceneScript) => s.details?.find((d) => d.asset_id === "detail_cctv_monitor");
@@ -174,15 +175,8 @@ export function readNarration(scene: DirectorSceneScript): Cue[] {
   const screen = screenOf(scene);
 
   // Lời nói trong ngoặc kép không phải việc đang diễn ra
-  let quoted = false;
-  const inQuote = words.map((w) => {
-    const open = /^["“'‘]/.test(w.raw);
-    const close = /["”'’][.,!?…]*$/.test(w.raw);
-    if (open) quoted = true;
-    const now = quoted;
-    if (close) quoted = false;
-    return now;
-  });
+  const inQuote = quotedWords(words);
+  const mentions = mentionsIn(words, scene);
   const sentenceStart = (i: number) => { let k = i; while (k > 0 && !/[.?!…]["”')]*$/.test(words[k - 1].raw)) k--; return k; };
   const match = (i: number, phrase: string) => phrase.split(" ").every((p, k) => words[i + k]?.word === p);
   const said = (i: number, n: number) => words.slice(i, i + n).map((w) => w.raw.replace(/^["“'‘(]+|["”'’),.;:!?…]+$/g, "")).join(" ");
@@ -198,8 +192,11 @@ export function readNarration(scene: DirectorSceneScript): Cue[] {
   const doer = (i: number): ActorConfig | undefined => {
     const from = sentenceStart(i);
     const before = words.slice(from, i);
-    const named = people.find((_, k) => before.some((w) => names[k].has(plain(w.word))));
-    if (named) return named;
+    const named = doerAt(words, mentions, i)?.actor;
+    // Lời kể đang nói về người nằm im, hồn ma: không ai khác làm thay việc đó
+    if (named) return canAct(named) ? named : undefined;
+    const loose = people.find((_, k) => before.some((w) => names[k].has(plain(w.word))));
+    if (loose) return loose;
     // Câu gọi tên một người không có mặt trong cảnh thì không gán bừa cho người khác
     const proper = before.filter((w, k) => /^\p{Lu}/u.test(w.raw) && !(k === 0 && !/^\p{Lu}/u.test(before[1]?.raw ?? "")));
     if (proper.length && !people.some((_, k) => proper.some((w) => names[k].has(plain(w.word))))) return undefined;
@@ -313,12 +310,12 @@ const covered = (scene: DirectorSceneScript, cue: Cue): boolean => {
   if (!who) return true;
   if (cue.kind === "mood") return Boolean(who.actions?.some((a) => (a.mood || GESTURES[a.do]?.mood) && Math.abs(a.atSec - cue.at) < 2.5));
   if (cue.action && MOVES[cue.action.do] && who.motion) return true;
-  return Boolean(who.actions?.some((a) => akin(a.do, cue.action!.do) && Math.abs(a.atSec - cue.at) < 1.8));
+  return Boolean(who.actions?.some((a) => akin(a.do, cue.action!.do) && (Math.abs(a.atSec - cue.at) < 1.8 || (a.atSec < cue.at && a.atSec + (a.lastsSec ?? 0) > cue.at))));
 };
 
 const CLOSE: CameraShotType[] = ["bust", "face", "eyes", "hands", "feet", "close_up", "extreme_close_up"];
 /** Nên có mấy góc máy cho một cảnh dài chừng này */
-export const anglesFor = (duration: number) => (duration < 5 ? 1 : duration < 9 ? 2 : Math.min(5, Math.round(duration / 3.4)));
+export const anglesFor = (duration: number) => (duration < 5 ? 1 : duration < 9 ? 2 : duration < 19 ? Math.min(5, Math.round(duration / 3.4)) : Math.min(7, Math.round(duration / 3.8)));
 
 export interface SceneCheck {
   scene_id: string;
@@ -533,18 +530,32 @@ export function fillScene(input: DirectorSceneScript, film: { genre?: FilmGenreI
   }
 
   // 3. Quãng trống hơn 3,5 giây: cho một việc nhỏ
+  const lines = linesOf(scene);
   people.forEach((a, i) => {
-    if (a.view === "back" || a.facialAction === "talking_jaw" || a.pose === "pose_hugging") return;
+    if (a.view === "back" || a.facialAction === "talking_jaw" || a.speaks || a.pose === "pose_hugging") return;
     const menu = smallBusiness(scene, a, a.actions?.find((x) => x.mood)?.mood ?? inferred ?? "neutral").filter((m) => !a.actions?.some((x) => x.do === m.do));
     const motionEnd = a.motion ? Math.min(duration, a.motion.endTimeSec ?? duration) : 0;
     let turn = (film.index ?? 0) + i;
     for (let guard = 0; guard < 4 && menu.length; guard++) {
-      const busy = [a.motion ? motionEnd : 0, ...(a.actions ?? []).filter((x) => x.do !== "feel").map((x) => x.atSec), duration].sort((p, q) => p - q);
+      // Bản chép mới mỗi vòng, vì đường đi được nhớ theo từng nhân vật
+      const now = { ...a };
+      const own = (a.actions ?? []).filter((x) => x.do !== "feel");
+      const busy = [a.motion ? motionEnd : 0, ...own.map((x) => x.atSec), duration].sort((p, q) => p - q);
+      // Việc nhỏ chỉ được chen vào sau khi việc trước làm xong, đi thì phải tới nơi đã
+      const freeFrom = (from: number, to: number) => {
+        const doing = own.filter((x) => Math.abs(x.atSec - from) < 0.01);
+        if (!doing.length) return from === 0 ? 0.4 : from + Math.min(2, (to - from) / 2);
+        const done = Math.max(...doing.map((x) => legsOf(now, duration).find((l) => l.action === x)?.end ?? x.atSec + (x.lastsSec ?? 1.2)));
+        return Math.max(from + Math.min(2, (to - from) / 2), done + 0.2);
+      };
       let best: [number, number] = [0, 0];
-      for (let k = 0; k + 1 < busy.length; k++) if (busy[k + 1] - busy[k] > best[1] - best[0]) best = [busy[k], busy[k + 1]];
+      for (let k = 0; k + 1 < busy.length; k++) if (busy[k + 1] - busy[k] > best[1] - best[0] && freeFrom(busy[k], busy[k + 1]) < busy[k + 1] - 1.2) best = [busy[k], busy[k + 1]];
       if (best[1] - best[0] < (i === 0 ? 3.5 : 5)) break;
-      const at = best[0] === 0 ? 0.4 : best[0] + Math.min(2, (best[1] - best[0]) / 2);
+      const at = freeFrom(...best);
       if (at > duration - 1.2) break;
+      // Đang nghe người khác nói thì không quay đi chỗ khác
+      if (lines.some((l) => at > l.from - 0.4 && at < l.to)) for (let k = menu.length - 1; k >= 0; k--) if (["look_back", "look_around", "turn"].includes(menu[k].do)) menu.splice(k, 1);
+      if (!menu.length) break;
       const [m] = menu.splice(turn++ % menu.length, 1);
       if (!allow(`s${a.id}${m.do}`, `${who(a)}: ${actionName(m.do).toLowerCase()} lúc ${clock(at)}`)) continue;
       add(a, { ...m, atSec: at, ...(POSTURES[m.do] ? {} : { lastsSec: Math.min(2.4, duration - at) }) });
@@ -563,9 +574,10 @@ export function fillScene(input: DirectorSceneScript, film: { genre?: FilmGenreI
   // Đang đổi nét thì để yên cho tới khi nét chuyển xong
   const shift = camera.focus?.shift_to ? camera.focus : camera.keyframes?.length === 1 && camera.keyframes[0].focus?.shift_to ? camera.keyframes[0].focus : undefined;
   const quietUntil = shift ? (shift.shiftAtSec ?? duration / 2) + (shift.shiftDurationSec ?? 1) + 1.2 : 0;
-  const special = camera.keyframes?.some((k) => k.foreground?.type === "shoulder" || (k.focus?.shift_to && !shift));
+  // Cảnh dài thì khung qua vai vẫn cần thêm góc khác xen vào
+  const special = camera.keyframes?.some((k) => (k.foreground?.type === "shoulder" && duration < 12) || (k.focus?.shift_to && !shift));
   const want = people.length ? anglesFor(duration) : Math.min(3, anglesFor(duration));
-  if (!special && !scene.actors.some((a) => a.idle === "still")) {
+  if (!special && !scene.actors.some((a) => a.idle === "still" && !/lying/.test(a.pose))) {
     const { keyframes, motion: _m, ...opening } = camera;
     const frames: CameraKeyframe[] = keyframes?.length ? keyframes.map((k) => ({ ...k, ...(k.motion ? { motion: { ...k.motion } } : {}) })) : [{ ...opening, shot: camera.shot ?? "wide", startTimeSec: 0, transition: "cut", ...(camera.motion ? { motion: { ...camera.motion } } : {}) }];
     interface Beat { at: number; frame: Partial<CameraKeyframe> & { shot: CameraShotType }; text: string; weight: number }

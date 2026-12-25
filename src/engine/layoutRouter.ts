@@ -395,6 +395,9 @@ export const VALID_HELD_ITEMS: HeldItemId[] = [
   "item_insulated_pliers",
   "item_beer_glass",
   "item_ceramic_ash_urn_held",
+  "item_silver_spoon",
+  "item_iron_fireplace_poker",
+  "item_spare_key",
 ];
 export const VALID_SHOULDER_ITEMS: ShoulderItemId[] = [
   "none",
@@ -493,6 +496,9 @@ const VALID_DETAILS: DetailId[] = [
   "detail_tiny_3watt_bulb",
   "detail_dust_motes_cobwebs",
   "detail_wall_calendar_2017",
+  "detail_steaming_teacup_tray",
+  "detail_sleeping_pill_bottle",
+  "detail_ceramic_tea_warmer",
   "detail_landline_phone_base",
   "detail_ghost_hand_gentle_pat",
 ];
@@ -799,9 +805,13 @@ export function validateDirectorScript(script: any): {
       const rule = STRUCTURE_RULES[structId];
       let rawSlot = typeof item.slot === "string" ? item.slot.trim().replace(/^ground_/, "").replace(/^air_slot_/, "air_") : "center";
       let slot: GroundSlotId = rawSlot as GroundSlotId;
+      let nudge = 0;
       if (!rule.allowedSlots.includes(slot)) {
         const wanted = slot;
-        slot = rule.allowedSlots[0] || "center";
+        // Chuyển sang ô gần nhất, và vẫn lệch về phía JSON muốn: cửa ghi ở mép phải thì không nhảy sang bên trái phòng
+        const from = getSlotCoordinates(VALID_SLOTS.includes(wanted) ? wanted : "center").x;
+        slot = (findNearestAllowedSlot(from, 800, rule.allowedSlots).slot.id as GroundSlotId) || "center";
+        nudge = Math.max(-220, Math.min(220, from - getSlotCoordinates(slot).x));
         warn(`Công trình "${structId}" không đặt được ở "${wanted}", đã chuyển sang "${slot}"`);
       }
 
@@ -809,11 +819,12 @@ export function validateDirectorScript(script: any): {
       environment_items.push({
         asset_id: structId,
         slot,
-        offsetX: Number(item.offsetX) || 0,
+        offsetX: (Number(item.offsetX) || 0) + nudge,
         offsetY: Number(item.offsetY) || 0,
         scale: Number(item.scale) || 1,
         ...(item.facing === "left" || item.facing === "right" ? { facing: item.facing } : {}),
         ...(isShaking ? { isShaking: true } : {}),
+        ...(item.by_hand === true ? { by_hand: true } : {}),
         ...(item.zIndex !== undefined && !isNaN(Number(item.zIndex)) ? { zIndex: Number(item.zIndex) } : {}),
       });
     });
@@ -843,6 +854,9 @@ export function validateDirectorScript(script: any): {
     const facialAction: FacialActionId | undefined = VALID_FACIAL_ACTIONS.includes(actor.facialAction)
       ? actor.facialAction
       : undefined;
+    const speaks: { atSec: number; lastsSec: number }[] = (Array.isArray(actor.speaks) ? actor.speaks : [])
+      .map((x: any) => ({ atSec: Number(x?.atSec), lastsSec: Number(x?.lastsSec) }))
+      .filter((x: { atSec: number; lastsSec: number }) => x.atSec >= 0 && x.lastsSec > 0);
     let rawPose = actor.pose;
     if (rawPose === "pose_idle" || rawPose === "idle" || rawPose === "standing") {
       rawPose = "pose_standing";
@@ -1073,6 +1087,7 @@ export function validateDirectorScript(script: any): {
       costume,
       face,
       ...(facialAction ? { facialAction } : {}),
+      ...(speaks.length ? { speaks } : {}),
       pose,
       facing,
       ...(actor.view === "back" ? { view: "back" as const } : {}),
@@ -1172,6 +1187,7 @@ export function validateDirectorScript(script: any): {
         offsetX: Number(dt.offsetX) || 0,
         offsetY: Number(dt.offsetY) || 0,
         scale: Number(dt.scale) || 1,
+        ...(dt.by_hand === true ? { by_hand: true } : {}),
         ...(dt.zIndex !== undefined && !isNaN(Number(dt.zIndex)) ? { zIndex: Number(dt.zIndex) } : {}),
       });
     });
@@ -1707,6 +1723,7 @@ export function validateDirectorScript(script: any): {
     subtitle_style,
     subtitle_anim,
     narrative_note,
+    ...(typeof script.narrator_id === "string" && script.narrator_id ? { narrator_id: script.narrator_id } : {}),
   };
 
   return { valid: true, errors: [], warnings, normalized };

@@ -1,4 +1,5 @@
 import { getSlotCoordinates } from "./layoutRouter";
+import { hangScene } from "./hangings";
 import { evaluateActorAtTime } from "./motionUtils";
 import { actionName, GESTURES, improvise, MOVES } from "./acting";
 import { BODY_PROFILES } from "./silhouette/skeleton";
@@ -151,7 +152,7 @@ function planHands(a: ActorAction, x: number, dir: number, reach: number, inHand
 
 const flipX = (b: [number, number], flipped: boolean): [number, number] => (flipped ? [-b[1], -b[0]] : b);
 
-function targetsOf(details: DetailItemConfig[], structures: EnvironmentItemConfig[]): Target[] {
+export function targetsOf(details: DetailItemConfig[], structures: EnvironmentItemConfig[]): Target[] {
   const tables = structures.map((s): Target => {
     const c = getSlotCoordinates(s.slot, s.offsetX, s.offsetY);
     const k = s.scale ?? 1;
@@ -418,10 +419,14 @@ function bring(me: ActorConfig, done: ActorAction[], a: ActorAction, shift: numb
 }
 
 /** Nhân vật và đồ vật sau khi đã khớp với nhau, sẵn sàng để vẽ. */
-export function settleScene(script: Pick<DirectorSceneScript, "actors" | "details" | "environment_items" | "events" | "duration_sec">, base: ActorConfig[] = script.actors ?? []): SettledScene {
+export function settleScene(script: Pick<DirectorSceneScript, "actors" | "details" | "environment_items" | "events" | "duration_sec"> & Partial<Pick<DirectorSceneScript, "theme" | "lighting">>, base: ActorConfig[] = script.actors ?? []): SettledScene {
   const duration = script.duration_sec || 6;
-  const details = script.details ?? [];
-  const all = targetsOf(details, script.environment_items ?? []);
+  // Chạm vào chỗ món đồ thật sự được vẽ. Bên gọi đã xếp đồ sẵn thì không đưa `theme`
+  const { theme, lighting } = script;
+  const shown = theme && lighting ? hangScene(script as DirectorSceneScript) : script;
+  const details = shown.details ?? [];
+  const items = shown.environment_items ?? [];
+  const all = targetsOf(details, items);
   let notes: ContactNote[] = [];
   let actors = [...base];
   // Người không cần chạm vào ai xử lý trước, để người chạm vào họ biết họ đứng đâu
@@ -430,7 +435,7 @@ export function settleScene(script: Pick<DirectorSceneScript, "actors" | "detail
     notes = [];
     actors = [...base];
     // Món đã được đặt sang chỗ khác thì người sau phải tới đúng chỗ mới
-    const targetsAt = (t: number) => (before.tracks.length ? targetsOf(detailsAt(details, before.tracks, moved, t, duration, heightOf).details, script.environment_items ?? []) : all);
+    const targetsAt = (t: number) => (before.tracks.length ? targetsOf(detailsAt(details, before.tracks, moved, t, duration, heightOf).details, items) : all);
     base.map((a, i) => ({ a, i })).sort((p, q) => needsPeople(p.a) - needsPeople(q.a)).forEach(({ a, i }) => {
       actors[i] = settleActor(a, duration, targetsAt, before, () => actors, notes);
     });

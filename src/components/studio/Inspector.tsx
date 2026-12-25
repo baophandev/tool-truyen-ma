@@ -11,6 +11,7 @@ import { CAMERA_SHOT_PRESETS } from "../../engine/cameraUtils";
 import { applyCharacterToActor, loadStoredNamedCharacters } from "../../engine/characterPresets";
 import { GROUND_Y } from "../../engine/constants";
 import { settleScene, surfacesOf } from "../../engine/contacts";
+import { hangScene, isWindowItem } from "../../engine/hangings";
 import { HEAD_ITEM_CATALOG, LEG_ITEM_CATALOG, SHOULDER_ITEM_CATALOG } from "../../engine/graphics/BodySocketItems";
 import { HELD_ITEM_CATALOG } from "../../engine/graphics/HandheldItems";
 import { TABLETOP_PROP_CATALOG } from "../../engine/graphics/TabletopLayer";
@@ -92,7 +93,7 @@ const Remove: React.FC<{ name: string; onClick: () => void }> = ({ name, onClick
 
 /** Chỗ đứng theo pixel, độ to nhỏ và lớp trước sau. Dùng chung cho người, đồ và công trình */
 const PlaceFold: React.FC<{ scene: DirectorSceneScript; entity: SceneEntity; onChange: Change; children?: React.ReactNode }> = ({ scene, entity, onChange, children }) => {
-  const item = entity.type === "actor" ? scene.actors.find((a) => a.id === entity.id) : entity.type === "structure" ? scene.environment_items[entity.index] : scene.details?.find((d) => d.id === entity.id);
+  const item = entity.type === "actor" ? scene.actors.find((a) => a.id === entity.id) : entity.type === "structure" ? hangScene(scene).environment_items[entity.index] : hangScene(scene).details.find((d) => d.id === entity.id);
   if (!item) return null;
   const at = getSlotCoordinates(item.slot, item.offsetX, item.offsetY);
   const layers = layersOf(scene);
@@ -449,12 +450,12 @@ const ScenePanel: React.FC<InspectorProps> = ({ scene, number, onChange, onSelec
                 const asset_id = id as DetailId;
                 let n = (scene.details?.length ?? 0) + 1;
                 while (scene.details?.some((d) => d.id === `do_${n}`)) n++;
-                onChange({ ...scene, details: [...(scene.details ?? []), { id: `do_${n}`, asset_id, slot: DETAIL_RULES[asset_id].allowedSlots.includes("center") ? "center" : DETAIL_RULES[asset_id].allowedSlots[0], offsetX: 0, offsetY: 0, scale: 1 }] }, `Đã thêm ${DETAIL_RULES[asset_id].name}`);
+                onChange({ ...scene, details: [...(scene.details ?? []), { id: `do_${n}`, asset_id, slot: DETAIL_RULES[asset_id].allowedSlots.includes("center") ? "center" : DETAIL_RULES[asset_id].allowedSlots[0], offsetX: 0, offsetY: 0, scale: 1, ...(isWindowItem(asset_id) ? { by_hand: true } : {}) }] }, `Đã thêm ${DETAIL_RULES[asset_id].name}`);
                 onSelect({ kind: "entity", entity: { type: "detail", id: `do_${n}` } });
               }}><Plus className="w-4 h-4" />Thêm đồ nhỏ</AddLook>
               <AddLook title="Thêm đồ lớn, công trình" options={STRUCTURES} picture={structurePicture} onPick={(id) => {
                 const asset_id = id as StructureId;
-                onChange({ ...scene, environment_items: [...scene.environment_items, { asset_id, slot: STRUCTURE_RULES[asset_id].allowedSlots.at(-1)!, offsetX: 0, offsetY: 0, scale: 1 }] }, `Đã thêm ${STRUCTURE_RULES[asset_id].name}`);
+                onChange({ ...scene, environment_items: [...scene.environment_items, { asset_id, slot: STRUCTURE_RULES[asset_id].allowedSlots.at(-1)!, offsetX: 0, offsetY: 0, scale: 1, ...(isWindowItem(asset_id) ? { by_hand: true } : {}) }] }, `Đã thêm ${STRUCTURE_RULES[asset_id].name}`);
                 onSelect({ kind: "entity", entity: { type: "structure", index: scene.environment_items.length } });
               }}><Plus className="w-4 h-4" />Thêm đồ lớn, công trình</AddLook>
             </>

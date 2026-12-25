@@ -1,0 +1,1374 @@
+{
+ "cast": [
+  {
+   "id": "char_bac_si_minh",
+   "name": "Bác sĩ Minh"
+  },
+  {
+   "id": "char_ba_lan",
+   "name": "Bà Lan"
+  },
+  {
+   "id": "char_linh",
+   "name": "Linh (Cô giúp việc)"
+  },
+  {
+   "id": "char_ong_hoang",
+   "name": "Ông Hoàng"
+  },
+  {
+   "id": "char_canh_sat_1",
+   "name": "Cảnh sát 1"
+  },
+  {
+   "id": "char_canh_sat_2",
+   "name": "Cảnh sát 2"
+  }
+ ],
+ "scenes": [
+  {
+   "scene_id": "canh_01_dem_mua_da_lat",
+   "genre": "detective",
+   "title": "Đêm mưa và tiếng thét lúc chín giờ",
+   "chapterTitle": "Hồi 1: Căn phòng khóa trái",
+   "transitionIn": "fade_black",
+   "duration_sec": 12,
+   "theme": "modern_indoor",
+   "place": "office",
+   "tone": "indigo",
+   "weather": "heavy_rain",
+   "lighting": {
+    "sky_preset": "dim_indoor_night",
+    "fog_density": 0.2,
+    "thunder_flash": false,
+    "weather": "heavy_rain",
+    "key_light": "window",
+    "key_side": "left"
+   },
+   "camera": {
+    "shot": "wide",
+    "keyframes": [
+     {
+      "startTimeSec": 0,
+      "transition": "cut",
+      "shot": "wide",
+      "zoom": 1.15,
+      "motion": {
+       "type": "push_in",
+       "endZoom": 1.35,
+       "startTimeSec": 0,
+       "endTimeSec": 3.8,
+       "easing": "ease_in_out"
+      }
+     },
+     {
+      "startTimeSec": 3.8,
+      "transition": "cut",
+      "shot": "medium",
+      "target_slot": "far_left",
+      "motion": {
+       "type": "drift",
+       "startTimeSec": 3.8,
+       "endTimeSec": 8.4,
+       "easing": "ease_in_out"
+      }
+     },
+     {
+      "startTimeSec": 8.4,
+      "transition": "cut",
+      "shot": "close_up",
+      "target_prop": "det_ban_tra_am_chen",
+      "motion": {
+       "type": "push_in",
+       "endZoom": 3.1,
+       "startTimeSec": 8.4,
+       "endTimeSec": 12,
+       "easing": "ease_in_out"
+      }
+     }
+    ]
+   },
+   "environment_items": [
+    {
+     "asset_id": "structure_wooden_window",
+     "slot": "far_left",
+     "offsetX": -20,
+     "offsetY": 0,
+     "scale": 1
+    },
+    {
+     "asset_id": "structure_office_desk_files",
+     "slot": "mid_left",
+     "offsetX": 40,
+     "offsetY": 0,
+     "scale": 1.2
+    },
+    {
+     "asset_id": "structure_wooden_latch_door",
+     "slot": "mid_right",
+     "offsetX": 220,
+     "offsetY": 0,
+     "scale": 1.05
+    }
+   ],
+   "actors": [],
+   "details": [
+    {
+     "id": "det_ban_tra_am_chen",
+     "asset_id": "detail_steaming_teacup_tray",
+     "slot": "mid_left",
+     "offsetX": 90,
+     "offsetY": -75,
+     "scale": 0.9
+    },
+    {
+     "id": "det_lo_thuoc",
+     "asset_id": "detail_sleeping_pill_bottle",
+     "slot": "mid_left",
+     "offsetX": 145,
+     "offsetY": -75,
+     "scale": 0.85
+    },
+    {
+     "id": "det_de_ham",
+     "asset_id": "detail_ceramic_tea_warmer",
+     "slot": "mid_left",
+     "offsetX": 90,
+     "offsetY": 0,
+     "scale": 0.95
+    }
+   ],
+   "events": [
+    {
+     "do": "flicker",
+     "atSec": 0.5,
+     "lastsSec": 1.5
+    }
+   ],
+   "audio": {
+    "ambience": "amb_rain_heavy",
+    "ambience_volume": 0.35,
+    "music": "mus_mystery",
+    "music_volume": 0.35,
+    "voiceFx": "normal"
+   },
+   "dialogue": "Mưa tháng Mười một gõ lộp bộp lên ô cửa kính của căn biệt thự nằm cheo leo trên triền đồi Đà Lạt.",
+   "subtitle_style": "auto",
+   "subtitle_anim": "smooth_fade",
+   "narrative_note": "Mở đầu u ám, không người để gây tò mò với khay trà bốc khói và cơn mưa rào bên cửa sổ."
+  },
+  {
+   "scene_id": "canh_02_tieng_thet_chin_gio",
+   "title": "Đồng hồ điểm chín giờ",
+   "duration_sec": 11,
+   "theme": "modern_indoor",
+   "place": "office",
+   "tone": "indigo",
+   "weather": "heavy_rain",
+   "lighting": {
+    "sky_preset": "dim_indoor_night",
+    "fog_density": 0.2,
+    "thunder_flash": false,
+    "weather": "heavy_rain",
+    "key_light": "window",
+    "key_side": "left"
+   },
+   "camera": {
+    "shot": "medium",
+    "keyframes": [
+     {
+      "startTimeSec": 0,
+      "transition": "cut",
+      "shot": "medium",
+      "target_actor_id": "char_ba_lan",
+      "look_room": "front"
+     },
+     {
+      "startTimeSec": 5.1,
+      "transition": "cut",
+      "shot": "face",
+      "target_actor_id": "char_ba_lan",
+      "shake": "creepy_tremor"
+     },
+     {
+      "startTimeSec": 8.1,
+      "transition": "cut",
+      "shot": "bust",
+      "target_actor_id": "char_ba_lan",
+      "motion": {
+       "type": "push_in",
+       "startTimeSec": 8.1,
+       "endTimeSec": 11,
+       "easing": "ease_in_out"
+      }
+     }
+    ]
+   },
+   "environment_items": [
+    {
+     "asset_id": "structure_wooden_window",
+     "slot": "far_left",
+     "offsetX": -20,
+     "offsetY": 0,
+     "scale": 1
+    },
+    {
+     "asset_id": "structure_office_desk_files",
+     "slot": "mid_left",
+     "offsetX": 40,
+     "offsetY": 0,
+     "scale": 1.2
+    },
+    {
+     "asset_id": "structure_wooden_latch_door",
+     "slot": "mid_right",
+     "offsetX": 220,
+     "offsetY": 0,
+     "scale": 1.05
+    }
+   ],
+   "actors": [
+    {
+     "id": "char_ba_lan",
+     "base": "female_adult",
+     "costume": "outfit_office_blouse_trousers",
+     "face": "face_office_woman_calm",
+     "pose": "pose_standing",
+     "facing": "left",
+     "slot": "mid_right",
+     "offsetX": 100,
+     "offsetY": 0,
+     "scale": 1,
+     "opacity": 1,
+     "heldItem": "none",
+     "heldHand": "right",
+     "accentColor": "red",
+     "accentPart": "scarf",
+     "actions": [
+      {
+       "do": "listen",
+       "atSec": 0
+      },
+      {
+       "do": "startle",
+       "atSec": 5.18,
+       "mood": "afraid"
+      },
+      {
+       "do": "cover_mouth",
+       "atSec": 7.23,
+       "lastsSec": 2
+      },
+      {
+       "do": "recoil",
+       "atSec": 8.06,
+       "mood": "shocked"
+      }
+     ],
+     "mood": "suspicious"
+    }
+   ],
+   "details": [
+    {
+     "id": "det_ban_tra_am_chen",
+     "asset_id": "detail_steaming_teacup_tray",
+     "slot": "mid_left",
+     "offsetX": 90,
+     "offsetY": -75,
+     "scale": 0.9
+    },
+    {
+     "id": "det_lo_thuoc",
+     "asset_id": "detail_sleeping_pill_bottle",
+     "slot": "mid_left",
+     "offsetX": 145,
+     "offsetY": -75,
+     "scale": 0.85
+    },
+    {
+     "id": "det_de_ham",
+     "asset_id": "detail_ceramic_tea_warmer",
+     "slot": "mid_left",
+     "offsetX": 90,
+     "offsetY": 0,
+     "scale": 0.95
+    }
+   ],
+   "events": [
+    {
+     "do": "shake",
+     "atSec": 5.18,
+     "lastsSec": 1.2,
+     "target": "structure_wooden_latch_door"
+    }
+   ],
+   "audio": {
+    "ambience": "amb_rain_heavy",
+    "ambience_volume": 0.3,
+    "music": "mus_mystery",
+    "music_volume": 0.35,
+    "sfx": [
+     {
+      "id": "sfx_scream_terror",
+      "atTimeSec": 5.18,
+      "durationSec": 1.2,
+      "volume": 0.65
+     }
+    ],
+    "voiceFx": "normal"
+   },
+   "dialogue": "Đồng hồ quả lắc ở phòng khách vừa điểm đúng chín giờ tối cũng là lúc tiếng thét thất thanh của bà Lan vang lên, xé toạc bầu không khí tĩnh mịch.",
+   "subtitle_style": "auto",
+   "subtitle_anim": "smooth_fade",
+   "narrative_note": "Giới thiệu bà Lan với khăn đỏ và phản ứng hoảng hốt trước cánh cửa khóa."
+  },
+  {
+   "scene_id": "canh_03_chay_len_lau",
+   "title": "Cánh cửa gỗ sồi khóa trái",
+   "duration_sec": 12,
+   "theme": "modern_indoor",
+   "place": "office",
+   "tone": "indigo",
+   "weather": "heavy_rain",
+   "lighting": {
+    "sky_preset": "dim_indoor_night",
+    "fog_density": 0.2,
+    "thunder_flash": false,
+    "weather": "heavy_rain",
+    "key_light": "window",
+    "key_side": "left"
+   },
+   "camera": {
+    "shot": "medium_wide",
+    "keyframes": [
+     {
+      "startTimeSec": 0,
+      "transition": "cut",
+      "shot": "medium_wide",
+      "target_slot": "center",
+      "motion": {
+       "type": "follow_actor",
+       "startTimeSec": 0,
+       "endTimeSec": 4.2,
+       "easing": "ease_in_out"
+      }
+     },
+     {
+      "startTimeSec": 6.9,
+      "transition": "cut",
+      "shot": "medium",
+      "target_actor_id": "char_bac_si_minh"
+     },
+     {
+      "startTimeSec": 9.7,
+      "transition": "cut",
+      "shot": "hands",
+      "target_actor_id": "char_bac_si_minh"
+     }
+    ]
+   },
+   "environment_items": [
+    {
+     "asset_id": "structure_wooden_window",
+     "slot": "far_left",
+     "offsetX": -20,
+     "offsetY": 0,
+     "scale": 1
+    },
+    {
+     "asset_id": "structure_office_desk_files",
+     "slot": "mid_left",
+     "offsetX": 40,
+     "offsetY": 0,
+     "scale": 1.2
+    },
+    {
+     "asset_id": "structure_wooden_latch_door",
+     "slot": "mid_right",
+     "offsetX": 220,
+     "offsetY": 0,
+     "scale": 1.05
+    }
+   ],
+   "actors": [
+    {
+     "id": "char_bac_si_minh",
+     "base": "male_adult",
+     "costume": "outfit_doctor_coat",
+     "face": "face_calm",
+     "pose": "pose_standing",
+     "facing": "right",
+     "slot": "center",
+     "offsetX": -180,
+     "offsetY": 0,
+     "scale": 1.04,
+     "opacity": 1,
+     "heldItem": "item_iron_fireplace_poker",
+     "heldHand": "right",
+     "accentColor": "blue",
+     "accentPart": "scarf",
+     "actions": [
+      {
+       "do": "run",
+       "atSec": 0,
+       "toSlot": "mid_right",
+       "toOffsetX": 10
+      },
+      {
+       "do": "knock",
+       "atSec": 9.72,
+       "mood": "suspicious",
+       "on": "structure_wooden_latch_door"
+      }
+     ],
+     "mood": "determined"
+    },
+    {
+     "id": "char_linh",
+     "base": "female_adult",
+     "costume": "outfit_apron_casual",
+     "face": "face_gossip_neighbor",
+     "pose": "pose_standing",
+     "facing": "right",
+     "slot": "mid_left",
+     "offsetX": -120,
+     "offsetY": 0,
+     "scale": 0.94,
+     "opacity": 1,
+     "heldItem": "none",
+     "heldHand": "right",
+     "accentColor": "yellow",
+     "accentPart": "scarf",
+     "actions": [
+      {
+       "do": "walk",
+       "atSec": 0.4,
+       "toSlot": "center",
+       "toOffsetX": 120
+      },
+      {
+       "do": "shiver",
+       "atSec": 10.57,
+       "lastsSec": 2
+      }
+     ],
+     "mood": "afraid"
+    }
+   ],
+   "details": [
+    {
+     "id": "det_ban_tra_am_chen",
+     "asset_id": "detail_steaming_teacup_tray",
+     "slot": "mid_left",
+     "offsetX": 90,
+     "offsetY": -75,
+     "scale": 0.9
+    },
+    {
+     "id": "det_lo_thuoc",
+     "asset_id": "detail_sleeping_pill_bottle",
+     "slot": "mid_left",
+     "offsetX": 145,
+     "offsetY": -75,
+     "scale": 0.85
+    },
+    {
+     "id": "det_de_ham",
+     "asset_id": "detail_ceramic_tea_warmer",
+     "slot": "mid_left",
+     "offsetX": 90,
+     "offsetY": 0,
+     "scale": 0.95
+    }
+   ],
+   "events": [
+    {
+     "do": "shake",
+     "atSec": 9.72,
+     "lastsSec": 1,
+     "target": "structure_wooden_latch_door"
+    }
+   ],
+   "audio": {
+    "ambience": "amb_rain_heavy",
+    "ambience_volume": 0.25,
+    "music": "mus_mystery",
+    "music_volume": 0.35,
+    "sfx": [
+     {
+      "id": "sfx_wooden_knock",
+      "atTimeSec": 9.72,
+      "durationSec": 1,
+      "volume": 0.6
+     }
+    ],
+    "voiceFx": "normal"
+   },
+   "dialogue": "Khi bác sĩ Minh—một người bạn cũ của gia đình đang nghỉ nhờ qua đêm—cùng cô giúp việc chạy vội lên lầu, cánh cửa gỗ sồi của phòng làm việc đã bị khóa trái từ bên trong.",
+   "subtitle_style": "auto",
+   "subtitle_anim": "smooth_fade",
+   "narrative_note": "Giới thiệu bác sĩ Minh (khăn xanh) cầm thanh sắt lò sưởi và Linh (khăn vàng) chạy tới cửa."
+  },
+  {
+   "scene_id": "canh_04_pha_khoa_xong_vao",
+   "title": "Ông Hoàng gục trên bàn",
+   "duration_sec": 12,
+   "theme": "modern_indoor",
+   "place": "office",
+   "tone": "indigo",
+   "weather": "heavy_rain",
+   "lighting": {
+    "sky_preset": "dim_indoor_night",
+    "fog_density": 0.2,
+    "thunder_flash": false,
+    "weather": "heavy_rain",
+    "key_light": "window",
+    "key_side": "left"
+   },
+   "camera": {
+    "shot": "medium_wide",
+    "keyframes": [
+     {
+      "startTimeSec": 0,
+      "transition": "cut",
+      "shot": "medium_wide",
+      "target_slot": "center"
+     },
+     {
+      "startTimeSec": 4.8,
+      "transition": "cut",
+      "shot": "face",
+      "target_actor_id": "char_bac_si_minh"
+     },
+     {
+      "startTimeSec": 7.1,
+      "transition": "cut",
+      "shot": "medium",
+      "target_actor_id": "char_ong_hoang",
+      "angle": "high",
+      "motion": {
+       "type": "push_in",
+       "endZoom": 2.15,
+       "startTimeSec": 7.1,
+       "endTimeSec": 12,
+       "easing": "ease_in_out"
+      }
+     }
+    ]
+   },
+   "environment_items": [
+    {
+     "asset_id": "structure_wooden_window",
+     "slot": "far_left",
+     "offsetX": -20,
+     "offsetY": 0,
+     "scale": 1
+    },
+    {
+     "asset_id": "structure_office_desk_files",
+     "slot": "mid_left",
+     "offsetX": 40,
+     "offsetY": 0,
+     "scale": 1.2
+    },
+    {
+     "asset_id": "structure_wooden_latch_door",
+     "slot": "mid_right",
+     "offsetX": 220,
+     "offsetY": 0,
+     "scale": 1.05
+    }
+   ],
+   "actors": [
+    {
+     "id": "char_ong_hoang",
+     "base": "male_adult",
+     "costume": "outfit_neighborhood_leader_shirt",
+     "face": "face_kind_elder_man",
+     "pose": "pose_lying_down",
+     "facing": "right",
+     "slot": "mid_left",
+     "offsetX": 20,
+     "offsetY": -80,
+     "interact_with": "structure_office_desk_files",
+     "scale": 0.98,
+     "opacity": 1,
+     "heldItem": "none",
+     "heldHand": "right",
+     "idle": "still"
+    },
+    {
+     "id": "char_bac_si_minh",
+     "base": "male_adult",
+     "costume": "outfit_doctor_coat",
+     "face": "face_calm",
+     "pose": "pose_standing",
+     "facing": "left",
+     "slot": "mid_right",
+     "offsetX": 10,
+     "offsetY": 0,
+     "scale": 1.04,
+     "opacity": 1,
+     "heldItem": "item_iron_fireplace_poker",
+     "heldHand": "right",
+     "accentColor": "blue",
+     "accentPart": "scarf",
+     "actions": [
+      {
+       "do": "push",
+       "atSec": 0,
+       "on": "structure_wooden_latch_door"
+      },
+      {
+       "do": "freeze",
+       "atSec": 4.83,
+       "lastsSec": 1.5,
+       "mood": "shocked"
+      },
+      {
+       "do": "walk",
+       "atSec": 7.12,
+       "toSlot": "center",
+       "toOffsetX": 20,
+       "hold": "none"
+      }
+     ],
+     "mood": "determined"
+    },
+    {
+     "id": "char_linh",
+     "base": "female_adult",
+     "costume": "outfit_apron_casual",
+     "face": "face_gossip_neighbor",
+     "pose": "pose_standing",
+     "facing": "left",
+     "slot": "center",
+     "offsetX": 120,
+     "offsetY": 0,
+     "scale": 0.94,
+     "opacity": 1,
+     "heldItem": "none",
+     "heldHand": "right",
+     "accentColor": "yellow",
+     "accentPart": "scarf",
+     "actions": [
+      {
+       "do": "freeze",
+       "atSec": 4.83,
+       "lastsSec": 1.5,
+       "mood": "shocked"
+      },
+      {
+       "do": "cover_mouth",
+       "atSec": 9.36,
+       "lastsSec": 2
+      }
+     ],
+     "mood": "afraid"
+    }
+   ],
+   "details": [
+    {
+     "id": "det_ban_tra_am_chen",
+     "asset_id": "detail_steaming_teacup_tray",
+     "slot": "mid_left",
+     "offsetX": 90,
+     "offsetY": -75,
+     "scale": 0.9
+    },
+    {
+     "id": "det_lo_thuoc",
+     "asset_id": "detail_sleeping_pill_bottle",
+     "slot": "mid_left",
+     "offsetX": 145,
+     "offsetY": -75,
+     "scale": 0.85
+    },
+    {
+     "id": "det_de_ham",
+     "asset_id": "detail_ceramic_tea_warmer",
+     "slot": "mid_left",
+     "offsetX": 90,
+     "offsetY": 0,
+     "scale": 0.95
+    }
+   ],
+   "events": [
+    {
+     "do": "open",
+     "atSec": 1.96,
+     "target": "structure_wooden_latch_door"
+    }
+   ],
+   "audio": {
+    "ambience": "amb_rain_heavy",
+    "ambience_volume": 0.25,
+    "music": "mus_mystery",
+    "music_volume": 0.35,
+    "sfx": [
+     {
+      "id": "sfx_door_creak",
+      "atTimeSec": 1.96,
+      "durationSec": 1.2,
+      "volume": 0.6
+     }
+    ],
+    "voiceFx": "normal"
+   },
+   "dialogue": "Sau vài phút loay hoay phá khóa bằng thanh sắt ở lò sưởi, họ sững người trước cảnh tượng bên trong: ông Hoàng, chủ nhân căn nhà, nằm gục trên bàn làm việc.",
+   "subtitle_style": "auto",
+   "subtitle_anim": "smooth_fade",
+   "narrative_note": "Cửa bật mở, lộ hiện trường án mạng với ông Hoàng nằm gục bất động trên bàn."
+  },
+  {
+   "scene_id": "canh_05_tach_tra_va_lo_thuoc",
+   "title": "Tách trà nóng và lọ thuốc an thần",
+   "duration_sec": 9,
+   "theme": "modern_indoor",
+   "place": "office",
+   "tone": "indigo",
+   "weather": "heavy_rain",
+   "lighting": {
+    "sky_preset": "dim_indoor_night",
+    "fog_density": 0.2,
+    "thunder_flash": false,
+    "weather": "heavy_rain",
+    "key_light": "window",
+    "key_side": "left"
+   },
+   "camera": {
+    "shot": "close_up",
+    "keyframes": [
+     {
+      "startTimeSec": 0,
+      "transition": "cut",
+      "shot": "close_up",
+      "target_prop": "det_ban_tra_am_chen",
+      "motion": {
+       "type": "push_in",
+       "endZoom": 3.2,
+       "startTimeSec": 0,
+       "endTimeSec": 4.4,
+       "easing": "ease_in_out"
+      }
+     },
+     {
+      "startTimeSec": 4.4,
+      "transition": "cut",
+      "shot": "close_up",
+      "target_prop": "det_lo_thuoc"
+     },
+     {
+      "startTimeSec": 6.9,
+      "transition": "cut",
+      "shot": "bust",
+      "target_actor_id": "char_bac_si_minh"
+     }
+    ]
+   },
+   "environment_items": [
+    {
+     "asset_id": "structure_wooden_window",
+     "slot": "far_left",
+     "offsetX": -20,
+     "offsetY": 0,
+     "scale": 1
+    },
+    {
+     "asset_id": "structure_office_desk_files",
+     "slot": "mid_left",
+     "offsetX": 40,
+     "offsetY": 0,
+     "scale": 1.2
+    },
+    {
+     "asset_id": "structure_wooden_latch_door",
+     "slot": "mid_right",
+     "offsetX": 220,
+     "offsetY": 0,
+     "scale": 1.05
+    }
+   ],
+   "actors": [
+    {
+     "id": "char_ong_hoang",
+     "base": "male_adult",
+     "costume": "outfit_neighborhood_leader_shirt",
+     "face": "face_kind_elder_man",
+     "pose": "pose_lying_down",
+     "facing": "right",
+     "slot": "mid_left",
+     "offsetX": 20,
+     "offsetY": -80,
+     "interact_with": "structure_office_desk_files",
+     "scale": 0.98,
+     "opacity": 1,
+     "heldItem": "none",
+     "heldHand": "right",
+     "idle": "still"
+    },
+    {
+     "id": "char_bac_si_minh",
+     "base": "male_adult",
+     "costume": "outfit_doctor_coat",
+     "face": "face_calm",
+     "pose": "pose_standing",
+     "facing": "left",
+     "slot": "center",
+     "offsetX": -180,
+     "offsetY": 0,
+     "scale": 1.04,
+     "opacity": 1,
+     "heldItem": "none",
+     "heldHand": "right",
+     "accentColor": "blue",
+     "accentPart": "scarf",
+     "actions": [
+      {
+       "do": "reach",
+       "atSec": 0.5,
+       "on": "char_ong_hoang"
+      },
+      {
+       "do": "look_down",
+       "atSec": 7.63,
+       "mood": "cold"
+      }
+     ],
+     "mood": "suspicious"
+    }
+   ],
+   "details": [
+    {
+     "id": "det_ban_tra_am_chen",
+     "asset_id": "detail_steaming_teacup_tray",
+     "slot": "mid_left",
+     "offsetX": 90,
+     "offsetY": -75,
+     "scale": 0.9
+    },
+    {
+     "id": "det_lo_thuoc",
+     "asset_id": "detail_sleeping_pill_bottle",
+     "slot": "mid_left",
+     "offsetX": 145,
+     "offsetY": -75,
+     "scale": 0.85
+    },
+    {
+     "id": "det_de_ham",
+     "asset_id": "detail_ceramic_tea_warmer",
+     "slot": "mid_left",
+     "offsetX": 90,
+     "offsetY": 0,
+     "scale": 0.95
+    }
+   ],
+   "audio": {
+    "ambience": "amb_rain_heavy",
+    "ambience_volume": 0.2,
+    "music": "mus_mystery",
+    "music_volume": 0.35,
+    "voiceFx": "normal"
+   },
+   "dialogue": "Bên cạnh là chiếc tách trà gốm vẫn còn bốc khói nhè nhẹ và một lọ thuốc an thần nhỏ đổ lăn lóc. Mạch ông đã ngừng đập.",
+   "subtitle_style": "auto",
+   "subtitle_anim": "smooth_fade",
+   "narrative_note": "Cận vật motif lần đầu: tách trà bốc khói và lọ thuốc an thần; bác sĩ Minh kiểm tra mạch nạn nhân."
+  },
+  {
+   "scene_id": "canh_06_ba_lan_hoi_tu_tu",
+   "title": "Ông ấy tự tử sao?",
+   "duration_sec": 9,
+   "theme": "modern_indoor",
+   "place": "office",
+   "tone": "indigo",
+   "weather": "heavy_rain",
+   "lighting": {
+    "sky_preset": "dim_indoor_night",
+    "fog_density": 0.2,
+    "thunder_flash": false,
+    "weather": "heavy_rain",
+    "key_light": "window",
+    "key_side": "left"
+   },
+   "camera": {
+    "shot": "bust",
+    "keyframes": [
+     {
+      "startTimeSec": 0,
+      "transition": "cut",
+      "shot": "bust",
+      "target_actor_id": "char_ba_lan"
+     },
+     {
+      "startTimeSec": 4.3,
+      "transition": "cut",
+      "shot": "eyes",
+      "target_actor_id": "char_ba_lan"
+     },
+     {
+      "startTimeSec": 6.6,
+      "transition": "cut",
+      "shot": "face",
+      "target_actor_id": "char_ba_lan",
+      "motion": {
+       "type": "drift",
+       "startTimeSec": 6.6,
+       "endTimeSec": 9,
+       "easing": "ease_in_out"
+      }
+     }
+    ]
+   },
+   "environment_items": [
+    {
+     "asset_id": "structure_wooden_window",
+     "slot": "far_left",
+     "offsetX": -20,
+     "offsetY": 0,
+     "scale": 1
+    },
+    {
+     "asset_id": "structure_office_desk_files",
+     "slot": "mid_left",
+     "offsetX": 40,
+     "offsetY": 0,
+     "scale": 1.2
+    },
+    {
+     "asset_id": "structure_wooden_latch_door",
+     "slot": "mid_right",
+     "offsetX": 220,
+     "offsetY": 0,
+     "scale": 1.05
+    }
+   ],
+   "actors": [
+    {
+     "id": "char_ba_lan",
+     "base": "female_adult",
+     "costume": "outfit_office_blouse_trousers",
+     "face": "face_office_woman_calm",
+     "facialAction": "talking_jaw",
+     "pose": "pose_standing",
+     "facing": "left",
+     "slot": "mid_right",
+     "offsetX": 100,
+     "offsetY": 0,
+     "scale": 1,
+     "opacity": 1,
+     "heldItem": "none",
+     "heldHand": "right",
+     "accentColor": "red",
+     "accentPart": "scarf",
+     "actions": [
+      {
+       "do": "talk",
+       "atSec": 0.3
+      },
+      {
+       "do": "clutch_chest",
+       "atSec": 3.52,
+       "lastsSec": 2.5
+      },
+      {
+       "do": "feel",
+       "atSec": 5.56,
+       "mood": "cold"
+      }
+     ],
+     "mood": "afraid"
+    }
+   ],
+   "details": [
+    {
+     "id": "det_ban_tra_am_chen",
+     "asset_id": "detail_steaming_teacup_tray",
+     "slot": "mid_left",
+     "offsetX": 90,
+     "offsetY": -75,
+     "scale": 0.9
+    },
+    {
+     "id": "det_lo_thuoc",
+     "asset_id": "detail_sleeping_pill_bottle",
+     "slot": "mid_left",
+     "offsetX": 145,
+     "offsetY": -75,
+     "scale": 0.85
+    },
+    {
+     "id": "det_de_ham",
+     "asset_id": "detail_ceramic_tea_warmer",
+     "slot": "mid_left",
+     "offsetX": 90,
+     "offsetY": 0,
+     "scale": 0.95
+    }
+   ],
+   "audio": {
+    "ambience": "amb_rain_heavy",
+    "ambience_volume": 0.2,
+    "music": "mus_mystery",
+    "music_volume": 0.35,
+    "voiceFx": "normal"
+   },
+   "dialogue": "\"Chết rồi... Ông ấy tự tử sao?\" Bà Lan ôm ngực, đôi mắt đỏ hoe nhưng không có lấy một giọt nước mắt nào rơi xuống.",
+   "subtitle_style": "auto",
+   "subtitle_anim": "smooth_fade",
+   "narrative_note": "Tung hỏa mù hướng nghi ngờ về bà Lan khi ánh mắt lạnh lại."
+  },
+  {
+   "scene_id": "canh_07_minh_kham_nghiem",
+   "title": "Lớp váng mỏng trên tách trà",
+   "duration_sec": 12,
+   "theme": "modern_indoor",
+   "place": "office",
+   "tone": "indigo",
+   "weather": "heavy_rain",
+   "lighting": {
+    "sky_preset": "dim_indoor_night",
+    "fog_density": 0.2,
+    "thunder_flash": false,
+    "weather": "heavy_rain",
+    "key_light": "window",
+    "key_side": "left"
+   },
+   "camera": {
+    "shot": "medium",
+    "keyframes": [
+     {
+      "startTimeSec": 0,
+      "transition": "cut",
+      "shot": "medium",
+      "target_actor_id": "char_bac_si_minh"
+     },
+     {
+      "startTimeSec": 2.6,
+      "transition": "cut",
+      "shot": "face",
+      "target_actor_id": "char_bac_si_minh"
+     },
+     {
+      "startTimeSec": 5.2,
+      "transition": "cut",
+      "shot": "hands",
+      "target_actor_id": "char_bac_si_minh"
+     },
+     {
+      "startTimeSec": 6.5,
+      "transition": "cut",
+      "shot": "bust",
+      "target_actor_id": "char_bac_si_minh",
+      "motion": {
+       "type": "push_in",
+       "startTimeSec": 6.5,
+       "endTimeSec": 12,
+       "easing": "ease_in_out"
+      }
+     }
+    ]
+   },
+   "environment_items": [
+    {
+     "asset_id": "structure_wooden_window",
+     "slot": "far_left",
+     "offsetX": -20,
+     "offsetY": 0,
+     "scale": 1
+    },
+    {
+     "asset_id": "structure_office_desk_files",
+     "slot": "mid_left",
+     "offsetX": 40,
+     "offsetY": 0,
+     "scale": 1.2
+    },
+    {
+     "asset_id": "structure_wooden_latch_door",
+     "slot": "mid_right",
+     "offsetX": 220,
+     "offsetY": 0,
+     "scale": 1.05
+    }
+   ],
+   "actors": [
+    {
+     "id": "char_ong_hoang",
+     "base": "male_adult",
+     "costume": "outfit_neighborhood_leader_shirt",
+     "face": "face_kind_elder_man",
+     "pose": "pose_lying_down",
+     "facing": "right",
+     "slot": "mid_left",
+     "offsetX": 20,
+     "offsetY": -80,
+     "interact_with": "structure_office_desk_files",
+     "scale": 0.98,
+     "opacity": 1,
+     "heldItem": "none",
+     "heldHand": "right",
+     "idle": "still"
+    },
+    {
+     "id": "char_bac_si_minh",
+     "base": "male_adult",
+     "costume": "outfit_doctor_coat",
+     "face": "face_calm",
+     "facialAction": "talking_jaw",
+     "pose": "pose_standing",
+     "facing": "left",
+     "slot": "center",
+     "offsetX": -180,
+     "offsetY": 0,
+     "scale": 1.04,
+     "opacity": 1,
+     "heldItem": "none",
+     "heldHand": "right",
+     "accentColor": "blue",
+     "accentPart": "scarf",
+     "actions": [
+      {
+       "do": "walk",
+       "atSec": 1.12,
+       "toSlot": "center",
+       "toOffsetX": -210,
+       "mood": "suspicious"
+      },
+      {
+       "do": "reach",
+       "atSec": 2.73,
+       "on": "char_ong_hoang"
+      },
+      {
+       "do": "pick_up",
+       "atSec": 5.16,
+       "on": "det_ban_tra_am_chen"
+      },
+      {
+       "do": "raise",
+       "atSec": 5.98,
+       "mood": "cold"
+      },
+      {
+       "do": "talk",
+       "atSec": 6.46
+      }
+     ],
+     "mood": "neutral"
+    }
+   ],
+   "details": [
+    {
+     "id": "det_ban_tra_am_chen",
+     "asset_id": "detail_steaming_teacup_tray",
+     "slot": "mid_left",
+     "offsetX": 90,
+     "offsetY": -75,
+     "scale": 0.9
+    },
+    {
+     "id": "det_lo_thuoc",
+     "asset_id": "detail_sleeping_pill_bottle",
+     "slot": "mid_left",
+     "offsetX": 145,
+     "offsetY": -75,
+     "scale": 0.85
+    },
+    {
+     "id": "det_de_ham",
+     "asset_id": "detail_ceramic_tea_warmer",
+     "slot": "mid_left",
+     "offsetX": 90,
+     "offsetY": 0,
+     "scale": 0.95
+    }
+   ],
+   "audio": {
+    "ambience": "amb_rain_heavy",
+    "ambience_volume": 0.2,
+    "music": "mus_mystery",
+    "music_volume": 0.35,
+    "voiceFx": "normal"
+   },
+   "dialogue": "Bác sĩ Minh bước lại gần, khẽ nhíu mày khi đưa tay sờ nhẹ lên gáy nạn nhân, rồi lại cầm chiếc tách trà lên ngửi. \"Không có mùi hạnh nhân đắng, chỉ có mùi trà ô long thoang thoảng... nhưng có một lớp váng rất mỏng.\"",
+   "subtitle_style": "auto",
+   "subtitle_anim": "smooth_fade",
+   "narrative_note": "Minh bước lại gần kiểm tra nạn nhân, nhấc tách trà lên ngửi và đưa ra nhận định ban đầu."
+  },
+  {
+   "scene_id": "canh_08_tra_hoi_linh",
+   "title": "Ai là người pha trà?",
+   "duration_sec": 11,
+   "theme": "modern_indoor",
+   "place": "office",
+   "tone": "indigo",
+   "weather": "heavy_rain",
+   "lighting": {
+    "sky_preset": "dim_indoor_night",
+    "fog_density": 0.2,
+    "thunder_flash": false,
+    "weather": "heavy_rain",
+    "key_light": "window",
+    "key_side": "left"
+   },
+   "camera": {
+    "shot": "medium",
+    "keyframes": [
+     {
+      "startTimeSec": 0,
+      "transition": "cut",
+      "shot": "medium",
+      "target_actor_id": "char_bac_si_minh"
+     },
+     {
+      "startTimeSec": 5.1,
+      "transition": "cut",
+      "shot": "bust",
+      "target_actor_id": "char_linh",
+      "foreground": {
+       "type": "shoulder",
+       "actor_id": "char_bac_si_minh"
+      }
+     },
+     {
+      "startTimeSec": 7.7,
+      "transition": "cut",
+      "shot": "face",
+      "target_actor_id": "char_linh"
+     }
+    ]
+   },
+   "environment_items": [
+    {
+     "asset_id": "structure_wooden_window",
+     "slot": "far_left",
+     "offsetX": -20,
+     "offsetY": 0,
+     "scale": 1
+    },
+    {
+     "asset_id": "structure_office_desk_files",
+     "slot": "mid_left",
+     "offsetX": 40,
+     "offsetY": 0,
+     "scale": 1.2
+    },
+    {
+     "asset_id": "structure_wooden_latch_door",
+     "slot": "mid_right",
+     "offsetX": 220,
+     "offsetY": 0,
+     "scale": 1.05
+    }
+   ],
+   "actors": [
+    {
+     "id": "char_bac_si_minh",
+     "base": "male_adult",
+     "costume": "outfit_doctor_coat",
+     "face": "face_calm",
+     "facialAction": "talking_jaw",
+     "pose": "pose_standing",
+     "facing": "right",
+     "slot": "center",
+     "offsetX": -180,
+     "offsetY": 0,
+     "scale": 1.04,
+     "opacity": 1,
+     "heldItem": "none",
+     "heldHand": "right",
+     "accentColor": "blue",
+     "accentPart": "scarf",
+     "actions": [
+      {
+       "do": "turn",
+       "atSec": 0.2,
+       "facing": "right"
+      },
+      {
+       "do": "shiver",
+       "atSec": 2.66,
+       "mood": "afraid"
+      },
+      {
+       "do": "point",
+       "atSec": 5.14,
+       "mood": "suspicious",
+       "on": "char_linh"
+      }
+     ],
+     "mood": "suspicious"
+    },
+    {
+     "id": "char_linh",
+     "base": "female_adult",
+     "costume": "outfit_apron_casual",
+     "face": "face_gossip_neighbor",
+     "pose": "pose_standing",
+     "facing": "left",
+     "slot": "center",
+     "offsetX": 120,
+     "offsetY": 0,
+     "scale": 0.94,
+     "opacity": 1,
+     "heldItem": "none",
+     "heldHand": "right",
+     "accentColor": "yellow",
+     "accentPart": "scarf",
+     "actions": [
+      {
+       "do": "shiver",
+       "atSec": 0,
+       "lastsSec": 2.5
+      },
+      {
+       "do": "recoil",
+       "atSec": 7.66,
+       "mood": "afraid"
+      }
+     ],
+     "mood": "afraid"
+    }
+   ],
+   "details": [
+    {
+     "id": "det_ban_tra_am_chen",
+     "asset_id": "detail_steaming_teacup_tray",
+     "slot": "mid_left",
+     "offsetX": 90,
+     "offsetY": -75,
+     "scale": 0.9
+    },
+    {
+     "id": "det_lo_thuoc",
+     "asset_id": "detail_sleeping_pill_bottle",
+     "slot": "mid_left",
+     "offsetX": 145,
+     "offsetY": -75,
+     "scale": 0.85
+    },
+    {
+     "id": "det_de_ham",
+     "asset_id": "detail_ceramic_tea_warmer",
+     "slot": "mid_left",
+     "offsetX": 90,
+     "offsetY": 0,
+     "scale": 0.95
+    }
+   ],
+   "audio": {
+    "ambience": "amb_rain_heavy",
+    "ambience_volume": 0.2,
+    "music": "mus_mystery",
+    "music_volume": 0.35,
+    "voiceFx": "normal"
+   },
+   "dialogue": "Ông quay sang nhìn cô giúp việc đang run rẩy nơi cửa. \"Linh, tối nay ai là người pha trà cho ông chủ?\" \"Dạ... là cháu ạ,\" Linh lắp bắp.",
+   "subtitle_style": "auto",
+   "subtitle_anim": "smooth_fade",
+   "narrative_note": "Đỉnh Hồi 1: Minh tra hỏi trực diện Linh qua góc quay qua vai, tạo sức ép lên cô giúp việc."
+  }
+ ]
+}

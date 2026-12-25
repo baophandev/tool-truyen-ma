@@ -13,12 +13,16 @@ import { flashAt, getPalette, INK, isIndoor, LAMP, LAMP_CORE, mix } from "./styl
 const box = (x: number, y: number, w: number, h: number) => `M${x},${y}h${w}v${h}h${-w}Z`;
 const BASE = GROUND_Y + 40;
 
-function cityRow(rand: () => number, min: number, max: number): string {
+/** Mảng tường của từng căn: [trái, đỉnh tường, rộng]. Ô đèn sáng chỉ được nằm trong những mảng này */
+type Wall = [number, number, number];
+
+function cityRow(rand: () => number, min: number, max: number, walls?: Wall[]): string {
   let d = "";
   for (let x = W0; x < W1; ) {
     const w = 110 + rand() * 100;
     const y = GROUND_Y + 20 - (min + rand() * (max - min));
     const kind = rand();
+    walls?.push([x, y, w]);
     d += `M${x},${BASE}V${y}`;
     d += kind < 0.42 ? `L${x + w / 2},${y - 46}L${x + w + 6},${y}` : kind < 0.6 ? `h${w * 0.6}v-34h${w * 0.4}` : `h${w}`;
     d += `V${BASE}Z`;
@@ -68,12 +72,13 @@ function hillRow(rand: () => number, h: number, graves: boolean): string {
 }
 
 /** Nhà cao tầng */
-function towerRow(rand: () => number, min: number, max: number): string {
+function towerRow(rand: () => number, min: number, max: number, walls?: Wall[]): string {
   let d = "";
   for (let x = W0; x < W1; ) {
     const w = 80 + rand() * 120;
     const h = min + rand() * (max - min);
     d += box(x, BASE - h, w, h);
+    walls?.push([x, BASE - h, w]);
     if (rand() > 0.5) d += box(x + w * 0.2, BASE - h - 26, w * 0.45, 28);
     if (rand() > 0.6) d += box(x + w * 0.5, BASE - h - 90, 3, 92);
     x += w + (rand() > 0.7 ? 20 : 0);
@@ -81,10 +86,24 @@ function towerRow(rand: () => number, min: number, max: number): string {
   return d;
 }
 
-/** Ô cửa còn sáng đèn, rải thưa trên dãy nhà */
-function litWindows(rand: () => number, min: number, max: number, n: number): string {
+/**
+ * Ô cửa còn sáng đèn, rải thưa trên dãy nhà. Mỗi ô nằm trọn trong một mảng tường, theo hàng theo cột như cửa sổ thật,
+ * nên không có ô nào treo trên mái hay giữa trời. `floor`: phía dưới độ cao này đã bị lớp gần che.
+ */
+function litWindows(rand: () => number, walls: Wall[], n: number, floor: number, skip?: (x: number, y: number) => boolean): string {
   let d = "";
-  for (let i = 0; i < n; i++) d += box(W0 + rand() * (W1 - W0), GROUND_Y - min - rand() * (max - min), 9 + rand() * 7, 12 + rand() * 6);
+  const used = new Set<string>();
+  for (let i = 0, left = n * 6; i < n && left > 0; left--) {
+    const [x, top, w] = walls[Math.floor(rand() * walls.length)];
+    const cols = Math.floor((w - 24) / 26);
+    const rows = Math.floor((GROUND_Y - floor - top - 14) / 34);
+    if (cols < 1 || rows < 1) continue;
+    const [px, py] = [x + (w - cols * 26) / 2 + 6 + Math.floor(rand() * cols) * 26, top + 16 + Math.floor(rand() * rows) * 34];
+    if (used.has(`${px}|${py}`) || skip?.(px, py)) continue;
+    used.add(`${px}|${py}`);
+    d += box(px, py, 10 + rand() * 5, 13 + rand() * 5);
+    i++;
+  }
   return d;
 }
 
@@ -135,11 +154,12 @@ const canopyTop = (rand: () => number, h: number) => {
   return `${d}V-300Z`;
 };
 /** Nhà mái dốc lẻ loi giữa xóm */
-const huts = (rand: () => number, n: number) => {
+const huts = (rand: () => number, n: number, walls?: Wall[]) => {
   let d = "";
   for (let i = 0; i < n; i++) {
     const x = W0 + ((i + 0.2 + rand() * 0.6) * (W1 - W0)) / n;
     const w = 150 + rand() * 90;
+    walls?.push([x, GROUND_Y - 84, w]);
     d += `${box(x, GROUND_Y - 84, w, 130)}M${x - 26},${GROUND_Y - 76}L${x + w * 0.28},${GROUND_Y - 150}H${x + w * 0.74}L${x + w + 26},${GROUND_Y - 76}Z`;
   }
   return d;
@@ -153,16 +173,16 @@ const bushes = (rand: () => number, h: number) => treeRow(rand, h * 0.3, h, fals
 
 /** Ba dãy phía sau: xa, giữa, và sát chân sân khấu. `lit` là các ô đèn vàng. */
 type Rows = { far: string; mid: string; near: string; lit?: string; lamps?: [number, number, number] };
-const ROWS: Partial<Record<PlaceId, (r: () => number) => Rows>> = {
-  alley: (r) => ({ far: cityRow(r, 250, 420), mid: cityRow(r, 150, 310) + wires(330, 380, 46, 3), near: poles(760, 350) + box(W0, GROUND_Y - 62, W1 - W0, 110), lit: litWindows(r, 90, 210, 16) }),
-  city: (r) => ({ far: towerRow(r, 300, 660), mid: towerRow(r, 150, 400), near: lampPosts(640, 380) + box(W0, GROUND_Y - 30, W1 - W0, 70), lit: litWindows(r, 90, 380, 54), lamps: [640, 380, 0.5] }),
-  port: (r) => ({ far: gantry(120, 0.92) + gantry(1050, 1) + gantry(1800, 0.86), mid: containerRow(r, 4, 74), near: lampPosts(900, 440) + fence(150, 78), lit: litWindows(r, 330, 480, 5), lamps: [900, 440, 0.6] }),
-  highway: (r) => ({ far: towerRow(r, 160, 380), mid: `${box(W0, GROUND_Y - 360, W1 - W0, 72)}${box(W0, GROUND_Y - 384, W1 - W0, 12)}${[40, 640, 1240, 1840].map((x) => `M${x - 60},${GROUND_Y - 294}h120l-26,44v294h-68v-294Z`).join("")}`, near: `${box(W0, GROUND_Y - 58, W1 - W0, 20)}${box(W0, GROUND_Y - 32, W1 - W0, 9)}${Array.from({ length: 22 }, (_, i) => box(W0 + i * 120, GROUND_Y - 62, 11, 100)).join("")}${lampPosts(820, 420)}`, lit: litWindows(r, 70, 250, 26), lamps: [820, 420, 0.55] }),
-  village: (r) => ({ far: treeRow(r, 150, 70, true), mid: treeRow(r, 60, 46, true) + huts(r, 4), near: bushes(r, 34) + fence(58, 58), lit: litWindows(r, 30, 60, 6) }),
+const ROWS: Partial<Record<PlaceId, (r: () => number, walls: Wall[]) => Rows>> = {
+  alley: (r, walls) => ({ far: cityRow(r, 250, 420), mid: cityRow(r, 150, 310, walls) + wires(330, 380, 46, 3), near: poles(760, 350) + box(W0, GROUND_Y - 62, W1 - W0, 110), lit: litWindows(r, walls, 16, 70) }),
+  city: (r, walls) => ({ far: towerRow(r, 300, 660), mid: towerRow(r, 150, 400, walls), near: lampPosts(640, 380) + box(W0, GROUND_Y - 30, W1 - W0, 70), lit: litWindows(r, walls, 54, 50), lamps: [640, 380, 0.5] }),
+  port: (r) => ({ far: gantry(120, 0.92) + gantry(1050, 1) + gantry(1800, 0.86), mid: containerRow(r, 4, 74), near: lampPosts(900, 440) + fence(150, 78), lit: [[120, 0.92], [1050, 1], [1800, 0.86]].map(([x, s]) => box(x - 141 * s, GROUND_Y - 275 * s, 18 * s, 11 * s) + box(x - 115 * s, GROUND_Y - 275 * s, 18 * s, 11 * s)).join(""), lamps: [900, 440, 0.6] }),
+  highway: (r, walls) => ({ far: towerRow(r, 160, 380, walls), mid: `${box(W0, GROUND_Y - 360, W1 - W0, 72)}${box(W0, GROUND_Y - 384, W1 - W0, 12)}${[40, 640, 1240, 1840].map((x) => `M${x - 60},${GROUND_Y - 294}h120l-26,44v294h-68v-294Z`).join("")}`, near: `${box(W0, GROUND_Y - 58, W1 - W0, 20)}${box(W0, GROUND_Y - 32, W1 - W0, 9)}${Array.from({ length: 22 }, (_, i) => box(W0 + i * 120, GROUND_Y - 62, 11, 100)).join("")}${lampPosts(820, 420)}`, lit: litWindows(r, walls, 26, 70, (x, y) => y < GROUND_Y - 280 || [40, 640, 1240, 1840].some((p) => Math.abs(x - p) < 76)), lamps: [820, 420, 0.55] }),
+  village: (r, walls) => ({ far: treeRow(r, 150, 70, true), mid: treeRow(r, 60, 46, true) + huts(r, 4, walls), near: bushes(r, 34) + fence(58, 58), lit: litWindows(r, walls, 5, 24) }),
   field: (r) => ({ far: treeRow(r, 60, 40, true), mid: poles(560, 250) + wires(250, 560, 40, 2) + treeRow(r, 22, 18, false), near: bushes(r, 22) }),
   forest: (r) => ({ far: trunks(r, 90, 14) + treeRow(r, 160, 80, false), mid: trunks(r, 190, 26) + canopyTop(r, 90), near: bushes(r, 70) + canopyTop(r, 10) }),
   graveyard: (r) => ({ far: treeRow(r, 170, 80, false), mid: hillRow(r, 120, true), near: bushes(r, 20) }),
-  riverside: (r) => ({ far: treeRow(r, 190, 90, true), mid: treeRow(r, 60, 60, false) + huts(r, 3), near: bushes(r, 26) + `${box(1400, GROUND_Y - 70, 420, 9)}${[1410, 1520, 1630, 1740, 1806].map((x) => box(x, GROUND_Y - 96, 8, 140)).join("")}`, lit: litWindows(r, 30, 60, 5) }),
+  riverside: (r, walls) => ({ far: treeRow(r, 190, 90, true), mid: treeRow(r, 60, 60, false) + huts(r, 3, walls), near: bushes(r, 26) + `${box(1400, GROUND_Y - 70, 420, 9)}${[1410, 1520, 1630, 1740, 1806].map((x) => box(x, GROUND_Y - 96, 8, 140)).join("")}`, lit: litWindows(r, walls, 4, 24) }),
 };
 
 interface PlaceProps { place: PlaceId; tone?: FilmToneId; lighting: DirectorLightingConfig }
@@ -197,15 +217,15 @@ export const SilhouetteSky: React.FC<PlaceProps & { time: number }> = ({ place, 
 const isRaining = (lighting: DirectorLightingConfig) => ["heavy_rain", "storm_thunder"].includes(lighting.weather ?? "none");
 
 /** `lit`: đèn trần của phòng còn sáng bao nhiêu, 1 là sáng đủ. `flip`: ánh sáng vào từ bên trái. */
-export const SilhouetteBackdrop: React.FC<PlaceProps & { time: number; lightX?: number; lit?: number; flip?: boolean }> = ({ place, tone, lighting, time, lightX, lit = 1, flip = false }) => {
+export const SilhouetteBackdrop: React.FC<PlaceProps & { time: number; lightX?: number; lit?: number; flip?: boolean; yielded?: ReadonlySet<string> }> = ({ place, tone, lighting, time, lightX, lit = 1, flip = false, yielded }) => {
   const p = getPalette(lighting.sky_preset, tone);
-  const rows = useMemo(() => ROWS[place]?.(seededRandom(place)), [place]);
+  const rows = useMemo(() => ROWS[place]?.(seededRandom(place), []), [place]);
   const night = !["clear_day", "golden_sunset", "morning_dawn"].includes(lighting.sky_preset);
   const haze = 0.55 + Math.min(1, lighting.fog_density ?? 0) * 0.45;
   if (!rows) {
     return (
       <>
-        <Room place={place} sky={lighting.sky_preset} p={p} time={time} lit={lit} rain={isRaining(lighting)} flash={lighting.thunder_flash ? flashAt(time) : 0} flip={flip} />
+        <Room place={place} sky={lighting.sky_preset} p={p} time={time} lit={lit} rain={isRaining(lighting)} flash={lighting.thunder_flash ? flashAt(time) : 0} flip={flip} yielded={yielded} />
         {lightX !== undefined && <ellipse cx={lightX} cy="470" rx="760" ry="500" fill="url(#sil-glow)" opacity="0.42" />}
       </>
     );

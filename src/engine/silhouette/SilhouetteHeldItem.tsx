@@ -131,6 +131,38 @@ const NATIVE: Partial<Record<HeldItemId, { follow: boolean; draw: (t: number) =>
       </g>
     ),
   },
+  item_silver_spoon: {
+    follow: true,
+    draw: () => (
+      <>
+        <path fill={INK} d={ribbon([[-24, 0, 3.5], [16, 0, 3], [48, 0, 2.8]])} />
+        <ellipse cx="64" cy="0" rx="18" ry="11" fill={INK} />
+        <ellipse cx="64" cy="0" rx="14" ry="8" fill="#8FA3AB" />
+        <ellipse cx="64" cy="1" rx="10" ry="5" fill={INK_SOFT} opacity="0.7" />
+      </>
+    ),
+  },
+  item_iron_fireplace_poker: {
+    follow: true,
+    draw: () => (
+      <>
+        <path fill={INK} fillRule="evenodd" d="M-44,0C-44,-10 -26,-10 -26,0C-26,10 -44,10 -44,0ZM-38,0C-38,4 -32,4 -32,0C-32,-4 -38,-4 -38,0Z" />
+        <path fill={INK} d={ribbon([[-28, 0, 4.5], [60, 0, 4], [174, 0, 4]])} />
+        <path fill={INK} d="M170,-4L198,-18L204,-12L182,2L188,15L179,18L170,4Z" />
+        <path fill="none" stroke="#8FA3AB" strokeWidth="2.5" strokeLinecap="round" d="M176,-3L199,-15" />
+      </>
+    ),
+  },
+  item_spare_key: {
+    follow: true,
+    draw: () => (
+      <>
+        <path fill={INK} fillRule="evenodd" d="M-16,0C-16,-12 6,-12 6,0C6,12 -16,12 -16,0ZM-9,0C-9,4 -3,4 -3,0C-3,-4 -9,-4 -9,0Z" />
+        <path fill={INK} d="M4,-3.5H46V3.5H40V11H34V3.5H28V9H22V3.5H4Z" />
+        <path fill={KRAMA} d="M10,-1.5H42V1.5H10Z" />
+      </>
+    ),
+  },
 };
 
 export const SilhouetteHeldItem: React.FC<{ itemId: HeldItemId; at: Pt; from: Pt; unit: number; time: number }> = ({ itemId, at, from, unit, time }) => {

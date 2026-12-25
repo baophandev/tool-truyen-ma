@@ -42,6 +42,7 @@ import { soundEngine } from "./AudioSynthesizer";
 import { evaluateActorAtTime } from "./motionUtils";
 import { poseActor } from "./silhouette/actorPose";
 import { propsNow, settleScene } from "./contacts";
+import { aimable, detailKey, hangScene, structureKey } from "./hangings";
 import { aimAtProps, evaluateCameraAtTime, CAMERA_SHOT_PRESETS, depthFromZIndex, FOCUS_DEPTH, focusBlurPx } from "./cameraUtils";
 import { CameraForeground, Eyelids } from "./graphics/CameraForeground";
 import {
@@ -62,7 +63,7 @@ import {
   SilhouetteGround,
   SilhouetteSky,
 } from "./silhouette/SilhouetteWorld";
-import { SilhouetteDetail, SilhouetteStructure } from "./silhouette/SilhouetteAssets";
+import { CeilingCord, HouseBehind, SilhouetteDetail, SilhouetteStructure } from "./silhouette/SilhouetteAssets";
 import { SilhouetteCharacter } from "./silhouette/SilhouetteCharacter";
 import { attachCarriedActors } from "./pairPoses";
 import { propStateAt, roomLightAt } from "./sceneEvents";
@@ -140,19 +141,22 @@ export const SceneRenderer: React.FC<SceneRendererProps> = ({
   svgRef: externalSvgRef,
   studio,
 }) => {
-  const { theme, lighting, environment_items = [], dialogue } = script;
+  const { theme, lighting, dialogue } = script;
+  // Món trùng với phông thì bỏ, món còn lại có chỗ tựa. Từ đây trở đi chỉ dùng danh sách này
+  const hung = useMemo(() => hangScene(script), [script]);
+  const { environment_items } = hung;
   // Kéo người cõng đi đâu thì người trên lưng theo tới đó
   const placed = useMemo(() => attachCarriedActors(script.actors ?? []), [script.actors]);
   // Đang chạy phim: dời chỗ, quay người, đặt tay cho chạm đúng vật. Đang sửa thì giữ nguyên chỗ người dùng đặt
   const playing = currentTime !== undefined;
   const settled = useMemo(
-    () => (playing ? settleScene({ actors: placed, details: script.details, environment_items: script.environment_items ?? [], events: script.events, duration_sec: script.duration_sec }, placed) : undefined),
-    [playing, placed, script.details, script.environment_items, script.events, script.duration_sec]
+    () => (playing ? settleScene({ actors: placed, details: hung.details, environment_items: hung.environment_items, events: script.events, duration_sec: script.duration_sec }, placed) : undefined),
+    [playing, placed, hung, script.events, script.duration_sec]
   );
   const actors = settled?.actors ?? placed;
   // Món đang được nhấc thì ở trên tay, món đã đặt thì ở chỗ mới. Máy quay, ánh sáng, hình vẽ cùng dùng danh sách này
-  const props = settled && settled.tracks.length ? propsNow(settled, script.details ?? [], currentTime!, script.duration_sec || 6) : undefined;
-  const details = props?.details ?? script.details ?? [];
+  const props = settled && settled.tracks.length ? propsNow(settled, hung.details, currentTime!, script.duration_sec || 6) : undefined;
+  const details = props?.details ?? hung.details;
   const perspective = script.perspective || "side_stage";
   const isSilhouette = (script.artStyle ?? DEFAULT_ART_STYLE) === "silhouette";
   const sceneTime = currentTime ?? 0;
@@ -165,10 +169,10 @@ export const SceneRenderer: React.FC<SceneRendererProps> = ({
   // Nguồn sáng thật trong cảnh: viền sáng của mỗi bóng đen quay về phía nguồn gần nhất
   const lightXs = useMemo(
     () =>
-      [...environment_items, ...details]
+      [...environment_items, ...details.filter((d) => !hung.gone.has(detailKey(d.id)))]
         .filter((it) => LIGHT_SOURCES.has(it.asset_id))
         .map((it) => getSlotCoordinates(it.slot, it.offsetX, it.offsetY).x),
-    [environment_items, details]
+    [environment_items, details, hung]
   );
   // Nơi chốn và luồng sáng chính của phong cách bóng đen
   const place = placeOf(script);
@@ -190,7 +194,7 @@ export const SceneRenderer: React.FC<SceneRendererProps> = ({
 
   // Realtime Evaluated Camera State
   const cameraState = evaluateCameraAtTime(
-    aimAtProps(script.camera, details, script.environment_items),
+    aimAtProps(script.camera, aimable(details, hung), aimable(environment_items, hung)),
     actors,
     currentTime,
     script.duration_sec || 6,
@@ -298,6 +302,7 @@ export const SceneRenderer: React.FC<SceneRendererProps> = ({
     const list: UnifiedRenderItem[] = [];
 
     environment_items.forEach((item, index) => {
+      if (hung.gone.has(structureKey(index))) return;
       const z = item.zIndex !== undefined ? item.zIndex : 10 + index * 0.05;
       list.push({ type: "structure", item, index, z });
     });
@@ -308,6 +313,7 @@ export const SceneRenderer: React.FC<SceneRendererProps> = ({
     });
 
     details.forEach((detail, index) => {
+      if (hung.gone.has(detailKey(detail.id))) return;
       const z = detail.zIndex !== undefined ? detail.zIndex : 30 + index * 0.05;
       list.push({ type: "detail", detail, index, z });
     });
@@ -327,7 +333,7 @@ export const SceneRenderer: React.FC<SceneRendererProps> = ({
       if (!isDraggingA && isDraggingB) return -1;
       return a.z - b.z;
     });
-  }, [environment_items, actors, details, dragSession, studio]);
+  }, [environment_items, actors, details, dragSession, studio, hung]);
 
   // Helper: Convert client PointerEvent to SVG World (0..1920, Y=800) coordinates, automatically inverting Camera Matrix
   const getSvgCoordinates = (e: React.PointerEvent | PointerEvent): { x: number; y: number } => {
@@ -484,7 +490,7 @@ export const SceneRenderer: React.FC<SceneRendererProps> = ({
     if (!interactiveDrag) return;
     e.stopPropagation();
 
-    const detail = script.details?.find((d) => d.id === detailId);
+    const detail = hung.details.find((d) => d.id === detailId);
     if (!detail) return;
 
     const detailCoords = getSlotCoordinates(detail.slot, detail.offsetX, detail.offsetY);
@@ -882,7 +888,7 @@ export const SceneRenderer: React.FC<SceneRendererProps> = ({
         {/* LAYER 1 (z-index 10): DISTANT BACKGROUND (Damped Parallax: 0.45 + Depth Blur + Atmospheric Perspective) */}
         <g id="layer-1-background" transform={cameraState.bgTransform} filter={focus.length ? "url(#cam-backdrop-blur)" : "url(#depth-blur-bg)"} opacity={isSilhouette ? 1 : 0.76}>
           {isSilhouette ? (
-            <SilhouetteBackdrop place={place} tone={script.tone} lighting={lighting} time={sceneTime} lightX={lightXs[0]} lit={1 - roomLight.dark} flip={keySide === "left"} />
+            <SilhouetteBackdrop place={place} tone={script.tone} lighting={lighting} time={sceneTime} lightX={lightXs[0]} lit={1 - roomLight.dark} flip={keySide === "left"} yielded={hung.yielded} />
           ) : (
             <BackgroundLayer
               theme={theme}
@@ -1021,6 +1027,7 @@ export const SceneRenderer: React.FC<SceneRendererProps> = ({
                       />
                     )}
 
+                    {hung.housed.has(structureKey(index)) && <g transform={`translate(0,${GROUND_Y - coords.y})`}><HouseBehind /></g>}
                     {isSilhouette ? (
                       <SilhouetteStructure
                         id={item.asset_id}
@@ -1269,6 +1276,8 @@ export const SceneRenderer: React.FC<SceneRendererProps> = ({
                       />
                     )}
 
+                    {isSilhouette && indoor && detail.slot.startsWith("air") && <CeilingCord id={detail.asset_id} scale={detail.scale || 1} />}
+                    {hung.housed.has(detailKey(detail.id)) && <g transform={`translate(0,${GROUND_Y - displayCoords.y})`}><HouseBehind /></g>}
                     {isSilhouette ? (
                       <SilhouetteDetail
                         id={detail.asset_id}

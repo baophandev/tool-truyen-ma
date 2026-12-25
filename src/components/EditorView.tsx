@@ -86,6 +86,7 @@ import {
   HEAD_ITEM_CATALOG,
   LEG_ITEM_CATALOG,
 } from "../engine/graphics/BodySocketItems";
+import { isWindowItem } from "../engine/hangings";
 import { patchActor, patchDetail, patchStructure, setSceneDuration } from "../engine/sceneEdits";
 import { getDefaultCostumeForBase, getSlotCoordinates } from "../engine/layoutRouter";
 import {
@@ -449,6 +450,7 @@ export const EditorView: React.FC<EditorViewProps> = ({
       offsetX: 0,
       offsetY: 0,
       scale: 1,
+      ...(isWindowItem(assetId) ? { by_hand: true } : {}),
     };
     onChangeScene({ ...scene, details: [...sceneDetails, newDetail] });
     selectEntityUnified({ type: "detail", id: newId });
@@ -1236,6 +1238,7 @@ export const EditorView: React.FC<EditorViewProps> = ({
                         onChange={(e) =>
                           updateActor(selectedActor.id, {
                             facialAction: e.target.value as FacialActionId,
+                            speaks: undefined, // Người dùng tự chọn thì bỏ các quãng nói công cụ đã đoán
                           })
                         }
                         className="bg-well border border-line rounded-lg p-2.5 text-xs text-ink focus:outline-none focus:border-pick"
@@ -4268,7 +4271,7 @@ export const EditorView: React.FC<EditorViewProps> = ({
                 <input
                   type="text"
                   value={scene.dialogue || ""}
-                  onChange={(e) => onChangeScene({ ...scene, dialogue: e.target.value })}
+                  onChange={(e) => onChangeScene({ ...scene, dialogue: e.target.value, actors: scene.actors.map(({ speaks: _old, ...a }) => a) })}
                   placeholder="Lời thoại rùng rợn..."
                   className="bg-well border border-line rounded-lg p-2.5 text-xs text-ink focus:outline-none focus:border-pick"
                 />

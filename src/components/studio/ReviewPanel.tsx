@@ -1,6 +1,8 @@
 import React from "react";
 import type { DirectorSceneScript } from "../../engine/types";
 import { checkScene, fillScene, type SceneCheck, type SceneProblem } from "../../engine/autoDirect";
+import { repairFilm, type RepairResult } from "../../engine/repairFilm";
+import { loadStoredNamedCharacters } from "../../engine/characterPresets";
 import { button, Note } from "./ui";
 
 const checked = new WeakMap<DirectorSceneScript, SceneCheck>();
@@ -20,9 +22,21 @@ function fill(scene: DirectorSceneScript) {
   }
   return hit;
 }
+const repairs = new WeakMap<DirectorSceneScript[], RepairResult>();
+/** Chỗ trái với lời kể hoặc trái với cảnh bên cạnh. Chỉ để gợi ý: phim giữ nguyên cho tới khi người dùng bấm sửa */
+function repair(scenes: DirectorSceneScript[]): RepairResult {
+  let hit = repairs.get(scenes);
+  if (!hit) repairs.set(scenes, (hit = repairFilm(scenes, { cast: loadStoredNamedCharacters(), retime: false })));
+  return hit;
+}
 /** Những cảnh nên xem lại, cảnh yếu nhất trước */
 export const weakScenes = (scenes: DirectorSceneScript[], seen: ReadonlySet<DirectorSceneScript>) =>
-  scenes.map((scene, index) => ({ scene, index, ...check(scene) })).filter((c) => c.problems.length && !seen.has(c.scene)).sort((a, b) => a.score - b.score || a.index - b.index);
+  scenes.map((scene, index) => {
+    const { problems, score } = check(scene);
+    const { fixes, doubts, scenes: mended } = repair(scenes);
+    const wrong: SceneProblem[] = [...fixes[index].map((f): SceneProblem => ({ text: `Nên sửa: ${f.text.charAt(0).toLowerCase()}${f.text.slice(1)}`, where: "actor" })), ...doubts[index]];
+    return { scene, index, problems: [...wrong, ...problems], score: score - 5 * wrong.length, mended: mended[index], fixes: fixes[index] };
+  }).filter((c) => c.problems.length && !seen.has(c.scene)).sort((a, b) => a.score - b.score || a.index - b.index);
 
 interface Props {
   weak: ReturnType<typeof weakScenes>;
@@ -38,8 +52,8 @@ interface Props {
 export const ReviewPanel: React.FC<Props> = ({ weak, total, current, picture, onOpen, onSeen, onFix, onAskGemini }) => (
   <>
     <Note>{weak.length ? `${weak.length} trên ${total} cảnh có chỗ nên xem lại. Bấm vào một dòng để tới đúng chỗ đó.` : "Không còn cảnh nào cần xem lại."}</Note>
-    <Note>Đây là máy chấm theo số động tác, góc máy và lời kể, nên cảnh bạn thấy ổn thì cứ bấm Đã ổn.</Note>
-    {weak.map(({ scene, index, problems }) => {
+    <Note>Đây là máy chấm theo số động tác, góc máy và lời kể, và so với cảnh bên cạnh, nên cảnh bạn thấy ổn thì cứ bấm Đã ổn.</Note>
+    {weak.map(({ scene, index, problems, mended, fixes }) => {
       const src = picture(scene);
       const { scene: filled, added, helps } = fill(scene);
       return (
@@ -55,6 +69,7 @@ export const ReviewPanel: React.FC<Props> = ({ weak, total, current, picture, on
           </ul>
           <div className="flex flex-wrap gap-1.5">
             <button type="button" className={button} onClick={() => onSeen(scene)}>Đã ổn</button>
+            {fixes.length > 0 && <button type="button" className={button} title={fixes.map((f) => f.text).join("\n")} onClick={() => onFix(index, mended, `Công cụ đã sửa ${fixes.length} chỗ ở cảnh ${index + 1}`)}>Để công cụ tự sửa {fixes.length} chỗ</button>}
             {helps && <button type="button" className={button} title={added.map((a) => a.text).join("\n")} onClick={() => onFix(index, filled, `Công cụ đã bù thêm cho cảnh ${index + 1}`)}>Để công cụ tự thêm</button>}
             <button type="button" className={button} onClick={() => onAskGemini(index, problems.map((p) => `- ${p.text}.`).join("\n"))}>Nhờ Gemini</button>
           </div>

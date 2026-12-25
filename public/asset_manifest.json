@@ -1946,6 +1946,18 @@
       {
         "id": "item_ceramic_ash_urn_held",
         "name": "Hũ gốm nhỏ đựng tro cốt (cầm tay)"
+      },
+      {
+        "id": "item_silver_spoon",
+        "name": "Chiếc thìa bạc ngả màu xám"
+      },
+      {
+        "id": "item_iron_fireplace_poker",
+        "name": "Thanh sắt lò sưởi phá khóa"
+      },
+      {
+        "id": "item_spare_key",
+        "name": "Chìa khóa dự phòng nhỏ"
       }
     ],
     "shoulder_items": [
@@ -2685,6 +2697,27 @@
       "semantic_role": "Cánh tay và bàn tay người già gầy guộc sắc trắng xám lạnh mờ ảo, ngón tay thả lỏng hiền từ vỗ nhẹ trong bóng tối.",
       "allowed_slots": ["far_left", "mid_left", "center", "mid_right", "far_right", "air_left", "air_center", "air_right"],
       "anchor": "center"
+    },
+    {
+      "id": "detail_steaming_teacup_tray",
+      "name": "Khay trà nóng, tách gốm bốc khói, đĩa chanh & thìa bạc",
+      "semantic_role": "Khay nhỏ đặt trên mặt bàn (hỗ trợ offsetY âm) gồm tách trà gốm có làn khói trắng mỏng bay lên, đĩa nhỏ đựng lát chanh và chiếc thìa bạc nhỏ.",
+      "allowed_slots": ["far_left", "mid_left", "center", "mid_right", "far_right"],
+      "anchor": "bottom-center"
+    },
+    {
+      "id": "detail_sleeping_pill_bottle",
+      "name": "Lọ thuốc an thần nhỏ đổ lăn lóc",
+      "semantic_role": "Lọ thủy tinh hình trụ nhỏ nằm nghiêng đổ ngang trên mặt bàn hoặc sàn, nắp lọ bật rời bên cạnh cùng vài viên thuốc nhỏ.",
+      "allowed_slots": ["far_left", "mid_left", "center", "mid_right", "far_right"],
+      "anchor": "bottom-center"
+    },
+    {
+      "id": "detail_ceramic_tea_warmer",
+      "name": "Đế hâm nóng gốm sứ cắm điện dưới gầm bàn",
+      "semantic_role": "Đế điện tròn dẹt bằng gốm sứ có dây cắm vào ổ điện âm tường, tỏa quầng sáng vàng/đỏ rất yếu dưới gầm bàn.",
+      "allowed_slots": ["far_left", "mid_left", "center", "mid_right", "far_right"],
+      "anchor": "bottom-center"
     }
   ],
   "actor_motion_schema": {

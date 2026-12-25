@@ -180,6 +180,9 @@ export type DetailId =
   | "detail_wall_calendar_2017"
   | "detail_landline_phone_base"
   | "detail_ghost_hand_gentle_pat"
+  | "detail_steaming_teacup_tray"
+  | "detail_sleeping_pill_bottle"
+  | "detail_ceramic_tea_warmer"
   | ItemDetailId;
 
 /** Món cầm tay cũng đặt được lên bàn, lên sàn như một đạo cụ */
@@ -361,7 +364,10 @@ export type HeldItemId =
   | "item_folded_paper_fan"     // Quạt giấy xếp cầm tay
   | "item_insulated_pliers"     // Kìm điện cách điện cầm tay
   | "item_beer_glass"           // Ly bia đá vỉa hè cầm tay
-  | "item_ceramic_ash_urn_held"; // Hũ gốm nhỏ đựng tro cốt (cầm tay)
+  | "item_ceramic_ash_urn_held" // Hũ gốm nhỏ đựng tro cốt (cầm tay)
+  | "item_silver_spoon"         // Chiếc thìa bạc ngả màu xám
+  | "item_iron_fireplace_poker" // Thanh sắt lò sưởi phá khóa
+  | "item_spare_key";           // Chìa khóa dự phòng nhỏ
 
 export type ShoulderItemId =
   | "none"
@@ -421,6 +427,8 @@ export interface EnvironmentItemConfig {
   facing?: FacingDirection; // Optional horizontal facing direction ("left" | "right")
   isShaking?: boolean; // Tùy chọn rung lắc (ví dụ cánh cửa gỗ bị đập mạnh, chấn động kịch tính)
   zIndex?: number;  // Độ sâu lớp hiển thị (ai trên ai dưới - số càng lớn càng ở phía trên)
+  /** Người dùng đã tự đặt món này: lúc vẽ giữ nguyên chỗ, không tự xếp lại */
+  by_hand?: boolean;
 }
 
 export interface DetailItemConfig {
@@ -431,6 +439,8 @@ export interface DetailItemConfig {
   offsetY?: number;
   scale?: number;
   zIndex?: number;  // Độ sâu lớp hiển thị (ai trên ai dưới - số càng lớn càng ở phía trên)
+  /** Người dùng đã tự đặt món này: lúc vẽ giữ nguyên chỗ, không tự xếp lại */
+  by_hand?: boolean;
 }
 
 export type EasingType = "linear" | "ease_in_out" | "ease_in" | "ease_out";
@@ -511,6 +521,8 @@ export interface ActorConfig {
   costume?: CostumeId; // Modular Clothing / Outfit Asset
   face: CharacterFaceId;
   mood?: MoodId; // Cảm xúc lúc mở cảnh
+  /** Những quãng nhân vật thật sự nói. Có ghi thì môi chỉ cử động trong các quãng này */
+  speaks?: { atSec: number; lastsSec: number }[];
   facialAction?: FacialActionId; // Dynamic facial action (blinking, eye darting, weeping, laughing, etc.)
   pose: CharacterPoseId;
   facing: FacingDirection;
@@ -891,6 +903,8 @@ export interface DirectorSceneScript {
   subtitle_style?: SubtitleStyleId;
   subtitle_anim?: SubtitleAnimId;
   narrative_note?: string;
+  /** Người xưng "tôi" trong lời kể, công cụ tự suy ra từ cả phim */
+  narrator_id?: string;
 }
 
 /**

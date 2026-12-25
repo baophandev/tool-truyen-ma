@@ -332,6 +332,49 @@ const DETAILS: Partial<Record<DetailId, Draw>> = {
   ),
   detail_curtain_silhouette: (t) => <LitWindow x={-46} y={-104} w={92} h={100} t={t} />,
   detail_ceramic_ash_urn: () => <path fill={INK} d="M-14,0C-26,-14 -26,-36 -12,-44V-48H12V-44C26,-36 26,-14 14,0ZM-16,-50H16L8,-58H-8ZM-4,-62H4V-56H-4Z" />,
+  detail_steaming_teacup_tray: (t) => {
+    const s1 = Math.sin(t * 2.1) * 3;
+    const s2 = Math.sin(t * 2.6 + 1.4) * 3;
+    return (
+      <>
+        {/* Khay trà rộng ~104px có quai nhô hai bên */}
+        <path fill={INK} d="M-52,-8H-42V-4H42V-8H52V-3L45,0H-45L-52,-3Z" />
+        {/* Tách trà gốm bên trái + quai C nhô hẳn ra ngoài */}
+        <path fill={INK} fillRule="evenodd" d="M-30,-30H-2V-14C-2,-6 -8,-4 -16,-4C-24,-4 -30,-6 -30,-14ZM-30,-26C-40,-26 -40,-10 -30,-10V-14C-35,-14 -35,-22 -30,-22Z" />
+        {/* Đĩa nhỏ đựng lát chanh + thìa bạc bên phải */}
+        <path fill={INK} d="M6,-6H32L28,-4H10Z" />
+        <path fill={INK_SOFT} d="M12,-6C14,-14 24,-14 26,-6Z" />
+        <path fill="#8FA3AB" d="M29,-6H43C46,-6 47,-4 43,-4H29Z" />
+        {/* Làn khói mảnh phát sáng mờ bay lên từ miệng tách */}
+        <path fill="none" stroke={PAPER} strokeWidth="2.5" strokeLinecap="round" opacity="0.55" d={`M-20,-35Q${(-24 + s1).toFixed(1)},-48 -18,-58Q${(-12 - s1).toFixed(1)},-68 -19,-78`} />
+        <path fill="none" stroke={PAPER} strokeWidth="2.5" strokeLinecap="round" opacity="0.4" d={`M-11,-36Q${(-7 + s2).toFixed(1)},-49 -13,-60Q${(-18 - s2).toFixed(1)},-70 -11,-82`} />
+      </>
+    );
+  },
+  detail_sleeping_pill_bottle: () => (
+    <>
+      {/* Thân lọ thủy tinh nằm ngang đổ nghiêng trên mặt bàn */}
+      <path fill={INK} d="M-34,-20H6V-16H12V-4H6V0H-34C-37,-6 -37,-14 -34,-20Z" />
+      <path fill={PAPER} d="M-24,-17H-5V-3H-24Z" />
+      {/* Nắp lọ bật rời bên phải + 2 viên thuốc nhỏ vương vãi */}
+      <path fill={INK} d="M24,-13H37L38,-1H23Z" />
+      <circle cx="16" cy="-2" r="2.5" fill={PAPER} />
+      <circle cx="21" cy="-1.5" r="2.5" fill={PAPER} />
+    </>
+  ),
+  detail_ceramic_tea_warmer: (t, _, { lit }) => (
+    <>
+      <circle cx="0" cy="-12" r={56 + Math.sin(t * 4) * 2} fill="url(#sil-glow)" opacity={0.28 * lit} />
+      {/* Dây điện uốn gọn vào ổ cắm âm tường bên phải */}
+      <path fill="none" stroke={INK} strokeWidth="3" strokeLinecap="round" d="M26,-6Q44,-2 54,-12Q62,-20 68,-20" />
+      <path fill={INK} d="M64,-34H80V-14H64Z" />
+      <path fill={INK_SOFT} d="M68,-30H76V-18H68Z" />
+      {/* Đế hâm nóng gốm sứ tròn dẹt cao ~24px, rộng ~56px */}
+      <path fill={INK} d="M-28,-16C-28,-22 -18,-24 0,-24C18,-24 28,-22 28,-16L25,0H-25Z" />
+      <path fill={INK_SOFT} d="M-20,-21H20V-17H-20Z" />
+      {lit > 0.1 && <circle cx="-10" cy="-8" r="2.5" fill={LAMP} />}
+    </>
+  ),
   // Dây xoắn cuộn sau lưng máy, không thòng xuống dưới mặt bàn
   detail_landline_phone_base: () => (
     <>
@@ -374,6 +417,26 @@ const DETAILS: Partial<Record<DetailId, Draw>> = {
       </>
     );
   },
+};
+
+/** Căn nhà mái dốc đứng sau một ô cửa sổ ngoài trời, khi cảnh có cửa sổ mà quên có nhà. Gốc ở chân nhà, cửa sổ nằm giữa tường */
+export const HouseBehind: React.FC = () => (
+  <g pointerEvents="none">
+    <path fill={INK_SOFT} d="M-196,0V-318H196V0Z" />
+    <path fill={INK} d="M-236,-304L-150,-420H150L236,-304L226,-296H-226ZM96,-438H128V-400H96ZM-204,-14H204V0H-204ZM-196,-296H-184V0H-196ZM184,-296H196V0H184Z" />
+    <path fill={INK} d="M108,-150H172V0H108Z" />
+    <path fill="#22313A" d="M114,-144H166V-4H114Z" />
+  </g>
+);
+
+/** Dây treo của món gắn trần: [x của từng dây, độ cao đầu dây có sẵn] */
+const CORDS: Partial<Record<DetailId, [number[], number]>> = {
+  detail_flickering_ceiling_lamp: [[-42, 42], -44], detail_ceiling_fan: [[0], -74], detail_surveillance_camera: [[0], 2], detail_blood_lantern: [[0], -98],
+};
+/** Nối dây lên tới trần nhà, để đèn, quạt không treo vào khoảng không */
+export const CeilingCord: React.FC<{ id: DetailId; scale: number }> = ({ id, scale }) => {
+  const cord = CORDS[id];
+  return cord ? <path pointerEvents="none" transform={`scale(${scale})`} fill="none" stroke={INK_SOFT} strokeWidth="2.4" d={cord[0].map((x) => `M${x},${cord[1]}V-900`).join("")} /> : null;
 };
 
 export const hasNativeStructure = (id: StructureId) => id in STRUCTURES;
