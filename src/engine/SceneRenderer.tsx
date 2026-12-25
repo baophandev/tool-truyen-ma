@@ -1081,6 +1081,8 @@ export const SceneRenderer: React.FC<SceneRendererProps> = ({
                     className={`${interactiveDrag ? "cursor-grab active:cursor-grabbing" : "cursor-pointer"}`}
                     onPointerDown={(e) => handleActorPointerDown(e, actor.id)}
                   >
+                    {/* Màn hình Sửa cảnh: bấm trúng khoảng hở giữa hai chân, giữa tay và thân vẫn là bấm vào người */}
+                    {interactiveDrag && studio && <rect x={-34 * (actor.scale ?? 1)} y={-245 * (actor.scale ?? 1)} width={68 * (actor.scale ?? 1)} height={250 * (actor.scale ?? 1)} fill="transparent" />}
                     {interactiveDrag && !studio && (
                       <rect x="-60" y="-305" width="120" height="320" fill="transparent" />
                     )}
@@ -1426,8 +1428,8 @@ export const SceneRenderer: React.FC<SceneRendererProps> = ({
             </g>
           )}
 
-          {/* Draggable Destination Handles (Point B Ghosts in Interactive Editor Mode) */}
-          {interactiveDrag && (
+          {/* Draggable Destination Handles (Point B Ghosts in Interactive Editor Mode). Màn hình Sửa cảnh có điểm A, B riêng */}
+          {interactiveDrag && !studio && (
             <g id="motion-targets-group">
               {actors.map((actor) => {
                 if (!actor.motion || actor.carried_by) return null;

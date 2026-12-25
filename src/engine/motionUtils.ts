@@ -1,4 +1,5 @@
 import type {
+  ActorAction,
   ActorActionId,
   ActorConfig,
   CharacterPoseId,
@@ -7,7 +8,7 @@ import type {
   HeldItemId,
 } from "./types";
 import { getSlotCoordinates } from "./layoutRouter";
-import { compileActing, MOVES } from "./acting";
+import { compileActing, MOVES, mustRise } from "./acting";
 
 export interface Point2D {
   x: number;
@@ -64,7 +65,7 @@ export function applyEasing(t: number, easing: EasingType = "ease_in_out"): numb
   }
 }
 
-interface Leg {
+export interface Leg {
   from: Point2D;
   to: Point2D;
   start: number;
@@ -73,6 +74,10 @@ interface Leg {
   ease: (k: number) => number;
   autoFace: boolean;
   gait?: ActorActionId;
+  /** Tư thế sau khi tới nơi */
+  rest: CharacterPoseId;
+  /** Động tác sinh ra chặng này. Thiếu là chặng của `motion` */
+  action?: ActorAction;
 }
 
 interface Timeline {
@@ -102,6 +107,14 @@ function timelineOf(actor: ActorConfig, duration: number): Timeline {
   const hit = byDuration.get(duration);
   if (hit) return hit;
 
+  const acting = compileActing(actor, duration);
+  // Dáng nền đổi theo lệnh, và đổi khi tới nơi nếu chặng đó có ghi tư thế
+  const postures = [...acting.postures];
+  const standing = (t: number) => postures.reduce((last, p) => (p.at <= t && p.at >= last.at ? p : last));
+  const arrive = (at: number, pose: CharacterPoseId | undefined): CharacterPoseId => {
+    if (pose) postures.push({ at, pose, takes: mustRise(pose) ? 0.7 : 0.4 });
+    return standing(at).pose;
+  };
   const legs: Leg[] = [];
   let here = getSlotCoordinates(actor.slot, actor.offsetX, actor.offsetY);
   const { motion } = actor;
@@ -109,29 +122,34 @@ function timelineOf(actor: ActorConfig, duration: number): Timeline {
     const start = Math.max(0, Math.min(duration, motion.startTimeSec ?? 0));
     const end = Math.max(start, Math.min(duration, motion.endTimeSec ?? duration));
     const to = getSlotCoordinates(motion.targetSlot, motion.targetOffsetX, motion.targetOffsetY);
-    legs.push({ from: here, to, start, end, pose: motion.movingPose ?? actor.pose, ease: (k) => applyEasing(k, motion.easing ?? "ease_in_out"), autoFace: motion.autoFaceTarget !== false });
+    legs.push({ from: here, to, start, end, pose: motion.movingPose ?? actor.pose, ease: (k) => applyEasing(k, motion.easing ?? "ease_in_out"), autoFace: motion.autoFaceTarget !== false, gait: motion.gait, rest: arrive(end, motion.endPose) });
     here = to;
   }
-  const acting = compileActing(actor, duration);
   for (const a of acting.moves) {
     const move = MOVES[a.do]!;
     const to = a.toSlot ? getSlotCoordinates(a.toSlot, a.toOffsetX, actor.offsetY) : here;
     const distance = Math.hypot(to.x - here.x, to.y - here.y);
-    if (distance < 2) continue;
-    const start = Math.max(a.atSec, legs[legs.length - 1]?.end ?? 0);
+    const free = legs[legs.length - 1]?.end ?? 0;
+    const start = Math.max(a.atSec, free);
+    if (distance < 2) {
+      arrive(start, a.toPose);
+      continue;
+    }
+    // Chỗ dừng trước ngồi hoặc nằm thì đứng dậy rồi mới đi tiếp
+    if (mustRise(standing(start).pose)) postures.push({ at: Math.max(free + 0.05, start - 0.6), pose: "pose_standing", takes: 0.6 });
     // Đi không kịp thì đi tiếp tới lúc cắt cảnh, không tua nhanh bước chân
     const takes = Math.max(distance / move.max, a.lastsSec ?? distance / move.speed);
-    legs.push({ from: here, to, start, end: start + takes, pose: move.pose, ease: stride, autoFace: !move.keepFacing, gait: a.do });
+    legs.push({ from: here, to, start, end: start + takes, pose: a.movingPose ?? move.pose, ease: stride, autoFace: !move.keepFacing, gait: a.movingPose ? undefined : a.do, action: a, rest: arrive(start + takes, a.toPose) });
     here = to;
   }
 
-  // Dáng: dáng nền đổi theo lệnh, đang đi thì dáng đi được ưu tiên
-  const standing = (t: number) => acting.postures.reduce((last, p) => (p.at <= t ? p : last));
-  const poses: Timeline["poses"] = acting.postures.filter((p) => !legs.some((l) => p.at > l.start && p.at < l.end)).map((p) => ({ ...p }));
+  // Đang đi thì dáng đi được ưu tiên hơn dáng nền
+  const poses: Timeline["poses"] = postures.filter((p) => !legs.some((l) => p.at > l.start && p.at < l.end)).map((p) => ({ ...p }));
   for (const leg of legs) {
     if (leg.end <= leg.start) continue;
     poses.push({ at: leg.start, pose: leg.pose, takes: 0.25, leg });
-    poses.push({ at: leg.end, pose: standing(leg.end).pose, takes: 0.35 });
+    const rest = standing(leg.end);
+    poses.push({ at: leg.end, pose: rest.pose, takes: rest.at === leg.end ? rest.takes : 0.35 });
   }
   // Hai chặng nối liền nhau thì không đứng lại ở giữa
   const ordered = poses.sort((a, b) => a.at - b.at || (a.leg ? 1 : 0) - (b.leg ? 1 : 0)).filter((p, i, all) => !(all[i + 1] && all[i + 1].at === p.at));
@@ -152,6 +170,9 @@ function timelineOf(actor: ActorConfig, duration: number): Timeline {
   byDuration.set(duration, out);
   return out;
 }
+
+/** Các chặng đi của một người, theo thứ tự giờ */
+export const legsOf = (actor: ActorConfig, duration: number): readonly Leg[] => timelineOf(actor, Math.max(0.5, duration)).legs;
 
 /**
  * Deterministically evaluates an actor's position, facing direction, and active pose

@@ -10,8 +10,8 @@ interface GenrePack {
   subscribe: string;
   hashtags: string;
   tags: string[];
-  /** Chữ và màu mặc định cho ảnh bìa */
-  thumbnail: { hook: string; redVignette: boolean };
+  /** Chữ sẵn có khi tự làm ảnh bìa mà chưa gõ gì */
+  thumbnail: string;
 }
 
 export const GENRE_PACKS: Record<FilmGenreId, GenrePack> = {
@@ -30,7 +30,7 @@ export const GENRE_PACKS: Record<FilmGenreId, GenrePack> = {
     subscribe: "📌 Đừng quên Đăng Ký Kênh & Bật Chuông Thông Báo để không bỏ lỡ các tập truyện ma hoạt hình 2D mới nhất lúc 22h hàng tuần!",
     hashtags: "#truyenma #hoathinhkinhdi #truyenma2d #phimma2d #kechuyenma #tamlinh",
     tags: ["truyện ma", "hoạt hình kinh dị 2d", "truyện ma hoạt hình", "phim ma 2d", "kể chuyện ma đêm khuya", "u linh kỳ truyện", "truyện ma có thật", "hoạt hình bóng đen kinh dị"],
-    thumbnail: { hook: "ĐỪNG QUAY LẠI", redVignette: true },
+    thumbnail: "ĐỪNG QUAY LẠI",
   },
   drama: {
     label: "Tình cảm, gia đình",
@@ -47,7 +47,7 @@ export const GENRE_PACKS: Record<FilmGenreId, GenrePack> = {
     subscribe: "📌 Đăng ký kênh và bật chuông để xem những câu chuyện gia đình tiếp theo.",
     hashtags: "#chuyengiadinh #phimngan #hoathinh2d #kechuyen #camdong",
     tags: ["phim ngắn cảm động", "chuyện gia đình", "hoạt hình 2d", "kể chuyện cuộc sống", "phim hoạt hình việt nam", "chuyện đời", "phim ngắn ý nghĩa", "hoạt hình bóng đen"],
-    thumbnail: { hook: "VỀ NHÀ ĐI CON", redVignette: false },
+    thumbnail: "VỀ NHÀ ĐI CON",
   },
   fairy_tale: {
     label: "Cổ tích, dân gian",
@@ -64,7 +64,7 @@ export const GENRE_PACKS: Record<FilmGenreId, GenrePack> = {
     subscribe: "📌 Đăng ký kênh để nghe thêm những chuyện cổ tích, chuyện dân gian khác.",
     hashtags: "#cotich #truyencotich #cotichvietnam #hoathinh2d #kechuyenbenghe",
     tags: ["truyện cổ tích", "cổ tích việt nam", "hoạt hình cổ tích", "kể chuyện bé nghe", "truyện dân gian", "chuyện kể trước giờ ngủ", "hoạt hình 2d", "ngày xửa ngày xưa"],
-    thumbnail: { hook: "NGÀY XỬA NGÀY XƯA", redVignette: false },
+    thumbnail: "NGÀY XỬA NGÀY XƯA",
   },
   detective: {
     label: "Trinh thám, vụ án",
@@ -81,7 +81,7 @@ export const GENRE_PACKS: Record<FilmGenreId, GenrePack> = {
     subscribe: "📌 Đăng ký kênh và bật chuông để cùng phá những vụ án tiếp theo.",
     hashtags: "#trinhtham #phaan #vuan #hoathinh2d #kechuyentrinhtham",
     tags: ["trinh thám", "phá án", "truyện trinh thám", "hoạt hình 2d", "vụ án bí ẩn", "phim trinh thám ngắn", "suy luận", "hoạt hình bóng đen"],
-    thumbnail: { hook: "AI LÀ THỦ PHẠM?", redVignette: false },
+    thumbnail: "AI LÀ THỦ PHẠM?",
   },
   comedy: {
     label: "Hài, đời thường vui",
@@ -98,7 +98,7 @@ export const GENRE_PACKS: Record<FilmGenreId, GenrePack> = {
     subscribe: "📌 Đăng ký kênh để có thêm chuyện vui mỗi tuần.",
     hashtags: "#haihuoc #hoathinhhai #hoathinh2d #chuyencuoi #giaitri",
     tags: ["hoạt hình hài", "hài hước", "chuyện cười", "hoạt hình 2d", "phim hài ngắn", "giải trí", "chuyện xóm", "hoạt hình bóng đen"],
-    thumbnail: { hook: "KHÔNG NHỊN ĐƯỢC CƯỜI", redVignette: false },
+    thumbnail: "KHÔNG NHỊN ĐƯỢC CƯỜI",
   },
   adventure: {
     label: "Phiêu lưu, hành động",
@@ -115,7 +115,7 @@ export const GENRE_PACKS: Record<FilmGenreId, GenrePack> = {
     subscribe: "📌 Đăng ký kênh và bật chuông để đi tiếp những chuyến phiêu lưu sau.",
     hashtags: "#phieuluu #hanhdong #hoathinh2d #phimngan #kechuyen",
     tags: ["phim phiêu lưu", "hoạt hình hành động", "hoạt hình 2d", "phim ngắn", "rượt đuổi", "kể chuyện phiêu lưu", "hoạt hình việt nam", "hoạt hình bóng đen"],
-    thumbnail: { hook: "CHẠY NGAY ĐI", redVignette: false },
+    thumbnail: "CHẠY NGAY ĐI",
   },
 };
 

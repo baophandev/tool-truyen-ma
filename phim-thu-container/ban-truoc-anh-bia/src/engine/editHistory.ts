@@ -1,0 +1,52 @@
+import type { DirectorSceneScript } from "./types";
+
+export interface Step {
+  scenes: DirectorSceneScript[];
+  placeholder: boolean;
+  /** Việc đã làm ngay sau bản này, viết để người dùng đọc */
+  label: string;
+  /** Đặt lại giọng đọc như lúc đó. Chỉ có khi việc đó đụng tới giọng */
+  voices?: () => void;
+}
+export interface History { past: Step[]; future: Step[]; key: string; at: number }
+
+const LIMIT = 100;
+/** Kéo thanh trượt hay gõ chữ liên tục thì gộp thành một bước */
+const MERGE_MS = 900;
+export const emptyHistory = (): History => ({ past: [], future: [], key: "", at: 0 });
+
+const isObject = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null;
+/** Đường dẫn tới chỗ vừa đổi, sâu tối đa 4 tầng. Hai lần sửa cùng một chỗ có cùng đường dẫn */
+function changedPath(a: unknown, b: unknown, depth = 4): string {
+  if (Object.is(a, b)) return "";
+  if (!depth || !isObject(a) || !isObject(b) || Array.isArray(a) !== Array.isArray(b)) return "*";
+  return [...new Set([...Object.keys(a), ...Object.keys(b)])]
+    .map((k): [string, string] => [k, k in a && k in b ? changedPath(a[k], b[k], depth - 1) : Object.is(a[k], b[k]) ? "" : "+"])
+    .filter(([, p]) => p)
+    .map(([k, p]) => `${k}.${p}`)
+    .join("|");
+}
+export function changeKey(before: DirectorSceneScript[], after: DirectorSceneScript[]): string {
+  if (before.length !== after.length) return "";
+  const changed = after.flatMap((s, k) => (s === before[k] ? [] : [k]));
+  if (changed.length !== 1) return "";
+  const [k] = changed;
+  const path = changedPath(before[k], after[k]);
+  return path.includes("+") ? "" : `${after[k].scene_id}:${path}`;
+}
+
+/** Ghi một bước. Trả về lịch sử mới */
+export function record(h: History, before: Step, after: DirectorSceneScript[], now = Date.now()): History {
+  const key = before.voices ? "" : changeKey(before.scenes, after);
+  if (key && key === h.key && now - h.at < MERGE_MS && h.past.length) return { ...h, future: [], at: now };
+  return { past: [...h.past, before].slice(-LIMIT), future: [], key, at: now };
+}
+
+/** Cảnh đầu tiên khác nhau giữa hai bản, để mở đúng cảnh vừa hoàn tác */
+export function firstDifference(a: DirectorSceneScript[], b: DirectorSceneScript[], viewing = -1): number {
+  // Đổi nhiều cảnh một lượt mà cảnh đang xem nằm trong đó thì ở yên, đừng nhảy về cảnh đầu
+  if (a.length === b.length && a[viewing] !== b[viewing]) return viewing;
+  const n = Math.max(a.length, b.length);
+  for (let k = 0; k < n; k++) if (a[k] !== b[k]) return Math.min(k, Math.max(0, b.length - 1));
+  return -1;
+}

@@ -7,8 +7,8 @@ const HEIGHT = 135;
 /** Cảnh không đổi thì đối tượng cảnh cũng không đổi, nên hình chỉ phải vẽ một lần */
 const done = new WeakMap<DirectorSceneScript, string>();
 
-async function draw(stage: ReturnType<typeof createExportStage>, scene: DirectorSceneScript): Promise<string> {
-  stage.show({ ...scene, transitionIn: undefined, dialogue: "" }, (scene.duration_sec || 6) * 0.4);
+export async function draw(stage: ReturnType<typeof createExportStage>, scene: DirectorSceneScript, at = (scene.duration_sec || 6) * 0.4): Promise<string> {
+  stage.show({ ...scene, transitionIn: undefined, dialogue: "" }, at);
   const copy = stage.getSvg()!.cloneNode(true) as SVGSVGElement;
   copy.setAttribute("width", String(WIDTH));
   copy.setAttribute("height", String(HEIGHT));

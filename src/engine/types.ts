@@ -444,6 +444,8 @@ export interface ActorMotionConfig {
   easing?: EasingType;    // Default: "ease_in_out"
   autoFaceTarget?: boolean; // Automatically turn toward destination when moving (default: true)
   movingPose?: CharacterPoseId; // Optional pose override while actively moving (e.g. pose_walking / pose_floating)
+  gait?: ActorActionId;         // Kiểu bước riêng khi đi bộ: sneak, stagger, limp, back_away
+  endPose?: CharacterPoseId;    // Tới nơi thì chuyển sang tư thế này. Bỏ trống thì trở lại tư thế nền
 }
 
 /** Động tác có mốc giờ. Danh sách và cách diễn nằm ở acting.ts */
@@ -476,6 +478,8 @@ export interface ActorAction {
   lastsSec?: number;        // Kéo dài bao lâu; bỏ trống thì theo mặc định của động tác, hoặc giữ tới động tác sau
   toSlot?: SlotId;          // walk, run, back_away
   toOffsetX?: number;
+  movingPose?: CharacterPoseId; // Dáng trong lúc đi, thay cho dáng bước thường (bò, cõng người, run rẩy)
+  toPose?: CharacterPoseId; // Đi tới nơi thì chuyển sang tư thế này
   facing?: FacingDirection; // Quay mặt sang phía này lúc bắt đầu động tác
   hold?: HeldItemId;        // Đổi món trên tay ("none" = buông ra)
   mood?: MoodId;            // Từ lúc này nhân vật mang cảm xúc này

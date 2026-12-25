@@ -5,7 +5,7 @@ import type { DirectorSceneScript } from "./types";
 
 const scene = (id: string, x: object = {}) => ({ scene_id: id, dialogue: "a", actors: [{ id: "m", offsetX: 0, scale: 1 }], ...x }) as unknown as DirectorSceneScript;
 const test = (name: string, run: () => void) => { run(); console.log(`ok: ${name}`); };
-const step = (scenes: DirectorSceneScript[]) => ({ scenes, placeholder: false, label: "" });
+const step = (scenes: DirectorSceneScript[]) => ({ scenes, thumbnails: [], placeholder: false, label: "" });
 
 test("gõ chữ liên tục gộp thành một bước, nghỉ tay thì tách", () => {
   const a = [scene("1")], b = [scene("1", { dialogue: "ab", actors: a[0].actors })], c = [{ ...b[0], dialogue: "abc" }];
@@ -32,4 +32,5 @@ test("xoá cảnh không gộp, và chỉ ra đúng cảnh khác", () => {
   assert.equal(changeKey(a, b), "");
   assert.equal(firstDifference(b, a), 1);
   assert.equal(firstDifference(a, a), -1);
+  assert.equal(firstDifference(a, a.map((s) => ({ ...s })), 1), 1);
 });

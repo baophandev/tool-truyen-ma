@@ -4,9 +4,9 @@ import type { useFilm } from "./useFilm";
 import { button, link } from "./studio/ui";
 
 type Store = ReturnType<typeof useFilm>;
-export type Screen = "load" | "player" | "editor" | "exporter";
+export type Screen = "load" | "player" | "editor" | "cover" | "exporter";
 /** Theo đúng thứ tự làm một phim */
-const SCREENS: readonly (readonly [id: Screen, name: string])[] = [["load", "Nạp phim"], ["player", "Xem phim"], ["editor", "Sửa cảnh"], ["exporter", "Xuất phim"]];
+const SCREENS: readonly (readonly [id: Screen, name: string])[] = [["load", "Nạp phim"], ["player", "Xem phim"], ["editor", "Sửa cảnh"], ["cover", "Ảnh bìa"], ["exporter", "Xuất phim"]];
 
 interface Props {
   store: Store;
@@ -18,7 +18,7 @@ interface Props {
   onRedo: () => void;
 }
 
-/** Thanh trên cùng, giống nhau ở mọi màn hình: phim nào, lưu chưa, hoàn tác, và bốn bước làm phim */
+/** Thanh trên cùng, giống nhau ở mọi màn hình: phim nào, lưu chưa, hoàn tác, và năm bước làm phim */
 export const FilmBar: React.FC<Props> = ({ store, screen, onScreen, onOpenLibrary, onNewFilm, onUndo, onRedo }) => {
   const { film, saveState, saveError, notice } = store;
   return (

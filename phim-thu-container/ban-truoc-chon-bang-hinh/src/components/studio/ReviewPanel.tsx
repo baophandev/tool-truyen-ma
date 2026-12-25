@@ -1,0 +1,65 @@
+import React from "react";
+import type { DirectorSceneScript } from "../../engine/types";
+import { checkScene, fillScene, type SceneCheck, type SceneProblem } from "../../engine/autoDirect";
+import { button, Note } from "./ui";
+
+const checked = new WeakMap<DirectorSceneScript, SceneCheck>();
+/** Chấm cả phần công cụ đã tự thêm, vì đó là thứ người xem sẽ thấy. Cảnh không đổi thì không chấm lại */
+function check(scene: DirectorSceneScript): SceneCheck {
+  let hit = checked.get(scene);
+  if (!hit) checked.set(scene, (hit = checkScene(scene, true)));
+  return hit;
+}
+const fills = new WeakMap<DirectorSceneScript, ReturnType<typeof fillScene> & { helps: boolean }>();
+/** Thử để công cụ tự bù, và cho biết có khá hơn không */
+function fill(scene: DirectorSceneScript) {
+  let hit = fills.get(scene);
+  if (!hit) {
+    const got = fillScene(scene);
+    fills.set(scene, (hit = { ...got, helps: got.added.length > 0 && check(got.scene).score > check(scene).score }));
+  }
+  return hit;
+}
+/** Những cảnh nên xem lại, cảnh yếu nhất trước */
+export const weakScenes = (scenes: DirectorSceneScript[], seen: ReadonlySet<DirectorSceneScript>) =>
+  scenes.map((scene, index) => ({ scene, index, ...check(scene) })).filter((c) => c.problems.length && !seen.has(c.scene)).sort((a, b) => a.score - b.score || a.index - b.index);
+
+interface Props {
+  weak: ReturnType<typeof weakScenes>;
+  total: number;
+  current: number;
+  picture: (scene: DirectorSceneScript) => string | undefined;
+  onOpen: (index: number, problem?: SceneProblem) => void;
+  onSeen: (scene: DirectorSceneScript) => void;
+  onFix: (index: number, scene: DirectorSceneScript, label: string) => void;
+  onAskGemini: (index: number, wish: string) => void;
+}
+
+export const ReviewPanel: React.FC<Props> = ({ weak, total, current, picture, onOpen, onSeen, onFix, onAskGemini }) => (
+  <>
+    <Note>{weak.length ? `${weak.length} trên ${total} cảnh có chỗ nên xem lại. Bấm vào một dòng để tới đúng chỗ đó.` : "Không còn cảnh nào cần xem lại."}</Note>
+    <Note>Đây là máy chấm theo số động tác, góc máy và lời kể, nên cảnh bạn thấy ổn thì cứ bấm Đã ổn.</Note>
+    {weak.map(({ scene, index, problems }) => {
+      const src = picture(scene);
+      const { scene: filled, added, helps } = fill(scene);
+      return (
+        <section key={scene.scene_id} aria-label={`Cảnh ${index + 1}`} className={`flex flex-col gap-1.5 p-2 rounded-lg border ${index === current ? "border-pick" : "border-line"}`}>
+          <button type="button" onClick={() => onOpen(index)} className="flex items-center gap-2 text-left">
+            {src ? <img src={src} alt="" className="w-20 aspect-video rounded shrink-0" /> : <span className="w-20 aspect-video rounded bg-raised shrink-0" />}
+            <span className="text-[13px] font-semibold leading-tight">{index + 1}. {scene.title}</span>
+          </button>
+          <ul className="m-0 p-0 list-none flex flex-col">
+            {problems.map((p, i) => (
+              <li key={i}><button type="button" onClick={() => onOpen(index, p)} className="w-full text-left text-[13px] text-warn hover:text-white hover:bg-raised rounded px-1.5 py-1">{p.text}{p.at !== undefined && <span className="text-ink3">, giây {(Math.round(p.at * 10) / 10).toLocaleString("vi-VN")}</span>}</button></li>
+            ))}
+          </ul>
+          <div className="flex flex-wrap gap-1.5">
+            <button type="button" className={button} onClick={() => onSeen(scene)}>Đã ổn</button>
+            {helps && <button type="button" className={button} title={added.map((a) => a.text).join("\n")} onClick={() => onFix(index, filled, `Công cụ đã bù thêm cho cảnh ${index + 1}`)}>Để công cụ tự thêm</button>}
+            <button type="button" className={button} onClick={() => onAskGemini(index, problems.map((p) => `- ${p.text}.`).join("\n"))}>Nhờ Gemini</button>
+          </div>
+        </section>
+      );
+    })}
+  </>
+);

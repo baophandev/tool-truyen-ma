@@ -65,10 +65,10 @@ export const Text: React.FC<{ name: string; value: string; rows?: number; onSet:
 );
 
 /** Phần ít dùng, gập lại */
-export const Fold: React.FC<{ name: string; children: React.ReactNode }> = ({ name, children }) => {
-  const [open, setOpen] = React.useState(false);
+export const Fold: React.FC<{ name: string; open?: boolean; children: React.ReactNode }> = ({ name, open: first = false, children }) => {
+  const [open, setOpen] = React.useState(first);
   return (
-    <details className="border-b border-line" onToggle={(e) => setOpen(e.currentTarget.open)}>
+    <details open={open} className="border-b border-line" onToggle={(e) => setOpen(e.currentTarget.open)}>
       <summary className="cursor-pointer py-2.5 text-[13px] text-ink2 hover:text-white">{name}</summary>
       {open && <div className="flex flex-col gap-3 pb-4">{children}</div>}
     </details>

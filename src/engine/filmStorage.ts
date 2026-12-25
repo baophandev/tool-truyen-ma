@@ -1,4 +1,5 @@
 import type { DirectorSceneScript, NamedCharacterPreset, NamedEnvironmentPreset } from "./types";
+import type { ThumbnailSpec } from "./thumbnail/spec";
 import type { FilmVoice } from "./ttsService";
 
 /** Một phim trong kho. Mọi thứ của phim nằm chung ở đây nên đổi phim không lẫn sang phim khác. */
@@ -13,6 +14,8 @@ export interface Film {
   originals?: Record<string, DirectorSceneScript>;
   characters: NamedCharacterPreset[];
   environments: NamedEnvironmentPreset[];
+  /** Các ảnh bìa của phim */
+  thumbnails?: ThumbnailSpec[];
   /** Kịch bản gốc, để dò xem JSON có sót chữ nào */
   script: string;
   voice: FilmVoice;

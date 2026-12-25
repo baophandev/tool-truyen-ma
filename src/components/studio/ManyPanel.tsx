@@ -9,6 +9,9 @@ import { ACCENT_COLOR_CATALOG } from "../../engine/silhouette/style";
 import { COSTUME_OPTIONS, FACE_OPTIONS, SHAKE_OPTIONS, shortLabel, SKY_OPTIONS, WEATHER_OPTIONS, type Option } from "../assetOptions";
 import { MUSIC_LABELS } from "../SceneSoundPanel";
 import { nameOfActor, shotsOf, withShots } from "./edits";
+import { holding, wearing } from "./Inspector";
+import { Look } from "./Look";
+import { ScenePicture, type Crop } from "./pictures";
 import { button, Note, Pick, type Choice } from "./ui";
 
 type Scene = DirectorSceneScript;
@@ -19,18 +22,20 @@ interface Job {
   /** Giá trị đang có. undefined: cảnh này không có gì để đổi */
   read: (scene: Scene) => string | undefined;
   write: (scene: Scene, value: string) => Scene;
+  /** Thiếu là chọn bằng chữ, vì thứ đó không nhìn thấy được */
+  crop?: Crop | "held" | "scene";
 }
 const short = <T extends string>(options: Option<T>[]): Choice[] => options.map(([id, label]) => [id, shortLabel(label)]);
 const catalog = (list: { id: string; name: string }[]): Choice[] => list.map((x) => [x.id, x.name]);
 const empty = (v: string) => (v || undefined) as never;
 
 const ROOM: Job[] = [
-  { id: "key_light", name: "Ánh sáng trong phòng", options: [["", "Tự chọn theo nơi chốn"], ...VALID_KEY_LIGHTS.map((id): Choice => [id, KEY_LIGHT_NAMES[id]])], read: (s) => s.lighting.key_light ?? "", write: (s, v) => ({ ...s, lighting: { ...s.lighting, key_light: empty(v) } }) },
-  { id: "key_side", name: "Sáng từ bên", options: [["", "Tự chọn bên trống"], ["left", "Trái"], ["right", "Phải"]], read: (s) => s.lighting.key_side ?? "", write: (s, v) => ({ ...s, lighting: { ...s.lighting, key_side: empty(v) } }) },
-  { id: "tone", name: "Tông màu", options: [["", "Theo bầu trời"], ...VALID_TONES.map((id): Choice => [id, TONES[id].name])], read: (s) => s.tone ?? "", write: (s, v) => ({ ...s, tone: empty(v) }) },
-  { id: "sky", name: "Bầu trời", options: short(SKY_OPTIONS), read: (s) => s.lighting.sky_preset, write: (s, v) => ({ ...s, lighting: { ...s.lighting, sky_preset: v as never } }) },
-  { id: "weather", name: "Thời tiết", options: short(WEATHER_OPTIONS), read: (s) => s.lighting.weather ?? s.weather ?? "none", write: (s, v) => ({ ...s, weather: v as never, lighting: { ...s.lighting, weather: v as never } }) },
-  { id: "place", name: "Nơi chốn", options: [["", "Tự chọn"], ...VALID_PLACES.map((id): Choice => [id, PLACES[id].name])], read: (s) => s.place ?? "", write: (s, v) => ({ ...s, place: empty(v) }) },
+  { id: "key_light", crop: "scene", name: "Ánh sáng trong phòng", options: [["", "Tự chọn theo nơi chốn"], ...VALID_KEY_LIGHTS.map((id): Choice => [id, KEY_LIGHT_NAMES[id]])], read: (s) => s.lighting.key_light ?? "", write: (s, v) => ({ ...s, lighting: { ...s.lighting, key_light: empty(v) } }) },
+  { id: "key_side", crop: "scene", name: "Sáng từ bên", options: [["", "Tự chọn bên trống"], ["left", "Trái"], ["right", "Phải"]], read: (s) => s.lighting.key_side ?? "", write: (s, v) => ({ ...s, lighting: { ...s.lighting, key_side: empty(v) } }) },
+  { id: "tone", crop: "scene", name: "Tông màu", options: [["", "Theo bầu trời"], ...VALID_TONES.map((id): Choice => [id, TONES[id].name])], read: (s) => s.tone ?? "", write: (s, v) => ({ ...s, tone: empty(v) }) },
+  { id: "sky", crop: "scene", name: "Bầu trời", options: short(SKY_OPTIONS), read: (s) => s.lighting.sky_preset, write: (s, v) => ({ ...s, lighting: { ...s.lighting, sky_preset: v as never } }) },
+  { id: "weather", crop: "scene", name: "Thời tiết", options: short(WEATHER_OPTIONS), read: (s) => s.lighting.weather ?? s.weather ?? "none", write: (s, v) => ({ ...s, weather: v as never, lighting: { ...s.lighting, weather: v as never } }) },
+  { id: "place", crop: "scene", name: "Nơi chốn", options: [["", "Tự chọn"], ...VALID_PLACES.map((id): Choice => [id, PLACES[id].name])], read: (s) => s.place ?? "", write: (s, v) => ({ ...s, place: empty(v) }) },
   { id: "music", name: "Nhạc nền", options: Object.entries(MUSIC_LABELS).map(([id, label]): Choice => [id, shortLabel(label)]), read: (s) => resolveSceneMusic(s).music, write: (s, v) => ({ ...s, audio: { ...s.audio, music: v, music_volume: resolveSceneMusic(s).volume } as Scene["audio"] }) },
   {
     id: "shake", name: "Rung máy", options: short(SHAKE_OPTIONS),
@@ -38,18 +43,18 @@ const ROOM: Job[] = [
     write: (s, v) => { const next = withShots(s, shotsOf(s).map((k) => ({ ...k, shake: v as never }))); return { ...next, camera: { ...next.camera, shake: v as never } }; },
   },
 ];
-const wear = <K extends keyof ActorConfig>(id: string, field: K, name: string, options: Choice[], fallback: (a: ActorConfig) => string): Job => ({
-  id: `${id}/${field}`, name, options,
+const wear = <K extends keyof ActorConfig>(id: string, field: K, name: string, options: Choice[], crop: Job["crop"], fallback: (a: ActorConfig) => string): Job => ({
+  id: `${id}/${field}`, name, options, crop,
   read: (s) => { const a = s.actors.find((x) => x.id === id); return a && String(a[field] ?? fallback(a)); },
   write: (s, v) => ({ ...s, actors: s.actors.map((a) => (a.id === id ? { ...a, [field]: v } : a)) }),
 });
 const jobsFor = (actor: ActorConfig): Job[] => [
-  wear(actor.id, "costume", "Quần áo", short(COSTUME_OPTIONS), (a) => getDefaultCostumeForBase(a.base)),
-  wear(actor.id, "accentColor", "Màu nhận dạng", catalog(ACCENT_COLOR_CATALOG), () => "none"),
-  wear(actor.id, "face", "Khuôn mặt, tóc", short(FACE_OPTIONS), () => ""),
-  wear(actor.id, "headItem", "Đồ trên đầu", catalog(HEAD_ITEM_CATALOG), () => "none"),
-  wear(actor.id, "shoulderItem", "Đồ trên vai", catalog(SHOULDER_ITEM_CATALOG), () => "none"),
-  wear(actor.id, "heldItem", "Đồ cầm lúc mở cảnh", catalog(HELD_ITEM_CATALOG), () => "none"),
+  wear(actor.id, "costume", "Quần áo", short(COSTUME_OPTIONS), "body", (a) => getDefaultCostumeForBase(a.base)),
+  wear(actor.id, "accentColor", "Màu nhận dạng", catalog(ACCENT_COLOR_CATALOG), "body", () => "none"),
+  wear(actor.id, "face", "Khuôn mặt, tóc", short(FACE_OPTIONS), "head", () => ""),
+  wear(actor.id, "headItem", "Đồ trên đầu", catalog(HEAD_ITEM_CATALOG), "head", () => "none"),
+  wear(actor.id, "shoulderItem", "Đồ trên vai", catalog(SHOULDER_ITEM_CATALOG), "shoulders", () => "none"),
+  wear(actor.id, "heldItem", "Đồ cầm lúc mở cảnh", catalog(HELD_ITEM_CATALOG), "held", () => "none"),
 ];
 
 interface Props {
@@ -86,6 +91,11 @@ export const ManyPanel: React.FC<Props> = ({ scenes, current, picture, onSelectS
   useEffect(() => { onPreview(preview); }, [preview, onPreview]);
   useEffect(() => () => onPreview(null), [onPreview]);
 
+  const sample = (person && scenes[current].actors.find((a) => a.id === who)) ?? person;
+  const picks = (id: string) => {
+    if (!sample || job.crop === "scene") return <ScenePicture scene={{ ...job.write(scenes[current], id), camera: undefined as never }} />;
+    return job.crop === "held" ? holding(sample)(id) : wearing(sample, job.id.split("/")[1] as keyof ActorConfig, job.crop as Crop)(id);
+  };
   const pickJob = (id: string) => { setJobId(id); setValue(null); setOff(new Set()); setDone(""); };
   const apply = () => {
     const ids = new Set(chosen.map((r) => r.scene.scene_id));
@@ -98,7 +108,9 @@ export const ManyPanel: React.FC<Props> = ({ scenes, current, picture, onSelectS
     <>
       <Pick name="Đổi của ai" value={person ? who : ""} options={[...cast.map((a): Choice => [a.id, nameOfActor(a)]), ["", "Cảnh, ánh sáng, nhạc"]]} onPick={(v) => { setWho(v); pickJob(""); }} />
       <Pick name="Đổi thứ gì" value={job.id} options={jobs.map((j): Choice => [j.id, j.name])} onPick={pickJob} />
-      <Pick name="Thành" value={target} options={job.options} onPick={(v) => { setValue(v); setDone(""); }} />
+      {job.crop
+        ? <Look key={job.id} name="Đổi thành" title={job.name} value={target} options={job.options} shape={job.crop === "scene" ? "wide" : job.crop === "body" ? "tall" : "square"} bare={job.crop === "scene"} picture={picks} onPick={(v) => { setValue(v); setDone(""); }} />
+        : <Pick name="Đổi thành" value={target} options={job.options} onPick={(v) => { setValue(v); setDone(""); }} />}
       {done && <p role="status" className="m-0 text-[13px] text-emerald-300">{done}</p>}
       <button type="button" disabled={!chosen.length} onClick={apply} className="min-h-10 rounded-lg bg-pick hover:bg-pick2 text-onpick font-semibold disabled:opacity-40">
         {chosen.length ? `Đổi ${chosen.length} cảnh` : "Chưa có cảnh nào để đổi"}

@@ -1,7 +1,9 @@
 import type { DirectorSceneScript } from "./types";
+import type { ThumbnailSpec } from "./thumbnail/spec";
 
 export interface Step {
   scenes: DirectorSceneScript[];
+  thumbnails: ThumbnailSpec[];
   placeholder: boolean;
   /** Việc đã làm ngay sau bản này, viết để người dùng đọc */
   label: string;
@@ -35,15 +37,26 @@ export function changeKey(before: DirectorSceneScript[], after: DirectorSceneScr
   return path.includes("+") ? "" : `${after[k].scene_id}:${path}`;
 }
 
+/** Giống changeKey, cho việc sửa một ảnh bìa */
+export function thumbKey(before: ThumbnailSpec[], after: ThumbnailSpec[]): string {
+  if (before.length !== after.length) return "";
+  const changed = after.flatMap((t, k) => (t === before[k] ? [] : [k]));
+  if (changed.length !== 1 || before[changed[0]].id !== after[changed[0]].id) return "";
+  const path = changedPath(before[changed[0]], after[changed[0]]);
+  return path.includes("+") ? "" : `${after[changed[0]].id}:${path}`;
+}
+
 /** Ghi một bước. Trả về lịch sử mới */
-export function record(h: History, before: Step, after: DirectorSceneScript[], now = Date.now()): History {
-  const key = before.voices ? "" : changeKey(before.scenes, after);
+export function record(h: History, before: Step, after: DirectorSceneScript[], now = Date.now(), thumbnails = before.thumbnails): History {
+  const key = before.voices ? "" : thumbnails === before.thumbnails ? changeKey(before.scenes, after) : thumbKey(before.thumbnails, thumbnails);
   if (key && key === h.key && now - h.at < MERGE_MS && h.past.length) return { ...h, future: [], at: now };
   return { past: [...h.past, before].slice(-LIMIT), future: [], key, at: now };
 }
 
 /** Cảnh đầu tiên khác nhau giữa hai bản, để mở đúng cảnh vừa hoàn tác */
-export function firstDifference(a: DirectorSceneScript[], b: DirectorSceneScript[]): number {
+export function firstDifference(a: DirectorSceneScript[], b: DirectorSceneScript[], viewing = -1): number {
+  // Đổi nhiều cảnh một lượt mà cảnh đang xem nằm trong đó thì ở yên, đừng nhảy về cảnh đầu
+  if (a.length === b.length && a[viewing] !== b[viewing]) return viewing;
   const n = Math.max(a.length, b.length);
   for (let k = 0; k < n; k++) if (a[k] !== b[k]) return Math.min(k, Math.max(0, b.length - 1));
   return -1;

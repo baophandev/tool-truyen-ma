@@ -5,6 +5,7 @@ import { loadStoredNamedCharacters, resetStoredNamedCharacters, setProjectNamedC
 import { clearAllVoices, describeVoices, getCachedVoiceEntry, markAllAudioUnsaved, markAudioSaved, rememberVoices, rescaleSceneToVoiceDuration, restoreVoices, unsavedAudio } from "../engine/ttsService";
 import { defaultFilmName, FilmStorageError, listFilms, loadAudio, loadFilm, newFilmId, saveAudio, saveFilm, type Film } from "../engine/filmStorage";
 import { uniqueIds } from "../engine/filmAssembly";
+import type { ThumbnailSpec } from "../engine/thumbnail/spec";
 import { emptyHistory, firstDifference, record, type Step } from "../engine/editHistory";
 
 const LAST_FILM = "limbo_last_film";
@@ -21,6 +22,7 @@ interface FilmState {
   /** Từng cảnh đúng như lúc nạp JSON, theo scene_id */
   originals: Record<string, DirectorSceneScript>;
   raccord: Raccord;
+  thumbnails: ThumbnailSpec[];
 }
 export interface ChangeOptions {
   /** Việc vừa làm, hiện cạnh nút Hoàn tác */
@@ -46,9 +48,9 @@ const lastFilm = () => {
 };
 
 const blankFilm = (placeholderScenes: DirectorSceneScript[], raccord: Raccord, name = defaultFilmName()): FilmState => ({
-  id: newFilmId(name), name, createdAt: new Date().toISOString(), script: "", scenes: placeholderScenes, placeholder: true, originals: {}, raccord,
+  id: newFilmId(name), name, createdAt: new Date().toISOString(), script: "", scenes: placeholderScenes, placeholder: true, originals: {}, raccord, thumbnails: [],
 });
-const isEmpty = (f: FilmState) => f.placeholder && !f.script.trim() && !f.raccord.characters.length && !f.raccord.environments.length;
+const isEmpty = (f: FilmState) => f.placeholder && !f.script.trim() && !f.raccord.characters.length && !f.raccord.environments.length && !f.thumbnails.length;
 
 /**
  * Phim đang mở, và việc tự lưu nó xuống ổ đĩa.
@@ -92,7 +94,7 @@ export function useFilm(placeholderScenes: DirectorSceneScript[], firstPlacehold
         }
         const data: Film = {
           id: snap.id, name: snap.name, createdAt: snap.createdAt, updatedAt: new Date().toISOString(),
-          scenes, originals: snap.originals, ...snap.raccord, script: snap.script, voice,
+          scenes, originals: snap.originals, ...snap.raccord, thumbnails: snap.thumbnails, script: snap.script, voice,
         };
         rev.current = await saveFilm(data, rev.current);
         saved.current = snap;
@@ -180,6 +182,7 @@ export function useFilm(placeholderScenes: DirectorSceneScript[], firstPlacehold
       // Phim lưu từ trước khi có mục này: bản lúc mở là bản cũ nhất còn giữ được
       originals: f.originals ?? Object.fromEntries(f.scenes.map((s) => [s.scene_id, s])),
       raccord: { characters: f.characters ?? [], environments: f.environments ?? [] },
+      thumbnails: f.thumbnails ?? [],
     }, true, f.rev);
     rememberFilm(id);
     setNotice(lost.length ? `Không đọc lại được giọng của ${lost.length} cảnh. Hãy tải lại file giọng cho phim này.` : "");
@@ -243,7 +246,7 @@ export function useFilm(placeholderScenes: DirectorSceneScript[], firstPlacehold
 
   const setScenes = useCallback((next: DirectorSceneScript[] | ((prev: DirectorSceneScript[]) => DirectorSceneScript[]), options: ChangeOptions = {}) => {
     const { label = "Đã sửa cảnh", loaded, resetHistory } = options;
-    const before: Step = { scenes: latest.current.scenes, placeholder: latest.current.placeholder, label, voices: loaded ? rememberVoices() : undefined };
+    const before: Step = { scenes: latest.current.scenes, thumbnails: latest.current.thumbnails, placeholder: latest.current.placeholder, label, voices: loaded ? rememberVoices() : undefined };
     update((f) => {
       const scenes = uniqueIds(typeof next === "function" ? next(f.scenes) : next);
       const known = new Set(f.scenes);
@@ -254,22 +257,30 @@ export function useFilm(placeholderScenes: DirectorSceneScript[], firstPlacehold
     setLastAction(resetHistory ? "" : label);
   }, [update]);
 
+  const setThumbnails = useCallback((change: (prev: ThumbnailSpec[]) => ThumbnailSpec[], label: string) => {
+    const { scenes, thumbnails, placeholder } = latest.current;
+    update((f) => ({ ...f, thumbnails: change(f.thumbnails) }));
+    history.current = record(history.current, { scenes, thumbnails, placeholder, label }, scenes, Date.now(), latest.current.thumbnails);
+    setLastAction(label);
+  }, [update]);
+
   /** Lùi hoặc tiến một bước. Trả về cảnh vừa đổi, hoặc null khi hết bước */
-  const travel = useCallback((from: "past" | "future"): number | null => {
+  const travel = useCallback((from: "past" | "future", viewing: number): number | null => {
     const h = history.current;
     const step = from === "past" ? h.past.at(-1) : h.future[0];
     if (!step) return null;
-    const now: Step = { scenes: latest.current.scenes, placeholder: latest.current.placeholder, label: step.label, voices: step.voices && rememberVoices() };
+    const now: Step = { scenes: latest.current.scenes, thumbnails: latest.current.thumbnails, placeholder: latest.current.placeholder, label: step.label, voices: step.voices && rememberVoices() };
     history.current = from === "past"
       ? { past: h.past.slice(0, -1), future: [now, ...h.future], key: "", at: 0 }
       : { past: [...h.past, now], future: h.future.slice(1), key: "", at: 0 };
     step.voices?.();
-    update((f) => ({ ...f, scenes: step.scenes, placeholder: step.placeholder }));
+    update((f) => ({ ...f, scenes: step.scenes, thumbnails: step.thumbnails, placeholder: step.placeholder }));
     setLastAction(`${from === "past" ? "Đã hoàn tác" : "Đã làm lại"}: ${step.label.replace(/^Đã /, "")}`);
-    return Math.max(0, firstDifference(now.scenes, step.scenes));
+    // Bước chỉ sửa ảnh bìa thì vẫn đứng ở cảnh đang xem
+    return now.scenes === step.scenes ? viewing : Math.max(0, firstDifference(now.scenes, step.scenes, viewing));
   }, [update]);
-  const undo = useCallback(() => travel("past"), [travel]);
-  const redo = useCallback(() => travel("future"), [travel]);
+  const undo = useCallback((viewing: number) => travel("past", viewing), [travel]);
+  const redo = useCallback((viewing: number) => travel("future", viewing), [travel]);
 
   /** Cảnh này đúng như lúc nạp JSON, giờ giấc kéo theo giọng đang có. null khi cảnh không đến từ JSON */
   const originalOf = (scene: DirectorSceneScript): DirectorSceneScript | null => {
@@ -282,5 +293,5 @@ export function useFilm(placeholderScenes: DirectorSceneScript[], firstPlacehold
   const setScript = useCallback((script: string) => update((f) => ({ ...f, script })), [update]);
   const currentId = useCallback(() => latest.current.id, []);
 
-  return { film, saveState, saveError, notice, clearNotice: () => setNotice(""), save, openFilm, newFilm, saveAsNew, setScenes, undo, redo, canUndo: history.current.past.length > 0, canRedo: history.current.future.length > 0, lastAction, originalOf, setName, setScript, currentId };
+  return { film, saveState, saveError, notice, clearNotice: () => setNotice(""), save, openFilm, newFilm, saveAsNew, setScenes, setThumbnails, undo, redo, canUndo: history.current.past.length > 0, canRedo: history.current.future.length > 0, lastAction, originalOf, setName, setScript, currentId };
 }

@@ -28,6 +28,7 @@ export function patchActor(scene: DirectorSceneScript, actorId: string, updates:
         }
         if (motion.targetOffsetY && !supportsVerticalOffset(merged.pose, merged.interact_with) && !supportsVerticalOffset(motion.movingPose, merged.interact_with)) motion.targetOffsetY = 0;
         if (motion.movingPose && isAirPose(motion.movingPose) !== isAirPose(merged.pose)) motion.movingPose = isAirPose(merged.pose) ? "pose_floating" : "pose_walking";
+        if (motion.endPose && isAirPose(motion.endPose) !== isAirPose(merged.pose)) delete motion.endPose;
         merged.motion = motion;
       }
     }

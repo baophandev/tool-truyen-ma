@@ -302,6 +302,8 @@ export function improvise(actor: ActorConfig, duration: number): ActorAction[] {
   }
   return out;
 }
+/** Đang ngồi, quỳ, nằm: phải đứng dậy rồi mới đi được */
+export const mustRise = (p: CharacterPoseId) => seatedPose(p) || p.startsWith("pose_lying");
 const seatedPose = (p: CharacterPoseId) => p === "pose_sitting" || p === "pose_sitting_bed" || p === "pose_kneeling" || p === "pose_squatting";
 
 /** Chỉ đầu, mắt, vai diễn: tay cứ để yên trên việc đang làm */
@@ -367,7 +369,7 @@ export function compileActing(actor: ActorConfig, duration: number): CompiledAct
     if (MOVES[a.do]) {
       // Đang ngồi, quỳ mà được bảo đi thì tự đứng dậy trước
       const now = out.postures[out.postures.length - 1];
-      if (now.pose !== "pose_standing" && now.pose !== "pose_holding" && (seatedPose(now.pose) || now.pose.startsWith("pose_lying"))) {
+      if (mustRise(now.pose)) {
         out.postures.push({ at: Math.max(now.at + 0.05, a.atSec - 0.6), pose: "pose_standing", takes: 0.6 });
       }
       out.moves.push(a);

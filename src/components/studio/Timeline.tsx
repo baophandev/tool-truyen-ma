@@ -1,6 +1,6 @@
 import React, { useMemo, useRef, useState } from "react";
 import { Plus } from "lucide-react";
-import type { ActorAction, ActorActionId, ActorConfig, DirectorSceneScript, SceneEventId } from "../../engine/types";
+import type { ActorAction, ActorActionId, ActorConfig, DirectorSceneScript, SceneEvent, SceneEventId } from "../../engine/types";
 import { ACTION_IDS, actionName, MOVES } from "../../engine/acting";
 import { CAMERA_SHOT_PRESETS } from "../../engine/cameraUtils";
 import { GROUND_Y } from "../../engine/constants";
@@ -11,6 +11,11 @@ import { EVENT_IDS, EVENT_NAMES } from "../../engine/sceneEvents";
 import { generateTimedSubtitleCues } from "../../engine/subtitleUtils";
 import { shortLabel } from "../assetOptions";
 import { addShot, endOfAction, labelOfAction, lengthOf, patchAction, patchEvent, retimeShot, seconds, shortNameOf, shotsOf, targetsIn, tenth, type Change, type Selection } from "./edits";
+import { doing, groupOfAction, travelName } from "./Inspector";
+import { AddLook } from "./Look";
+import { ScenePicture } from "./pictures";
+import type { Choice } from "./ui";
+import { canWalk, isMove, travelOfAction, travelOfMotion, type WalkOrder } from "./walk";
 
 interface Clip {
   sel: Selection;
@@ -18,6 +23,8 @@ interface Clip {
   start: number;
   end: number;
   auto?: boolean;
+  /** Đoạn đi: nằm hàng riêng trên cùng, không lẫn với động tác */
+  walks?: boolean;
   /** Mép hoặc thân khúc được kéo tới giờ mới. Thiếu thì phần đó không kéo được */
   onLeft?: (at: number) => void;
   onRight?: (at: number) => void;
@@ -32,22 +39,33 @@ interface Props {
   onSelect: (sel: Selection, at?: number) => void;
   onSeek: (time: number) => void;
   onChange: Change;
+  /** Chọn một kiểu đi trong nút cộng: để người dùng chỉ chỗ tới trên hình */
+  onGo: (order: WalkOrder) => void;
 }
 
-/** Nút cộng mở danh sách của trình duyệt: chọn xong là thêm tại giây đang xem */
-const AddMenu: React.FC<{ label: string; options: [string, string][]; onAdd: (id: string) => void }> = ({ label, options, onAdd }) => (
-  <span className="relative inline-flex w-7 h-7 items-center justify-center rounded-md bg-raised hover:bg-raised2 border border-edge" title={label}>
-    <Plus className="w-4 h-4" />
-    <select aria-label={label} value="" onChange={(e) => onAdd(e.target.value)} className="absolute inset-0 opacity-0 cursor-pointer text-black">
-      <option value="" disabled>{label}</option>
-      {options.map(([id, name]) => <option key={id} value={id}>{name}</option>)}
-    </select>
-  </span>
-);
+const plus = "inline-flex w-7 h-7 items-center justify-center rounded-md bg-raised hover:bg-raised2 border border-edge";
+
+/** Khúc nào nằm tầng nào, để các khúc trùng giờ không che nhau. Có đoạn đi thì tầng đầu dành riêng cho đoạn đi */
+function lanesOf(clips: Clip[]): number[] {
+  const first = clips.some((c) => c.walks) ? 1 : 0;
+  const lanes: number[] = clips.map(() => 0);
+  for (const walks of [true, false]) {
+    const ends: number[] = [];
+    clips.map((c, i) => ({ c, i })).filter(({ c }) => Boolean(c.walks) === walks).sort((p, q) => p.c.start - q.c.start).forEach(({ c, i }) => {
+      let lane = ends.findIndex((end) => end <= c.start + 0.05);
+      // Đoạn đi nối nhau thì công cụ xếp lần lượt, không bao giờ cần tầng thứ hai
+      if (lane < 0) lane = walks && ends.length ? 0 : ends.length;
+      ends[lane] = Math.max(c.end, c.start + 0.1);
+      lanes[i] = walks ? 0 : first + lane;
+    });
+  }
+  return lanes;
+}
+const LANE = 30;
 
 const same = (a: Selection, b: Selection) => JSON.stringify(a) === JSON.stringify(b);
 
-export const Timeline: React.FC<Props> = ({ scene, time, selection, onSelect, onSeek, onChange }) => {
+export const Timeline: React.FC<Props> = ({ scene, time, selection, onSelect, onSeek, onChange, onGo }) => {
   const duration = lengthOf(scene);
   const track = useRef<HTMLDivElement | null>(null);
   /** Khúc đang kéo: chỉ đổi hình ở đây, thả tay mới ghi vào cảnh */
@@ -65,7 +83,7 @@ export const Timeline: React.FC<Props> = ({ scene, time, selection, onSelect, on
       hint: actor.actions || actor.motion ? undefined : "Chưa có động tác, công cụ tự cho vài cử động nhỏ",
       clips: [
         ...(actor.motion ? [{
-          sel: { kind: "motion" as const, actorId: actor.id }, text: "Đi sang chỗ khác", start: actor.motion.startTimeSec ?? 0, end: actor.motion.endTimeSec ?? duration,
+          sel: { kind: "motion" as const, actorId: actor.id }, text: `Đoạn đi: ${travelName(travelOfMotion(actor)).toLowerCase()}`, walks: true, start: actor.motion.startTimeSec ?? 0, end: actor.motion.endTimeSec ?? duration,
           ...(() => {
             const set = (patch: object) => onChange(patchActor(scene, actor.id, { motion: { ...actor.motion!, ...patch } }), "Đã đổi giờ đi");
             const length = (actor.motion.endTimeSec ?? duration) - (actor.motion.startTimeSec ?? 0);
@@ -75,8 +93,9 @@ export const Timeline: React.FC<Props> = ({ scene, time, selection, onSelect, on
         ...(actor.actions ?? []).map((a, index): Clip => {
           const end = endOfAction(actor, index, duration);
           const set = (patch: object) => onChange(patchAction(scene, actor.id, index, patch), `Đã đổi giờ: ${actionName(a.do).toLowerCase()}`);
+          const walks = isMove(scene, actor.id, index);
           return {
-            sel: { kind: "action", actorId: actor.id, index }, text: labelOfAction(scene, a), start: a.atSec, end, auto: a.auto,
+            sel: { kind: "action", actorId: actor.id, index }, text: walks ? `Đoạn đi: ${travelName(travelOfAction(a)).toLowerCase()}` : labelOfAction(scene, a), walks, start: a.atSec, end, auto: a.auto,
             onLeft: (t) => set({ atSec: t, ...(a.lastsSec ? { lastsSec: tenth(end - t) } : {}) }), onRight: (t) => set({ lastsSec: tenth(t - a.atSec) }), onMove: (t) => set({ atSec: t }),
           };
         }),
@@ -154,9 +173,10 @@ export const Timeline: React.FC<Props> = ({ scene, time, selection, onSelect, on
   };
   const addAction = (actor: ActorConfig, id: string) => {
     const move = id as ActorActionId;
+    if (MOVES[move] && move !== "pace" && canWalk(actor)) return onGo({ actorId: actor.id, move });
     const added: ActorAction = { do: move, atSec: at };
     if (MOVES[move]) {
-      // Đi thì cần chỗ tới: cho đi tới trước mặt một quãng, rồi người dùng kéo trên hình
+      // Đi qua đi lại thì cần đầu bên kia: lấy một quãng trước mặt
       const now = evaluateActorAtTime(actor, at, duration);
       const ahead = (now.facing === "left") === (move !== "back_away") ? -300 : 300;
       const to = coordsToSlotAssignment(Math.max(120, Math.min(1800, now.groundCoords.x + ahead)), GROUND_Y, getAllowedSlotsForActor(actor).allowedSlots);
@@ -166,8 +186,9 @@ export const Timeline: React.FC<Props> = ({ scene, time, selection, onSelect, on
     onChange(patchActor(scene, actor.id, { actions }), `Đã thêm động tác: ${actionName(move).toLowerCase()}`);
     onSelect({ kind: "action", actorId: actor.id, index: actions.length - 1 });
   };
+  const newEvent = (id: string): SceneEvent => ({ do: id as SceneEventId, atSec: at, ...(["lights_off", "lights_on", "flicker", "flash"].includes(id) ? {} : { target: targetsIn(scene)[0]?.[0] }), ...(id === "screen" ? { state: "static" as const } : {}) });
   const addEvent = (id: string) => {
-    const events = [...(scene.events ?? []), { do: id as SceneEventId, atSec: at, ...(["lights_off", "lights_on", "flicker", "flash"].includes(id) ? {} : { target: targetsIn(scene)[0]?.[0] }), ...(id === "screen" ? { state: "static" as const } : {}) }];
+    const events = [...(scene.events ?? []), newEvent(id)];
     onChange({ ...scene, events }, `Đã thêm: ${EVENT_NAMES[id as SceneEventId].toLowerCase()}`);
     onSelect({ kind: "event", index: events.length - 1 });
   };
@@ -179,15 +200,25 @@ export const Timeline: React.FC<Props> = ({ scene, time, selection, onSelect, on
   };
   const adder = (row: Row) => {
     if (row.key === "line") return null;
-    if (row.key === "camera") return <button type="button" onClick={cut} disabled={!addShot(scene, time)} title="Cắt sang góc máy mới tại giây đang xem" aria-label="Cắt sang góc máy mới" className="inline-flex w-7 h-7 items-center justify-center rounded-md bg-raised hover:bg-raised2 border border-edge disabled:opacity-40"><Plus className="w-4 h-4" /></button>;
-    if (row.key === "events") return <AddMenu label="Thêm sự kiện tại giây đang xem" options={EVENT_IDS.map((id) => [id, EVENT_NAMES[id]])} onAdd={addEvent} />;
+    if (row.key === "camera") return <button type="button" onClick={cut} disabled={!addShot(scene, time)} title="Cắt sang góc máy mới tại giây đang xem" aria-label="Cắt sang góc máy mới" className={`${plus} disabled:opacity-40`}><Plus className="w-4 h-4" /></button>;
+    if (row.key === "events") return (
+      <AddLook
+        className={plus} label="Thêm sự kiện tại giây đang xem" title={`Thêm sự kiện ở giây ${at.toLocaleString("vi-VN")}`} shape="wide" options={EVENT_IDS.map((id): Choice => [id, EVENT_NAMES[id]])} onPick={addEvent}
+        picture={(id) => <ScenePicture scene={{ ...scene, camera: undefined as never, events: [...(scene.events ?? []), newEvent(id)] }} at={at + 0.5} />}
+      ><Plus className="w-4 h-4" /></AddLook>
+    );
     const actor = scene.actors.find((a) => a.id === row.key)!;
-    return <AddMenu label={`Thêm động tác cho ${row.name} tại giây đang xem`} options={ACTION_IDS.map((id) => [id, actionName(id)])} onAdd={(id) => addAction(actor, id)} />;
+    return (
+      <AddLook
+        className={plus} label={`Thêm động tác cho ${row.name} tại giây đang xem`} title={`${row.name} làm gì ở giây ${at.toLocaleString("vi-VN")}?`} options={ACTION_IDS.map((id): Choice => [id, actionName(id)])}
+        groupOf={groupOfAction} picture={doing(actor)} onPick={(id) => addAction(actor, id)}
+      ><Plus className="w-4 h-4" /></AddLook>
+    );
   };
   const pct = (t: number) => `${(t / duration) * 100}%`;
 
   return (
-    <section aria-label="Dòng thời gian" className="shrink-0 max-h-[232px] overflow-y-auto grid grid-cols-[72px_minmax(0,1fr)_28px] items-center gap-x-2 gap-y-1 text-[13px] bg-panel rounded-[10px] px-3 py-2">
+    <section aria-label="Dòng thời gian" className="shrink-0 max-h-[264px] overflow-y-auto grid grid-cols-[72px_minmax(0,1fr)_28px] items-center gap-x-2 gap-y-1 text-[13px] bg-panel rounded-[10px] px-3 py-2">
       <span className="text-xs text-ink3">{seconds(time)}</span>
       <div
         ref={track} onPointerDown={scrub} onPointerMove={(e) => e.buttons === 1 && onSeek(timeAt(e.clientX))}
@@ -197,10 +228,13 @@ export const Timeline: React.FC<Props> = ({ scene, time, selection, onSelect, on
         <span className="absolute top-1/2 w-3.5 h-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white" style={{ left: pct(time) }} />
       </div>
       <span className="text-xs text-ink3 whitespace-nowrap">{duration}</span>
-      {rows.map((row) => (
-        <React.Fragment key={row.key}>
-          <span className="truncate text-ink2" title={row.name}>{row.name}</span>
-          <div className="relative h-8 bg-well rounded-md overflow-hidden" onPointerDown={(e) => onSeek(timeAt(e.clientX))}>
+      {rows.map((row) => {
+        const lanes = lanesOf(row.clips);
+        return <React.Fragment key={row.key}>
+          {scene.actors.some((a) => a.id === row.key)
+            ? <button type="button" title={`Chọn ${row.name} trên hình`} onClick={() => onSelect({ kind: "entity", entity: { type: "actor", id: row.key } })} className={`truncate text-left rounded px-1 -mx-1 py-1 underline decoration-dotted underline-offset-4 hover:text-ink hover:bg-raised ${same({ kind: "entity", entity: { type: "actor", id: row.key } }, selection) ? "text-ink font-semibold" : "text-ink2"}`}>{row.name}</button>
+            : <span className="truncate text-ink2" title={row.name}>{row.name}</span>}
+          <div className="relative bg-well rounded-md overflow-hidden" style={{ height: LANE * (Math.max(0, ...lanes) + 1) + 2 }} onPointerDown={(e) => onSeek(timeAt(e.clientX))}>
             {!row.clips.length && row.hint && <span className="absolute inset-y-0 left-2 flex items-center text-xs text-ink3">{row.hint}</span>}
             {row.clips.map((clip, i) => {
               const key = `${row.key}-${i}`;
@@ -210,8 +244,8 @@ export const Timeline: React.FC<Props> = ({ scene, time, selection, onSelect, on
                 <button
                   key={key} type="button" title={`${clip.text}${clip.auto ? " (công cụ tự thêm)" : ""}. ${seconds(box.start)} đến ${seconds(box.end)}`}
                   onPointerDown={(e) => grab(e, key, clip, "body")} onKeyDown={(e) => e.key === "Enter" && onSelect(clip.sel, clip.start + 0.05)}
-                  className={`absolute inset-y-0.5 min-w-2.5 px-2.5 text-left truncate rounded-[5px] border-2 touch-none ${same(clip.sel, selection) ? "border-white z-10" : "border-well"}`}
-                  style={{ left: pct(box.start), width: pct(box.end - box.start), background: row.color }}
+                  className={`absolute min-w-2.5 px-2.5 text-left truncate rounded-[5px] border-2 touch-none ${same(clip.sel, selection) ? "border-white z-10" : "border-well"}`}
+                  style={{ left: pct(box.start), width: pct(box.end - box.start), top: lanes[i] * LANE + 2, height: LANE - 2, background: clip.walks ? "#6a5a1f" : row.color }}
                 >
                   {clip.auto && <i className="not-italic text-ink2 mr-1">•</i>}{clip.text}
                   {clip.onLeft && <span className={`${edge} left-0`} onPointerDown={(e) => grab(e, key, clip, "left")} />}
@@ -222,8 +256,8 @@ export const Timeline: React.FC<Props> = ({ scene, time, selection, onSelect, on
             <span aria-hidden="true" className="absolute inset-y-0 w-0.5 bg-white pointer-events-none z-20" style={{ left: pct(time) }} />
           </div>
           <span>{adder(row)}</span>
-        </React.Fragment>
-      ))}
+        </React.Fragment>;
+      })}
     </section>
   );
 };

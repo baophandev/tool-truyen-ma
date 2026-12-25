@@ -18,6 +18,7 @@ import { SceneStudio } from "./components/studio/SceneStudio";
 import { SceneStrip } from "./components/studio/SceneStrip";
 import { button } from "./components/studio/ui";
 import { useThumbnails } from "./components/studio/useThumbnails";
+import { CoverView } from "./components/cover/CoverView";
 import { ExporterView } from "./components/ExporterView";
 import { AiDirectorModal, type AiModalMode } from "./components/AiDirectorModal";
 
@@ -102,6 +103,7 @@ function createTemplateScene(sceneNumber: number): DirectorSceneScript {
 
 const FIRST_PLACEHOLDER = uniqueIds(DEFAULT_HORROR_SCENES);
 const PLACEHOLDER = [createTemplateScene(1)];
+const NO_SCENES: DirectorSceneScript[] = [];
 
 export function App() {
   const store = useFilm(PLACEHOLDER, FIRST_PLACEHOLDER);
@@ -181,10 +183,10 @@ export function App() {
     }, { label });
   };
 
-  const handleTravel = useCallback((go: () => number | null) => {
-    const index = go();
+  const handleTravel = useCallback((go: (viewing: number) => number | null) => {
+    const index = go(currentSceneIndex);
     if (index !== null) setCurrentSceneIndex(index);
-  }, []);
+  }, [currentSceneIndex]);
   // Ctrl+Z, Ctrl+Y. Đang gõ chữ thì để ô chữ tự hoàn tác
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -417,6 +419,20 @@ export function App() {
           </div>
         )}
 
+        {activeTab === "cover" && (
+          <CoverView
+            key={film.id}
+            filmName={film.name}
+            script={film.script}
+            scenes={film.placeholder ? NO_SCENES : scenes}
+            characters={film.raccord.characters}
+            currentSceneIndex={safeSceneIndex}
+            thumbnails={film.thumbnails}
+            onChange={store.setThumbnails}
+            onLoadFilm={() => showTab("load")}
+          />
+        )}
+
         {activeTab === "exporter" && (
           <ExporterView
             key={film.id}
@@ -428,6 +444,7 @@ export function App() {
             onSelectScene={setCurrentSceneIndex}
             onImportScene={handleImportScene}
             onOpenAiDirector={handleOpenAiDirector}
+            onOpenCover={() => showTab("cover")}
             showVignette={showVignette}
             onToggleVignette={handleToggleVignette}
           />

@@ -1,0 +1,144 @@
+import React, { useEffect, useState } from "react";
+import { Play } from "lucide-react";
+import { GROUND_Y } from "../../engine/constants";
+import { seconds } from "./edits";
+import { button } from "./ui";
+import { TO_POSE, type Stop, type StopKey } from "./walk";
+
+/** Đổi chỗ trong cảnh sang điểm ảnh trên khung hình: ngang = x * scale + left, dọc = y * scale + top */
+interface View { scale: number; left: number; top: number }
+
+const viewOf = (stage: HTMLElement): View | null => {
+  const world = stage.querySelector<SVGGElement>("#layer-2-ground-world");
+  const m = world?.getScreenCTM();
+  const frame = stage.getBoundingClientRect();
+  return m ? { scale: m.a, left: m.e - frame.left, top: m.f - frame.top } : null;
+};
+
+interface Props {
+  stage: React.RefObject<HTMLDivElement | null>;
+  name: string;
+  route: Stop[];
+  duration: number;
+  /** Điểm đang chọn, để thanh trên nói về đúng chặng đó */
+  active?: StopKey;
+  /** Đang chờ chỉ chỗ tới: chỗ người đang đứng lúc bắt đầu đi, và đích là điểm thứ mấy */
+  placing?: { fromX: number; step: number };
+  onPlace: (x: number) => void;
+  onCancel: () => void;
+  onMove: (key: StopKey, x: number) => void;
+  onWatch: (stop: Stop) => void;
+  /** Bấm vào một điểm mà không kéo: chọn tư thế ở điểm đó */
+  onPose: (key: StopKey) => void;
+  posePicture: (pose: string) => React.ReactNode;
+}
+
+/** Đường đi vẽ đè lên hình: các điểm A, B, C kéo được bất cứ lúc nào, và lớp hứng cú bấm lúc chỉ chỗ tới */
+export const RouteLayer: React.FC<Props> = ({ stage, name, route, duration, active, placing, onPlace, onCancel, onMove, onWatch, onPose, posePicture }) => {
+  const [view, setView] = useState<View | null>(null);
+  const [drag, setDrag] = useState<{ key: StopKey; x: number } | null>(null);
+  const [aim, setAim] = useState<number | null>(null);
+  useEffect(() => {
+    let raf = 0;
+    const follow = () => {
+      raf = requestAnimationFrame(follow);
+      const next = stage.current && viewOf(stage.current);
+      setView((old) => (old && next && Math.abs(old.scale - next.scale) < 0.001 && Math.abs(old.left - next.left) < 0.3 && Math.abs(old.top - next.top) < 0.3 ? old : next));
+    };
+    follow();
+    return () => cancelAnimationFrame(raf);
+  }, [stage]);
+  if (!view) return null;
+
+  const px = (x: number) => x * view.scale + view.left;
+  const py = (y: number) => y * view.scale + view.top;
+  const xAt = (clientX: number) => Math.max(80, Math.min(1840, (clientX - stage.current!.getBoundingClientRect().left - view.left) / view.scale));
+  const stops = route.map((s) => (drag?.key === s.key ? { ...s, x: drag.x } : s));
+  const pin = "absolute z-40 -translate-x-1/2 -translate-y-1/2 w-9 h-9 rounded-full border-2 border-white text-onpick font-bold text-base flex items-center justify-center shadow-lg";
+  const letter = (i: number) => String.fromCharCode(65 + i);
+
+  const grab = (e: React.PointerEvent<HTMLButtonElement>, stop: Stop) => {
+    e.stopPropagation();
+    if (e.button !== 0) return;
+    const el = e.currentTarget;
+    el.setPointerCapture(e.pointerId);
+    const off = xAt(e.clientX) - stop.x;
+    const x0 = e.clientX;
+    let x: number | null = null;
+    const move = (ev: PointerEvent) => {
+      if (x === null && Math.abs(ev.clientX - x0) < 4) return;
+      x = Math.max(80, Math.min(1840, xAt(ev.clientX) - off));
+      setDrag({ key: stop.key, x });
+    };
+    const stopDrag = (ev: PointerEvent) => {
+      el.removeEventListener("pointermove", move);
+      el.removeEventListener("pointerup", stopDrag);
+      el.removeEventListener("pointercancel", stopDrag);
+      setDrag(null);
+      if (ev.type !== "pointerup") return;
+      if (x === null) onPose(stop.key);
+      else onMove(stop.key, x);
+    };
+    el.addEventListener("pointermove", move);
+    el.addEventListener("pointerup", stopDrag);
+    el.addEventListener("pointercancel", stopDrag);
+  };
+
+  const line = (x1: number, y1: number, x2: number, y2: number, key: React.Key) => (
+    <g key={key} strokeLinecap="round">
+      <line x1={px(x1)} y1={py(y1)} x2={px(x2)} y2={py(y2)} stroke="#06121c" strokeOpacity={0.7} strokeWidth={7} />
+      <line x1={px(x1)} y1={py(y1)} x2={px(x2)} y2={py(y2)} stroke="var(--color-pick)" strokeWidth={3} strokeDasharray="2 9" />
+    </g>
+  );
+  const bar = "absolute z-50 top-2 left-1/2 -translate-x-1/2 max-w-[94%] flex items-center gap-2.5 rounded-lg bg-panel border border-edge pl-3 pr-1.5 py-1.5 text-sm text-ink shadow-lg whitespace-nowrap";
+
+  if (placing) {
+    const shown = aim ?? placing.fromX;
+    return (
+      <div
+        className="absolute inset-0 z-40 overflow-hidden cursor-crosshair touch-none"
+        onPointerDown={(e) => { e.stopPropagation(); setAim(xAt(e.clientX)); }} onPointerMove={(e) => setAim(xAt(e.clientX))} onPointerUp={(e) => e.button === 0 && onPlace(xAt(e.clientX))}
+      >
+        <svg className="absolute inset-0 w-full h-full pointer-events-none">{line(placing.fromX, GROUND_Y, shown, GROUND_Y, "aim")}</svg>
+        <span className={`${pin} bg-warn pointer-events-none`} style={{ left: px(placing.fromX), top: py(GROUND_Y) }}>{letter(Math.max(0, placing.step - 1))}</span>
+        {aim !== null && <span className={`${pin} bg-pick pointer-events-none`} style={{ left: px(aim), top: py(GROUND_Y) }}>{letter(Math.max(1, placing.step))}</span>}
+        <div className={bar} role="status" onPointerDown={(e) => e.stopPropagation()} onPointerUp={(e) => e.stopPropagation()}>
+          Bấm vào chỗ muốn {name} đi tới
+          <button type="button" className={button} onClick={onCancel}>Thôi</button>
+        </div>
+      </div>
+    );
+  }
+  if (stops.length < 2) return null;
+  const at = Math.max(1, stops.findIndex((s) => s.key === active));
+  const told = active === undefined || active === "start" ? stops[stops.length - 1] : stops[at];
+  return (
+    <div className="absolute inset-0 z-40 overflow-hidden pointer-events-none">
+      <svg className="absolute inset-0 w-full h-full">{stops.slice(1).map((s, i) => line(stops[i].x, stops[i].y, s.x, s.y, i))}</svg>
+      {stops.map((s, i) => (
+        <button
+          key={`pose-${s.key}`} type="button" aria-label={`Tư thế ở điểm ${letter(i)}`} title={`Chọn tư thế ở điểm ${letter(i)}`} onPointerDown={(e) => e.stopPropagation()} onClick={() => onPose(s.key)}
+          className={`absolute z-40 -translate-x-1/2 w-12 h-12 rounded-md overflow-hidden border-2 pointer-events-auto cursor-pointer shadow-lg hover:border-white ${i ? "border-pick" : "border-warn"}`} style={{ left: px(s.x), top: py(s.y) + 22 }}
+        >
+          <React.Fragment key={s.pose}>{posePicture(s.pose)}</React.Fragment>
+        </button>
+      ))}
+      {stops.map((s, i) => (
+        <button
+          key={s.key} type="button" aria-label={i ? `Điểm ${letter(i)}, chỗ tới` : "Điểm A, chỗ đứng đầu cảnh"} title={`Kéo để đổi ${i ? "chỗ tới" : "chỗ đứng đầu cảnh"}, bấm để chọn tư thế`}
+          onPointerDown={(e) => grab(e, s)} onClick={(e) => e.detail === 0 && onPose(s.key)}
+          className={`${pin} pointer-events-auto touch-none cursor-ew-resize ${i ? "bg-pick" : "bg-warn"}`} style={{ left: px(s.x), top: py(s.y) }}
+        >
+          {letter(i)}
+        </button>
+      ))}
+      <div className={`${bar} pointer-events-auto`} onPointerDown={(e) => e.stopPropagation()}>
+        {name} đi từ {seconds(told.from).replace(" giây", "")} đến {seconds(Math.min(duration, told.to))}
+        {told.to > duration + 0.05
+          ? <span className="text-warn font-semibold">Hết cảnh mà chưa tới nơi</span>
+          : told.pose !== stops[stops.indexOf(told) - 1].pose && told.to > duration - TO_POSE / 2 && <span className="text-warn font-semibold">Vừa tới là hết cảnh, chưa kịp đổi tư thế</span>}
+        <button type="button" className={button} onClick={() => onWatch(told)}><Play className="w-4 h-4" />Xem đoạn đi</button>
+      </div>
+    </div>
+  );
+};

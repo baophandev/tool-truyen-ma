@@ -996,6 +996,8 @@ export function validateDirectorScript(script: any): {
         easing,
         autoFaceTarget,
         movingPose,
+        ...(movingPose === "pose_walking" && MOVES[rawMotion.gait as ActorActionId] ? { gait: rawMotion.gait } : {}),
+        ...(VALID_POSES.includes(rawMotion.endPose) && isAirPose(rawMotion.endPose) === isAirPose(pose) ? { endPose: rawMotion.endPose } : {}),
       };
     }
 
@@ -1052,7 +1054,7 @@ export function validateDirectorScript(script: any): {
           do: doing,
           atSec,
           ...(lastsSec !== undefined && lastsSec > 0 ? { lastsSec: Math.max(0.2, lastsSec) } : {}),
-          ...(MOVES[doing] ? { toSlot: toSlot as SlotId, toOffsetX: Number(raw.toOffsetX) || 0 } : {}),
+          ...(MOVES[doing] ? { toSlot: toSlot as SlotId, toOffsetX: Number(raw.toOffsetX) || 0, ...(VALID_POSES.includes(raw.movingPose) && !isAirPose(raw.movingPose) ? { movingPose: raw.movingPose } : {}), ...(VALID_POSES.includes(raw.toPose) && !isAirPose(raw.toPose) ? { toPose: raw.toPose } : {}) } : {}),
           ...(VALID_FACINGS.includes(raw.facing) ? { facing: raw.facing as FacingDirection } : {}),
           ...(hold ? { hold } : {}),
           ...(mood ? { mood } : {}),

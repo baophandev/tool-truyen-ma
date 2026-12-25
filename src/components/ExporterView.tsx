@@ -6,8 +6,6 @@ import {
   downloadJson,
   exportSvgFile,
   exportPngSnapshot,
-  exportYouTubeThumbnailPng,
-  renderYouTubeThumbnailCanvas,
   recordScenesToVideo,
   type VideoExportFormat,
 } from "../engine/exportUtils";
@@ -31,7 +29,7 @@ import {
 } from "../engine/googleDocsSync";
 import { Check, Copy, Download, ExternalLink } from "lucide-react";
 import { SceneStrip } from "./studio/SceneStrip";
-import { button, Field, Fold, Heading, input, link, Note, Notice, Num, Pick, primary, Progress, Segments, sidebar, Slide, Text, Tick } from "./studio/ui";
+import { button, Field, Fold, Heading, input, link, Note, Notice, Pick, primary, Progress, Segments, sidebar, Tick } from "./studio/ui";
 import { useThumbnails } from "./studio/useThumbnails";
 
 interface ExporterViewProps {
@@ -43,6 +41,7 @@ interface ExporterViewProps {
   currentSceneIndex: number;
   onSelectScene: (index: number) => void;
   onImportScene: (newScene: DirectorSceneScript) => void;
+  onOpenCover: () => void;
   onOpenAiDirector?: (mode?: "full_film" | "re_direct_scene" | "append_scene") => void;
   showVignette?: boolean;
   onToggleVignette?: () => void;
@@ -56,6 +55,7 @@ export const ExporterView: React.FC<ExporterViewProps> = ({
   currentSceneIndex,
   onSelectScene,
   onImportScene,
+  onOpenCover,
   onOpenAiDirector,
   showVignette = true,
   onToggleVignette,
@@ -82,15 +82,6 @@ export const ExporterView: React.FC<ExporterViewProps> = ({
   const [exportSecondsLeft, setExportSecondsLeft] = useState<number | null>(null);
   const [exportFormat, setExportFormat] = useState<VideoExportFormat>("landscape_16_9");
 
-  // YouTube Thumbnail Studio State
-  const [thumbZoom, setThumbZoom] = useState<number>(1.2);
-  const [thumbOffsetX, setThumbOffsetX] = useState<number>(0);
-  const [thumbOffsetY, setThumbOffsetY] = useState<number>(0);
-  const [thumbHookText, setThumbHookText] = useState<string>(GENRE_PACKS[detectFilmGenre(sceneList)].thumbnail.hook);
-  const [thumbBadgeText, setThumbBadgeText] = useState<string>("TẬP MỚI");
-  const [thumbAccent, setThumbAccent] = useState<"yellow" | "red" | "white">("yellow");
-  const [thumbRedVignette, setThumbRedVignette] = useState<boolean>(GENRE_PACKS[detectFilmGenre(sceneList)].thumbnail.redVignette);
-  const [thumbPreviewUrl, setThumbPreviewUrl] = useState<string | null>(null);
   const [copiedYtField, setCopiedYtField] = useState<string | null>(null);
 
   const retentionReport = auditYouTubeRetention(sceneList);
@@ -98,57 +89,10 @@ export const ExporterView: React.FC<ExporterViewProps> = ({
   const genre = genreChoice ?? detectFilmGenre(sceneList);
   const ytPackaging = generateYouTubePackaging(sceneList, genre);
 
-  const handleChangeGenre = (next: FilmGenreId) => {
-    // Chữ ảnh bìa người dùng đã tự gõ thì không đè lên
-    if (thumbHookText === GENRE_PACKS[genre].thumbnail.hook) setThumbHookText(GENRE_PACKS[next].thumbnail.hook);
-    setThumbRedVignette(GENRE_PACKS[next].thumbnail.redVignette);
-    setGenreChoice(next);
-  };
-
   const copyYtText = (key: string, text: string) => {
     navigator.clipboard.writeText(text);
     setCopiedYtField(key);
     setTimeout(() => setCopiedYtField(null), 1800);
-  };
-
-  const handleRefreshThumbPreview = async () => {
-    if (!svgElementRef.current) return;
-    try {
-      const canvas = await renderYouTubeThumbnailCanvas(svgElementRef.current, {
-        zoom: thumbZoom,
-        offsetX: thumbOffsetX,
-        offsetY: thumbOffsetY,
-        redVignette: thumbRedVignette,
-        hookText: thumbHookText,
-        badgeText: thumbBadgeText,
-        accentColor: thumbAccent,
-      });
-      setThumbPreviewUrl(canvas.toDataURL("image/png"));
-    } catch {
-      // Ignore preview error
-    }
-  };
-
-  const handleDownloadThumbnail = async () => {
-    if (!svgElementRef.current) return;
-    try {
-      await exportYouTubeThumbnailPng(
-        svgElementRef.current,
-        `${currentScene.scene_id || "youtube"}_thumbnail_1280x720.png`,
-        {
-          zoom: thumbZoom,
-          offsetX: thumbOffsetX,
-          offsetY: thumbOffsetY,
-          redVignette: thumbRedVignette,
-          hookText: thumbHookText,
-          badgeText: thumbBadgeText,
-          accentColor: thumbAccent,
-        }
-      );
-    } catch (err) {
-      console.error(err);
-      alert("Không thể xuất Thumbnail.");
-    }
   };
 
   // Google Docs Sync State
@@ -422,7 +366,7 @@ HÃY XUẤT RA CHÍNH XÁC MỘT ĐOẠN JSON DUY NHẤT theo cấu trúc Direct
           <h1 className="m-0 min-w-0 truncate text-base font-semibold">
             {isRecording ? (wholeFilm && sceneList.length > 1 ? `Đang xuất cảnh ${exportSceneIndex + 1}/${sceneList.length}` : "Đang xuất") : `${currentSceneIndex + 1}. ${currentScene.title || "Cảnh chưa đặt tên"}`}
           </h1>
-          <span className="shrink-0 text-[13px] text-ink3">{isRecording ? `${recordProgress}%${timeLeft}` : "Chọn cảnh ở cột trái để đổi hình làm ảnh bìa"}</span>
+          <span className="shrink-0 text-[13px] text-ink3">{isRecording ? `${recordProgress}%${timeLeft}` : ""}</span>
         </div>
         <div className="flex-1 min-h-0 flex items-center justify-center" style={{ containerType: "size" }}>
           <div className="relative aspect-video overflow-hidden" style={{ width: "min(100cqw, calc(100cqh * 16 / 9))" }}>
@@ -500,7 +444,7 @@ HÃY XUẤT RA CHÍNH XÁC MỘT ĐOẠN JSON DUY NHẤT theo cấu trúc Direct
 
         {tab === "youtube" && (
           <>
-            <Pick name="Thể loại phim" value={genre} options={Object.entries(GENRE_PACKS).map(([id, pack]) => [id, pack.label] as const)} onPick={(v) => handleChangeGenre(v as FilmGenreId)} />
+            <Pick name="Thể loại phim" value={genre} options={Object.entries(GENRE_PACKS).map(([id, pack]) => [id, pack.label] as const)} onPick={(v) => setGenreChoice(v as FilmGenreId)} />
             <section className="flex flex-col gap-2">
               <Heading>Tiêu đề, bấm để chép</Heading>
               {ytPackaging.suggestedTitles.slice(0, 3).map((t, i) => (
@@ -517,24 +461,9 @@ HÃY XUẤT RA CHÍNH XÁC MỘT ĐOẠN JSON DUY NHẤT theo cấu trúc Direct
                 <button type="button" className={button} onClick={() => copyYtText("tags", ytPackaging.tags)}>{copyIcon(copiedYtField === "tags")}{copiedYtField === "tags" ? "Đã chép" : "Chép thẻ"}</button>
               </div>
             </section>
-            <section className="border-t border-line pt-3.5 flex flex-col gap-3">
-              <Heading>Ảnh bìa từ cảnh {currentSceneIndex + 1}</Heading>
-              {thumbPreviewUrl && <img src={thumbPreviewUrl} alt="Ảnh bìa xem thử" className="w-full aspect-video object-cover rounded-lg border border-line" />}
-              <div className="grid grid-cols-2 gap-2">
-                <Text name="Chữ lớn" value={thumbHookText} onSet={setThumbHookText} />
-                <Text name="Nhãn ở góc" value={thumbBadgeText} onSet={setThumbBadgeText} />
-              </div>
-              <Pick name="Màu chữ" value={thumbAccent} options={[["yellow", "Vàng"], ["red", "Đỏ"], ["white", "Trắng"]]} onPick={(v) => setThumbAccent(v as "yellow" | "red" | "white")} />
-              <Slide name="Phóng to" value={thumbZoom} min={1} max={2.2} step={0.05} show={(n) => `${n.toFixed(2)}x`} onSet={setThumbZoom} />
-              <div className="grid grid-cols-2 gap-2">
-                <Num name="Dời ngang" value={thumbOffsetX} min={-5000} max={5000} step={1} onSet={(n) => setThumbOffsetX(n ?? 0)} />
-                <Num name="Dời dọc" value={thumbOffsetY} min={-5000} max={5000} step={1} onSet={(n) => setThumbOffsetY(n ?? 0)} />
-              </div>
-              <Tick name="Viền đỏ" on={thumbRedVignette} onSet={setThumbRedVignette} />
-              <div className="grid grid-cols-2 gap-2">
-                <button type="button" className={button} disabled={isRecording} onClick={handleRefreshThumbPreview}>Xem thử</button>
-                <button type="button" className={button} disabled={isRecording} onClick={handleDownloadThumbnail}><Download className="w-4 h-4" />Tải ảnh bìa</button>
-              </div>
+            <section className="border-t border-line pt-3.5 flex flex-col gap-2">
+              <Heading>Ảnh bìa</Heading>
+              <button type="button" className={button} onClick={onOpenCover}>Sang bước Ảnh bìa để làm và tải ảnh</button>
             </section>
           </>
         )}

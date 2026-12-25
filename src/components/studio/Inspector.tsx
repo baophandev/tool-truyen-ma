@@ -1,11 +1,11 @@
 import React from "react";
-import { Trash2 } from "lucide-react";
+import { Footprints, Plus, Trash2 } from "lucide-react";
 import type {
   AccentColorId, AccentPartId, ActorAction, ActorActionId, ActorConfig, CameraKeyframe, CameraMotionType, CameraShotType, CameraTransitionType, CharacterBaseId, CharacterFaceId, CharacterPoseId, CostumeId,
-  DirectorSceneScript, FacingDirection, FilmToneId, HeadItemId, HeldHand, HeldItemId, KeyLightId, KeySideId, LegItemId, MoodId, MusicId, PlaceId, SceneEvent, SceneEventId, ScreenState, ShoulderItemId,
+  DetailId, DirectorSceneScript, FacingDirection, FilmToneId, HeadItemId, HeldHand, HeldItemId, KeyLightId, KeySideId, LegItemId, MoodId, MusicId, PlaceId, SceneEvent, SceneEventId, ScreenState, ShoulderItemId,
   SkyPresetId, StructureId, TabletopPropId, ThemeId, WeatherEffectId, CameraShakeIntensity,
 } from "../../engine/types";
-import { ACTION_IDS, actionName, MOVES } from "../../engine/acting";
+import { ACTION_IDS, actionName, MOVES, POSTURES } from "../../engine/acting";
 import { resolveSceneMusic } from "../../engine/AudioSynthesizer";
 import { CAMERA_SHOT_PRESETS } from "../../engine/cameraUtils";
 import { applyCharacterToActor, loadStoredNamedCharacters } from "../../engine/characterPresets";
@@ -26,9 +26,11 @@ import { getCachedVoiceEntry } from "../../engine/ttsService";
 import { BASE_OPTIONS, CAMERA_MOTION_OPTIONS, COSTUME_OPTIONS, FACE_OPTIONS, MOVING_POSE_OPTIONS, POSE_OPTIONS, SHAKE_OPTIONS, shortLabel, SKY_OPTIONS, THEME_OPTIONS, WEATHER_OPTIONS, type Option } from "../assetOptions";
 import { CameraOperatorControls } from "../CameraOperatorControls";
 import { MUSIC_LABELS, SceneSoundPanel } from "../SceneSoundPanel";
-import { AssetPicker } from "./AssetPicker";
+import { AddLook, Look } from "./Look";
+import { ActorPicture, DetailPicture, HeldPicture, NonePicture, ScenePicture, StructurePicture, TabletopPicture, TargetPicture, type Crop } from "./pictures";
 import { endOfAction, lengthOf, nameOfActor, nameOfEntity, patchAction, patchEvent, patchShot, retimeShot, shotsOf, targetsIn, tenth, withShots, type Change, type Selection } from "./edits";
-import { button, Fold, Note, Num, percent, Pick, Slide, Text, Tick, type Choice } from "./ui";
+import { canWalk, isMove, type WalkOrder, routeOf, setStopPose, setTravel, type StopKey } from "./walk";
+import { button, primary, Fold, Note, Num, percent, Pick, Slide, Text, Tick, type Choice } from "./ui";
 
 export interface InspectorProps {
   scene: DirectorSceneScript;
@@ -37,6 +39,8 @@ export interface InspectorProps {
   selection: Selection;
   onSelect: (sel: Selection) => void;
   onChange: Change;
+  /** Chỉ chỗ tới trên hình cho một người */
+  onGo: (order: WalkOrder) => void;
   /** Đổi đồ trên người của một nhân vật ở mọi cảnh */
   onDressEverywhere: (actor: ActorConfig, patch: Partial<ActorConfig>) => void;
   onUseMusicForWholeFilm: (music: MusicId, volume: number) => void;
@@ -45,6 +49,9 @@ export interface InspectorProps {
   sceneTools: React.ReactNode;
 }
 
+/** Các tư thế đứng được ở một điểm trên đường đi. Dừng lại rồi thì không còn dáng đang bước */
+export const posesAt = (key: StopKey): Choice[] =>
+  short(POSE_OPTIONS.filter(([id]) => !isAirPose(id) && id !== "pose_piggyback_ride" && (key === "start" || (id !== "pose_walking" && id !== "pose_running"))));
 const short = <T extends string>(options: Option<T>[]): Choice[] => options.map(([id, label]) => [id, shortLabel(label)]);
 const catalog = (list: { id: string; name: string }[]): Choice[] => list.map((x) => [x.id, x.name]);
 const SIDES: Choice[] = [["left", "Trái"], ["right", "Phải"]];
@@ -53,6 +60,24 @@ const CUTS: Choice[] = [["cut", "Cắt thẳng"], ["smooth", "Lướt mượt sa
 const SCENE_CUTS: Choice[] = [["", "Cắt thẳng"], ["fade_black", "Hiện dần từ màn đen"], ["dip_red", "Loé đỏ"], ["vignette_close", "Mở dần từ tâm"], ["flash_white", "Loé trắng"], ["smooth", "Lướt mượt"]];
 const EASES: Choice[] = [["ease_in_out", "Êm cả hai đầu"], ["linear", "Đều"], ["ease_in", "Chậm rồi nhanh"], ["ease_out", "Nhanh rồi hãm"]];
 const moods: Choice[] = MOOD_IDS.map((id) => [id, MOODS[id].name]);
+const STRUCTURES = Object.entries(STRUCTURE_RULES).map(([id, r]): Choice => [id, r.name]);
+const DETAILS = Object.entries(DETAIL_RULES).map(([id, r]): Choice => [id, r.name]);
+export const structurePicture = (id: string) => (id === "none" ? <NonePicture /> : <StructurePicture id={id as StructureId} />);
+export const detailPicture = (id: string) => <DetailPicture id={id as DetailId} />;
+/** Hình của chính người đó sau khi đổi một thứ */
+export const wearing = (actor: ActorConfig, field: keyof ActorConfig, crop?: Crop) => (id: string) => <ActorPicture actor={{ ...actor, [field]: id || undefined }} crop={crop} />;
+export const holding = (actor: ActorConfig) => (id: string) => <HeldPicture actor={{ ...actor, heldItem: (id || "none") as HeldItemId }} />;
+export const doing = (actor: ActorConfig) => (id: string, hot: boolean) => <ActorPicture actor={actor} crop="fit" action={id as ActorActionId} moving={hot} />;
+/** Các dáng lúc đi, dùng chung cho mọi loại đoạn đi */
+export const TRAVELS: Choice[] = [
+  ...(Object.keys(MOVES) as ActorActionId[]).filter((id) => id !== "pace").map((id): Choice => [id, actionName(id)]),
+  ...short(MOVING_POSE_OPTIONS.filter(([id]) => !isAirPose(id) && id !== "pose_walking" && id !== "pose_running")),
+];
+export const travelName = (id: string) => TRAVELS.find(([t]) => t === id)?.[1] ?? id;
+export const travelling = (actor: ActorConfig) => (id: string, hot = false) =>
+  <ActorPicture actor={actor} crop="fit" action={MOVES[id as ActorActionId] ? (id as ActorActionId) : "walk"} travel={MOVES[id as ActorActionId] ? undefined : (id as CharacterPoseId)} moving={hot} />;
+export const groupOfTravel = (id: string) => (MOVES[id as ActorActionId] ? "Bước chân" : "Dáng khác");
+export const groupOfAction = (id: string) => (MOVES[id as ActorActionId] ? "Đi lại" : POSTURES[id as ActorActionId] ? "Đổi dáng" : "Cử chỉ, việc đang làm");
 const ROOM_EVENTS: SceneEventId[] = ["lights_off", "lights_on", "flicker", "flash"];
 
 const Title: React.FC<{ name: string; note?: string }> = ({ name, note }) => (
@@ -99,7 +124,7 @@ const PlaceFold: React.FC<{ scene: DirectorSceneScript; entity: SceneEntity; onC
   );
 };
 
-const ActorPanel: React.FC<InspectorProps & { actor: ActorConfig }> = ({ scene, number, actor, onChange, onSelect, onDressEverywhere }) => {
+const ActorPanel: React.FC<InspectorProps & { actor: ActorConfig }> = ({ scene, number, actor, onChange, onSelect, onDressEverywhere, onGo }) => {
   const [everywhere, setEverywhere] = React.useState(true);
   const name = nameOfActor(actor);
   const set = (patch: Partial<ActorConfig>, what: string) => onChange(patchActor(scene, actor.id, patch), `Đã đổi ${what} của ${name}`);
@@ -110,32 +135,40 @@ const ActorPanel: React.FC<InspectorProps & { actor: ActorConfig }> = ({ scene, 
   return (
     <>
       <Title name={name} note={`Đổi ở đây chỉ ảnh hưởng cảnh ${number}`} />
-      <Pick name="Tư thế" value={actor.pose} options={short(POSE_OPTIONS)} onPick={(v) => set({ pose: v as CharacterPoseId, carried_by: v === "pose_piggyback_ride" ? others[0]?.id : undefined }, "tư thế")} />
+      {canWalk(actor) && <button type="button" className={primary} onClick={() => onGo({ actorId: actor.id, move: "walk" })}><Footprints className="w-4 h-4" />Cho đi tới…</button>}
+      <Look name="Tư thế" picture={wearing(actor, "pose", "fit")} value={actor.pose} options={short(POSE_OPTIONS)} onPick={(v) => {
+        // Đang có đường đi thì chỉ đổi tư thế ở điểm A, các điểm sau giữ nguyên
+        if (routeOf(scene, actor.id).length > 1 && !isAirPose(v as CharacterPoseId) && v !== "pose_piggyback_ride") {
+          const next = setStopPose(scene, actor.id, "start", v as CharacterPoseId);
+          return onChange(next.scene, next.label);
+        }
+        set({ pose: v as CharacterPoseId, carried_by: v === "pose_piggyback_ride" ? others[0]?.id : undefined }, "tư thế");
+      }} />
       {actor.pose === "pose_piggyback_ride" && <Pick name="Người cõng" value={actor.carried_by ?? ""} options={[["", "Chưa chọn"], ...others.map((a): Choice => [a.id, nameOfActor(a)])]} onPick={(v) => set({ carried_by: v || undefined }, "người cõng")} />}
       <Pick name="Quay mặt sang" value={actor.facing} options={SIDES} onPick={(v) => set({ facing: v as FacingDirection }, "hướng mặt")} />
-      <Pick name="Tâm trạng lúc mở cảnh" value={actor.mood ?? ""} options={[["", "Theo khuôn mặt"], ...moods]} onPick={(v) => set({ mood: (v || undefined) as MoodId | undefined }, "tâm trạng")} />
-      <Pick name="Cầm trên tay" value={actor.heldItem ?? "none"} options={catalog(HELD_ITEM_CATALOG)} onPick={(v) => set({ heldItem: v as HeldItemId }, "đồ cầm tay")} />
+      <Look name="Tâm trạng lúc mở cảnh" title="Tâm trạng" picture={wearing(actor, "mood", "face")} value={actor.mood ?? ""} options={[["", "Theo khuôn mặt"], ...moods]} onPick={(v) => set({ mood: (v || undefined) as MoodId | undefined }, "tâm trạng")} />
+      <Look name="Cầm trên tay" picture={holding(actor)} value={actor.heldItem ?? "none"} options={catalog(HELD_ITEM_CATALOG)} onPick={(v) => set({ heldItem: v as HeldItemId }, "đồ cầm tay")} />
       {notes.map((n, i) => <p key={i} className={`m-0 text-[13px] ${n.miss ? "text-danger" : "text-ink2"}`}>Giây {tenth(n.atSec).toLocaleString("vi-VN")}: {n.text}.</p>)}
       <div className="border-t border-line">
         <PlaceFold scene={scene} entity={{ type: "actor", id: actor.id }} onChange={onChange}>
           <Slide name="Kích thước" value={actor.scale ?? 1} min={0.4} max={1.8} step={0.05} show={percent} onSet={(scale) => set({ scale }, "kích thước")} />
           <Slide name="Độ rõ (thấp thì mờ như bóng ma)" value={actor.opacity ?? 1} min={0.1} max={1} step={0.05} show={percent} onSet={(opacity) => set({ opacity }, "độ rõ")} />
-          <Pick name="Ngồi, nằm trên" value={actor.interact_with ?? "none"} options={[["none", "Không dựa vào món nào"], ...furniture]} onPick={(v) => set({ interact_with: v as StructureId }, "chỗ ngồi")} />
+          <Look name="Ngồi, nằm trên" picture={structurePicture} value={actor.interact_with ?? "none"} options={[["none", "Không dựa vào món nào"], ...furniture]} onPick={(v) => set({ interact_with: v as StructureId }, "chỗ ngồi")} />
           <Pick name="Tay cầm đồ" value={actor.heldHand ?? "right"} options={[["right", "Tay phía trước"], ["left", "Tay phía sau"]]} onPick={(v) => set({ heldHand: v as HeldHand }, "tay cầm")} />
           <Tick name="Quay lưng về máy quay" on={actor.view === "back"} onSet={(on) => set({ view: on ? "back" : undefined }, "hướng lưng")} />
           <Tick name="Đứng im như tượng khi không có động tác" on={actor.idle === "still"} onSet={(on) => set({ idle: on ? "still" : undefined }, "cách đứng")} />
         </PlaceFold>
-        <Fold name="Trang phục, giữ chung cả phim">
+        <Fold open name="Trang phục, giữ chung cả phim">
           <Tick name={`Đổi ở mọi cảnh có ${name}`} on={everywhere} onSet={setEverywhere} />
           <Note>{everywhere ? "Chỉ những cảnh đang mặc giống cảnh này mới đổi theo. Hoàn tác một lần là trả lại hết." : `Chỉ đổi trong cảnh ${number}.`}</Note>
-          <Pick name="Quần áo" value={actor.costume ?? getDefaultCostumeForBase(actor.base)} options={short(COSTUME_OPTIONS)} onPick={(v) => dress({ costume: v as CostumeId }, "quần áo")} />
-          <Pick name="Dáng người" value={actor.base} options={short(BASE_OPTIONS)} onPick={(v) => dress({ base: v as CharacterBaseId }, "dáng người")} />
-          <Pick name="Khuôn mặt, tóc" value={actor.face} options={short(FACE_OPTIONS)} onPick={(v) => dress({ face: v as CharacterFaceId }, "khuôn mặt")} />
-          <Pick name="Trên vai" value={actor.shoulderItem ?? "none"} options={catalog(SHOULDER_ITEM_CATALOG)} onPick={(v) => dress({ shoulderItem: v as ShoulderItemId }, "đồ trên vai")} />
-          <Pick name="Trên đầu" value={actor.headItem ?? "none"} options={catalog(HEAD_ITEM_CATALOG)} onPick={(v) => dress({ headItem: v as HeadItemId }, "đồ trên đầu")} />
-          <Pick name="Ở chân" value={actor.legItem ?? "none"} options={catalog(LEG_ITEM_CATALOG)} onPick={(v) => dress({ legItem: v as LegItemId }, "đồ ở chân")} />
-          <Pick name="Màu nhận dạng" value={actor.accentColor ?? "none"} options={catalog(ACCENT_COLOR_CATALOG)} onPick={(v) => dress({ accentColor: v as AccentColorId }, "màu nhận dạng")} />
-          <Pick name="Món mang màu đó" value={actor.accentPart ?? "auto"} options={catalog(ACCENT_PART_CATALOG)} onPick={(v) => dress({ accentPart: v as AccentPartId }, "món mang màu")} />
+          <Look name="Quần áo" shape="tall" picture={wearing(actor, "costume")} value={actor.costume ?? getDefaultCostumeForBase(actor.base)} options={short(COSTUME_OPTIONS)} onPick={(v) => dress({ costume: v as CostumeId }, "quần áo")} />
+          <Look name="Dáng người" shape="tall" picture={(id) => <ActorPicture actor={{ ...actor, base: id as CharacterBaseId }} />} value={actor.base} options={short(BASE_OPTIONS)} onPick={(v) => dress({ base: v as CharacterBaseId }, "dáng người")} />
+          <Look name="Khuôn mặt, tóc" picture={wearing(actor, "face", "head")} value={actor.face} options={short(FACE_OPTIONS)} onPick={(v) => dress({ face: v as CharacterFaceId }, "khuôn mặt")} />
+          <Look name="Trên vai" picture={wearing(actor, "shoulderItem", "shoulders")} value={actor.shoulderItem ?? "none"} options={catalog(SHOULDER_ITEM_CATALOG)} onPick={(v) => dress({ shoulderItem: v as ShoulderItemId }, "đồ trên vai")} />
+          <Look name="Trên đầu" picture={wearing(actor, "headItem", "head")} value={actor.headItem ?? "none"} options={catalog(HEAD_ITEM_CATALOG)} onPick={(v) => dress({ headItem: v as HeadItemId }, "đồ trên đầu")} />
+          <Look name="Ở chân" picture={wearing(actor, "legItem", "legs")} value={actor.legItem ?? "none"} options={catalog(LEG_ITEM_CATALOG)} onPick={(v) => dress({ legItem: v as LegItemId }, "đồ ở chân")} />
+          <Look name="Màu nhận dạng" shape="tall" picture={wearing(actor, "accentColor")} value={actor.accentColor ?? "none"} options={catalog(ACCENT_COLOR_CATALOG)} onPick={(v) => dress({ accentColor: v as AccentColorId }, "màu nhận dạng")} />
+          <Look name="Món mang màu đó" shape="tall" picture={wearing(actor, "accentPart")} value={actor.accentPart ?? "auto"} options={catalog(ACCENT_PART_CATALOG)} onPick={(v) => dress({ accentPart: v as AccentPartId }, "món mang màu")} />
         </Fold>
       </div>
       <Remove name="Bỏ người này khỏi cảnh" onClick={() => { onChange({ ...scene, actors: scene.actors.filter((a) => a.id !== actor.id).map((a) => (a.carried_by === actor.id ? { ...a, carried_by: undefined } : a)) }, `Đã bỏ ${name}`); onSelect({ kind: "scene" }); }} />
@@ -152,11 +185,11 @@ const PropPanel: React.FC<InspectorProps & { entity: Exclude<SceneEntity, { type
     return (
       <>
         <Title name={name} note={`Đồ lớn trong cảnh ${number}`} />
+        <Look name="Là món" title="Đổi sang món khác" value={item.asset_id} options={STRUCTURES} picture={structurePicture} onPick={(id) => set({ asset_id: id as StructureId }, `Đã đổi sang ${STRUCTURE_RULES[id as StructureId].name}`)} />
         <Slide name="Kích thước" value={item.scale ?? 1} min={0.4} max={2} step={0.05} show={percent} onSet={(scale) => set({ scale }, `Đã đổi cỡ ${name}`)} />
         <Pick name="Quay sang" value={item.facing ?? "right"} options={SIDES} onPick={(v) => set({ facing: v as FacingDirection }, `Đã xoay ${name}`)} />
         <Tick name="Rung lắc suốt cảnh" on={Boolean(item.isShaking)} onSet={(on) => set({ isShaking: on || undefined }, `Đã đổi ${name}`)} />
         <div className="border-t border-line">
-          <Fold name="Đổi sang món khác"><AssetPicker kind="structure" current={item.asset_id} onPick={(asset_id) => set({ asset_id }, `Đã đổi sang ${STRUCTURE_RULES[asset_id].name}`)} /></Fold>
           <PlaceFold scene={scene} entity={entity} onChange={onChange} />
         </div>
         <Remove name="Bỏ khỏi cảnh" onClick={() => remove({ ...scene, environment_items: scene.environment_items.filter((_, i) => i !== entity.index) })} />
@@ -179,10 +212,10 @@ const PropPanel: React.FC<InspectorProps & { entity: Exclude<SceneEntity, { type
     return (
       <>
         <Title name={name} note="Kéo ngang thì vẫn nằm trên bàn, kéo lên xuống để nhấc hoặc hạ" />
-        {under === "air" ? <Note>Món này đang treo trên cao.</Note> : <Pick name="Nằm trên" value={under} options={spots} onPick={(v) => v !== "free" && putOn(v)} />}
+        {under === "air" ? <Note>Món này đang treo trên cao.</Note> : <Look name="Nằm trên" picture={(id) => (id === "ground" || id === "free" ? <NonePicture /> : <TargetPicture scene={scene} id={id} />)} value={under} options={spots} onPick={(v) => v !== "free" && putOn(v)} />}
+        <Look name="Là món" title="Đổi sang món khác" value={item.asset_id} options={DETAILS} picture={detailPicture} onPick={(id) => set({ asset_id: id as DetailId }, `Đã đổi sang ${DETAIL_RULES[id as DetailId].name}`)} />
         <Slide name="Kích thước" value={item.scale ?? 1} min={0.3} max={2.5} step={0.05} show={percent} onSet={(scale) => set({ scale }, `Đã đổi cỡ ${name}`)} />
         <div className="border-t border-line">
-          <Fold name="Đổi sang món khác"><AssetPicker kind="detail" current={item.asset_id} onPick={(asset_id) => set({ asset_id }, `Đã đổi sang ${DETAIL_RULES[asset_id].name}`)} /></Fold>
           <PlaceFold scene={scene} entity={entity} onChange={onChange} />
         </div>
         <Remove name="Bỏ khỏi cảnh" onClick={() => remove({ ...scene, details: scene.details!.filter((d) => d.id !== item.id) })} />
@@ -195,7 +228,7 @@ const PropPanel: React.FC<InspectorProps & { entity: Exclude<SceneEntity, { type
   return (
     <>
       <Title name={name} note="Cảnh nhìn từ trên xuống mặt bàn, kéo món đồ tới đâu cũng được" />
-      <Pick name="Món đồ" value={item.asset_id} options={catalog(TABLETOP_PROP_CATALOG)} onPick={(v) => set({ asset_id: v as TabletopPropId }, "Đã đổi món trên bàn")} />
+      <Look name="Món đồ" picture={(id) => <TabletopPicture id={id as TabletopPropId} label={item.label} />} value={item.asset_id} options={catalog(TABLETOP_PROP_CATALOG)} onPick={(v) => set({ asset_id: v as TabletopPropId }, "Đã đổi món trên bàn")} />
       <Text name="Chữ trên món đồ" value={item.label ?? ""} onSet={(label) => set({ label: label || undefined }, "Đã đổi chữ trên món đồ")} />
       <Slide name="Kích thước" value={item.scale ?? 1} min={0.3} max={3} step={0.05} show={percent} onSet={(scale) => onChange(patchEntity(scene, entity, { scale }), `Đã đổi cỡ ${name}`)} />
       <Slide name="Xoay" value={item.rotation ?? 0} min={-180} max={180} step={1} show={(n) => `${n} độ`} onSet={(rotation) => set({ rotation }, `Đã xoay ${name}`)} />
@@ -227,8 +260,8 @@ const ShotPanel: React.FC<InspectorProps & { index: number }> = ({ scene, index,
       <Title name={`Góc máy ${index + 1}`} note={`Từ giây ${tenth(shot.startTimeSec).toLocaleString("vi-VN")} đến giây ${tenth(end).toLocaleString("vi-VN")}`} />
       {shot.auto && <Note>Góc này do công cụ tự thêm vì JSON thiếu.</Note>}
       {/* Đổi cỡ cảnh thì bỏ mức phóng riêng, nếu không hình sẽ chẳng đổi */}
-      <Pick name="Cỡ cảnh" value={shot.shot} options={SHOTS} onPick={(v) => set({ shot: v as CameraShotType, zoom: undefined }, "Đã đổi cỡ cảnh")} />
-      <Pick name="Nhìn vào" value={looking} options={[["", "Cả sân khấu"], ...people, ...things]} onPick={(v) => set({ target_actor_id: v.startsWith("actor:") ? v.slice(6) : undefined, target_prop: v.startsWith("prop:") ? v.slice(5) : undefined, target_slot: undefined, pan_x: undefined, pan_y: undefined }, "Đã đổi chỗ máy nhìn")} />
+      <Look name="Cỡ cảnh" shape="wide" bare picture={(id) => <ScenePicture scene={patchShot(scene, index, { shot: id as CameraShotType, zoom: undefined, motion: undefined })} at={shot.startTimeSec + (end - shot.startTimeSec) / 2} />} value={shot.shot} options={SHOTS} onPick={(v) => set({ shot: v as CameraShotType, zoom: undefined }, "Đã đổi cỡ cảnh")} />
+      <Look name="Nhìn vào" picture={(id) => (id ? <TargetPicture scene={scene} id={id.replace(/^(actor|prop):/, "")} /> : <NonePicture />)} value={looking} options={[["", "Cả sân khấu"], ...people, ...things]} onPick={(v) => set({ target_actor_id: v.startsWith("actor:") ? v.slice(6) : undefined, target_prop: v.startsWith("prop:") ? v.slice(5) : undefined, target_slot: undefined, pan_x: undefined, pan_y: undefined }, "Đã đổi chỗ máy nhìn")} />
       {index > 0 && <Pick name="Chuyển sang góc này bằng" value={shot.transition ?? "cut"} options={CUTS} onPick={(v) => set({ transition: v as CameraTransitionType, transitionDurationSec: v === "smooth" ? shot.transitionDurationSec ?? 1 : undefined }, "Đã đổi cách chuyển góc")} />}
       <Pick name="Máy chuyển động" value={shot.motion?.type ?? "static"} options={[["static", "Đứng yên"], ...short(CAMERA_MOTION_OPTIONS).filter(([id]) => id !== "static")]} onPick={(v) => set({ motion: v === "static" ? undefined : { startTimeSec: shot.startTimeSec, endTimeSec: end, easing: "ease_in_out", ...shot.motion, type: v as CameraMotionType } }, "Đã đổi chuyển động máy")} />
       <div className="border-t border-line">
@@ -255,11 +288,38 @@ const ShotPanel: React.FC<InspectorProps & { index: number }> = ({ scene, index,
   );
 };
 
-const ActionPanel: React.FC<InspectorProps & { actor: ActorConfig; index: number }> = ({ scene, actor, index, onChange, onSelect }) => {
+const TravelLook: React.FC<Pick<InspectorProps, "scene" | "onChange"> & { actor: ActorConfig; stop: StopKey }> = ({ scene, actor, stop, onChange }) => {
+  const travel = routeOf(scene, actor.id).find((s) => s.key === stop)?.travel;
+  if (!travel) return null;
+  return (
+    <Look
+      name="Dáng lúc đi" picture={travelling(actor)} groupOf={groupOfTravel} value={travel} options={TRAVELS}
+      onPick={(v) => { const next = setTravel(scene, actor.id, stop, v); onChange(next.scene, next.label); }}
+    />
+  );
+};
+
+/** Tư thế ở chỗ tới */
+const ArrivalLook: React.FC<Pick<InspectorProps, "scene" | "onChange"> & { actor: ActorConfig; stop: StopKey }> = ({ scene, actor, stop, onChange }) => {
+  const pose = routeOf(scene, actor.id).find((s) => s.key === stop)?.pose;
+  if (!pose) return null;
+  return (
+    <Look
+      name="Tư thế khi tới nơi" picture={wearing(actor, "pose", "fit")} value={pose} options={posesAt(stop)}
+      onPick={(v) => { const next = setStopPose(scene, actor.id, stop, v as CharacterPoseId); onChange(next.scene, next.label); }}
+    />
+  );
+};
+
+const ActionPanel: React.FC<InspectorProps & { actor: ActorConfig; index: number }> = ({ scene, actor, index, onChange, onSelect, onGo }) => {
   const action = actor.actions![index];
   const duration = lengthOf(scene);
   const set = (patch: Partial<ActorAction>, label = "Đã đổi động tác") => onChange(patchAction(scene, actor.id, index, patch), label);
+  const walks = isMove(scene, actor.id, index);
+  const target = (id: string) => (!id || id === "none" || id === "ground" ? <NonePicture /> : <TargetPicture scene={scene} id={id} />);
   const pickMove = (id: ActorActionId) => {
+    // Đổi một động tác thường thành đi: phải biết đi tới đâu
+    if (!walks && MOVES[id] && id !== "pace" && canWalk(actor)) return onGo({ actorId: actor.id, move: id, index });
     const at = MOVES[id] && !action.toSlot ? { toSlot: actor.slot, toOffsetX: actor.offsetX ?? 0 } : MOVES[id] ? {} : { toSlot: undefined, toOffsetX: undefined };
     set({ do: id, ...at }, `Đã đổi động tác thành: ${actionName(id).toLowerCase()}`);
   };
@@ -267,22 +327,31 @@ const ActionPanel: React.FC<InspectorProps & { actor: ActorConfig; index: number
     <>
       <Title name={`Động tác của ${nameOfActor(actor)}`} note={`Từ giây ${tenth(action.atSec).toLocaleString("vi-VN")} đến giây ${tenth(endOfAction(actor, index, duration)).toLocaleString("vi-VN")}`} />
       {action.auto && <Note>Động tác này do công cụ tự thêm vì JSON thiếu.</Note>}
-      <Pick name="Làm gì" value={action.do} options={ACTION_IDS.map((id): Choice => [id, actionName(id)])} onPick={(v) => pickMove(v as ActorActionId)} />
+      {walks ? <TravelLook scene={scene} actor={actor} stop={index} onChange={onChange} /> : <Look name="Làm gì" picture={doing(actor)} groupOf={groupOfAction} value={action.do} options={ACTION_IDS.map((id): Choice => [id, actionName(id)])} onPick={(v) => pickMove(v as ActorActionId)} />}
       {MOVES[action.do]
-        ? <Note>Tua tới lúc đã đi xong rồi kéo người trên hình để đổi chỗ tới.</Note>
-        : <Pick name="Chạm vào, nhìn vào" value={action.on ?? ""} options={[["", "Tự tìm món cần chạm"], ["none", "Không chạm vào đâu"], ...(action.do === "put_down" ? [["ground", "Đặt xuống đất"] as Choice] : []), ...targetsIn(scene).filter(([id]) => id !== actor.id)]} onPick={(v) => set({ on: v || undefined })} />}
-      <Pick name="Tâm trạng từ lúc này" value={action.mood ?? ""} options={[["", "Giữ nguyên"], ...moods]} onPick={(v) => set({ mood: (v || undefined) as MoodId | undefined }, "Đã đổi tâm trạng")} />
+        ? walks && (
+          <>
+            <ArrivalLook scene={scene} actor={actor} stop={index} onChange={onChange} />
+            <Note>Kéo các điểm A, B trên hình để đổi chỗ đứng và chỗ tới, bấm vào để đổi tư thế.</Note>
+            <div className="grid grid-cols-2 gap-2">
+              <Num name="Bắt đầu ở giây" value={action.atSec} min={0} max={duration} onSet={(v) => set({ atSec: v! }, "Đã đổi giờ đi")} />
+              <Num name="Đi trong (giây)" value={action.lastsSec} empty="Tự động" min={0.2} max={duration} onSet={(v) => set({ lastsSec: v }, "Đã đổi giờ đi")} />
+            </div>
+          </>
+        )
+        : <Look name="Chạm vào, nhìn vào" picture={target} value={action.on ?? ""} options={[["", "Tự tìm món cần chạm"], ["none", "Không chạm vào đâu"], ...(action.do === "put_down" ? [["ground", "Đặt xuống đất"] as Choice] : []), ...targetsIn(scene).filter(([id]) => id !== actor.id)]} onPick={(v) => set({ on: v || undefined })} />}
+      <Look name="Tâm trạng từ lúc này" title="Tâm trạng" picture={wearing(actor, "mood", "face")} value={action.mood ?? ""} options={[["", "Giữ nguyên"], ...moods]} onPick={(v) => set({ mood: (v || undefined) as MoodId | undefined }, "Đã đổi tâm trạng")} />
       <div className="border-t border-line">
         <Fold name="Giờ, hướng mặt, đổi đồ trên tay">
-          <div className="grid grid-cols-2 gap-2">
+          {!walks && <div className="grid grid-cols-2 gap-2">
             <Num name="Bắt đầu ở giây" value={action.atSec} min={0} max={duration} onSet={(v) => set({ atSec: v! }, "Đã đổi giờ động tác")} />
             <Num name="Kéo dài (giây)" value={action.lastsSec} empty="Tự động" min={0.2} max={duration} onSet={(v) => set({ lastsSec: v }, "Đã đổi giờ động tác")} />
-          </div>
+          </div>}
           <Pick name="Quay mặt sang" value={action.facing ?? ""} options={[["", "Giữ nguyên"], ...SIDES]} onPick={(v) => set({ facing: (v || undefined) as FacingDirection | undefined })} />
-          <Pick name="Đổi đồ trên tay thành" value={action.hold ?? ""} options={[["", "Giữ nguyên"], ...catalog(HELD_ITEM_CATALOG)]} onPick={(v) => set({ hold: (v || undefined) as HeldItemId | undefined })} />
+          <Look name="Đổi đồ trên tay thành" picture={holding(actor)} value={action.hold ?? ""} options={[["", "Giữ nguyên"], ...catalog(HELD_ITEM_CATALOG)]} onPick={(v) => set({ hold: (v || undefined) as HeldItemId | undefined })} />
         </Fold>
       </div>
-      <Remove name="Bỏ động tác này" onClick={() => {
+      <Remove name={walks ? "Bỏ đoạn đi này" : "Bỏ động tác này"} onClick={() => {
         // Danh sách rỗng khác với không có: rỗng là đứng yên, không có là công cụ tự cho cử động nhỏ
         const left = actor.actions!.filter((_, i) => i !== index);
         onChange(patchActor(scene, actor.id, { actions: left.length ? left : undefined }), "Đã bỏ động tác");
@@ -297,8 +366,9 @@ const MotionPanel: React.FC<InspectorProps & { actor: ActorConfig }> = ({ scene,
   const set = (patch: Partial<typeof motion>) => onChange(patchActor(scene, actor.id, { motion: { ...motion, ...patch } }), "Đã đổi cách đi");
   return (
     <>
-      <Title name={`${nameOfActor(actor)} đi sang chỗ khác`} note="Tua tới lúc đi xong rồi kéo người trên hình để đổi chỗ tới" />
-      <Pick name="Dáng khi đi" value={motion.movingPose ?? actor.pose} options={short(MOVING_POSE_OPTIONS.filter(([id]) => isAirPose(id) === isAirPose(actor.pose)))} onPick={(v) => set({ movingPose: v as CharacterPoseId })} />
+      <Title name={`${nameOfActor(actor)} đi sang chỗ khác`} note="Kéo các điểm A, B trên hình để đổi chỗ đứng và chỗ tới, bấm vào để đổi tư thế" />
+      <ArrivalLook scene={scene} actor={actor} stop="motion" onChange={onChange} />
+      {canWalk(actor) ? <TravelLook scene={scene} actor={actor} stop="motion" onChange={onChange} /> : <Look name="Dáng lúc đi" picture={wearing(actor, "pose", "fit")} value={motion.movingPose ?? actor.pose} options={short(MOVING_POSE_OPTIONS.filter(([id]) => isAirPose(id) === isAirPose(actor.pose)))} onPick={(v) => set({ movingPose: v as CharacterPoseId })} />}
       <Pick name="Nhịp đi" value={motion.easing ?? "ease_in_out"} options={EASES} onPick={(v) => set({ easing: v as "linear" })} />
       <Tick name="Tự quay mặt về phía đang đi" on={motion.autoFaceTarget !== false} onSet={(on) => set({ autoFaceTarget: on })} />
       <Remove name="Bỏ đoạn đi này" onClick={() => { onChange(patchActor(scene, actor.id, { motion: undefined }), "Đã bỏ đoạn đi"); onSelect({ kind: "entity", entity: { type: "actor", id: actor.id } }); }} />
@@ -311,12 +381,13 @@ const EventPanel: React.FC<InspectorProps & { index: number }> = ({ scene, index
   const duration = lengthOf(scene);
   const set = (patch: Partial<SceneEvent>, label = "Đã đổi sự kiện") => onChange(patchEvent(scene, index, patch), label);
   const room = ROOM_EVENTS.includes(event.do);
+  const become = (id: string): Partial<SceneEvent> => ({ do: id as SceneEventId, target: ROOM_EVENTS.includes(id as SceneEventId) ? event.target : event.target ?? targetsIn(scene)[0]?.[0], state: id === "screen" ? event.state ?? "static" : undefined });
   return (
     <>
       <Title name="Chuyện xảy ra trong cảnh" note={`Lúc giây ${tenth(event.atSec).toLocaleString("vi-VN")}`} />
       {event.auto && <Note>Sự kiện này do công cụ tự thêm vì JSON thiếu.</Note>}
-      <Pick name="Chuyện gì" value={event.do} options={EVENT_IDS.map((id): Choice => [id, EVENT_NAMES[id]])} onPick={(v) => set({ do: v as SceneEventId, target: ROOM_EVENTS.includes(v as SceneEventId) ? event.target : event.target ?? targetsIn(scene)[0]?.[0], state: v === "screen" ? event.state ?? "static" : undefined })} />
-      <Pick name="Với món nào" value={event.target ?? ""} options={[...(room ? [["", "Cả căn phòng"] as Choice] : []), ...targetsIn(scene)]} onPick={(v) => set({ target: v || undefined })} />
+      <Look name="Chuyện gì" shape="wide" bare picture={(id) => <ScenePicture scene={{ ...patchEvent(scene, index, become(id)), camera: undefined as never }} at={Math.min(duration - 0.05, event.atSec + 0.5)} />} value={event.do} options={EVENT_IDS.map((id): Choice => [id, EVENT_NAMES[id]])} onPick={(v) => set(become(v))} />
+      <Look name="Với món nào" picture={(id) => (id ? <TargetPicture scene={scene} id={id} /> : <NonePicture />)} value={event.target ?? ""} options={[...(room ? [["", "Cả căn phòng"] as Choice] : []), ...targetsIn(scene)]} onPick={(v) => set({ target: v || undefined })} />
       {event.do === "screen" && <Pick name="Màn hình thành" value={event.state ?? "static"} options={Object.entries(SCREEN_NAMES)} onPick={(v) => set({ state: v as ScreenState })} />}
       {event.do === "move" && (
         <div className="grid grid-cols-2 gap-2">
@@ -336,9 +407,12 @@ const EventPanel: React.FC<InspectorProps & { index: number }> = ({ scene, index
 const ScenePanel: React.FC<InspectorProps> = ({ scene, number, onChange, onSelect, onUseMusicForWholeFilm, onRestoreScene, onOpenFullPanel, sceneTools }) => {
   const light = (patch: Partial<DirectorSceneScript["lighting"]>, label = "Đã đổi ánh sáng") => onChange({ ...scene, lighting: { ...scene.lighting, ...patch } }, label);
   const { music, volume } = resolveSceneMusic(scene);
+  /** Cả cảnh sau khi đổi, nhìn từ xa cho thấy hết phòng */
+  const seen = (next: Partial<DirectorSceneScript>) => <ScenePicture scene={{ ...scene, camera: undefined as never, ...next }} />;
+  const lit = (patch: Partial<DirectorSceneScript["lighting"]>) => seen({ lighting: { ...scene.lighting, ...patch } });
   const flat = scene.perspective === "tabletop_topdown";
   const cast = loadStoredNamedCharacters().filter((c) => !scene.actors.some((a) => a.id === c.id));
-  const addActor = (id: string) => {
+  const newcomer = (id: string) => {
     const known = cast.find((c) => c.id === id);
     const x = findOpenGroundX(scene.actors.filter((a) => !isAirPose(a.pose)).map((a) => getSlotCoordinates(a.slot, a.offsetX, a.offsetY).x));
     let n = scene.actors.length + 1;
@@ -346,15 +420,19 @@ const ScenePanel: React.FC<InspectorProps> = ({ scene, number, onChange, onSelec
     const to = coordsToSlotAssignment(x, GROUND_Y, getAllowedSlotsForActor({ base: "male_adult", pose: "pose_standing" }).allowedSlots);
     const plain: ActorConfig = { id: known?.id ?? `actor_${n}`, base: "male_adult", costume: "outfit_modern_casual", face: "face_calm", pose: "pose_standing", facing: x < 960 ? "right" : "left", slot: to.slot, offsetX: to.offsetX, offsetY: 0, scale: 1 };
     const actor = known ? { ...applyCharacterToActor(plain, known), name: known.name.replace(/\s*\(.*$/, "") } : plain;
+    return actor;
+  };
+  const addActor = (id: string) => {
+    const actor = newcomer(id);
     onChange({ ...scene, actors: [...scene.actors, actor] }, `Đã thêm ${nameOfActor(actor)}`);
     onSelect({ kind: "entity", entity: { type: "actor", id: actor.id } });
   };
   return (
     <>
       <Title name={`Cả cảnh ${number}`} note="Những thứ chung, không thuộc món nào" />
-      <Pick name="Nơi chốn" value={scene.place ?? ""} options={[["", `Tự chọn (${PLACES[placeOf({ ...scene, place: undefined })].name})`], ...VALID_PLACES.map((id): Choice => [id, PLACES[id].name])]} onPick={(v) => onChange({ ...scene, place: (v || undefined) as PlaceId | undefined }, "Đã đổi nơi chốn")} />
-      <Pick name="Ánh sáng trong phòng" value={scene.lighting.key_light ?? ""} options={[["", "Tự chọn theo nơi chốn"], ...VALID_KEY_LIGHTS.map((id): Choice => [id, KEY_LIGHT_NAMES[id]])]} onPick={(v) => light({ key_light: (v || undefined) as KeyLightId | undefined })} />
-      <Pick name="Sáng từ bên" value={scene.lighting.key_side ?? ""} options={[["", "Tự chọn bên trống"], ...SIDES]} onPick={(v) => light({ key_side: (v || undefined) as KeySideId | undefined })} />
+      <Look name="Nơi chốn" shape="wide" bare picture={(id) => seen({ place: (id || undefined) as PlaceId | undefined })} value={scene.place ?? ""} options={[["", `Tự chọn (${PLACES[placeOf({ ...scene, place: undefined })].name})`], ...VALID_PLACES.map((id): Choice => [id, PLACES[id].name])]} onPick={(v) => onChange({ ...scene, place: (v || undefined) as PlaceId | undefined }, "Đã đổi nơi chốn")} />
+      <Look name="Ánh sáng trong phòng" shape="wide" bare picture={(id) => lit({ key_light: (id || undefined) as KeyLightId | undefined })} value={scene.lighting.key_light ?? ""} options={[["", "Tự chọn theo nơi chốn"], ...VALID_KEY_LIGHTS.map((id): Choice => [id, KEY_LIGHT_NAMES[id]])]} onPick={(v) => light({ key_light: (v || undefined) as KeyLightId | undefined })} />
+      <Look name="Sáng từ bên" shape="wide" bare picture={(id) => lit({ key_side: (id || undefined) as KeySideId | undefined })} value={scene.lighting.key_side ?? ""} options={[["", "Tự chọn bên trống"], ...SIDES]} onPick={(v) => light({ key_side: (v || undefined) as KeySideId | undefined })} />
       <Pick name="Nhạc nền" value={music} options={Object.entries(MUSIC_LABELS).map(([id, label]): Choice => [id, shortLabel(label)])} onPick={(v) => onChange({ ...scene, audio: { ...scene.audio, music: v as MusicId, music_volume: volume } as DirectorSceneScript["audio"] }, "Đã đổi nhạc nền")} />
       <Num name="Cảnh dài bao nhiêu giây" value={lengthOf(scene)} min={1} max={60} step={0.5} onSet={(n) => onChange(setSceneDuration(scene, n!), "Đã đổi độ dài cảnh")} />
       <div className="border-t border-line">
@@ -366,25 +444,27 @@ const ScenePanel: React.FC<InspectorProps> = ({ scene, number, onChange, onSelec
           </div>
           {!flat && (
             <>
-              <Pick name="Thêm người" value="-" options={[["-", "Chọn người"], ...cast.map((c): Choice => [c.id, c.name]), ["", "Người mới, chưa có trong rắc-co"]]} onPick={(v) => v !== "-" && addActor(v)} />
-              <Fold name="Thêm đồ nhỏ"><AssetPicker kind="detail" onPick={(asset_id) => {
+              <AddLook title="Thêm người" shape="tall" options={[...cast.map((c): Choice => [c.id, c.name]), ["", "Người mới, chưa có trong rắc-co"]]} picture={(id) => <ActorPicture actor={newcomer(id)} />} onPick={addActor}><Plus className="w-4 h-4" />Thêm người</AddLook>
+              <AddLook title="Thêm đồ nhỏ" options={DETAILS} picture={detailPicture} onPick={(id) => {
+                const asset_id = id as DetailId;
                 let n = (scene.details?.length ?? 0) + 1;
                 while (scene.details?.some((d) => d.id === `do_${n}`)) n++;
                 onChange({ ...scene, details: [...(scene.details ?? []), { id: `do_${n}`, asset_id, slot: DETAIL_RULES[asset_id].allowedSlots.includes("center") ? "center" : DETAIL_RULES[asset_id].allowedSlots[0], offsetX: 0, offsetY: 0, scale: 1 }] }, `Đã thêm ${DETAIL_RULES[asset_id].name}`);
                 onSelect({ kind: "entity", entity: { type: "detail", id: `do_${n}` } });
-              }} /></Fold>
-              <Fold name="Thêm đồ lớn, công trình"><AssetPicker kind="structure" onPick={(asset_id) => {
+              }}><Plus className="w-4 h-4" />Thêm đồ nhỏ</AddLook>
+              <AddLook title="Thêm đồ lớn, công trình" options={STRUCTURES} picture={structurePicture} onPick={(id) => {
+                const asset_id = id as StructureId;
                 onChange({ ...scene, environment_items: [...scene.environment_items, { asset_id, slot: STRUCTURE_RULES[asset_id].allowedSlots.at(-1)!, offsetX: 0, offsetY: 0, scale: 1 }] }, `Đã thêm ${STRUCTURE_RULES[asset_id].name}`);
                 onSelect({ kind: "entity", entity: { type: "structure", index: scene.environment_items.length } });
-              }} /></Fold>
+              }}><Plus className="w-4 h-4" />Thêm đồ lớn, công trình</AddLook>
             </>
           )}
         </Fold>
         <Fold name="Trời, thời tiết, tông màu">
-          <Pick name="Bầu trời" value={scene.lighting.sky_preset} options={short(SKY_OPTIONS)} onPick={(v) => light({ sky_preset: v as SkyPresetId }, "Đã đổi bầu trời")} />
-          <Pick name="Thời tiết" value={scene.lighting.weather ?? scene.weather ?? "none"} options={short(WEATHER_OPTIONS)} onPick={(v) => onChange({ ...scene, weather: v as WeatherEffectId, lighting: { ...scene.lighting, weather: v as WeatherEffectId } }, "Đã đổi thời tiết")} />
-          <Pick name="Tông màu" value={scene.tone ?? ""} options={[["", "Theo bầu trời"], ...VALID_TONES.map((id): Choice => [id, TONES[id].name])]} onPick={(v) => onChange({ ...scene, tone: (v || undefined) as FilmToneId | undefined }, "Đã đổi tông màu")} />
-          <Pick name="Bối cảnh chung" value={scene.theme} options={short(THEME_OPTIONS)} onPick={(v) => onChange({ ...scene, theme: v as ThemeId }, "Đã đổi bối cảnh")} />
+          <Look name="Bầu trời" shape="wide" bare picture={(id) => lit({ sky_preset: id as SkyPresetId })} value={scene.lighting.sky_preset} options={short(SKY_OPTIONS)} onPick={(v) => light({ sky_preset: v as SkyPresetId }, "Đã đổi bầu trời")} />
+          <Look name="Thời tiết" shape="wide" bare picture={(id) => seen({ weather: id as WeatherEffectId, lighting: { ...scene.lighting, weather: id as WeatherEffectId } })} value={scene.lighting.weather ?? scene.weather ?? "none"} options={short(WEATHER_OPTIONS)} onPick={(v) => onChange({ ...scene, weather: v as WeatherEffectId, lighting: { ...scene.lighting, weather: v as WeatherEffectId } }, "Đã đổi thời tiết")} />
+          <Look name="Tông màu" shape="wide" bare picture={(id) => seen({ tone: (id || undefined) as FilmToneId | undefined })} value={scene.tone ?? ""} options={[["", "Theo bầu trời"], ...VALID_TONES.map((id): Choice => [id, TONES[id].name])]} onPick={(v) => onChange({ ...scene, tone: (v || undefined) as FilmToneId | undefined }, "Đã đổi tông màu")} />
+          <Look name="Bối cảnh chung" shape="wide" bare picture={(id) => seen({ theme: id as ThemeId })} value={scene.theme} options={short(THEME_OPTIONS)} onPick={(v) => onChange({ ...scene, theme: v as ThemeId }, "Đã đổi bối cảnh")} />
           <Slide name="Sương mù" value={scene.lighting.fog_density ?? 0} min={0} max={1} step={0.05} show={percent} onSet={(v) => light({ fog_density: v }, "Đã đổi sương mù")} />
           <Tick name="Có chớp" on={Boolean(scene.lighting.thunder_flash)} onSet={(on) => light({ thunder_flash: on }, "Đã đổi chớp")} />
         </Fold>

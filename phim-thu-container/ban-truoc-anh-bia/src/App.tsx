@@ -1,0 +1,461 @@
+import { useState, useEffect, useCallback, useRef } from "react";
+import type { DirectorSceneScript, MusicId, ThemeId, SkyPresetId, CharacterBaseId, CostumeId, CharacterFaceId, CharacterPoseId, StructureId } from "./engine/types";
+import { DEFAULT_HORROR_SCENES } from "./engine/defaultScenes";
+import { carryVoices, copyVoice } from "./engine/ttsService";
+import { joinScenes, uniqueIds, type JoinResult } from "./engine/filmAssembly";
+import { useFilm } from "./components/useFilm";
+import { FilmLibrary } from "./components/FilmLibrary";
+import { FilmBar, type Screen } from "./components/FilmBar";
+import { scheduleRealtimeGoogleDocsSync } from "./engine/googleDocsSync";
+import {
+  DEFAULT_TTS_VOICE,
+  getCachedVoiceEntry,
+} from "./engine/ttsService";
+import { resolveSceneAmbience } from "./engine/AudioSynthesizer";
+import { PlayerView } from "./components/PlayerView";
+import { EditorView } from "./components/EditorView";
+import { SceneStudio } from "./components/studio/SceneStudio";
+import { SceneStrip } from "./components/studio/SceneStrip";
+import { button } from "./components/studio/ui";
+import { useThumbnails } from "./components/studio/useThumbnails";
+import { ExporterView } from "./components/ExporterView";
+import { AiDirectorModal, type AiModalMode } from "./components/AiDirectorModal";
+
+function createTemplateScene(sceneNumber: number): DirectorSceneScript {
+  const presets: Array<{
+    theme: ThemeId;
+    sky: SkyPresetId;
+    structure: StructureId;
+    structSlot: "far_left" | "center" | "far_right";
+    base: CharacterBaseId;
+    costume: CostumeId;
+    face: CharacterFaceId;
+    pose: CharacterPoseId;
+  }> = [
+    {
+      theme: "rural_graveyard",
+      sky: "foggy_night",
+      structure: "ancient_tomb",
+      structSlot: "center",
+      base: "female_adult",
+      costume: "outfit_flowing_ao_dai",
+      face: "face_creepy_smile",
+      pose: "pose_standing",
+    },
+    {
+      theme: "abandoned_village",
+      sky: "stormy_dark",
+      structure: "dilapidated_hut",
+      structSlot: "far_left",
+      base: "creepy_child",
+      costume: "outfit_child_pajamas",
+      face: "face_faceless",
+      pose: "pose_shivering",
+    },
+    {
+      theme: "cursed_swamp",
+      sky: "eclipse_abyss",
+      structure: "creepy_well",
+      structSlot: "center",
+      base: "jiangshi_corpse",
+      costume: "outfit_mandarin_court",
+      face: "face_talisman_covered",
+      pose: "pose_reaching",
+    },
+  ];
+
+  const pick = presets[(sceneNumber - 1) % presets.length];
+  return {
+    scene_id: `scene_${String(sceneNumber).padStart(2, "0")}_${Date.now().toString().slice(-4)}`,
+    title: `Cảnh ${sceneNumber}: Khung Hình Mới`,
+    duration_sec: 6,
+    theme: pick.theme,
+    lighting: {
+      sky_preset: pick.sky,
+      fog_density: 0.65,
+      thunder_flash: false,
+    },
+    environment_items: [
+      {
+        asset_id: pick.structure,
+        slot: pick.structSlot,
+        scale: 1,
+      },
+    ],
+    actors: [
+      {
+        id: `actor_${sceneNumber}_1`,
+        base: pick.base,
+        costume: pick.costume,
+        face: pick.face,
+        pose: pick.pose,
+        facing: "right",
+        slot: "mid_left",
+        scale: 1,
+      },
+    ],
+    details: [],
+    dialogue: `Cảnh ${sceneNumber}... Một bóng đen mới xuất hiện trong sương mù.`,
+    narrative_note: "",
+  };
+}
+
+const FIRST_PLACEHOLDER = uniqueIds(DEFAULT_HORROR_SCENES);
+const PLACEHOLDER = [createTemplateScene(1)];
+
+export function App() {
+  const store = useFilm(PLACEHOLDER, FIRST_PLACEHOLDER);
+  const { film, setScenes, currentId } = store;
+  const scenes = film.scenes;
+  const [isLibraryOpen, setIsLibraryOpen] = useState<boolean>(false);
+  const [activeTab, setActiveTab] = useState<Screen>("player");
+  /** Bảng đầy đủ kiểu cũ thay cho màn hình Sửa cảnh, cho những thứ hiếm khi dùng */
+  const [fullPanel, setFullPanel] = useState<boolean>(false);
+  const [currentSceneIndex, setCurrentSceneIndex] = useState<number>(0);
+  const [showGizmo, setShowGizmo] = useState<boolean>(false);
+  const [showVignette, setShowVignette] = useState<boolean>(() => {
+    try {
+      const saved = localStorage.getItem("limbo_show_vignette");
+      return saved !== null ? saved === "true" : true;
+    } catch {
+      return true;
+    }
+  });
+  const [aiModalMode, setAiModalMode] = useState<AiModalMode>("pre_production");
+  const [ttsStatus, setTtsStatus] = useState<{
+    state: "idle" | "dubbing" | "ready" | "error";
+    message: string;
+  }>({ state: "idle", message: "" });
+
+  // Reflect local uploaded voiceover status without calling external TTS API
+  useEffect(() => {
+    const cachedCount = scenes.filter((sc) =>
+      Boolean(getCachedVoiceEntry(sc, DEFAULT_TTS_VOICE))
+    ).length;
+    if (cachedCount > 0) {
+      setTtsStatus({
+        state: "ready",
+        message: `Đã nạp audio (${cachedCount}/${scenes.length} cảnh)`,
+      });
+    } else {
+      setTtsStatus({ state: "idle", message: "" });
+    }
+  }, [scenes]);
+
+  // Global real-time Google Docs sync listener for Environment/Character records & new projects
+  useEffect(() => {
+    const handleRecordsUpdated = (e: Event) => {
+      const reason = (e as CustomEvent<{ reason?: string }>).detail?.reason || "Cập nhật record dự án";
+      scheduleRealtimeGoogleDocsSync(reason);
+    };
+    window.addEventListener("limbo-records-updated", handleRecordsUpdated);
+    return () => window.removeEventListener("limbo-records-updated", handleRecordsUpdated);
+  }, []);
+
+  const handleToggleVignette = () => {
+    setShowVignette((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem("limbo_show_vignette", String(next));
+      } catch {
+        // safe catch
+      }
+      return next;
+    });
+  };
+
+  const safeSceneIndex = Math.min(currentSceneIndex, Math.max(0, scenes.length - 1));
+  const currentScene = scenes[safeSceneIndex] || scenes[0];
+
+  useEffect(() => {
+    if (safeSceneIndex !== currentSceneIndex) {
+      setCurrentSceneIndex(safeSceneIndex);
+    }
+  }, [safeSceneIndex, currentSceneIndex]);
+
+  const handleUpdateCurrentScene = (updated: DirectorSceneScript, label = `Đã sửa cảnh ${safeSceneIndex + 1}`) => {
+    setScenes((prev) => {
+      const next = [...prev];
+      next[safeSceneIndex] = updated;
+      return next;
+    }, { label });
+  };
+
+  const handleTravel = useCallback((go: (viewing: number) => number | null) => {
+    const index = go(currentSceneIndex);
+    if (index !== null) setCurrentSceneIndex(index);
+  }, [currentSceneIndex]);
+  // Ctrl+Z, Ctrl+Y. Đang gõ chữ thì để ô chữ tự hoàn tác
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const key = e.key.toLowerCase();
+      if (!(e.ctrlKey || e.metaKey) || e.altKey || (key !== "z" && key !== "y")) return;
+      const el = e.target as HTMLElement;
+      if (el.isContentEditable || el.tagName === "TEXTAREA" || (el instanceof HTMLInputElement && !["range", "checkbox", "button"].includes(el.type))) return;
+      e.preventDefault();
+      handleTravel(key === "y" || e.shiftKey ? store.redo : store.undo);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [handleTravel, store.redo, store.undo]);
+
+  const handleUseMusicForWholeFilm = (music: MusicId, volume: number) => {
+    setScenes((prev) =>
+      prev.map((sc) => {
+        const { ambience, volume: ambience_volume } = resolveSceneAmbience(sc);
+        return { ...sc, audio: { ambience, ambience_volume, ...sc.audio, music, music_volume: volume } };
+      }),
+      { label: "Đã đổi nhạc cả phim" }
+    );
+  };
+
+  const handleDisableAllShake = () => {
+    setScenes((prev) =>
+      prev.map((sc) => ({
+        ...sc,
+        camera: sc.camera
+          ? {
+              ...sc.camera,
+              shake: "none",
+              ...(sc.camera.keyframes
+                ? {
+                    keyframes: sc.camera.keyframes.map((kf) => ({
+                      ...kf,
+                      shake: "none",
+                    })),
+                  }
+                : {}),
+            }
+          : undefined,
+      })),
+      { label: "Đã tắt rung cả phim" }
+    );
+  };
+
+  const handleOpenAiDirector = (mode: AiModalMode = "description_film") => {
+    setAiModalMode(mode);
+    setActiveTab("load");
+  };
+
+  const showScene = (index: number) => {
+    setCurrentSceneIndex(index);
+    setActiveTab("player");
+  };
+
+  /** Phim khác mở ra thì đứng ở cảnh đầu */
+  useEffect(() => {
+    setCurrentSceneIndex(0);
+  }, [film.id]);
+
+  /** Mở công cụ lên mà chưa có phim nào thì đứng sẵn ở bước nạp phim */
+  const started = useRef(false);
+  useEffect(() => {
+    if (started.current || store.saveState === "loading") return;
+    started.current = true;
+    if (film.placeholder) setActiveTab("load");
+  }, [store.saveState, film.placeholder]);
+
+  /** Thay toàn bộ cảnh của phim đang mở. Cảnh nào lời kể không đổi thì giữ giọng */
+  const handleReplaceFilm = (newScenes: DirectorSceneScript[]) => {
+    if (newScenes.length === 0) return;
+    const named = uniqueIds(newScenes);
+    setScenes((prev) => carryVoices(prev, named), { label: "Đã thay cảnh cả phim", loaded: true });
+    showScene(0);
+  };
+
+  /** Phim đang mở được lưu lại, các cảnh này thành một phim mới dùng cùng rắc-co */
+  const handleApplyAsNewFilm = async (newScenes: DirectorSceneScript[]) => {
+    if (newScenes.length === 0 || !(await store.newFilm({ keepRaccord: true }))) return false;
+    setScenes(newScenes, { label: "Đã nạp phim", loaded: true });
+    showScene(0);
+    return true;
+  };
+
+  /** Ghép một lượt Gemini: cảnh đã có thì thay đúng chỗ, cảnh mới thì nối tiếp hoặc chèn vào đoạn bị sót */
+  const handleJoinScenes = (newScenes: DirectorSceneScript[]): JoinResult => {
+    const joined = joinScenes(film.placeholder ? [] : scenes, newScenes, film.script);
+    setScenes((prev) => carryVoices(film.placeholder ? [] : prev, joined.scenes), { label: "Đã nạp thêm cảnh", loaded: true });
+    setCurrentSceneIndex(joined.firstIndex);
+    return joined;
+  };
+
+  // Giọng xử lý mất vài phút. Lúc xong, phim có thể đã thêm cảnh hoặc đã đổi sang phim khác
+  const handleVoiceScenes = useCallback((filmId: string, voiced: DirectorSceneScript[]) => {
+    if (currentId() !== filmId) return;
+    const byId = new Map(voiced.map((s) => [s.scene_id, s]));
+    setScenes((prev) => prev.map((s) => byId.get(s.scene_id) ?? s), { resetHistory: true });
+  }, [currentId, setScenes]);
+
+  /** Bản đầu của cảnh đang mở. null khi cảnh không đến từ JSON, hoặc chưa sửa gì */
+  const firstVersion = store.originalOf(currentScene);
+  const canRestore = firstVersion !== null && firstVersion !== currentScene && JSON.stringify(firstVersion) !== JSON.stringify(currentScene);
+  const handleRestoreScene = () => {
+    if (firstVersion) handleUpdateCurrentScene(firstVersion, `Đã lấy lại bản đầu của cảnh ${safeSceneIndex + 1}`);
+  };
+
+  const handleAddScene = () => {
+    const newScene = createTemplateScene(scenes.length + 1);
+    const nextIdx = scenes.length;
+    setScenes((prev) => [...prev, newScene], { label: "Đã thêm cảnh" });
+    setCurrentSceneIndex(nextIdx);
+    setActiveTab("editor");
+  };
+
+  const handleDuplicateCurrentScene = () => {
+    const cloned: DirectorSceneScript = JSON.parse(JSON.stringify(currentScene));
+    cloned.scene_id = `${currentScene.scene_id}_copy_${Date.now().toString().slice(-4)}`;
+    copyVoice(currentScene.scene_id, cloned.scene_id);
+    cloned.title = `${currentScene.title || `Cảnh ${safeSceneIndex + 1}`} (Bản sao)`;
+    const insertAt = safeSceneIndex + 1;
+    setScenes((prev) => [
+      ...prev.slice(0, insertAt),
+      cloned,
+      ...prev.slice(insertAt),
+    ], { label: `Đã nhân bản cảnh ${safeSceneIndex + 1}` });
+    setCurrentSceneIndex(insertAt);
+    setActiveTab("editor");
+  };
+
+  const handleDeleteCurrentScene = () => {
+    if (scenes.length <= 1) return;
+    setScenes((prev) => prev.filter((_, idx) => idx !== safeSceneIndex), { label: `Đã xoá cảnh ${safeSceneIndex + 1}` });
+    setCurrentSceneIndex((prevIdx) => Math.max(0, Math.min(prevIdx, scenes.length - 2)));
+  };
+
+  const handleMoveCurrentScene = (direction: -1 | 1) => {
+    const targetIdx = safeSceneIndex + direction;
+    if (targetIdx < 0 || targetIdx >= scenes.length) return;
+    setScenes((prev) => {
+      const next = [...prev];
+      const [moved] = next.splice(safeSceneIndex, 1);
+      next.splice(targetIdx, 0, moved);
+      return next;
+    }, { label: `Đã dời cảnh ${safeSceneIndex + 1}` });
+    setCurrentSceneIndex(targetIdx);
+  };
+
+  const handleImportScene = (newScene: DirectorSceneScript) => {
+    handleJoinScenes([newScene]);
+    setActiveTab("player");
+  };
+
+  const handleNewFilm = async () => {
+    if (!(await store.newFilm())) return;
+    handleOpenAiDirector("pre_production");
+    setIsLibraryOpen(false);
+  };
+
+  const inStudio = activeTab === "editor" && !fullPanel;
+  const inFullPanel = activeTab === "editor" && fullPanel;
+  const picture = useThumbnails(scenes, !inFullPanel);
+  const showTab = (tab: Screen) => {
+    // Phim đã có rắc-co hoặc đã có cảnh thì việc tiếp theo là nạp cảnh
+    if (tab === "load") setAiModalMode(film.placeholder && !film.raccord.characters.length && !film.raccord.environments.length ? "pre_production" : "description_film");
+    setActiveTab(tab);
+    setFullPanel(false);
+  };
+
+  return (
+    <div className="h-screen overflow-hidden flex flex-col bg-ground text-ink text-sm font-sans">
+      <FilmBar
+        store={store} screen={activeTab} onScreen={showTab} onOpenLibrary={() => setIsLibraryOpen(true)} onNewFilm={() => void handleNewFilm()}
+        onUndo={() => handleTravel(store.undo)} onRedo={() => handleTravel(store.redo)}
+      />
+
+      {inStudio && (
+        <SceneStudio
+          key={film.id}
+          scenes={scenes}
+          current={safeSceneIndex}
+          onSelectScene={setCurrentSceneIndex}
+          onChangeScene={handleUpdateCurrentScene}
+          onChangeAll={(change, label) => setScenes(change, { label })}
+          onUseMusicForWholeFilm={handleUseMusicForWholeFilm}
+          onRestoreScene={canRestore ? handleRestoreScene : undefined}
+          onAddScene={handleAddScene}
+          onDuplicateScene={handleDuplicateCurrentScene}
+          onDeleteScene={handleDeleteCurrentScene}
+          onMoveScene={handleMoveCurrentScene}
+          onOpenFullPanel={() => setFullPanel(true)}
+          showVignette={showVignette}
+        />
+      )}
+
+        {activeTab === "player" && (
+          <PlayerView
+            key={film.id}
+            scenes={scenes}
+            currentSceneIndex={safeSceneIndex}
+            onSelectScene={setCurrentSceneIndex}
+            showGizmo={showGizmo}
+            onToggleGizmo={() => setShowGizmo(!showGizmo)}
+            showVignette={showVignette}
+            onToggleVignette={handleToggleVignette}
+            onDisableAllShake={handleDisableAllShake}
+            ttsStatus={ttsStatus}
+            onUpdateScenes={(voiced) => handleVoiceScenes(film.id, voiced)}
+          />
+        )}
+
+        {inFullPanel && (
+          <div className="flex-1 min-h-0 grid grid-cols-[132px_minmax(0,1fr)]">
+          <SceneStrip scenes={scenes} current={safeSceneIndex} onPick={setCurrentSceneIndex} picture={picture} />
+          <main className="min-h-0 overflow-y-auto p-4">
+          <button type="button" className={`${button} mb-4`} onClick={() => setFullPanel(false)}>Về màn hình Sửa cảnh</button>
+          <EditorView
+            key={film.id}
+            scene={currentScene}
+            onChangeScene={handleUpdateCurrentScene}
+            onUseMusicForWholeFilm={handleUseMusicForWholeFilm}
+            onRestoreScene={canRestore ? handleRestoreScene : undefined}
+            onOpenAiDirector={handleOpenAiDirector}
+            onDisableAllShake={handleDisableAllShake}
+            showVignette={showVignette}
+            onToggleVignette={handleToggleVignette}
+          />
+          </main>
+          </div>
+        )}
+
+        {activeTab === "exporter" && (
+          <ExporterView
+            key={film.id}
+            filmName={film.name}
+            script={film.script}
+            scenes={scenes}
+            currentScene={currentScene}
+            currentSceneIndex={safeSceneIndex}
+            onSelectScene={setCurrentSceneIndex}
+            onImportScene={handleImportScene}
+            onOpenAiDirector={handleOpenAiDirector}
+            showVignette={showVignette}
+            onToggleVignette={handleToggleVignette}
+          />
+        )}
+
+      <AiDirectorModal
+        isOpen={activeTab === "load"}
+        onWatch={() => showScene(safeSceneIndex)}
+        filmId={film.id}
+        filmName={film.name}
+        filmScenes={film.placeholder ? [] : scenes}
+        script={film.script}
+        onChangeScript={store.setScript}
+        onStartFilm={(name) => store.newFilm({ name })}
+        onRenameFilm={store.setName}
+        onApplyAsNewFilm={handleApplyAsNewFilm}
+        onReplaceFilm={handleReplaceFilm}
+        onJoinScenes={handleJoinScenes}
+        initialMode={aiModalMode}
+      />
+
+      {isLibraryOpen && <FilmLibrary store={store} showVignette={showVignette} onNewFilm={handleNewFilm} onClose={() => setIsLibraryOpen(false)} />}
+
+      {store.saveState === "loading" && (
+        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-ground/90 text-ink">Đang mở phim và giọng đọc...</div>
+      )}
+    </div>
+  );
+}
+
+export default App;

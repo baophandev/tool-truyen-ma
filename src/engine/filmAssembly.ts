@@ -69,7 +69,7 @@ export function nextRoundPrompt(script: string, scenes: DirectorSceneScript[]): 
   const people = last.actors.map((a) => {
     const mood = [...(a.actions ?? [])].reverse().find((x) => "mood" in x && x.mood) as { mood?: string } | undefined;
     return {
-      id: a.id, base: a.base, costume: a.costume, face: a.face, pose: a.pose, facing: a.facing,
+      id: a.id, base: a.base, costume: a.costume, face: a.face, pose: [...(a.actions ?? [])].reverse().find((x) => x.toPose)?.toPose ?? a.motion?.endPose ?? a.pose, facing: a.facing,
       slot: a.motion?.targetSlot ?? a.slot, offsetX: a.motion?.targetOffsetX ?? a.offsetX ?? 0,
       mood: mood?.mood ?? a.mood, heldItem: a.heldItem, shoulderItem: a.shoulderItem, headItem: a.headItem, accentColor: a.accentColor, accentPart: a.accentPart,
     };

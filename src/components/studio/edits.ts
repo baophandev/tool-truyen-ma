@@ -1,8 +1,7 @@
-import type { ActorConfig, CameraKeyframe, DirectorCameraConfig, DirectorSceneScript, SceneEvent, SlotId } from "../../engine/types";
-import { actionName, compileActing, MOVES, POSTURES } from "../../engine/acting";
+import type { ActorConfig, CameraKeyframe, DirectorCameraConfig, DirectorSceneScript, SceneEvent } from "../../engine/types";
+import { actionName, compileActing, POSTURES } from "../../engine/acting";
 import { loadStoredNamedCharacters } from "../../engine/characterPresets";
-import { getSlotCoordinates } from "../../engine/layoutRouter";
-import { evaluateActorAtTime } from "../../engine/motionUtils";
+import { legsOf } from "../../engine/motionUtils";
 import { DETAIL_RULES, STRUCTURE_RULES } from "../../engine/placementRules";
 import { TABLETOP_PROP_CATALOG } from "../../engine/graphics/TabletopLayer";
 import { patchActor, type SceneEntity } from "../../engine/sceneEdits";
@@ -122,37 +121,18 @@ export const patchEvent = (scene: DirectorSceneScript, index: number, patch: Par
 /** Động tác thứ `index` kéo dài tới giây nào */
 export function endOfAction(actor: ActorConfig, index: number, duration: number): number {
   const a = actor.actions![index];
+  // Đi thì tới nơi mới xong, dù giữa đường có động tác khác
+  const walk = legsOf(actor, duration).find((l) => l.action === a);
+  if (walk) return Math.min(duration, walk.end);
   const gesture = compileActing(actor, duration).gestures.find((g) => g.action === a);
   const next = Math.min(duration, ...actor.actions!.filter((b) => b.atSec > a.atSec).map((b) => b.atSec));
   if (gesture) return Math.min(duration, gesture.end);
   if (a.lastsSec) return Math.min(duration, a.atSec + a.lastsSec);
+  // Quay người chỉ là một cái xoay, vẽ dài tới động tác sau thì tưởng là quay suốt
+  if (a.do === "turn") return Math.min(next, a.atSec + 0.6);
   return POSTURES[a.do] ? Math.min(duration, a.atSec + 1) : next;
 }
 export const labelOfAction = (scene: DirectorSceneScript, action: NonNullable<ActorConfig["actions"]>[number]) => {
   const target = action.on && action.on !== "none" ? targetsIn(scene).find(([id]) => id === action.on)?.[1] : undefined;
   return target ? `${actionName(action.do)}, ${target}` : actionName(action.do);
 };
-
-/* ---------- Kéo người ngay tại giây đang xem ---------- */
-/** Kéo người lúc này là dời chỗ nào: chỗ đứng đầu cảnh, đích của đường đi A tới B, hay đích của một lần đi */
-export type Anchor = { at: "start" | "motion" | number; slot: SlotId; offsetX?: number; offsetY?: number };
-export function anchorOf(scene: DirectorSceneScript, actorId: string, time: number): Anchor | null {
-  const actor = scene.actors.find((a) => a.id === actorId);
-  if (!actor || actor.carried_by) return null;
-  const places: Anchor[] = [{ at: "start", slot: actor.slot, offsetX: actor.offsetX, offsetY: actor.offsetY }];
-  if (actor.motion && time > (actor.motion.startTimeSec ?? 0)) places.push({ at: "motion", slot: actor.motion.targetSlot, offsetX: actor.motion.targetOffsetX, offsetY: actor.motion.targetOffsetY });
-  actor.actions?.forEach((a, i) => {
-    if (MOVES[a.do] && a.do !== "pace" && a.toSlot && a.atSec < time) places.push({ at: i, slot: a.toSlot, offsetX: a.toOffsetX, offsetY: actor.offsetY });
-  });
-  if (places.length === 1) return places[0];
-  const now = evaluateActorAtTime(actor, time, lengthOf(scene)).groundCoords;
-  const [from, to] = places.slice(-2);
-  const far = (p: Anchor) => Math.abs(getSlotCoordinates(p.slot, p.offsetX, p.offsetY).x - now.x);
-  return far(from) < far(to) ? from : to;
-}
-export function moveActor(scene: DirectorSceneScript, actorId: string, anchor: Anchor, slot: SlotId, offsetX: number, offsetY: number): DirectorSceneScript {
-  if (typeof anchor.at === "number") return patchAction(scene, actorId, anchor.at, { toSlot: slot, toOffsetX: offsetX });
-  const actor = scene.actors.find((a) => a.id === actorId)!;
-  if (anchor.at === "motion") return patchActor(scene, actorId, { motion: { ...actor.motion!, targetSlot: slot, targetOffsetX: offsetX, targetOffsetY: offsetY } });
-  return patchActor(scene, actorId, { slot, offsetX, offsetY });
-}
