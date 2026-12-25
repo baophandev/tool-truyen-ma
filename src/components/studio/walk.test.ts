@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import type { ActorConfig, DirectorSceneScript } from "../../engine/types";
 import { evaluateActorAtTime } from "../../engine/motionUtils";
-import { canWalk, moveStop, routeOf, sendTo, setStopPose, setTravel, TO_POSE } from "./walk";
+import { canWalk, flightAt, flightOf, moveFlight, moveStop, routeOf, sendTo, setStopPose, setTravel, TO_POSE } from "./walk";
 
 /** Chạy: npx tsx src/components/studio/walk.test.ts */
 const minh: ActorConfig = { id: "minh", name: "Minh", base: "male_adult", costume: "outfit_modern_casual", face: "face_calm", pose: "pose_standing", facing: "right", slot: "far_left", offsetX: 0 };
@@ -99,6 +99,20 @@ const poseAt = (scene: DirectorSceneScript, t: number) => evaluateActorAtTime(sc
     assert.deepEqual([routeOf(s, "minh")[1].travel, mid().pose], ["run", "pose_running"]);
     assert.equal(routeOf(s, "minh")[1].pose, "pose_kneeling");
   }
+}
+{
+  // Ma đang bay: kéo ở giây nào thì ở giây đó nằm đúng chỗ thả, kể cả xuống thấp
+  const ghost = sceneWith({ pose: "pose_floating", slot: "air_right", offsetX: 309, offsetY: 130, motion: { targetSlot: "air_center", targetOffsetX: -110, targetOffsetY: 60, startTimeSec: 0.5, endTimeSec: 6.2, easing: "ease_out", movingPose: "pose_floating" } });
+  for (const [t, part] of [[0, "start"], [3, "all"], [7, "motion"]] as const) {
+    assert.equal(flightAt(ghost, "minh", t), part);
+    const was = evaluateActorAtTime(ghost.actors[0], t, 8).groundCoords;
+    const now = evaluateActorAtTime(moveFlight(ghost, "minh", part, -60, 150).scene.actors[0], t, 8).groundCoords;
+    near(now.x, was.x - 60, 1, `ngang ở giây ${t}`);
+    near(now.y, was.y + 150, 1, `cao thấp ở giây ${t}`);
+  }
+  // Dời một đầu thì đầu kia đứng yên
+  const [a, b] = flightOf(ghost, "minh");
+  assert.deepEqual([flightOf(moveFlight(ghost, "minh", "motion", 0, 100).scene, "minh")[0].y, flightOf(moveFlight(ghost, "minh", "start", 0, 100).scene, "minh")[1].y], [a.y, b.y]);
 }
 assert.equal(canWalk({ ...minh, pose: "pose_floating" }), false);
 console.log("walk: đạt");

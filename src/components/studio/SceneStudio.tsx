@@ -4,6 +4,7 @@ import type { ActorConfig, CharacterPoseId, DirectorSceneScript, MusicId, Select
 import type { SceneProblem } from "../../engine/autoDirect";
 import { soundEngine } from "../../engine/AudioSynthesizer";
 import { getSlotCoordinates } from "../../engine/layoutRouter";
+import { isAirPose } from "../../engine/placementRules";
 import { layersOf, patchActor, patchDetail, patchStructure, type SceneEntity } from "../../engine/sceneEdits";
 import { SceneRenderer } from "../../engine/SceneRenderer";
 import { useSceneSound } from "../useSceneSound";
@@ -18,7 +19,7 @@ import { SceneStrip } from "./SceneStrip";
 import { SelectionBox } from "./SelectionBox";
 import { Timeline } from "./Timeline";
 import { button, Segments, sidebar } from "./ui";
-import { canWalk, isMove, moveStop, routeOf, sendTo, setStopPose, setTravel, stopAt, whereIs, type Stop, type StopKey, type WalkOrder } from "./walk";
+import { canWalk, flightAt, flightOf, isMove, moveFlight, moveStop, routeOf, sendTo, setStopPose, setTravel, stopAt, whereIs, type Stop, type StopKey, type WalkOrder } from "./walk";
 import { useThumbnails } from "./useThumbnails";
 
 export interface SceneStudioProps {
@@ -213,7 +214,7 @@ export const SceneStudio: React.FC<SceneStudioProps> = (props) => {
       baseOf: (id: string) => {
         const actor = scene.actors.find((a) => a.id === id);
         if (!actor || actor.carried_by) return null;
-        const key = stopAt(scene, id, time)?.key;
+        const key = canWalk(actor) ? stopAt(scene, id, time)?.key : flightAt(scene, id, time);
         if (key === "motion") return { slot: actor.motion!.targetSlot, offsetX: actor.motion!.targetOffsetX, offsetY: actor.motion!.targetOffsetY };
         if (typeof key === "number") return { slot: actor.actions![key].toSlot!, offsetX: actor.actions![key].toOffsetX, offsetY: actor.offsetY };
         return actor;
@@ -248,13 +249,27 @@ export const SceneStudio: React.FC<SceneStudioProps> = (props) => {
   const drop = (id: string, slot: SlotId, x: number, y: number) => {
     const actor = scene.actors.find((a) => a.id === id)!;
     const name = nameOfActor(actor);
-    if (!canWalk(actor)) return change(patchActor(scene, id, { slot, offsetX: x, offsetY: y }), `Đã dời ${name}`);
+    if (!canWalk(actor)) {
+      const from = studio.baseOf(id)!;
+      const [now, then] = [getSlotCoordinates(slot, x, y), getSlotCoordinates(from.slot, from.offsetX, from.offsetY)];
+      // Nằm trên giường, ngồi trên lưng: không phải bay thì đặt thẳng vào chỗ mới
+      if (!isAirPose(actor.pose)) return change(patchActor(scene, id, { slot, offsetX: x, offsetY: y }), `Đã dời ${name}`);
+      setWide(true);
+      const next = moveFlight(scene, id, flightAt(scene, id, time), now.x - then.x, now.y - then.y);
+      return change(next.scene, next.label);
+    }
     const stop = stopAt(scene, id, time)!;
     const from = studio.baseOf(id)!;
     const by = getSlotCoordinates(slot, x).x - getSlotCoordinates(from.slot, from.offsetX).x;
     // Máy quay bám theo người, nên trong khung máy quay dời xong trông như chưa dời
     setWide(true);
     dragStop(id, stop.key, stop.x + by);
+  };
+  const dragFlight = (id: string, key: StopKey, x: number, y: number) => {
+    const stop = flight.find((s) => s.key === key)!;
+    const next = moveFlight(scene, id, key === "start" ? "start" : "motion", x - stop.x, y - stop.y);
+    change(next.scene, next.label);
+    setTime(key === "start" ? 0 : Math.min(duration - 0.05, stop.to + 0.1));
   };
   const go = useStable((next: WalkOrder) => {
     setPlaying(false);
@@ -323,6 +338,7 @@ export const SceneStudio: React.FC<SceneStudioProps> = (props) => {
   };
   const walker = scene.actors.find((a) => a.id === (order?.actorId ?? (box?.type === "actor" ? box.id : undefined)));
   const route = useMemo(() => (walker ? routeOf(scene, walker.id) : []), [scene, walker]);
+  const flight = useMemo(() => (walker ? flightOf(scene, walker.id) : []), [scene, walker]);
   const posedRoute = posing ? routeOf(scene, posing.actorId) : [];
   const posed = posedRoute.find((s) => s.key === posing?.key);
   const editing = !playing && !preview && (!tool || tool === "review");
@@ -341,7 +357,8 @@ export const SceneStudio: React.FC<SceneStudioProps> = (props) => {
     <div className="flex-1 min-h-0 grid grid-cols-[132px_minmax(0,1fr)_312px] text-sm leading-normal">
       <SceneStrip scenes={scenes} current={current} onPick={props.onSelectScene} picture={picture} footer={<button type="button" className={`${button} shrink-0`} onClick={props.onAddScene}><Plus className="w-4 h-4" />Thêm cảnh</button>} />
 
-      <main className="min-w-0 min-h-0 flex flex-col gap-2 px-3.5 py-2.5">
+      {/* Chữ đang bôi chọn mà bị kéo thì trình duyệt giành lấy cú kéo và hiện biểu tượng cấm, nên chặn cả hai việc đó ở đây */}
+      <main className="min-w-0 min-h-0 flex flex-col gap-2 px-3.5 py-2.5 select-none" onDragStart={(e) => e.preventDefault()}>
         <div className="shrink-0 flex flex-wrap items-center gap-2">
           <button type="button" onClick={() => select({ kind: "scene" })} title="Sửa những thứ chung của cảnh" className={`flex-1 min-w-36 text-left truncate rounded-lg px-2 py-1 font-semibold text-base border-2 ${selection.kind === "scene" ? "border-pick" : "border-transparent hover:bg-raised"}`}>
             {current + 1}. {scene.title || "Cảnh chưa đặt tên"}
@@ -383,6 +400,12 @@ export const SceneStudio: React.FC<SceneStudioProps> = (props) => {
                 onPlace={place} onCancel={() => setOrder(null)} onMove={(key, x) => dragStop(walker.id, key, x)} onWatch={watch}
                 onPose={(key) => setPosing({ actorId: walker.id, key })} posePicture={(pose) => wearing(walker, "pose", "fit")(pose)}
                 onTravel={(key) => setPosing({ actorId: walker.id, key, travel: true })} travelPicture={travelling(walker)}
+              />
+            )}
+            {editing && walker && flight.length > 1 && (
+              <RouteLayer
+                stage={stage} name={shortNameOf(walker)} route={flight} duration={duration} flying active={selection.kind === "motion" ? "motion" : undefined}
+                onPlace={place} onCancel={() => setOrder(null)} onMove={(key, x, y) => dragFlight(walker.id, key, x, y)} onWatch={watch}
               />
             )}
             {editing && !order && pile.length > 1 && (

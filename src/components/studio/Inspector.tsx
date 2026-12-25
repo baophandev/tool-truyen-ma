@@ -73,7 +73,7 @@ export const TRAVELS: Choice[] = [
   ...(Object.keys(MOVES) as ActorActionId[]).filter((id) => id !== "pace").map((id): Choice => [id, actionName(id)]),
   ...short(MOVING_POSE_OPTIONS.filter(([id]) => !isAirPose(id) && id !== "pose_walking" && id !== "pose_running")),
 ];
-export const travelName = (id: string) => TRAVELS.find(([t]) => t === id)?.[1] ?? id;
+export const travelName = (id: string) => [...TRAVELS, ...short(MOVING_POSE_OPTIONS)].find(([t]) => t === id)?.[1] ?? id;
 export const travelling = (actor: ActorConfig) => (id: string, hot = false) =>
   <ActorPicture actor={actor} crop="fit" action={MOVES[id as ActorActionId] ? (id as ActorActionId) : "walk"} travel={MOVES[id as ActorActionId] ? undefined : (id as CharacterPoseId)} moving={hot} />;
 export const groupOfTravel = (id: string) => (MOVES[id as ActorActionId] ? "Bước chân" : "Dáng khác");

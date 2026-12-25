@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Play } from "lucide-react";
 import { GROUND_Y } from "../../engine/constants";
+import { AIR_LOWEST_Y } from "../../engine/placementRules";
 import { seconds } from "./edits";
 import { button } from "./ui";
 import { TO_POSE, type Stop, type StopKey } from "./walk";
@@ -26,20 +27,22 @@ interface Props {
   placing?: { fromX: number; step: number };
   onPlace: (x: number) => void;
   onCancel: () => void;
-  onMove: (key: StopKey, x: number) => void;
+  /** Người bay thì các điểm kéo được cả lên xuống */
+  flying?: boolean;
+  onMove: (key: StopKey, x: number, y: number) => void;
   onWatch: (stop: Stop) => void;
   /** Bấm vào một điểm mà không kéo: chọn tư thế ở điểm đó */
-  onPose: (key: StopKey) => void;
-  posePicture: (pose: string) => React.ReactNode;
+  onPose?: (key: StopKey) => void;
+  posePicture?: (pose: string) => React.ReactNode;
   /** Bấm vào hình ở giữa đường: chọn dáng lúc đi tới điểm đó */
-  onTravel: (key: StopKey) => void;
-  travelPicture: (id: string) => React.ReactNode;
+  onTravel?: (key: StopKey) => void;
+  travelPicture?: (id: string) => React.ReactNode;
 }
 
 /** Đường đi vẽ đè lên hình: các điểm A, B, C kéo được bất cứ lúc nào, và lớp hứng cú bấm lúc chỉ chỗ tới */
-export const RouteLayer: React.FC<Props> = ({ stage, name, route, duration, active, placing, onPlace, onCancel, onMove, onWatch, onPose, posePicture, onTravel, travelPicture }) => {
+export const RouteLayer: React.FC<Props> = ({ stage, name, route, duration, flying, active, placing, onPlace, onCancel, onMove, onWatch, onPose, posePicture, onTravel, travelPicture }) => {
   const [view, setView] = useState<View | null>(null);
-  const [drag, setDrag] = useState<{ key: StopKey; x: number } | null>(null);
+  const [drag, setDrag] = useState<{ key: StopKey; x: number; y: number } | null>(null);
   const [aim, setAim] = useState<number | null>(null);
   useEffect(() => {
     let raf = 0;
@@ -56,7 +59,8 @@ export const RouteLayer: React.FC<Props> = ({ stage, name, route, duration, acti
   const px = (x: number) => x * view.scale + view.left;
   const py = (y: number) => y * view.scale + view.top;
   const xAt = (clientX: number) => Math.max(80, Math.min(1840, (clientX - stage.current!.getBoundingClientRect().left - view.left) / view.scale));
-  const stops = route.map((s) => (drag?.key === s.key ? { ...s, x: drag.x } : s));
+  const yAt = (clientY: number) => (clientY - stage.current!.getBoundingClientRect().top - view.top) / view.scale;
+  const stops = route.map((s) => (drag?.key === s.key ? { ...s, x: drag.x, y: drag.y } : s));
   const pin = "absolute z-40 -translate-x-1/2 -translate-y-1/2 w-9 h-9 rounded-full border-2 border-white text-onpick font-bold text-base flex items-center justify-center shadow-lg";
   const card = "absolute z-40 -translate-x-1/2 w-14 p-0 rounded-md overflow-hidden border-2 bg-panel text-ink text-[11px] leading-4 text-center pointer-events-auto cursor-pointer shadow-lg hover:border-white";
   const letter = (i: number) => String.fromCharCode(65 + i);
@@ -67,12 +71,16 @@ export const RouteLayer: React.FC<Props> = ({ stage, name, route, duration, acti
     const el = e.currentTarget;
     el.setPointerCapture(e.pointerId);
     const off = xAt(e.clientX) - stop.x;
+    const offY = yAt(e.clientY) - stop.y;
     const x0 = e.clientX;
+    const y0 = e.clientY;
     let x: number | null = null;
+    let y = stop.y;
     const move = (ev: PointerEvent) => {
-      if (x === null && Math.abs(ev.clientX - x0) < 4) return;
+      if (x === null && Math.hypot(ev.clientX - x0, flying ? ev.clientY - y0 : 0) < 4) return;
       x = Math.max(80, Math.min(1840, xAt(ev.clientX) - off));
-      setDrag({ key: stop.key, x });
+      if (flying) y = Math.max(140, Math.min(AIR_LOWEST_Y, yAt(ev.clientY) - offY));
+      setDrag({ key: stop.key, x, y });
     };
     const stopDrag = (ev: PointerEvent) => {
       el.removeEventListener("pointermove", move);
@@ -80,8 +88,8 @@ export const RouteLayer: React.FC<Props> = ({ stage, name, route, duration, acti
       el.removeEventListener("pointercancel", stopDrag);
       setDrag(null);
       if (ev.type !== "pointerup") return;
-      if (x === null) onPose(stop.key);
-      else onMove(stop.key, x);
+      if (x === null) onPose?.(stop.key);
+      else onMove(stop.key, x, y);
     };
     el.addEventListener("pointermove", move);
     el.addEventListener("pointerup", stopDrag);
@@ -119,7 +127,7 @@ export const RouteLayer: React.FC<Props> = ({ stage, name, route, duration, acti
   return (
     <div className="absolute inset-0 z-40 overflow-hidden pointer-events-none">
       <svg className="absolute inset-0 w-full h-full">{stops.slice(1).map((s, i) => line(stops[i].x, stops[i].y, s.x, s.y, i))}</svg>
-      {stops.map((s, i) => (
+      {onPose && posePicture && stops.map((s, i) => (
         <button
           key={`pose-${s.key}`} type="button" aria-label={`Tư thế ở điểm ${letter(i)}`} title={`Chọn tư thế ở điểm ${letter(i)}`} onPointerDown={(e) => e.stopPropagation()} onClick={() => onPose(s.key)}
           className={`${card} ${i ? "border-pick" : "border-warn"}`} style={{ left: px(s.x), top: py(s.y) + 22 }}
@@ -127,7 +135,7 @@ export const RouteLayer: React.FC<Props> = ({ stage, name, route, duration, acti
           <span key={s.pose} className="block h-11">{posePicture(s.pose)}</span>{i ? `Tới ${letter(i)}` : "Lúc đầu"}
         </button>
       ))}
-      {stops.slice(1).map((s, i) => s.travel && (
+      {onTravel && travelPicture && stops.slice(1).map((s, i) => s.travel && (
         <button
           key={`travel-${s.key}`} type="button" aria-label={`Dáng lúc đi từ ${letter(i)} tới ${letter(i + 1)}`} title={`Chọn dáng lúc đi từ ${letter(i)} tới ${letter(i + 1)}`} onPointerDown={(e) => e.stopPropagation()} onClick={() => onTravel(s.key)}
           className={`${card} border-white/70`} style={{ left: px((stops[i].x + s.x) / 2), top: py(s.y) + (Math.abs(px(s.x) - px(stops[i].x)) < 124 ? 92 : 22) }}
@@ -137,19 +145,19 @@ export const RouteLayer: React.FC<Props> = ({ stage, name, route, duration, acti
       ))}
       {stops.map((s, i) => (
         <button
-          key={s.key} type="button" aria-label={i ? `Điểm ${letter(i)}, chỗ tới` : "Điểm A, chỗ đứng đầu cảnh"} title={`Kéo để đổi ${i ? "chỗ tới" : "chỗ đứng đầu cảnh"}, bấm để chọn tư thế`}
-          onPointerDown={(e) => grab(e, s)} onClick={(e) => e.detail === 0 && onPose(s.key)}
-          className={`${pin} pointer-events-auto touch-none cursor-ew-resize ${i ? "bg-pick" : "bg-warn"}`} style={{ left: px(s.x), top: py(s.y) }}
+          key={s.key} type="button" aria-label={i ? `Điểm ${letter(i)}, chỗ tới` : "Điểm A, chỗ đứng đầu cảnh"} title={`Kéo để đổi ${i ? "chỗ tới" : "chỗ đứng đầu cảnh"}${onPose ? ", bấm để chọn tư thế" : ", kéo lên xuống được"}`}
+          onPointerDown={(e) => grab(e, s)} onClick={(e) => e.detail === 0 && onPose?.(s.key)}
+          className={`${pin} pointer-events-auto touch-none ${flying ? "cursor-move" : "cursor-ew-resize"} ${i ? "bg-pick" : "bg-warn"}`} style={{ left: px(s.x), top: py(s.y) }}
         >
           {letter(i)}
         </button>
       ))}
       <div className={`${bar} pointer-events-auto`} onPointerDown={(e) => e.stopPropagation()}>
-        {name} đi từ {seconds(told.from).replace(" giây", "")} đến {seconds(Math.min(duration, told.to))}
+        {name} {flying ? "bay" : "đi"} từ {seconds(told.from).replace(" giây", "")} đến {seconds(Math.min(duration, told.to))}
         {told.to > duration + 0.05
           ? <span className="text-warn font-semibold">Hết cảnh mà chưa tới nơi</span>
           : told.pose !== stops[stops.indexOf(told) - 1].pose && told.to > duration - TO_POSE / 2 && <span className="text-warn font-semibold">Vừa tới là hết cảnh, chưa kịp đổi tư thế</span>}
-        <button type="button" className={button} onClick={() => onWatch(told)}><Play className="w-4 h-4" />Xem đoạn đi</button>
+        <button type="button" className={button} onClick={() => onWatch(told)}><Play className="w-4 h-4" />Xem đoạn {flying ? "bay" : "đi"}</button>
       </div>
     </div>
   );

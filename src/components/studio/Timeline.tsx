@@ -5,7 +5,7 @@ import { ACTION_IDS, actionName, MOVES } from "../../engine/acting";
 import { CAMERA_SHOT_PRESETS } from "../../engine/cameraUtils";
 import { GROUND_Y } from "../../engine/constants";
 import { evaluateActorAtTime } from "../../engine/motionUtils";
-import { coordsToSlotAssignment, getAllowedSlotsForActor } from "../../engine/placementRules";
+import { coordsToSlotAssignment, getAllowedSlotsForActor, isAirPose } from "../../engine/placementRules";
 import { patchActor } from "../../engine/sceneEdits";
 import { EVENT_IDS, EVENT_NAMES } from "../../engine/sceneEvents";
 import { generateTimedSubtitleCues } from "../../engine/subtitleUtils";
@@ -83,7 +83,7 @@ export const Timeline: React.FC<Props> = ({ scene, time, selection, onSelect, on
       hint: actor.actions || actor.motion ? undefined : "Chưa có động tác, công cụ tự cho vài cử động nhỏ",
       clips: [
         ...(actor.motion ? [{
-          sel: { kind: "motion" as const, actorId: actor.id }, text: `Đoạn đi: ${travelName(travelOfMotion(actor)).toLowerCase()}`, walks: true, start: actor.motion.startTimeSec ?? 0, end: actor.motion.endTimeSec ?? duration,
+          sel: { kind: "motion" as const, actorId: actor.id }, text: `Đoạn ${isAirPose(actor.pose) ? "bay" : "đi"}: ${travelName(travelOfMotion(actor)).toLowerCase()}`, walks: true, start: actor.motion.startTimeSec ?? 0, end: actor.motion.endTimeSec ?? duration,
           ...(() => {
             const set = (patch: object) => onChange(patchActor(scene, actor.id, { motion: { ...actor.motion!, ...patch } }), "Đã đổi giờ đi");
             const length = (actor.motion.endTimeSec ?? duration) - (actor.motion.startTimeSec ?? 0);

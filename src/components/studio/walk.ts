@@ -210,6 +210,36 @@ export function setTravel(scene: DirectorSceneScript, actorId: string, key: Stop
 export function stopAt(scene: DirectorSceneScript, actorId: string, time: number): Stop | undefined {
   return routeOf(scene, actorId).filter((s) => s.key === "start" || s.from < time).at(-1);
 }
+/** Đường bay của người trên không: chỗ đầu cảnh và chỗ bay tới. Rỗng khi người này đi trên đất */
+export function flightOf(scene: DirectorSceneScript, actorId: string): Stop[] {
+  const actor = scene.actors.find((a) => a.id === actorId);
+  if (!actor || actor.carried_by || canWalk(actor)) return [];
+  const stops: Stop[] = [{ key: "start", ...getSlotCoordinates(actor.slot, actor.offsetX, actor.offsetY), from: 0, to: 0, pose: actor.pose }];
+  const leg = actor.motion && legsOf(actor, lengthOf(scene)).find((l) => !l.action);
+  if (leg) stops.push({ key: "motion", ...leg.to, from: leg.start, to: leg.end, pose: leg.rest });
+  return stops;
+}
+
+/** Đang nhìn thấy người bay ở điểm nào. Đang bay giữa đường thì là "all": kéo lúc này dời cả đường bay, để người nằm đúng chỗ thả tay */
+export function flightAt(scene: DirectorSceneScript, actorId: string, time: number): "start" | "motion" | "all" {
+  const goal = flightOf(scene, actorId)[1];
+  return !goal || time <= goal.from ? "start" : time >= goal.to ? "motion" : "all";
+}
+
+/** Dời người bay đi `dx`, `dy` điểm ảnh sân khấu, cả ngang lẫn cao thấp */
+export function moveFlight(scene: DirectorSceneScript, actorId: string, part: "start" | "motion" | "all", dx: number, dy: number): { scene: DirectorSceneScript; label: string } {
+  const actor = scene.actors.find((a) => a.id === actorId)!;
+  const { allowedSlots } = getAllowedSlotsForActor(actor);
+  const patch: Partial<ActorConfig> = {};
+  for (const stop of flightOf(scene, actorId)) {
+    if (part !== "all" && part !== stop.key) continue;
+    const to = coordsToSlotAssignment(stop.x + dx, stop.y + dy, allowedSlots);
+    if (stop.key === "start") Object.assign(patch, to);
+    else patch.motion = { ...actor.motion!, targetSlot: to.slot, targetOffsetX: to.offsetX, targetOffsetY: to.offsetY };
+  }
+  return { scene: patchActor(scene, actorId, patch), label: `Đã dời ${part === "all" ? "cả đường bay của " : part === "motion" ? "chỗ bay tới của " : ""}${nameOfActor(actor)}` };
+}
+
 /** Người đang ở đâu trên phim lúc này */
 export function whereIs(scene: DirectorSceneScript, actorId: string, time: number): number {
   const actor = settleScene(scene).actors.find((a) => a.id === actorId)!;

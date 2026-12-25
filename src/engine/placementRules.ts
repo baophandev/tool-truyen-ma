@@ -1,4 +1,4 @@
-import { ALL_SLOTS, GROUND_SLOTS, AIR_SLOTS } from "./constants";
+import { ALL_SLOTS, GROUND_SLOTS, AIR_SLOTS, GROUND_Y } from "./constants";
 import { HELD_ITEM_CATALOG } from "./graphics/HandheldItems";
 import type {
   ItemDetailId,
@@ -821,6 +821,9 @@ export function supportsContinuousAirPlacement(allowedSlots: SlotId[]): boolean 
   return ALL_AIR_SLOT_IDS.every((id) => allowedSlots.includes(id));
 }
 
+/** Người và vật trên không được hạ thấp tới sát mặt đất, chỉ không chạm đất */
+export const AIR_LOWEST_Y = GROUND_Y - 20;
+
 /**
  * Convert an arbitrary (x, y) stage coordinate into the nearest allowed (slot, offsetX, offsetY).
  */
@@ -832,7 +835,7 @@ export function coordsToSlotAssignment(
   const { slot } = findNearestAllowedSlot(x, y, allowedSlots);
   const clampedX = Math.max(80, Math.min(1840, Math.round(x)));
   const offsetX = clampedX - slot.x;
-  const offsetY = slot.type === "ground" ? 0 : Math.max(-180, Math.min(200, Math.round(y - slot.y)));
+  const offsetY = slot.type === "ground" ? 0 : Math.max(-210, Math.min(AIR_LOWEST_Y - slot.y, Math.round(y - slot.y)));
   return {
     slot: slot.id,
     offsetX,

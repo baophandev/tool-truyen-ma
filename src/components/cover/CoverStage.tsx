@@ -72,7 +72,7 @@ export const CoverStage: React.FC<Props> = ({ spec, film, selected, onSelect, on
     onMove(drag.part, drag.dx, drag.dy);
   };
   return (
-    <div ref={frame} onPointerDown={(e) => e.target === e.currentTarget && onSelect(null)} className="relative w-full aspect-video overflow-hidden rounded-lg bg-well border border-line">
+    <div ref={frame} onDragStart={(e) => e.preventDefault()} onPointerDown={(e) => e.target === e.currentTarget && onSelect(null)} className="relative w-full aspect-video overflow-hidden rounded-lg bg-well border border-line">
       {painted ? <Painted image={painted} width={THUMB_W} label="Ảnh bìa đang chỉnh" /> : <Waiting error={error} />}
       {parts.map(({ part, box, name }) => {
         const shift = drag?.part === part ? drag : moved?.part === part ? moved : { dx: 0, dy: 0 };

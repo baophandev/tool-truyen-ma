@@ -13,6 +13,7 @@ import { getSlotCoordinates } from "./layoutRouter";
 import {
   STRUCTURE_RULES,
   DETAIL_RULES,
+  AIR_LOWEST_Y,
   coordsToSlotAssignment,
   findNearestAllowedSlot,
   getAllowedSlotsForActor,
@@ -654,7 +655,7 @@ export const SceneRenderer: React.FC<SceneRendererProps> = ({
       targetY = liftedY;
       onGround = true;
     } else if (hasAirAllowed && !hasGroundAllowed) {
-      targetY = Math.max(140, Math.min(480, targetY));
+      targetY = Math.max(140, Math.min(AIR_LOWEST_Y, targetY));
     } else if (targetY > 640) {
       targetY = liftedY;
       onGround = true;
