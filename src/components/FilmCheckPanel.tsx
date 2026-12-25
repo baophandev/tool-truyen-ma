@@ -2,6 +2,8 @@ import React, { useMemo, useState } from "react";
 import { Check, Copy } from "lucide-react";
 import type { DirectorSceneScript } from "../engine/types";
 import { checkScene, repairPrompt, type Addition } from "../engine/autoDirect";
+import { CopyButton } from "./CopyButton";
+import { noteText } from "./studio/ReviewPanel";
 import { honestFilmScore, honestScore, type RepairResult } from "../engine/repairFilm";
 
 interface Props {
@@ -39,6 +41,13 @@ export const FilmCheckPanel: React.FC<Props> = ({ scenes, filled, added, repair,
   const prompt = useMemo(() => repairPrompt(scenes), [scenes]);
   const total = added.reduce((n, list) => n + list.length, 0);
   const active = added.reduce((n, list) => n + list.filter((a) => !skip.has(a.key)).length, 0);
+
+  /** Ghi chú của một cảnh: chỗ JSON ghi sai và chỗ cần xem lại */
+  const noteOf = (i: number) => {
+    const notes = [...(fixes[i] ?? []).map((x) => ({ text: `${mend && !skip.has(x.key) ? "Công cụ đã sửa" : "Nên sửa"}: ${x.text.charAt(0).toLowerCase()}${x.text.slice(1)}`, where: "events" as const })), ...(doubts[i] ?? [])];
+    return notes.length ? noteText(scenes[i], i, notes) : "";
+  };
+  const allNotes = scenes.map((_, i) => noteOf(i)).filter(Boolean).join("\n\n");
 
   const toggle = (keys: string[], on: boolean) => {
     const next = new Set(skip);
@@ -78,6 +87,7 @@ export const FilmCheckPanel: React.FC<Props> = ({ scenes, filled, added, repair,
         </label>
       )}
       {doubtTotal > 0 && <span className="text-warn">{doubtTotal} chỗ công cụ không chắc nên để nguyên. Nạp xong, các chỗ này nằm trong mục Cần xem lại của màn hình Sửa cảnh.</span>}
+      {allNotes && <div><CopyButton text={allNotes} label="Chép tất cả ghi chú" /></div>}
       <label className="flex items-center gap-2">
         <input type="checkbox" checked={fill} onChange={(e) => onToggleFill(e.target.checked)} />
         Tự bù động tác, tâm trạng, sự kiện, góc máy cho cảnh còn thiếu ({active}/{total} chỗ). Phần này chỉ thêm, không sửa thứ JSON đã ghi.
@@ -101,6 +111,7 @@ export const FilmCheckPanel: React.FC<Props> = ({ scenes, filled, added, repair,
                 )}
                 {unsure.length > 0 && <span className="px-2 py-0.5 rounded-full border border-line bg-well text-warn">cần xem lại</span>}
               </summary>
+              {(mended.length > 0 || unsure.length > 0) && <div className="pt-2"><CopyButton text={noteOf(i)} label="Chép ghi chú cảnh này" /></div>}
               {(mended.length > 0 || unsure.length > 0) && (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2 text-xs">
                   {mended.length > 0 && (
