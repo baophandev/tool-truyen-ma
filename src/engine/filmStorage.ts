@@ -62,7 +62,10 @@ export const defaultFilmName = () => `Phim ${new Date().toLocaleString("vi-VN", 
 /** Tên phim dùng làm tên file: bỏ các ký tự Windows cấm */
 export const fileNameOf = (name: string) => name.replace(/[\\/:*?"<>|\x00-\x1f]+/g, " ").replace(/\s+/g, " ").trim().replace(/\.+$/, "").slice(0, 80) || "phim";
 
-export async function listFilms(): Promise<{ folder: string; films: FilmSummary[] }> {
+/** Phim đã xoá trong Kho phim nhưng còn nằm trên đĩa */
+export interface TrashedFilm { folder: string; name: string }
+
+export async function listFilms(): Promise<{ folder: string; films: FilmSummary[]; trash: TrashedFilm[] }> {
   const res = await call("");
   // Máy chủ không có kho phim sẽ trả về trang HTML
   if (!res.headers.get("content-type")?.includes("json")) throw new FilmStorageError(404, "Bản đang chạy không có kho phim. Hãy mở công cụ bằng npm run dev.");
@@ -72,6 +75,9 @@ export const loadFilm = async (id: string): Promise<Film & { rev: number }> => (
 export const saveFilm = async (film: Film, baseRev: number): Promise<number> =>
   (await (await call(`/${film.id}`, { method: "PUT", body: JSON.stringify({ film, baseRev }), headers: { "Content-Type": "application/json" } })).json()).rev;
 export const deleteFilm = async (id: string) => void (await call(`/${id}`, { method: "DELETE" }));
+/** Xoá thật khỏi đĩa, không lấy lại được */
+export const purgeFilm = async (id: string) => void (await call(`/${id}?forever=1`, { method: "DELETE" }));
+export const emptyTrash = async (folders: string[]) => void (await call("/_da-xoa", { method: "DELETE", body: JSON.stringify({ folders }) }));
 export const copyFilm = async (id: string, newId: string, name: string) => void (await call(`/${id}/copy`, { method: "POST", body: JSON.stringify({ newId, name }) }));
 export const saveAudio = async (id: string, name: string, blob: Blob) => void (await call(`/${id}/audio/${name}`, { method: "PUT", body: blob }));
 export const loadAudio = async (id: string, name: string): Promise<Blob> => (await call(`/${id}/audio/${name}`)).blob();

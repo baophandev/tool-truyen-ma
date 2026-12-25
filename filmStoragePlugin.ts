@@ -9,7 +9,8 @@ import { pipeline } from 'node:stream/promises'
  *   <mã phim>/film.json   cảnh, rắc-co, kịch bản, điểm cắt giọng
  *   <mã phim>/giong/*     file giọng đọc gốc
  *   <mã phim>/video/*     phim đã xuất
- * Phim bị xoá được dời vào `kho-phim/_da-xoa/`, không mất hẳn.
+ * Phim bị xoá trong Kho phim được dời vào `kho-phim/_da-xoa/`, tới khi người dùng dọn hẳn.
+ * Xoá dự án đang mở thì xoá luôn, không giữ lại.
  */
 const ID = /^[a-z0-9][a-z0-9-]{0,79}$/
 const AUDIO_NAME = /^[a-z0-9][a-z0-9-]{0,79}(\.[a-z0-9]{1,5})?$/
@@ -91,6 +92,22 @@ export function filmStoragePlugin(rootDir: string): Plugin {
       .sort((a, b) => (a.updatedAt < b.updatedAt ? 1 : -1))
   }
 
+  const trashNames = () => (fs.existsSync(trash) ? fs.readdirSync(trash, { withFileTypes: true }).filter((d) => d.isDirectory() && ID.test(d.name)).map((d) => d.name) : [])
+  const listTrash = () => trashNames().map((folder) => {
+    try {
+      return { folder, name: String(JSON.parse(fs.readFileSync(path.join(trash, folder, 'film.json'), 'utf8')).name) }
+    } catch {
+      return { folder, name: folder }
+    }
+  })
+  const purge = async (folder: string) => {
+    try {
+      await fs.promises.rm(path.join(trash, folder), { recursive: true, maxRetries: 5, retryDelay: 100 })
+    } catch {
+      throw new HttpError(500, `Chưa xoá hẳn được, có thể file trong đó đang mở ở chương trình khác. Phần còn lại nằm ở ${path.join(trash, folder)}`)
+    }
+  }
+
   const handle = async (req: IncomingMessage, res: ServerResponse) => {
     // Trang web lạ mở cùng lúc không gửi được header riêng này, nên không đụng được vào kho phim
     if (req.headers['x-kho-phim'] !== '1') throw new HttpError(403, 'Yêu cầu không đến từ công cụ')
@@ -104,7 +121,15 @@ export function filmStoragePlugin(rootDir: string): Plugin {
 
     if (!id) {
       if (method !== 'GET') throw new HttpError(405, 'Không hỗ trợ')
-      return json({ folder: root, films: list() })
+      return json({ folder: root, films: list(), trash: listTrash() })
+    }
+    // Chỉ dọn đúng những phim người dùng đã thấy tên lúc bấm đồng ý
+    if (id === '_da-xoa' && !kind && method === 'DELETE') {
+      const { folders } = JSON.parse(await readBody(req))
+      if (!Array.isArray(folders) || !folders.every((f) => typeof f === 'string' && ID.test(f))) throw new HttpError(400, 'Danh sách phim không hợp lệ')
+      const there = new Set(trashNames())
+      for (const f of folders) if (there.has(f)) await purge(f)
+      return json({ ok: true })
     }
     if (!ID.test(id)) throw new HttpError(400, 'Mã phim không hợp lệ')
 
@@ -123,9 +148,16 @@ export function filmStoragePlugin(rootDir: string): Plugin {
       }
       if (method === 'DELETE') {
         return json(await inTurn(id, async () => {
-          readFilm(id)
+          if (!fs.existsSync(path.join(root, id))) throw new HttpError(404, 'Không tìm thấy phim này trong kho')
           fs.mkdirSync(trash, { recursive: true })
-          fs.renameSync(path.join(root, id), path.join(trash, `${id}-${Date.now()}`))
+          const folder = `${id}-${Date.now()}`.slice(-80).replace(/^-+/, '')
+          // Dời cả thư mục trước: có file đang bị chương trình khác giữ thì dừng ở đây và phim còn nguyên
+          try {
+            fs.renameSync(path.join(root, id), path.join(trash, folder))
+          } catch {
+            throw new HttpError(500, 'Có file của phim đang mở ở chương trình khác. Hãy đóng nó rồi xoá lại')
+          }
+          if (new URL(req.url ?? '/', 'http://x').searchParams.get('forever') === '1') await purge(folder)
           return { ok: true }
         }))
       }

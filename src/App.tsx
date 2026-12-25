@@ -4,6 +4,8 @@ import { DEFAULT_HORROR_SCENES } from "./engine/defaultScenes";
 import { carryVoices, copyVoice } from "./engine/ttsService";
 import { joinScenes, uniqueIds, type JoinResult } from "./engine/filmAssembly";
 import { useFilm } from "./components/useFilm";
+import { listFilms } from "./engine/filmStorage";
+import { resetRaccordFilesOnDisk } from "./engine/raccordStorage";
 import { FilmLibrary } from "./components/FilmLibrary";
 import { FilmBar, type Screen } from "./components/FilmBar";
 import { scheduleRealtimeGoogleDocsSync } from "./engine/googleDocsSync";
@@ -347,6 +349,35 @@ export function App() {
     setIsLibraryOpen(false);
   };
 
+  /** Xoá thật phim đang mở và hai file rắc-co trong raccord_exports, rồi bắt đầu lại từ phim trống */
+  const [resets, setResets] = useState(0);
+  const resetting = useRef(false);
+  const handleReset = async () => {
+    if (resetting.current) return;
+    resetting.current = true;
+    try {
+      const videos = (await listFilms()).films.find((f) => f.id === currentId())?.videos ?? [];
+      const what = film.placeholder && !film.raccord.characters.length && !film.raccord.environments.length && !film.script.trim() && !film.thumbnails.length
+        ? "Phim đang mở là phim trống."
+        : `Sẽ xoá hẳn phim "${film.name}": ${film.placeholder ? 0 : scenes.length} cảnh, rắc-co, kịch bản, giọng đọc và ảnh bìa.`;
+      if (!window.confirm([
+        what,
+        ...(videos.length ? [`Xoá cả ${videos.length} video đã xuất nằm trong Kho phim:\n${videos.map((v) => `- ${v}`).join("\n")}\nMuốn giữ thì chép video ra chỗ khác trước.`] : []),
+        "Xoá 2 file rắc-co trong thư mục raccord_exports.",
+        "Các phim khác trong Kho phim giữ nguyên. Xoá rồi không lấy lại được. Bạn chắc chắn muốn xoá?",
+      ].join("\n\n"))) return;
+      await store.eraseFilm();
+      setResets((n) => n + 1);
+      handleOpenAiDirector("pre_production");
+      const files = await resetRaccordFilesOnDisk();
+      if (!files.ok) window.alert(`Đã xoá phim, nhưng chưa xoá được file rắc-co trong raccord_exports: ${files.error}`);
+    } catch (err) {
+      window.alert(`Chưa reset xong: ${err instanceof Error ? err.message : err}`);
+    } finally {
+      resetting.current = false;
+    }
+  };
+
   const inStudio = activeTab === "editor" && !fullPanel;
   const inFullPanel = activeTab === "editor" && fullPanel;
   const picture = useThumbnails(scenes, !inFullPanel);
@@ -360,7 +391,7 @@ export function App() {
   return (
     <div className="h-screen overflow-hidden flex flex-col bg-ground text-ink text-sm font-sans">
       <FilmBar
-        store={store} screen={activeTab} onScreen={showTab} onOpenLibrary={() => setIsLibraryOpen(true)} onNewFilm={() => void handleNewFilm()}
+        store={store} screen={activeTab} onScreen={showTab} onOpenLibrary={() => setIsLibraryOpen(true)} onNewFilm={() => void handleNewFilm()} onReset={() => void handleReset()}
         onUndo={() => handleTravel(store.undo)} onRedo={() => handleTravel(store.redo)}
       />
 
@@ -451,6 +482,7 @@ export function App() {
         )}
 
       <AiDirectorModal
+        key={resets}
         isOpen={activeTab === "load"}
         onWatch={() => showScene(safeSceneIndex)}
         filmId={film.id}

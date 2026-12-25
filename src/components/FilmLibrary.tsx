@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Copy, Download, FilePlus2, FolderOpen, Trash2, X } from "lucide-react";
 import type { useFilm } from "./useFilm";
-import { copyFilm, deleteFilm, fileNameOf, listFilms, newFilmId, saveVideo, type FilmSummary } from "../engine/filmStorage";
+import { copyFilm, deleteFilm, emptyTrash, fileNameOf, listFilms, newFilmId, saveVideo, type FilmSummary, type TrashedFilm } from "../engine/filmStorage";
 import { createExportStage } from "../engine/exportStage";
 import { recordScenesToVideo } from "../engine/exportUtils";
 import { button, link, Notice, primary, Progress } from "./studio/ui";
@@ -21,6 +21,7 @@ const message = (err: unknown) => (err instanceof Error ? err.message : String(e
 /** Mọi phim đã làm: mở lại, nhân bản, xoá, và xuất nhiều phim nối đuôi nhau */
 export const FilmLibrary: React.FC<Props> = ({ store, showVignette, onNewFilm, onClose }) => {
   const [films, setFilms] = useState<FilmSummary[] | null>(null);
+  const [trash, setTrash] = useState<TrashedFilm[]>([]);
   const [folder, setFolder] = useState("");
   const [error, setError] = useState("");
   const [picked, setPicked] = useState<Set<string>>(new Set());
@@ -36,6 +37,7 @@ export const FilmLibrary: React.FC<Props> = ({ store, showVignette, onNewFilm, o
     try {
       const data = await listFilms();
       setFilms(data.films);
+      setTrash(data.trash);
       setFolder(data.folder);
       setError("");
     } catch (err) {
@@ -58,11 +60,20 @@ export const FilmLibrary: React.FC<Props> = ({ store, showVignette, onNewFilm, o
     await refresh();
   });
   const remove = (f: FilmSummary) => run(async () => {
-    if (!window.confirm(`Xoá phim "${f.name}"?\n\nPhim được dời vào thư mục kho-phim\\_da-xoa trên máy, chưa mất hẳn.`)) return;
+    if (!window.confirm(`Xoá phim "${f.name}"?\n\nPhim được dời vào thư mục kho-phim\\_da-xoa trên máy, chưa mất hẳn. Muốn xoá hẳn thì bấm "Dọn hẳn phim đã xoá" ở cuối Kho phim.`)) return;
     if (f.id === openId && !(await store.newFilm())) return;
     await deleteFilm(f.id);
     setPicked((p) => { const next = new Set(p); next.delete(f.id); return next; });
     await refresh();
+  });
+
+  const clearTrash = () => run(async () => {
+    if (!window.confirm(`Xoá hẳn ${trash.length} phim này khỏi máy, gồm cả giọng đọc và video đã xuất?\n\n${trash.map((t) => `- ${t.name}`).join("\n")}\n\nXoá rồi không lấy lại được.`)) return;
+    try {
+      await emptyTrash(trash.map((t) => t.folder));
+    } finally {
+      await refresh();
+    }
   });
 
   const exportAll = async () => {
@@ -167,6 +178,12 @@ export const FilmLibrary: React.FC<Props> = ({ store, showVignette, onNewFilm, o
               <button type="button" disabled={busy || f.broken} onClick={() => void remove(f)} title={`Xoá ${f.name}`} aria-label={`Xoá ${f.name}`} className={`${button} text-danger!`}><Trash2 className="w-3.5 h-3.5" /></button>
             </div>
           ))}
+          {trash.length > 0 && !job && (
+            <div className="pt-3 border-t border-line flex flex-wrap items-center justify-between gap-3">
+              <span className="text-ink3">{trash.length} phim đã xoá vẫn còn nằm trong máy, ở kho-phim\_da-xoa.</span>
+              <button type="button" disabled={busy} onClick={() => void clearTrash()} className={`${button} text-danger!`}><Trash2 className="w-3.5 h-3.5" /> Dọn hẳn phim đã xoá</button>
+            </div>
+          )}
         </div>
 
         {exportable.length > 0 && !job && (

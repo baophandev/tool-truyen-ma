@@ -3,7 +3,7 @@ import type { DirectorSceneScript, NamedCharacterPreset, NamedEnvironmentPreset 
 import { loadStoredNamedEnvironments, resetStoredNamedEnvironments, setProjectNamedEnvironments } from "../engine/environmentPresets";
 import { loadStoredNamedCharacters, resetStoredNamedCharacters, setProjectNamedCharacters } from "../engine/characterPresets";
 import { clearAllVoices, describeVoices, getCachedVoiceEntry, markAllAudioUnsaved, markAudioSaved, rememberVoices, rescaleSceneToVoiceDuration, restoreVoices, unsavedAudio } from "../engine/ttsService";
-import { defaultFilmName, FilmStorageError, listFilms, loadAudio, loadFilm, newFilmId, saveAudio, saveFilm, type Film } from "../engine/filmStorage";
+import { defaultFilmName, FilmStorageError, listFilms, loadAudio, loadFilm, newFilmId, purgeFilm, saveAudio, saveFilm, type Film } from "../engine/filmStorage";
 import { uniqueIds } from "../engine/filmAssembly";
 import type { ThumbnailSpec } from "../engine/thumbnail/spec";
 import { emptyHistory, firstDifference, record, type Step } from "../engine/editHistory";
@@ -214,6 +214,26 @@ export function useFilm(placeholderScenes: DirectorSceneScript[], firstPlacehold
     return true;
   }, [leave, placeholderScenes, show]);
 
+  /**
+   * Xoá thật phim đang mở khỏi đĩa rồi mở phim trống. Các phim khác giữ nguyên.
+   * Nằm chung hàng với việc lưu, để một lần tự lưu đang chờ không ghi phim trở lại sau khi xoá.
+   */
+  const eraseFilm = useCallback((): Promise<void> => {
+    const job = chain.current.then(async () => {
+      try {
+        await purgeFilm(latest.current.id);
+      } catch (err) {
+        // Phim chưa từng được lưu thì trên đĩa không có gì để xoá
+        if (!(err instanceof FilmStorageError && err.status === 404 && !saved.current)) throw err;
+      }
+      clearAllVoices();
+      show(blankFilm(placeholderScenes, { characters: [], environments: [] }), false, 0);
+      setNotice("");
+    });
+    chain.current = job.catch(() => undefined);
+    return job;
+  }, [placeholderScenes, show]);
+
   /** Phim đang mở bị tab khác sửa: giữ bản trong tab này thành một phim riêng */
   const saveAsNew = useCallback(async () => {
     markAllAudioUnsaved();
@@ -293,5 +313,5 @@ export function useFilm(placeholderScenes: DirectorSceneScript[], firstPlacehold
   const setScript = useCallback((script: string) => update((f) => ({ ...f, script })), [update]);
   const currentId = useCallback(() => latest.current.id, []);
 
-  return { film, saveState, saveError, notice, clearNotice: () => setNotice(""), save, openFilm, newFilm, saveAsNew, setScenes, setThumbnails, undo, redo, canUndo: history.current.past.length > 0, canRedo: history.current.future.length > 0, lastAction, originalOf, setName, setScript, currentId };
+  return { film, saveState, saveError, notice, clearNotice: () => setNotice(""), save, openFilm, newFilm, eraseFilm, saveAsNew, setScenes, setThumbnails, undo, redo, canUndo: history.current.past.length > 0, canRedo: history.current.future.length > 0, lastAction, originalOf, setName, setScript, currentId };
 }

@@ -1,5 +1,5 @@
 import React from "react";
-import { AlertTriangle, Check, FilePlus2, FolderOpen, Loader2, Redo2, Undo2 } from "lucide-react";
+import { AlertTriangle, Check, FilePlus2, FolderOpen, Loader2, Redo2, Trash2, Undo2 } from "lucide-react";
 import type { useFilm } from "./useFilm";
 import { button, link } from "./studio/ui";
 
@@ -14,18 +14,20 @@ interface Props {
   onScreen: (screen: Screen) => void;
   onOpenLibrary: () => void;
   onNewFilm: () => void;
+  onReset: () => void;
   onUndo: () => void;
   onRedo: () => void;
 }
 
 /** Thanh trên cùng, giống nhau ở mọi màn hình: phim nào, lưu chưa, hoàn tác, và năm bước làm phim */
-export const FilmBar: React.FC<Props> = ({ store, screen, onScreen, onOpenLibrary, onNewFilm, onUndo, onRedo }) => {
+export const FilmBar: React.FC<Props> = ({ store, screen, onScreen, onOpenLibrary, onNewFilm, onReset, onUndo, onRedo }) => {
   const { film, saveState, saveError, notice } = store;
   return (
     <header className="shrink-0 bg-panel border-b border-line px-3 py-2 flex flex-wrap items-center gap-x-3 gap-y-2 text-[13px] text-ink3">
       <span className="flex gap-1.5">
         <button type="button" className={button} onClick={onOpenLibrary} title="Mở phim khác, nhân bản, xoá, hoặc xuất nhiều phim liền một lúc"><FolderOpen className="w-4 h-4" />Kho phim</button>
         <button type="button" className={button} onClick={onNewFilm} title="Cất phim đang mở vào Kho phim rồi mở một phim trống"><FilePlus2 className="w-4 h-4" />Phim mới</button>
+        <button type="button" className={`${button} text-danger!`} onClick={onReset} title="Xoá hẳn phim đang mở và các file rắc-co trong máy, rồi mở một phim trống"><Trash2 className="w-4 h-4" />Reset dự án</button>
       </span>
       <input
         value={film.name} onChange={(e) => store.setName(e.target.value)} aria-label="Tên phim" title="Tên phim, bấm để đổi"
