@@ -19,7 +19,7 @@ const source: IntroSource = { scenes, cast: castOf(scenes, [person("char_be_na",
 const read = (shots: object[], more: object = {}) => { const r = readIntros(JSON.stringify({ intros: [{ shots, ...more }] }), source); return { ...r, intro: r.intros[0] }; };
 const TITLE = { type: "title", seconds: 2.5, text: "Nhà số 9" };
 
-const skill = readFileSync(new URL("../../../skill/test intro.txt", import.meta.url), "utf8");
+const skill = readFileSync(new URL("../../../skill/6. Intro.txt", import.meta.url), "utf8");
 test("mẫu trong file hướng dẫn nạp được, không cảnh báo gì", () => {
   const { intros, warnings } = readIntros(skill, source);
   assert.equal(intros.length, 2);

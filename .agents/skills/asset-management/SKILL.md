@@ -86,7 +86,7 @@ Mọi loại đều phải có đủ 4 chỗ chung, cộng thêm chỗ riêng c�
 | Dáng người | `CharacterBaseId` | `skeleton.ts`, bảng `BODY_PROFILES` | `constants.ts` (`BASE_APPEARANCE`), `assetOptions.ts` |
 | Tư thế `pose_` | `CharacterPoseId` | `skeleton.ts`, hàm `getPoseTargets` | `assetOptions.ts` ở **hai** danh sách (đứng yên, khi di chuyển) |
 
-- **Nơi chốn `place`** (phông, tường, cửa sổ, vật sát máy) không phải asset. Thêm một nơi thì sửa: `types.ts` (`PlaceId`), `places.ts` (`PLACES`: tên, trong nhà hay ngoài trời, luồng sáng, sàn, chữ nhận ra), vẽ ở `Scenery.tsx` (`ROOMS`, thêm `WINDOWS` nếu có cửa sổ) hoặc `SilhouetteWorld.tsx` (`ROWS`), vật sát máy ở `NEAR` trong `SilhouetteWorld.tsx`, rồi ghi mã vào bảng 8.5a của file `03`, mục 3.1 của `test bóc tách.txt` và mục 7.1 của `test.txt`.
+- **Nơi chốn `place`** (phông, tường, cửa sổ, vật sát máy) không phải asset. Thêm một nơi thì sửa: `types.ts` (`PlaceId`), `places.ts` (`PLACES`: tên, trong nhà hay ngoài trời, luồng sáng, sàn, chữ nhận ra), vẽ ở `Scenery.tsx` (`ROOMS`, thêm `WINDOWS` nếu có cửa sổ) hoặc `SilhouetteWorld.tsx` (`ROWS`), vật sát máy ở `NEAR` trong `SilhouetteWorld.tsx`, rồi ghi mã vào bảng 8.5a của file `03`, mục 3.1 của `skill/3. Bóc tách nhân vật và bối cảnh.txt` và mục 7.1 của `skill/4. Đạo diễn chia cảnh.txt`.
 - Tường, đồ treo trong phòng phải nhạt và mờ hơn nhân vật. Không vẽ món nào có dáng giống người đứng.
 - Mã viết `snake_case` tiếng Anh, có tiền tố, tả vật chứ không tả truyện: `item_black_umbrella`, không phải `item_minh_umbrella`.
 - Món phát sáng đặt trong cảnh: thêm mã vào `LIGHT_SOURCES` trong `style.ts` để viền sáng của nhân vật quay về phía nó.

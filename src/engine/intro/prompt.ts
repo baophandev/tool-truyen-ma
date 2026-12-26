@@ -1,5 +1,5 @@
 import type { DirectorSceneScript } from "../types";
-import skill from "../../../skill/test intro.txt?raw";
+import skill from "../../../skill/6. Intro.txt?raw";
 import { actionName } from "../acting";
 import { filmBrief, type BriefFilm } from "../thumbnail/prompt";
 import { SOUNDS, type IntroSound } from "./spec";
