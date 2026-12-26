@@ -1,4 +1,4 @@
-import type { CharacterBaseId, CharacterFaceId, CharacterPoseId } from "../types";
+import type { ActorConfig, CharacterBaseId, CharacterFaceId, CharacterPoseId } from "../types";
 import { lerp, type Pt } from "./geometry";
 
 /**
@@ -235,6 +235,35 @@ export function getPoseTargets(pose: CharacterPoseId, ctx: PoseContext): PoseTar
     default:
       return STAND;
   }
+}
+
+type Sitter = Pick<ActorConfig, "seat" | "base" | "scale">;
+const ON_SEAT: CharacterPoseId[] = ["pose_sitting", "pose_sitting_twisted_legs", "pose_driving_car"];
+/** Hông cao hơn mức này thì gối không còn gập như đang ngồi */
+const SEAT_HIP_MAX = 182;
+const seatSize = (a: Sitter) => RIG_SCALE * (BODY_PROFILES[a.base] ?? BODY_PROFILES.male_adult).stature * (a.scale ?? 1);
+const seatHip = (a: Sitter) => Math.min(SEAT_HIP_MAX, (a.seat!.hip - a.seat!.floor) / seatSize(a));
+
+/** Cả người phải nâng lên bao nhiêu px để hông nằm đúng mặt ghế */
+export const seatLift = (a: Sitter, pose: CharacterPoseId): number => (a.seat && ON_SEAT.includes(pose) ? a.seat.hip - seatHip(a) * seatSize(a) : 0);
+
+/** Dáng ngồi khít vào ghế xe: hông theo mặt ghế, lưng tựa ra sau, tay lái chạm vô lăng */
+export function sitOnSeat(p: PoseTargets, a: Sitter, pose: CharacterPoseId, t: number): PoseTargets {
+  if (!a.seat || !ON_SEAT.includes(pose)) return p;
+  const hipH = seatHip(a);
+  const breathe = Math.sin(t * 1.7);
+  if (pose === "pose_sitting_twisted_legs") return { ...p, hipX: -26, hipH, lean: 2 + breathe * 0.6, handF: [92, 128], handB: [74, 134], footF: [92, 26, 180], footB: [62, 34, 180] };
+  if (pose === "pose_sitting") return { ...p, hipX: -26, hipH, lean: -4 + breathe * 0.6, nod: 9, handF: [92, 126], handB: [74, 132] };
+  const body = BODY_PROFILES[a.base] ?? BODY_PROFILES.male_adult;
+  const driving: PoseTargets = { ...p, hipX: -26, hipH, lean: -4 + breathe * 0.5, nod: 5, footF: [132, 4, -14], footB: [104, 0, 0] };
+  const { wheel } = a.seat;
+  if (!wheel) return driving;
+  // Vô lăng nhích qua nhích lại: hai tay trượt theo vành, ngược chiều nhau
+  const turn = Math.sin(t * 0.9) * 7 + Math.sin(t * 2.3) * 3;
+  const s = solveSkeleton(driving, body).shoulder;
+  const size = seatSize(a);
+  const grip = (along: number): [number, number] => [(wheel.x / size + along - s.x) / body.armLength, ((wheel.y + seatLift(a, pose)) / size - along * 0.5 - s.y) / body.armLength];
+  return { ...driving, handF: grip(-26 + turn), handB: grip(20 - turn) };
 }
 
 export function blendPose(a: PoseTargets, b: PoseTargets, k: number): PoseTargets {

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { createExportStage } from "../../engine/exportStage";
+import { footageStill } from "../../engine/footage";
 import { outsideAt } from "../../engine/outside";
 import type { DirectorSceneScript } from "../../engine/types";
 
@@ -9,6 +10,7 @@ const HEIGHT = 135;
 const done = new WeakMap<DirectorSceneScript, string>();
 
 export async function draw(stage: ReturnType<typeof createExportStage>, scene: DirectorSceneScript, at = (scene.duration_sec || 6) * 0.4): Promise<string> {
+  if (scene.footage) return (await footageStill(scene.footage, at, WIDTH, HEIGHT)).toDataURL("image/jpeg", 0.8);
   // Giờ ra vào bên ngoài tính theo lời kể, nên phải hỏi trước khi bỏ lời kể đi
   stage.show({ ...(outsideAt(scene, at) ?? scene), outside: undefined, transitionIn: undefined, dialogue: "" }, at);
   const copy = stage.getSvg()!.cloneNode(true) as SVGSVGElement;

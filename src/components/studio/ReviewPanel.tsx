@@ -2,6 +2,7 @@ import React from "react";
 import type { DirectorSceneScript } from "../../engine/types";
 import { checkScene, fillScene, type SceneCheck, type SceneProblem } from "../../engine/autoDirect";
 import { repairFilm, type RepairResult } from "../../engine/repairFilm";
+import { storyScenes } from "../../engine/footage";
 import { loadStoredNamedCharacters } from "../../engine/characterPresets";
 import { CopyButton } from "../CopyButton";
 import { button, Note } from "./ui";
@@ -31,13 +32,16 @@ function repair(scenes: DirectorSceneScript[]): RepairResult {
   return hit;
 }
 /** Những cảnh nên xem lại, cảnh yếu nhất trước */
-export const weakScenes = (scenes: DirectorSceneScript[], seen: ReadonlySet<DirectorSceneScript>) =>
-  scenes.map((scene, index) => {
+export const weakScenes = (scenes: DirectorSceneScript[], seen: ReadonlySet<DirectorSceneScript>) => {
+  // So với cảnh bên cạnh thì bỏ qua đoạn chèn, vì nó không phải một phần của câu chuyện
+  const story = storyScenes(scenes);
+  const { fixes, doubts, scenes: mended } = repair(story);
+  return story.map((scene, at) => {
     const { problems, score } = check(scene);
-    const { fixes, doubts, scenes: mended } = repair(scenes);
-    const wrong: SceneProblem[] = [...fixes[index].map((f): SceneProblem => ({ text: `Nên sửa: ${f.text.charAt(0).toLowerCase()}${f.text.slice(1)}`, where: "actor" })), ...doubts[index]];
-    return { scene, index, problems: [...wrong, ...problems], score: score - 5 * wrong.length, mended: mended[index], fixes: fixes[index] };
-  }).filter((c) => c.problems.length && !seen.has(c.scene)).sort((a, b) => a.score - b.score || a.index - b.index);
+    const wrong: SceneProblem[] = [...fixes[at].map((f): SceneProblem => ({ text: `Nên sửa: ${f.text.charAt(0).toLowerCase()}${f.text.slice(1)}`, where: "actor" })), ...doubts[at]];
+    return { scene, index: scenes.indexOf(scene), problems: [...wrong, ...problems], score: score - 5 * wrong.length, mended: mended[at], fixes: fixes[at] };
+  }).filter((c) => c.problems.length && !c.scene.footage && !seen.has(c.scene)).sort((a, b) => a.score - b.score || a.index - b.index);
+};
 
 const secondOf = (p: SceneProblem) => (p.at === undefined ? "" : `, giây ${(Math.round(p.at * 10) / 10).toLocaleString("vi-VN")}`);
 /** Ghi chú kèm tên cảnh và lời kể, để dán ra ngoài vẫn biết đang nói về cảnh nào */

@@ -460,8 +460,8 @@
       },
       {
         "id": "bus_interior",
-        "name": "Buồng lái tài xế & Máy bán vé xe bus",
-        "semantic_role": "Buồng lái tài xế xe bus với vô lăng thép, bảng đồng hồ LED đỏ, hộp thu vé tự động, ghế lái thủy lực và kính chiếu hậu góc rộng",
+        "name": "Buồng lái bác tài",
+        "semantic_role": "Buồng lái ở đầu xe, có sẵn bác tài: ghế lái lưng cao, vô lăng lớn, táp lô, gương chiếu hậu treo bùa, kính lái",
         "allowed_slots": [
           "mid_left",
           "center",

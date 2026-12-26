@@ -30,6 +30,7 @@ export const PLACES: Record<PlaceId, PlaceInfo> = {
   thatched_house: { name: "Trong nhà lá, nhà tranh", indoor: true, light: "window", floor: "earth", words: ["nhà lá", "nhà tranh", "chòi lá", "nhà sàn"] },
   temple: { name: "Trong chùa, đền", indoor: true, light: "doorway", floor: "tiles", words: ["trong chùa", "chánh điện", "ngôi đền", "trong miếu", "gian thờ"] },
   vehicle: { name: "Trong khoang xe, tàu", indoor: true, light: "headlights", floor: "metal", words: ["trên xe", "khoang xe", "toa tàu", "xe buýt", "xe khách"] },
+  car: { name: "Trong ô tô cá nhân, taxi", indoor: true, light: "none", floor: "metal", words: ["trong ô tô", "trong xe ô tô", "trong xe hơi", "trong xe con", "trong taxi", "trong xe taxi", "khoang ô tô", "khoang xe hơi", "khoang taxi", "băng ghế sau", "hàng ghế sau"] },
   alley: { name: "Hẻm phố, khu xóm", indoor: false, light: "none", floor: "asphalt", words: ["hẻm", "ngõ", "khu xóm", "khu trọ"] },
   city: { name: "Đường phố lớn", indoor: false, light: "none", floor: "asphalt", words: ["đường phố", "thành phố", "đại lộ", "ngã tư", "vỉa hè"] },
   port: { name: "Bến cảng, bãi công ten nơ", indoor: false, light: "none", floor: "concrete", words: ["bến cảng", "bãi cảng", "sân cảng", "cầu cảng", "bãi hàng", "bãi container", "bãi công ten nơ"] },
@@ -105,6 +106,15 @@ function placeInText(text: string, indoor: boolean, phrases = false): PlaceId | 
   }
   return best?.id;
 }
+
+/** Theme "vehicle_interior" dùng chung cho xe buýt và ô tô. Lời kể nhắc ô tô mà không nhắc xe đông khách thì là ô tô */
+const CAR_WORDS = /(?<!\p{L})(ô tô|ôtô|oto|xe hơi|xe con|taxi|tắc xi|ghế phụ|ghế sau|gương chiếu hậu)(?!\p{L})/u;
+const BUS_WORDS = /(?<!\p{L})(xe bu[ýí]t|xe khách|xe đò|chuyến xe|bến xe|tàu|toa|hành khách|phụ xe)(?!\p{L})/u;
+const carInText = (scenes: Pick<DirectorSceneScript, "theme" | "title" | "dialogue" | "environment_items">[]): boolean => {
+  if (!scenes.every((s) => s.theme === "vehicle_interior" && !s.environment_items.some((e) => /bus|train/.test(e.asset_id)))) return false;
+  const text = scenes.map((s) => `${s.title ?? ""} . ${s.dialogue ?? ""}`).join(" . ").toLowerCase().normalize("NFC");
+  return CAR_WORDS.test(text) && !BUS_WORDS.test(text);
+};
 
 type SceneLike = Pick<DirectorSceneScript, "theme" | "environment_items"> & { place?: PlaceId };
 
@@ -186,7 +196,7 @@ export function dressFilm(scenes: DirectorSceneScript[], envs: Partial<NamedEnvi
       .filter((m) => m.hit > 0)
       .sort((a, b) => b.hit - a.hit)[0]?.k;
     const group = groups.get(groupKey(s))!;
-    const place = s.place ?? env?.place ?? group.find((g) => g.place)?.place ?? (generic(s.theme) ? placeInText(group.map((g) => `${g.title ?? ""} ${g.dialogue ?? ""}`).join(" . "), roomLike(s.theme), true) : undefined) ?? placeOf(s);
+    const place = s.place ?? (s.car || (env?.place ?? "vehicle") === "vehicle" && !group.some((g) => g.place) && carInText(group) ? "car" : undefined) ?? env?.place ?? group.find((g) => g.place)?.place ?? (generic(s.theme) ? placeInText(group.map((g) => `${g.title ?? ""} ${g.dialogue ?? ""}`).join(" . "), roomLike(s.theme), true) : undefined) ?? placeOf(s);
     const side = s.lighting.key_side ?? env?.side ?? group.find((g) => g.lighting.key_side)?.lighting.key_side ?? keySideOf(group[0]);
     return { ...s, place, ...(s.tone || tone ? { tone: s.tone ?? tone } : {}), lighting: { ...s.lighting, key_side: side } };
   });

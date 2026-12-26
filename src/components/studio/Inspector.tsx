@@ -1,7 +1,7 @@
 import React from "react";
 import { Footprints, Plus, Trash2 } from "lucide-react";
 import type {
-  AccentColorId, AccentPartId, ActorAction, ActorActionId, ActorConfig, CameraKeyframe, CameraMotionType, CameraShotType, CameraTransitionType, CharacterBaseId, CharacterFaceId, CharacterPoseId, CostumeId,
+  AccentColorId, AccentPartId, CarConfig, CarEventId, CarSceneryId, CarSeatId, CarViewId, ActorAction, ActorActionId, ActorConfig, CameraKeyframe, CameraMotionType, CameraShotType, CameraTransitionType, CharacterBaseId, CharacterFaceId, CharacterPoseId, CostumeId,
   DetailId, DirectorSceneScript, FacingDirection, FilmToneId, HeadItemId, HeldHand, HeldItemId, KeyLightId, KeySideId, LegItemId, MoodId, MusicId, OutsideShot, PlaceId, SceneEvent, SceneEventId, ScreenState, ShoulderItemId,
   SkyPresetId, StructureId, TabletopPropId, ThemeId, WeatherEffectId, CameraShakeIntensity,
 } from "../../engine/types";
@@ -24,6 +24,7 @@ import { EVENT_IDS, EVENT_NAMES, SCREEN_NAMES } from "../../engine/sceneEvents";
 import { MOOD_IDS, MOODS } from "../../engine/silhouette/expression";
 import { ACCENT_COLOR_CATALOG } from "../../engine/silhouette/style";
 import { ACCENT_PART_CATALOG } from "../../engine/silhouette/wardrobe";
+import { CAR_EVENTS, CAR_SCENERIES, CAR_SEATS, CAR_VIEWS, carCamera, riderOf, seatCar, VALID_CAR_EVENTS } from "../../engine/car";
 import { getCachedVoiceEntry } from "../../engine/ttsService";
 import { BASE_OPTIONS, CAMERA_MOTION_OPTIONS, COSTUME_OPTIONS, FACE_OPTIONS, MOVING_POSE_OPTIONS, POSE_OPTIONS, SHAKE_OPTIONS, shortLabel, SKY_OPTIONS, THEME_OPTIONS, WEATHER_OPTIONS, type Option } from "../assetOptions";
 import { CameraOperatorControls } from "../CameraOperatorControls";
@@ -133,13 +134,15 @@ const ActorPanel: React.FC<InspectorProps & { actor: ActorConfig }> = ({ scene, 
   const name = nameOfActor(actor);
   const set = (patch: Partial<ActorConfig>, what: string) => onChange(patchActor(scene, actor.id, patch), `Đã đổi ${what} của ${name}`);
   const dress = (patch: Partial<ActorConfig>, what: string) => (everywhere ? onDressEverywhere(actor, patch) : set(patch, what));
-  const notes = React.useMemo(() => settleScene(scene).notes.filter((n) => n.actorId === actor.id), [scene, actor.id]);
+  const inCar = placeOf(scene) === "car";
+  const notes = React.useMemo(() => (inCar ? [] : settleScene(scene).notes.filter((n) => n.actorId === actor.id)), [scene, actor.id, inCar]);
   const others = scene.actors.filter((a) => a.id !== actor.id && !a.carried_by);
   const furniture = [...new Set(scene.environment_items.map((e) => e.asset_id))].map((id): Choice => [id, STRUCTURE_RULES[id]?.name ?? id]);
   return (
     <>
       <Title name={name} note={`Đổi ở đây chỉ ảnh hưởng cảnh ${number}`} id={actor.id} />
-      {canWalk(actor) && <button type="button" className={primary} onClick={() => onGo({ actorId: actor.id, move: "walk" })}><Footprints className="w-4 h-4" />Cho đi tới…</button>}
+      {inCar && <Pick name="Ngồi ở đâu trong xe" value={actor.car_seat ?? ""} options={[["", `Tự chọn (${CAR_SEATS[riderOf(seatCar(scene), actor.id)?.spot ?? "back"].toLowerCase()})`], ...Object.entries(CAR_SEATS)]} onPick={(v) => set({ car_seat: (v || undefined) as CarSeatId | undefined }, "chỗ ngồi")} />}
+      {canWalk(actor) && !inCar && <button type="button" className={primary} onClick={() => onGo({ actorId: actor.id, move: "walk" })}><Footprints className="w-4 h-4" />Cho đi tới…</button>}
       <Look name="Tư thế" picture={wearing(actor, "pose", "fit")} value={actor.pose} options={short(POSE_OPTIONS)} onPick={(v) => {
         // Đang có đường đi thì chỉ đổi tư thế ở điểm A, các điểm sau giữ nguyên
         if (routeOf(scene, actor.id).length > 1 && !isAirPose(v as CharacterPoseId) && v !== "pose_piggyback_ride") {
@@ -265,6 +268,7 @@ const ShotPanel: React.FC<InspectorProps & { index: number }> = ({ scene, index,
       {shot.auto && <Note>Góc này do công cụ tự thêm vì JSON thiếu.</Note>}
       {/* Đổi cỡ cảnh thì bỏ mức phóng riêng, nếu không hình sẽ chẳng đổi */}
       <Look name="Cỡ cảnh" shape="wide" bare picture={(id) => <ScenePicture scene={patchShot({ ...scene, outside: undefined }, index, { shot: id as CameraShotType, zoom: undefined, motion: undefined })} at={shot.startTimeSec + (end - shot.startTimeSec) / 2} />} value={shot.shot} options={SHOTS} onPick={(v) => set({ shot: v as CameraShotType, zoom: undefined }, "Đã đổi cỡ cảnh")} />
+      {placeOf(scene) === "car" && <Look name="Góc nhìn trong xe" shape="wide" bare picture={(id) => <ScenePicture scene={patchShot({ ...scene, outside: undefined }, index, { car_view: (id || undefined) as CarViewId | undefined })} at={shot.startTimeSec + (end - shot.startTimeSec) / 2} />} value={shot.car_view ?? ""} options={[["", `Tự chọn (${CAR_VIEWS[carCamera(seatCar(scene), scene.camera).shots[index]?.view ?? "front"].toLowerCase()})`], ...Object.entries(CAR_VIEWS)]} onPick={(v) => set({ car_view: (v || undefined) as CarViewId | undefined }, "Đã đổi góc nhìn trong xe")} />}
       <Look name="Nhìn vào" idOf={(id) => assetIn(scene, id.replace(/^(actor|prop):/, ""))} picture={(id) => (id ? <TargetPicture scene={scene} id={id.replace(/^(actor|prop):/, "")} /> : <NonePicture />)} value={looking} options={[["", "Cả sân khấu"], ...people, ...things]} onPick={(v) => set({ target_actor_id: v.startsWith("actor:") ? v.slice(6) : undefined, target_prop: v.startsWith("prop:") ? v.slice(5) : undefined, target_slot: undefined, pan_x: undefined, pan_y: undefined }, "Đã đổi chỗ máy nhìn")} />
       {index > 0 && <IdPick name="Chuyển sang góc này bằng" value={shot.transition ?? "cut"} options={CUTS} onPick={(v) => set({ transition: v as CameraTransitionType, transitionDurationSec: v === "smooth" ? shot.transitionDurationSec ?? 1 : undefined }, "Đã đổi cách chuyển góc")} />}
       <IdPick name="Máy chuyển động" value={shot.motion?.type ?? "static"} options={[["static", "Đứng yên"], ...short(CAMERA_MOTION_OPTIONS).filter(([id]) => id !== "static")]} onPick={(v) => set({ motion: v === "static" ? undefined : { startTimeSec: shot.startTimeSec, endTimeSec: end, easing: "ease_in_out", ...shot.motion, type: v as CameraMotionType } }, "Đã đổi chuyển động máy")} />
@@ -437,6 +441,30 @@ const OutsidePart: React.FC<Pick<InspectorProps, "scene" | "onChange">> = ({ sce
   );
 };
 
+/** Ô tô: loại xe, đường chạy qua, xe chạy hay đỗ, và những chuyện xảy ra trên đường */
+const CarPart: React.FC<Pick<InspectorProps, "scene" | "onChange">> = ({ scene, onChange }) => {
+  const car = seatCar(scene);
+  const set = (patch: Partial<CarConfig>, label: string) => onChange({ ...scene, car: { ...scene.car, ...patch } }, label);
+  const events = car.events;
+  const setEvent = (i: number, patch: object) => set({ events: events.map((e, k) => (k === i ? { ...e, ...patch } : e)) }, "Đã đổi tình huống trên xe");
+  return (
+    <Fold open name="Chiếc ô tô">
+      <Pick name="Loại xe" value={car.kind} options={[["private", "Xe cá nhân"], ["taxi", "Taxi"]]} onPick={(v) => set({ kind: v as "taxi" }, "Đã đổi loại xe")} />
+      <Pick name="Đường xe chạy qua" value={car.scenery} options={Object.entries(CAR_SCENERIES)} onPick={(v) => set({ scenery: v as CarSceneryId }, "Đã đổi đường")} />
+      <Tick name="Xe đang chạy" on={car.moving} onSet={(moving) => set({ moving }, moving ? "Cho xe chạy" : "Cho xe đỗ")} />
+      <Tick name="Không có người lái" on={car.driverless} onSet={(driverless) => set({ driverless }, "Đã đổi người lái")} />
+      {events.map((e, i) => (
+        <div key={i} className="flex gap-2 items-end">
+          <div className="flex-1 min-w-0"><Pick name="Chuyện xảy ra" value={e.do} options={Object.entries(CAR_EVENTS)} onPick={(v) => setEvent(i, { do: v })} /></div>
+          <div className="w-20"><Num name="Giây" value={e.atSec} min={0} max={lengthOf(scene)} onSet={(atSec) => setEvent(i, { atSec })} /></div>
+          <button type="button" className={button} aria-label="Bỏ tình huống này" onClick={() => set({ events: events.filter((_, k) => k !== i) }, "Đã bỏ tình huống trên xe")}><Trash2 className="w-4 h-4" /></button>
+        </div>
+      ))}
+      <Pick name="Thêm chuyện xảy ra" value="" options={[["", "Chọn một tình huống"], ...VALID_CAR_EVENTS.map((id): Choice => [id, CAR_EVENTS[id]])]} onPick={(v) => v && set({ events: [...events, { do: v as CarEventId, atSec: Math.round(lengthOf(scene) * 4) / 10 }] }, "Đã thêm tình huống trên xe")} />
+    </Fold>
+  );
+};
+
 const ScenePanel: React.FC<InspectorProps> = ({ scene, number, onChange, onSelect, onUseMusicForWholeFilm, onRestoreScene, onOpenFullPanel, sceneTools }) => {
   const light = (patch: Partial<DirectorSceneScript["lighting"]>, label = "Đã đổi ánh sáng") => onChange({ ...scene, lighting: { ...scene.lighting, ...patch } }, label);
   const { music, volume } = resolveSceneMusic(scene);
@@ -464,6 +492,7 @@ const ScenePanel: React.FC<InspectorProps> = ({ scene, number, onChange, onSelec
     <>
       <Title name={`Cả cảnh ${number}`} note="Những thứ chung, không thuộc món nào" id={scene.scene_id} />
       <Look name="Nơi chốn" shape="wide" bare picture={(id) => seen({ place: (id || undefined) as PlaceId | undefined })} value={scene.place ?? ""} options={[["", `Tự chọn (${PLACES[placeOf({ ...scene, place: undefined })].name})`], ...VALID_PLACES.map((id): Choice => [id, PLACES[id].name])]} onPick={(v) => onChange({ ...scene, place: (v || undefined) as PlaceId | undefined }, "Đã đổi nơi chốn")} />
+      {!flat && placeOf(scene) === "car" && <CarPart scene={scene} onChange={onChange} />}
       {!flat && <OutsidePart scene={scene} onChange={onChange} />}
       <Look name="Ánh sáng trong phòng" shape="wide" bare picture={(id) => lit({ key_light: (id || undefined) as KeyLightId | undefined })} value={scene.lighting.key_light ?? ""} options={[["", "Tự chọn theo nơi chốn"], ...VALID_KEY_LIGHTS.map((id): Choice => [id, KEY_LIGHT_NAMES[id]])]} onPick={(v) => light({ key_light: (v || undefined) as KeyLightId | undefined })} />
       <Look name="Sáng từ bên" shape="wide" bare picture={(id) => lit({ key_side: (id || undefined) as KeySideId | undefined })} value={scene.lighting.key_side ?? ""} options={[["", "Tự chọn bên trống"], ...SIDES]} onPick={(v) => light({ key_side: (v || undefined) as KeySideId | undefined })} />

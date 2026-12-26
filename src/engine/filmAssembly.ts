@@ -1,4 +1,5 @@
 import type { DirectorSceneScript } from "./types";
+import { storyScenes } from "./footage";
 import { coverScript, sameWords } from "./scriptCoverage";
 
 /** Cùng mã và cùng lời kể mới là một cảnh. Gemini hay đánh số lại từ 01 ở lượt sau, nên chỉ nhìn mã là đè nhầm */
@@ -62,7 +63,9 @@ export function joinScenes(film: DirectorSceneScript[], incoming: DirectorSceneS
 }
 
 /** Lời nhắc cho lượt kế tiếp. Có đủ tình trạng cuối phim nên dùng được cả khi mở cuộc trò chuyện mới */
-export function nextRoundPrompt(script: string, scenes: DirectorSceneScript[]): string | null {
+export function nextRoundPrompt(script: string, film: DirectorSceneScript[]): string | null {
+  const scenes = storyScenes(film);
+  if (!scenes.length) return null;
   const cover = coverScript(script, scenes.map((s) => s.dialogue ?? ""));
   if (cover.reachedWords >= cover.totalWords) return null;
   const last = scenes[scenes.length - 1];
@@ -93,7 +96,8 @@ export function nextRoundPrompt(script: string, scenes: DirectorSceneScript[]): 
 }
 
 /** Lời nhắc viết thêm các đoạn bị sót và sửa các cảnh sai chữ */
-export function missingPrompt(script: string, scenes: DirectorSceneScript[]): string | null {
+export function missingPrompt(script: string, film: DirectorSceneScript[]): string | null {
+  const scenes = storyScenes(film);
   const cover = coverScript(script, scenes.map((s) => s.dialogue ?? ""));
   if (!cover.missing.length && !cover.changed.length) return null;
   const id = (k: number) => scenes[k]?.scene_id ?? "đầu phim";

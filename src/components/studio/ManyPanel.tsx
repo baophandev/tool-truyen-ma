@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import type { ActorConfig, DirectorSceneScript } from "../../engine/types";
+import { isInserted } from "../../engine/footage";
 import { resolveSceneMusic } from "../../engine/AudioSynthesizer";
 import { HEAD_ITEM_CATALOG, SHOULDER_ITEM_CATALOG } from "../../engine/graphics/BodySocketItems";
 import { HELD_ITEM_CATALOG } from "../../engine/graphics/HandheldItems";
@@ -83,7 +84,7 @@ export const ManyPanel: React.FC<Props> = ({ scenes, current, picture, onSelectS
   const labelOf = (v: string) => (v === "mixed" ? "Mỗi góc một kiểu" : job.options.find(([id]) => id === v)?.[1] ?? v);
   const now = job.read(scenes[current]);
   const target = value ?? now ?? job.options[0][0];
-  const rows = scenes.map((scene, index) => ({ scene, index, had: job.read(scene) })).filter((r): r is typeof r & { had: string } => r.had !== undefined);
+  const rows = scenes.map((scene, index) => ({ scene, index, had: isInserted(scene) ? undefined : job.read(scene) })).filter((r): r is typeof r & { had: string } => r.had !== undefined);
   const open = rows.filter((r) => r.had !== target);
   const chosen = open.filter((r) => !off.has(r.scene.scene_id));
 

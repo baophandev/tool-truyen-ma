@@ -4,10 +4,12 @@ import { MOOD_IDS } from "./silhouette/expression";
 import { EVENT_IDS, SCREEN_STATES } from "./sceneEvents";
 import { resolveOnWords } from "./speechTiming";
 import { ITEM_REST } from "./itemRest";
+import { carNotes, VALID_CAR_EVENTS, VALID_CAR_SCENERIES, VALID_CAR_SEATS, VALID_CAR_VIEWS } from "./car";
 import { readOutside } from "./outside";
 import { VALID_KEY_LIGHTS, VALID_PLACES, VALID_TONES } from "./places";
 import { ALL_SLOTS, GROUND_SLOTS, AIR_SLOTS, GROUND_Y, MAX_ZOOM } from "./constants";
 import type {
+  CarConfig,
   MoodId,
   CameraPropAim,
   ActorAction,
@@ -735,7 +737,7 @@ export function validateDirectorScript(script: any): {
       : 6;
 
   // Mốc giờ ghi bằng chữ ("onWords") đổi ra giây trước khi đọc các phần còn lại
-  script = { ...script };
+  script = tidyCar({ ...script }, warn, checkKnown);
   resolveOnWords(script, duration_sec).forEach((words) => warn(`Không tìm thấy "${words}" trong lời kể của cảnh (onWords), nên không canh được giờ`));
 
   // 2. Theme
@@ -830,6 +832,7 @@ export function validateDirectorScript(script: any): {
         ...(item.facing === "left" || item.facing === "right" ? { facing: item.facing } : {}),
         ...(isShaking ? { isShaking: true } : {}),
         ...(item.by_hand === true ? { by_hand: true } : {}),
+        ...(structId === "bus_interior" && item.driver === "none" ? { driver: "none" as const } : {}),
         ...(item.zIndex !== undefined && !isNaN(Number(item.zIndex)) ? { zIndex: Number(item.zIndex) } : {}),
       });
     });
@@ -1096,6 +1099,7 @@ export function validateDirectorScript(script: any): {
       pose,
       facing,
       ...(actor.view === "back" ? { view: "back" as const } : {}),
+      ...(VALID_CAR_SEATS.includes(actor.car_seat) ? { car_seat: actor.car_seat } : {}),
       slot,
       offsetX,
       offsetY,
@@ -1411,6 +1415,7 @@ export function validateDirectorScript(script: any): {
           ...(kfDutch !== undefined ? { dutch_angle: kfDutch } : {}),
           ...(kfShake ? { shake: kfShake } : {}),
           ...sanitizeOperatorOptions(rawKf),
+          ...(VALID_CAR_VIEWS.includes(rawKf.car_view) ? { car_view: rawKf.car_view } : {}),
           ...(rawKf.auto === true ? { auto: true } : {}),
           ...(rawKf.motion ? { motion: rawKf.motion } : {}),
         });
@@ -1692,6 +1697,7 @@ export function validateDirectorScript(script: any): {
   }
 
   const outside = readOutside(script.outside, dialogue ?? "", VALID_STRUCTURES, warn);
+  const car = readCar(script.car, duration_sec, checkKnown);
   const normalized: DirectorSceneScript = {
     scene_id,
     ...(VALID_GENRES.includes(script.genre) ? { genre: script.genre } : {}),
@@ -1705,6 +1711,7 @@ export function validateDirectorScript(script: any): {
     ...(perspective !== "side_stage" ? { perspective } : {}),
     theme,
     ...(VALID_PLACES.includes(script.place) ? { place: script.place } : {}),
+    ...(car ? { car } : {}),
     ...(outside ? { outside } : {}),
     ...(VALID_TONES.includes(script.tone) ? { tone: script.tone } : {}),
     weather,
@@ -1733,5 +1740,65 @@ export function validateDirectorScript(script: any): {
     ...(typeof script.narrator_id === "string" && script.narrator_id ? { narrator_id: script.narrator_id } : {}),
   };
 
+  if (normalized.place === "car") carNotes(normalized).forEach(warn);
   return { valid: true, errors: [], warnings, normalized };
+}
+
+const CAR_PLACE_ALIASES: Record<string, string> = { taxi: "car", car_interior: "car", inside_car: "car", private_car: "car", bus: "vehicle", bus_interior: "vehicle", coach: "vehicle", train: "vehicle" };
+const CAR_SEAT_ALIASES: Record<string, string> = { driver_seat: "driver", passenger: "front", front_passenger: "front", front_right: "front", front_left: "driver", rear: "back", back_seat: "back", rear_left: "back_left", rear_middle: "back_middle", back_center: "back_middle", rear_center: "back_middle", rear_right: "back_right" };
+const CAR_VIEW_ALIASES: Record<string, string> = { windshield: "front", back: "road", rear: "road", rearview: "mirror", rear_view: "mirror", rearview_mirror: "mirror" };
+
+/** Cảnh trong ô tô ghi chưa đúng hẳn: nhận tên gần đúng, và cảnh đã có ghế hay góc nhìn ô tô thì chắc chắn là ở trong ô tô */
+function tidyCar(script: any, warn: (message: string) => void, checkKnown: (what: string, value: unknown, known: readonly string[], then: string) => void): any {
+  const isObject = (v: any) => v && typeof v === "object" && !Array.isArray(v);
+  const other = (v: any, names: Record<string, string>) => (typeof v === "string" && Object.hasOwn(names, v) ? names[v] : v);
+  script.place = other(script.place, CAR_PLACE_ALIASES);
+
+  const viewed = (k: any) => (isObject(k) && k.car_view !== undefined ? { ...k, car_view: other(k.car_view, CAR_VIEW_ALIASES) } : k);
+  if (Array.isArray(script.actors)) script.actors = script.actors.map((a: any) => (isObject(a) && a.car_seat !== undefined ? { ...a, car_seat: other(a.car_seat, CAR_SEAT_ALIASES) } : a));
+  if (isObject(script.camera)) {
+    script.camera = viewed(script.camera);
+    for (const list of ["keyframes", "cuts", "shots"]) if (Array.isArray(script.camera[list])) script.camera[list] = script.camera[list].map(viewed);
+  }
+  const seats = (Array.isArray(script.actors) ? script.actors : []).map((a: any) => a?.car_seat);
+  const cam = isObject(script.camera) ? script.camera : {};
+  const views = [cam, ...([cam.keyframes, cam.cuts, cam.shots].find(Array.isArray) ?? [])].map((k: any) => k?.car_view);
+
+  const cockpit = Array.isArray(script.environment_items) && script.environment_items.some((e: any) => e?.asset_id === "bus_interior");
+  const known = seats.some((s: any) => VALID_CAR_SEATS.includes(s)) || views.some((v: any) => VALID_CAR_VIEWS.includes(v));
+  if (known && !cockpit && (!script.place || script.place === "vehicle")) {
+    if (script.place) warn('Cảnh ghi nơi chốn "vehicle" nhưng có ghế hoặc góc nhìn của ô tô, đã đổi thành trong ô tô');
+    script.place = "car";
+  }
+  if (script.place !== "car") return script;
+
+  script.theme = "vehicle_interior";
+  seats.forEach((s: any) => checkKnown("Ghế trong ô tô", s, VALID_CAR_SEATS, "công cụ tự xếp chỗ"));
+  views.forEach((v: any) => checkKnown("Góc nhìn trong ô tô", v, VALID_CAR_VIEWS, "công cụ tự chọn góc"));
+  // Ghi một góc cho cả cảnh thay vì cho từng cú máy
+  if (VALID_CAR_VIEWS.includes(cam.car_view) && !script.car?.view) script.car = { ...(isObject(script.car) ? script.car : {}), view: cam.car_view };
+  return script;
+}
+
+/** Mục "car" của cảnh trong ô tô. Tên nào công cụ không có thì báo rồi bỏ, phần bỏ trống để car.ts tự suy từ lời kể */
+function readCar(raw: any, duration: number, checkKnown: (what: string, value: any, known: readonly string[], then: string) => void): CarConfig | undefined {
+  if (!raw || typeof raw !== "object") return undefined;
+  checkKnown("Góc nhìn trong ô tô", raw.view, VALID_CAR_VIEWS, "công cụ tự chọn góc");
+  checkKnown("Đường xe chạy qua", raw.scenery, VALID_CAR_SCENERIES, "công cụ tự chọn");
+  const events = (Array.isArray(raw.events) ? raw.events : []).flatMap((e: any) => {
+    if (!e || typeof e !== "object") return [];
+    checkKnown("Tình huống trong ô tô", e.do, VALID_CAR_EVENTS, "đã bỏ");
+    if (!VALID_CAR_EVENTS.includes(e.do)) return [];
+    const lasts = Number(e.lastsSec);
+    return [{ do: e.do, atSec: Math.max(0, Math.min(duration, Number(e.atSec) || 0)), ...(lasts > 0 ? { lastsSec: Math.max(0.3, lasts) } : {}) }];
+  });
+  return {
+    ...(VALID_CAR_VIEWS.includes(raw.view) ? { view: raw.view } : {}),
+    ...(raw.kind === "taxi" || raw.kind === "private" ? { kind: raw.kind } : {}),
+    ...(typeof raw.moving === "boolean" ? { moving: raw.moving } : {}),
+    ...(VALID_CAR_SCENERIES.includes(raw.scenery) ? { scenery: raw.scenery } : {}),
+    ...(typeof raw.driverless === "boolean" ? { driverless: raw.driverless } : {}),
+    // Ghi "events": [] nghĩa là cố ý không có tình huống nào, không suy từ lời kể nữa
+    ...(Array.isArray(raw.events) ? { events } : {}),
+  };
 }

@@ -1,17 +1,20 @@
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useMemo, useRef } from "react";
 import type { DirectorSceneScript } from "../engine/types";
 import { resolveSceneAmbience, resolveSceneMusic, soundEngine } from "../engine/AudioSynthesizer";
+import { heardScene } from "../engine/footage";
 import { DEFAULT_TTS_VOICE, getCachedVoiceEntry, VOICE_LEAD_IN_SEC } from "../engine/ttsService";
 
 /**
  * Tiếng của cảnh chạy theo đồng hồ `time`: nhạc, tiếng nền, giọng đọc và tiếng động đúng giờ.
  * Tua lùi thì phát lại từ chỗ mới. Trả về hàm để phát lại giọng khi vừa nạp giọng khác.
  */
-export function useSceneSound(scene: DirectorSceneScript | undefined, time: number, playing: boolean, muted: boolean): () => void {
+export function useSceneSound(shown: DirectorSceneScript | undefined, time: number, playing: boolean, muted: boolean): () => void {
   const fired = useRef<Set<number>>(new Set());
   const voiceStarted = useRef(false);
   const before = useRef(0);
-  const sceneId = scene?.scene_id;
+  const sceneId = shown?.scene_id;
+  /** Đoạn chèn và cảnh tắt tiếng thì không có gì để phát ở đây. Tiếng của video do FootageView phát */
+  const scene = useMemo(() => shown && heardScene(shown), [shown]);
   const restartVoice = useCallback(() => {
     voiceStarted.current = false;
     soundEngine.stopSceneVoice();

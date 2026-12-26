@@ -1,6 +1,7 @@
 import React from "react";
 import type { DirectorSceneScript } from "../engine/types";
 import { getCachedVoiceEntry, VOICE_LEAD_IN_SEC } from "../engine/ttsService";
+import { missingFootage } from "../engine/footage";
 import { coverScript } from "../engine/scriptCoverage";
 import { Notice } from "./studio/ui";
 
@@ -8,13 +9,17 @@ import { Notice } from "./studio/ui";
 export function exportProblems(scenes: DirectorSceneScript[], script: string): string[] {
   const at = (list: number[]) => `cảnh ${list.slice(0, 12).map((k) => k + 1).join(", ")}${list.length > 12 ? "..." : ""}`;
   const out: string[] = [];
-  const spoken = scenes.flatMap((s, k) => (s.dialogue?.trim() ? [k] : []));
+  const lost = missingFootage(scenes);
+  if (lost.length) out.push(`Không tìm thấy file video, ảnh đã chèn: ${at(lost)}.`);
+  /** Cảnh thay hình mà tắt tiếng thì không cần giọng */
+  const heard = (s: DirectorSceneScript) => !s.footage || s.footage.sound === "scene";
+  const spoken = scenes.flatMap((s, k) => (s.dialogue?.trim() && heard(s) ? [k] : []));
   const mute = spoken.filter((k) => !getCachedVoiceEntry(scenes[k]));
   if (spoken.length && mute.length === spoken.length) out.push("Phim chưa có giọng đọc.");
   else if (mute.length) out.push(`${mute.length} cảnh có lời nhưng chưa có giọng: ${at(mute)}.`);
   const clipped = scenes.flatMap((s, k) => {
     const v = getCachedVoiceEntry(s);
-    return v && v.durationSec + VOICE_LEAD_IN_SEC > (s.duration_sec || 6) + 0.05 ? [k] : [];
+    return v && heard(s) && v.durationSec + VOICE_LEAD_IN_SEC > (s.duration_sec || 6) + 0.05 ? [k] : [];
   });
   if (clipped.length) out.push(`Giọng dài hơn cảnh nên sẽ bị cắt cụt: ${at(clipped)}.`);
   if (script.trim()) {

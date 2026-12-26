@@ -87,6 +87,8 @@ Mọi loại đều phải có đủ 4 chỗ chung, cộng thêm chỗ riêng c�
 | Tư thế `pose_` | `CharacterPoseId` | `skeleton.ts`, hàm `getPoseTargets` | `assetOptions.ts` ở **hai** danh sách (đứng yên, khi di chuyển) |
 
 - **Nơi chốn `place`** (phông, tường, cửa sổ, vật sát máy) không phải asset. Thêm một nơi thì sửa: `types.ts` (`PlaceId`), `places.ts` (`PLACES`: tên, trong nhà hay ngoài trời, luồng sáng, sàn, chữ nhận ra), vẽ ở `Scenery.tsx` (`ROOMS`, thêm `WINDOWS` nếu có cửa sổ) hoặc `SilhouetteWorld.tsx` (`ROWS`), vật sát máy ở `NEAR` trong `SilhouetteWorld.tsx`, rồi ghi mã vào bảng 8.5a của file `03`, mục 3.1 của `skill/3. Bóc tách nhân vật và bối cảnh.txt` và mục 7.1 của `skill/4. Đạo diễn chia cảnh.txt`.
+- **Ghế trong khoang xe** cũng không phải asset: chỗ ngồi tính ở `src/engine/cabin.ts`, hình ghế ở `silhouette/CabinSeats.tsx`. Sửa hình ghế hoặc `bus_interior` thì giữ khớp `SEAT_HIP`, `DRIVER_SEAT` và chạy `npx tsx src/engine/cabin.test.ts`.
+- **Trong ô tô (`place: "car"`)** vẽ trọn khung hình theo góc nhìn, không dùng slot: ai ngồi đâu, góc máy, tình huống tính ở `src/engine/car.ts`; hình bốn góc ở `silhouette/CarScene.tsx`; người nhìn thẳng mặt và từ sau lưng ở `silhouette/SeatedFigure.tsx`. Đổi chỗ vẽ ghế thì sửa `CAR_PLACES`, vì máy quay ngắm theo bảng đó. Thêm tình huống thì sửa `CarEventId`, `CAR_EVENTS`, `EVENT_WORDS`, từ điển mục 8.5f và skill 4. Chạy `npx tsx src/engine/car.test.ts`.
 - Tường, đồ treo trong phòng phải nhạt và mờ hơn nhân vật. Không vẽ món nào có dáng giống người đứng.
 - Mã viết `snake_case` tiếng Anh, có tiền tố, tả vật chứ không tả truyện: `item_black_umbrella`, không phải `item_minh_umbrella`.
 - Món phát sáng đặt trong cảnh: thêm mã vào `LIGHT_SOURCES` trong `style.ts` để viền sáng của nhân vật quay về phía nó.

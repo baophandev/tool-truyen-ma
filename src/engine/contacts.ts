@@ -30,7 +30,7 @@ const STRUCTURE_BOX: Partial<Record<StructureId, Box>> = {
   structure_columbarium_wall: [-147, -252, 147, 0], structure_clean_columbarium_wall: [-161, -323, 161, 0], structure_grocery_shelves: [-121, -224, 121, 0],
   supermarket_shelf_aisle: [-136, -411, 136, 0], structure_wall_electric_meter: [-54, -280, 54, 0], structure_wooden_window: [-76, -268, 76, -100],
   structure_utility_pole_transformer: [-9, -438, 9, 0], structure_car_exterior: [-184, -125, 184, 0], structure_rural_passenger_bus: [-264, -260, 264, 0],
-  scarecrow_of_the_damned: [-60, -250, 60, 0], structure_motorbike: [-66, -120, 160, 0], structure_wooden_chair: [-42, -150, 36, 0],
+  scarecrow_of_the_damned: [-60, -250, 60, 0], bus_interior: [-150, -230, 165, 0], structure_motorbike: [-66, -120, 160, 0], structure_wooden_chair: [-42, -150, 36, 0],
 };
 const DETAIL_BOX: Partial<Record<DetailId, Box>> = {
   detail_cctv_monitor: [-38, -58, 38, 0], detail_vintage_radio: [-43, -66, 43, 0], detail_oil_lamp: [-15, -58, 15, 0], detail_landline_phone_base: [-26, -28, 26, 0],
@@ -216,6 +216,8 @@ function settleActor(actor: ActorConfig, duration: number, targetsAt: (t: number
     const x = state.groundCoords.x;
     const dir = state.facing === "left" ? -1 : 1;
     const seated = SEATED.includes(state.pose);
+    // Đang ngồi ghế xe: với được thì với, không trượt người ra khỏi ghế
+    const fixed = Boolean(me.seat) && seated;
 
     // 0. Nhấc lên, đặt xuống: món đồ thật rời khỏi bàn hoặc nằm lại trên bàn
     const known = before.hands.get(actor.id)?.reduce<HandState | undefined>((last, h) => (h.at < gripTime(a) - 0.05 ? h : last), undefined);
@@ -234,7 +236,9 @@ function settleActor(actor: ActorConfig, duration: number, targetsAt: (t: number
       const onTable = at.y < FLOOR - 30 ? all.find((o) => o.top && Math.abs(o.top.y - at.y) < 26 && at.x > o.top.x0 - 10 && at.x < o.top.x1 + 10) : undefined;
       const [near, ideal, far] = [38 * k, 72 * k, (seated ? 104 : 118) * k];
       const ahead = (at.x - x) * dir;
-      if (ahead < near || ahead > far) {
+      if (fixed) {
+        if (ahead < near || ahead > far) delete a.touch;
+      } else if (ahead < near || ahead > far) {
         const side = Math.abs(x - at.x) < 6 ? -dir : x > at.x ? 1 : -1;
         const turned = (at.x - x) * -side;
         let goal = turned >= near && turned <= far ? x : at.x + side * ideal;
@@ -331,7 +335,7 @@ function settleActor(actor: ActorConfig, duration: number, targetsAt: (t: number
     // Đứng thì chân phải ở ngoài bàn, không lọt vào giữa gầm bàn
     const inside = kind === "surface" && !seated && x > zone.x0 - 10 && x < zone.x1 + 10;
     const fits = aheadMax >= near && aheadMin <= far && !inside;
-    if (!fits && soft) { delete a.touch; delete a.onPoint; done.push(a); continue; }
+    if (!fits && (soft || fixed)) { delete a.touch; delete a.onPoint; done.push(a); continue; }
     if (!fits) {
       const mid = (zone.x0 + zone.x1) / 2;
       // Đứng về phía mình đang ở. Đứng ngay giữa món thì giữ hướng đang nhìn
@@ -420,11 +424,12 @@ function bring(me: ActorConfig, done: ActorAction[], a: ActorAction, shift: numb
 }
 
 /** Nhân vật và đồ vật sau khi đã khớp với nhau, sẵn sàng để vẽ. */
-export function settleScene(script: Pick<DirectorSceneScript, "actors" | "details" | "environment_items" | "events" | "duration_sec"> & Partial<Pick<DirectorSceneScript, "theme" | "lighting">>, base: ActorConfig[] = script.actors ?? []): SettledScene {
+export function settleScene(script: Pick<DirectorSceneScript, "actors" | "details" | "environment_items" | "events" | "duration_sec"> & Partial<Pick<DirectorSceneScript, "theme" | "lighting">>, given?: ActorConfig[]): SettledScene {
   const duration = script.duration_sec || 6;
   // Chạm vào chỗ món đồ thật sự được vẽ. Bên gọi đã xếp đồ sẵn thì không đưa `theme`
   const { theme, lighting } = script;
   const shown = theme && lighting ? hangScene(script as DirectorSceneScript) : script;
+  const base = given ?? ("cabin" in shown ? shown.cabin?.actors : undefined) ?? script.actors ?? [];
   const details = shown.details ?? [];
   const items = shown.environment_items ?? [];
   const all = targetsOf(details, items);

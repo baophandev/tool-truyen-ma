@@ -14,14 +14,17 @@ import {
   wrapSubtitle,
 } from "./subtitleUtils";
 import { renderFilmAudioBuffer } from "./AudioSynthesizer";
+import { footagePainter, heardScene, missingFootage } from "./footage";
 
 export type VideoExportFormat = "landscape_16_9" | "shorts_9_16";
 
 export interface VideoExportSegment {
-  scene: Partial<Pick<DirectorSceneScript, "dialogue" | "audio" | "weather" | "lighting" | "theme" | "actors">>;
+  scene: Partial<Pick<DirectorSceneScript, "dialogue" | "audio" | "weather" | "lighting" | "theme" | "actors" | "footage">>;
   durationSec: number;
   /** Đoạn tự vẽ hình của mình thay vì dựng cảnh, như intro. Vẽ kín cả khung `width` x `height` */
   draw?: (ctx: CanvasRenderingContext2D, localTimeSec: number, width: number, height: number) => Promise<void>;
+  /** Hình thật của người dùng thì không phủ hạt phim lên */
+  clean?: boolean;
 }
 
 export interface RecordedVideoResult {
@@ -384,7 +387,7 @@ async function findSupportedH264Config(
  * Record one or more sequential scenes into a single continuous MP4 (via WebCodecs + mp4-muxer)
  * or fallback to WebM (via MediaRecorder) if WebCodecs H.264 is unavailable.
  */
-export async function recordScenesToVideo(
+async function record(
   getSvgElement: () => SVGSVGElement | null,
   segments: VideoExportSegment[],
   onProgress?: (
@@ -462,7 +465,7 @@ export async function recordScenesToVideo(
             normalizedSegments.map((s) => ({
               scene: s.scene as DirectorSceneScript,
               durationSec: s.durationSec,
-              fadeSfxAtEnd: Boolean(s.draw),
+              fadeSfxAtEnd: Boolean(s.draw) && !s.scene.footage,
             })),
             chosen.sampleRate
           );
@@ -554,7 +557,7 @@ export async function recordScenesToVideo(
         const svgElement = segment.draw ? null : getSvgElement();
         if (segment.draw) {
           await segment.draw(ctx, localTimeSec, width, height);
-          drawGrain(ctx, localTimeSec, width, height);
+          if (!segment.clean) drawGrain(ctx, localTimeSec, width, height);
         } else if (svgElement) {
           try {
             await renderSvgFrameToCanvas(
@@ -687,7 +690,7 @@ export async function recordScenesToVideo(
         const svgElement = segment.draw ? null : getSvgElement();
         if (segment.draw) {
           await segment.draw(ctx, localTimeSec, width, height);
-          drawGrain(ctx, localTimeSec, width, height);
+          if (!segment.clean) drawGrain(ctx, localTimeSec, width, height);
         } else if (svgElement) {
           try {
             await renderSvgFrameToCanvas(
@@ -718,6 +721,32 @@ export async function recordScenesToVideo(
     runCapture().catch(reject);
   });
 }
+
+/**
+ * Xuất phim. Cảnh dùng video, ảnh của người dùng thì tự vẽ hình của mình, không qua sân khấu.
+ */
+export async function recordScenesToVideo(getSvgElement: Parameters<typeof record>[0], segments: VideoExportSegment[], ...rest: DropTwo<Parameters<typeof record>>): Promise<RecordedVideoResult> {
+  const lost = missingFootage(segments.map((s) => s.scene));
+  if (lost.length) throw new Error(`Không tìm thấy file ${lost.map((i) => `"${segments[i].scene.footage!.name}"`).join(", ")}. Hãy mở cảnh đó ở bước Sửa cảnh rồi chọn lại file.`);
+  const painter = footagePainter();
+  try {
+    return await record(getSvgElement, segments.map((seg): VideoExportSegment => {
+      const { footage } = seg.scene;
+      if (!footage || seg.draw) return seg;
+      const { dialogue } = heardScene(seg.scene);
+      return {
+        ...seg, clean: true,
+        draw: async (ctx, time, width, height) => {
+          await painter.paint(ctx, footage, time, width, height);
+          drawCinemaSubtitle(ctx, dialogue, width, height > width ? height - 220 : height, time, seg.durationSec);
+        },
+      };
+    }), ...rest);
+  } finally {
+    painter.close();
+  }
+}
+type DropTwo<T extends unknown[]> = T extends [unknown, unknown, ...infer R] ? R : never;
 
 /**
  * Record single animated SVG to video (MP4 via WebCodecs, or WebM fallback)

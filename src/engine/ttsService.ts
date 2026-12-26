@@ -2,6 +2,7 @@ import type { CameraMotionConfig, CameraOperatorOptions, DirectorSceneScript } f
 import { estimateVoiceDurationSec } from "./voicePacingUtils";
 import { alignDialoguesToWhisperWords } from "./whisperAligner";
 import { wordsUntilCut } from "./cutCheck";
+import { isInserted } from "./footage";
 import { transcribe16k } from "./whisperClient";
 
 /**
@@ -190,6 +191,8 @@ export function carryVoices(before: DirectorSceneScript[], after: DirectorSceneS
   return after.map((s) => {
     if (untouched.has(s)) return s;
     const same = old.get(s.scene_id);
+    // Lời kể không đổi thì vẫn là cảnh đó, nên giữ luôn video, ảnh người dùng đã thay vào
+    if (same?.footage && !same.footage.inserted && !s.footage && words(same) === words(s)) s = { ...s, footage: same.footage };
     if (same && words(same) !== words(s)) {
       sceneVoices.delete(s.scene_id);
       voiceSources.delete(s.scene_id);
@@ -249,7 +252,8 @@ export async function uploadCustomAudioBatch(
   );
 
   const nextScenes = [...scenes];
-  const assignedIdx = new Set<number>();
+  // Đoạn chèn dùng tiếng của chính nó, nên không nhận file giọng
+  const assignedIdx = new Set<number>(scenes.flatMap((s, i) => (isInserted(s) ? [i] : [])));
   let matchedCount = 0;
 
   // First pass: match by scene_id in filename (e.g., scene_01.mp3, scene_02.wav)
@@ -407,6 +411,7 @@ export async function uploadSingleFullAudioForAllScenes(
   const hasRealDialogue = targetIndices.length > 0;
   if (!hasRealDialogue) {
     scenes.forEach((sc, idx) => {
+      if (isInserted(sc)) return;
       targetIndices.push(idx);
       dialogues.push(`scene ${idx + 1} ${"x".repeat(Math.max(10, Math.round((sc.duration_sec || 5) * 8)))}`);
     });
@@ -989,6 +994,7 @@ export function rescaleSceneToVoiceDuration(
     duration_sec: newDuration,
     actors: rescaledActors,
     ...(scene.events ? { events: rescaleBeats(scene.events) } : {}),
+    ...(scene.car?.events ? { car: { ...scene.car, events: rescaleBeats(scene.car.events) } } : {}),
     ...(rescaledCamera ? { camera: rescaledCamera } : {}),
     ...(rescaledAudio ? { audio: rescaledAudio } : {}),
   };

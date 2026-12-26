@@ -43,6 +43,7 @@ import { evaluateActorAtTime } from "./motionUtils";
 import { poseActor } from "./silhouette/actorPose";
 import { propsNow, settleScene } from "./contacts";
 import { aimable, detailKey, hangScene, structureKey } from "./hangings";
+import { carCamera, carViewAt, seatCar } from "./car";
 import { outsideAt } from "./outside";
 import { aimAtProps, evaluateCameraAtTime, CAMERA_SHOT_PRESETS, depthFromZIndex, FOCUS_DEPTH, focusBlurPx } from "./cameraUtils";
 import { CameraForeground, Eyelids } from "./graphics/CameraForeground";
@@ -57,6 +58,8 @@ import { DEFAULT_ART_STYLE, isIndoor, LIGHT_SOURCES } from "./silhouette/style";
 import { keyLightOf, keySideOf, placeOf } from "./places";
 import { backdropToWorld, castShadow, FloorLight, keyPower, LightShaft, resolveKeyLight } from "./silhouette/SetLight";
 import { SilhouetteDefs } from "./silhouette/SilhouetteDefs";
+import { CarScene } from "./silhouette/CarScene";
+import { CabinSeats, SeatArm } from "./silhouette/CabinSeats";
 import {
   SilhouetteBackdrop,
   SilhouetteDust,
@@ -153,7 +156,9 @@ const SceneStage: React.FC<SceneRendererProps> = ({
   const hung = useMemo(() => hangScene(script), [script]);
   const { environment_items } = hung;
   // Kéo người cõng đi đâu thì người trên lưng theo tới đó
-  const placed = useMemo(() => attachCarriedActors(script.actors ?? []), [script.actors]);
+  // Trên xe thì ai ngồi cũng vào đúng một chiếc ghế
+  const seated = hung.cabin?.actors ?? script.actors;
+  const placed = useMemo(() => attachCarriedActors(seated ?? []), [seated]);
   // Đang chạy phim: dời chỗ, quay người, đặt tay cho chạm đúng vật. Đang sửa thì giữ nguyên chỗ người dùng đặt
   const playing = currentTime !== undefined;
   const settled = useMemo(
@@ -185,7 +190,7 @@ const SceneStage: React.FC<SceneRendererProps> = ({
   const place = placeOf(script);
   const indoor = isIndoor(place);
   const keySide = keySideOf(script);
-  const keyLight = isSilhouette && indoor ? resolveKeyLight(place, keyLightOf(script), keySide, lighting) : null;
+  const keyLight = isSilhouette && indoor && place !== "car" ? resolveKeyLight(place, keyLightOf(script), keySide, lighting) : null;
   const rimFilterAt = (x: number): string => {
     const nearest = lightXs.length ? lightXs.reduce((a, b) => (Math.abs(b - x) < Math.abs(a - x) ? b : a)) : null;
     if (nearest !== null && Math.abs(nearest - x) < 620) {
@@ -195,12 +200,19 @@ const SceneStage: React.FC<SceneRendererProps> = ({
     // Không có đèn gần: sáng theo trăng ở bên phải khung hình
     return x <= 1420 ? "sil-rim-right" : "sil-rim-left";
   };
+  const noDriver = (item: EnvironmentItemConfig) => hung.cabin?.manned || item.driver === "none";
   const internalSvgRef = useRef<SVGSVGElement | null>(null);
   const activeSvgRef = externalSvgRef || internalSvgRef;
   const worldLayerRef = useRef<SVGGElement | null>(null);
 
+  // Trong ô tô: mỗi góc nhìn là một khung hình vẽ riêng, máy quay ngắm theo chỗ ngồi chứ không theo slot
+  const car = useMemo(() => {
+    if (!isSilhouette || place !== "car" || perspective === "tabletop_topdown") return undefined;
+    const plan = seatCar(script);
+    return { plan, ...carCamera(plan, script.camera) };
+  }, [script, isSilhouette, place, perspective]);
   // Realtime Evaluated Camera State
-  const cameraState = evaluateCameraAtTime(
+  const cameraState = car ? evaluateCameraAtTime(car.camera, [], currentTime, sceneDuration) : evaluateCameraAtTime(
     aimAtProps(script.camera, aimable(details, hung), aimable(environment_items, hung)),
     actors,
     currentTime,
@@ -877,6 +889,14 @@ const SceneStage: React.FC<SceneRendererProps> = ({
               <rect x="-960" y="-540" width="3840" height="2160" fill={roomLight.flash > 0 ? "#F1F7F8" : "#030609"} opacity={roomLight.flash || roomLight.dark * 0.86} pointerEvents="none" />
             )}
           </g>
+        ) : car ? (
+          <g id="layer-car" ref={worldLayerRef} transform={cameraState.worldTransform} filter={cameraState.isImpact ? "url(#fear-chromatic-glitch)" : undefined}>
+            <CarScene
+              car={car.plan} view={carViewAt(car.shots, sceneTime)} lighting={lighting} tone={script.tone} time={sceneTime} dark={roomLight.dark}
+              opacityOf={(id) => (currentTime === undefined ? 1 : liveState(id).opacity)} still={currentTime === undefined}
+              onPress={interactiveDrag ? (e, id) => { e.stopPropagation(); onSelectEntity?.({ type: "actor", id }); onSelectActor?.(id); } : undefined}
+            />
+          </g>
         ) : (
           <>
         {/* LAYER 0 (z-index 0): SKY, MOON, CLOUDS, THUNDER (Damped Parallax: 0.15) */}
@@ -895,7 +915,7 @@ const SceneStage: React.FC<SceneRendererProps> = ({
         {/* LAYER 1 (z-index 10): DISTANT BACKGROUND (Damped Parallax: 0.45 + Depth Blur + Atmospheric Perspective) */}
         <g id="layer-1-background" transform={cameraState.bgTransform} filter={focus.length ? "url(#cam-backdrop-blur)" : "url(#depth-blur-bg)"} opacity={isSilhouette ? 1 : 0.76}>
           {isSilhouette ? (
-            <SilhouetteBackdrop place={place} tone={script.tone} lighting={lighting} time={sceneTime} lightX={lightXs[0]} lit={1 - roomLight.dark} flip={keySide === "left"} yielded={hung.yielded} />
+            <SilhouetteBackdrop place={place} tone={script.tone} lighting={lighting} time={sceneTime} lightX={lightXs[0]} lit={1 - roomLight.dark} flip={keySide === "left"} front={hung.cabin?.front} yielded={hung.yielded} />
           ) : (
             <BackgroundLayer
               theme={theme}
@@ -920,6 +940,13 @@ const SceneStage: React.FC<SceneRendererProps> = ({
 
           {keyLight && <FloorLight place={place} keyLight={keyLight} time={sceneTime} power={shaftPower} />}
           {keyLight && <LightShaft keyLight={keyLight} time={sceneTime} power={shaftPower} toWorld={toWorld} zoom={cameraState.zoom} />}
+
+          {hung.cabin && <CabinSeats seats={hung.cabin.seats} cabin={hung.cabin} lighting={lighting} tone={script.tone} />}
+          {hung.cabin?.addCockpit && (
+            <g transform={`translate(${hung.cabin.cockpit!.x},${GROUND_Y})`} pointerEvents="none">
+              <SilhouetteStructure id="bus_interior" scale={1} facing={hung.cabin.front} time={sceneTime} rimFilter={rimFilterAt(hung.cabin.cockpit!.x)} unmanned />
+            </g>
+          )}
 
           {/* WATER REFLECTION & SHIMMERING RIPPLES (Phản chiếu mặt nước dưới Y=800) */}
           {(theme === "cursed_swamp" || (isSilhouette && place === "riverside") ||
@@ -1008,7 +1035,7 @@ const SceneStage: React.FC<SceneRendererProps> = ({
                       const cast = shadowAt(displayCoords.x);
                       return (
                         <g transform={`skewX(${cast.skew.toFixed(1)}) scale(1,${(-cast.length * 0.7).toFixed(2)})`} opacity={cast.alpha * 0.8} filter="url(#sil-shadow)" pointerEvents="none">
-                          <SilhouetteStructure id={item.asset_id} scale={item.scale || 1} facing={item.facing} time={0} />
+                          <SilhouetteStructure id={item.asset_id} scale={item.scale || 1} facing={item.facing} time={0} unmanned={noDriver(item)} />
                         </g>
                       );
                     })()}
@@ -1045,6 +1072,7 @@ const SceneStage: React.FC<SceneRendererProps> = ({
                         time={sceneTime}
                         rimFilter={rimFilterAt(displayCoords.x)}
                         live={live}
+                        unmanned={noDriver(item)}
                       />
                     ) : (
                       <StructureRenderer
@@ -1219,6 +1247,14 @@ const SceneStage: React.FC<SceneRendererProps> = ({
                       />
                     </g>
                     )}
+
+                    {actor.seat && !actor.seat.wheel && (() => {
+                      const sits = (pose?: string) => (pose === "pose_sitting" || pose === "pose_sitting_twisted_legs" ? 1 : 0);
+                      const k = evaluated.poseBlend ?? 1;
+                      const on = evaluated.previousPose ? sits(evaluated.previousPose) * (1 - k) + sits(evaluated.pose) * k : sits(evaluated.pose);
+                      // Người đã nâng lên ngang mặt ghế, nhưng tay ghế vẫn đứng trên sàn
+                      return on > 0.5 && <g transform={`translate(0,${GROUND_Y - displayCoords.y})`}><SeatArm lighting={lighting} tone={script.tone} flip={evaluated.flip ?? (evaluated.facing === "left" ? -1 : 1)} opacity={Math.min(1, (on - 0.5) * 4)} /></g>;
+                    })()}
 
                     {/* Label in Debug/Gizmo Mode */}
                     {(showGizmo || isSelected) && !isBeingDragged && (

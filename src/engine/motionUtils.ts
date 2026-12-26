@@ -9,6 +9,7 @@ import type {
 } from "./types";
 import { getSlotCoordinates } from "./layoutRouter";
 import { compileActing, MOVES, mustRise } from "./acting";
+import { seatLift } from "./silhouette/skeleton";
 
 export interface Point2D {
   x: number;
@@ -188,7 +189,7 @@ export function evaluateActorAtTime(
   const { motion } = actor;
   const pointB = motion ? getSlotCoordinates(motion.targetSlot, motion.targetOffsetX, motion.targetOffsetY) : pointA;
   const still: EvaluatedActorState = {
-    coords: pointA, pointA, pointB, hasMotion: Boolean(motion), facing: actor.facing, pose: actor.pose, isMoving: false, progress: 0, groundCoords: pointA,
+    coords: pointA, pointA, pointB, hasMotion: Boolean(motion), facing: actor.facing, pose: actor.pose, isMoving: false, progress: 0, groundCoords: { x: pointA.x, y: pointA.y - seatLift(actor, actor.pose) },
   };
   // Static edit mode (no timeline clock active) -> display actor anchored at Point A
   if (currentTimeSec === undefined) return still;
@@ -204,12 +205,20 @@ export function evaluateActorAtTime(
   const round = (n: number) => Math.round(n * 10) / 10;
   const groundCoords = leg
     ? { x: round(leg.from.x + (leg.to.x - leg.from.x) * progress), y: round(leg.from.y + (leg.to.y - leg.from.y) * progress) }
-    : pointA;
+    : { ...pointA };
 
   let p = 0;
   while (p + 1 < poses.length && poses[p + 1].at <= t) p++;
   const { pose, at, takes } = poses[p];
   const before = p > 0 ? poses[p - 1] : undefined;
+
+  const poseBlend = before && takes > 0 ? Math.min(1, (t - at) / takes) : 1;
+  // Trẻ nhỏ ngồi ghế xe thì được nâng lên ngang mặt ghế, chân buông không chạm sàn
+  if (actor.seat) {
+    const to = seatLift(actor, pose);
+    const from = before ? seatLift(actor, before.pose) : to;
+    groundCoords.y = round(groundCoords.y - from - (to - from) * poseBlend * poseBlend * (3 - 2 * poseBlend));
+  }
 
   const turn = turns.reduce((last, c) => (c.at <= t ? c : last));
   const side = turn.facing === "left" ? -1 : 1;
@@ -232,7 +241,7 @@ export function evaluateActorAtTime(
     sinceStart: isMoving && leg ? t - leg.start : undefined,
     sinceArrival: leg && raw >= 1 && leg.end > leg.start ? t - leg.end : undefined,
     previousPose: before?.pose,
-    poseBlend: before && takes > 0 ? Math.min(1, (t - at) / takes) : 1,
+    poseBlend,
     previousTravelled: before?.leg && distance,
     previousSpeed: before?.leg && distance / Math.max(0.1, before.leg.end - before.leg.start),
     flip: side * -Math.cos(turned * Math.PI),

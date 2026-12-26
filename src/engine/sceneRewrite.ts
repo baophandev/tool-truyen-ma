@@ -95,6 +95,8 @@ export function differences(before: DirectorSceneScript, after: DirectorSceneScr
   const shots = (s: DirectorSceneScript) => s.camera?.keyframes?.length || 1;
   if (!same(a.camera, b.camera)) out.push(shots(a) === shots(b) ? "Góc máy" : `Góc máy: ${shots(a)} góc thành ${shots(b)} góc`);
   if (!same(a.events ?? [], b.events ?? [])) out.push("Sự kiện giữa cảnh");
+  const ride = (s: DirectorSceneScript) => [s.car ?? {}, s.actors.map((x) => [x.id, x.car_seat])];
+  if (!same(ride(a), ride(b))) out.push("Chỗ ngồi hoặc tình huống trong ô tô");
   if (!same(a.audio, b.audio)) out.push("Nhạc và tiếng động");
   return out;
 }

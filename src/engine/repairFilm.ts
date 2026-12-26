@@ -110,6 +110,7 @@ export function stretchScene(scene: DirectorSceneScript, length: number): Direct
       ...(a.motion ? { motion: { ...a.motion, ...(a.motion.startTimeSec !== undefined ? { startTimeSec: at(a.motion.startTimeSec) } : {}), ...(a.motion.endTimeSec !== undefined ? { endTimeSec: at(a.motion.endTimeSec) } : {}) } } : {}),
     })),
     ...(scene.events ? { events: scene.events.map(beat) } : {}),
+    ...(scene.car?.events ? { car: { ...scene.car, events: scene.car.events.map(beat) } } : {}),
     ...(scene.camera ? { camera: { ...shot(scene.camera), ...(scene.camera.keyframes ? { keyframes: scene.camera.keyframes.map((k) => ({ ...shot(k), startTimeSec: at(k.startTimeSec) })) } : {}) } } : {}),
     ...(scene.audio?.sfx ? { audio: { ...scene.audio, sfx: scene.audio.sfx.map((c) => ({ ...c, atTimeSec: at(c.atTimeSec) })) } } : {}),
   };

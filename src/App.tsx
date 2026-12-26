@@ -1,8 +1,10 @@
 import { useState, useEffect, useCallback, useRef } from "react";
-import type { DirectorSceneScript, MusicId, ThemeId, SkyPresetId, CharacterBaseId, CostumeId, CharacterFaceId, CharacterPoseId, StructureId } from "./engine/types";
+import type { DirectorSceneScript, FootageConfig, MusicId, ThemeId, SkyPresetId, CharacterBaseId, CostumeId, CharacterFaceId, CharacterPoseId, StructureId } from "./engine/types";
 import { DEFAULT_HORROR_SCENES } from "./engine/defaultScenes";
 import { carryVoices, copyVoice } from "./engine/ttsService";
 import { joinScenes, uniqueIds, type JoinResult } from "./engine/filmAssembly";
+import { importFootage, insertedScene, storyScenes } from "./engine/footage";
+import type { TakeFootage } from "./components/studio/FootagePanel";
 import { useFilm } from "./components/useFilm";
 import { listFilms } from "./engine/filmStorage";
 import { resetRaccordFilesOnDisk } from "./engine/raccordStorage";
@@ -141,7 +143,7 @@ export function App() {
     if (cachedCount > 0) {
       setTtsStatus({
         state: "ready",
-        message: `Đã nạp audio (${cachedCount}/${scenes.length} cảnh)`,
+        message: `Đã nạp audio (${cachedCount}/${storyScenes(scenes).length} cảnh)`,
       });
     } else {
       setTtsStatus({ state: "idle", message: "" });
@@ -307,6 +309,37 @@ export function App() {
     setActiveTab("editor");
   };
 
+  /** Chèn video, ảnh sau một cảnh, hoặc thay hình của chính cảnh đó. Đọc file mất vài giây nên tìm lại cảnh theo mã */
+  const handleTakeFootage: TakeFootage = async (sceneId, files, how) => {
+    const filmId = currentId();
+    const clips: FootageConfig[] = [];
+    for (const file of how === "insert" ? files : files.slice(0, 1)) {
+      try {
+        clips.push(await importFootage(file));
+      } catch (err) {
+        throw new Error(`${file.name}: ${err instanceof Error ? err.message : err}`);
+      }
+    }
+    if (currentId() !== filmId) return;
+    if (how === "replace") {
+      setScenes((prev) => prev.map((s) => {
+        if (s.scene_id !== sceneId) return s;
+        // Đoạn chèn đổi sang file khác thì dài theo file mới
+        if (s.footage?.inserted) return { ...insertedScene(clips[0]), scene_id: s.scene_id };
+        return { ...s, footage: { ...clips[0], ...(s.footage && { sound: s.footage.sound, fit: s.footage.fit }) } };
+      }), { label: "Đã thay hình bằng file của bạn" });
+      return;
+    }
+    const added = clips.map(insertedScene);
+    setScenes((prev) => {
+      // Phim chưa có cảnh nào thì cảnh mẫu nhường chỗ
+      if (film.placeholder) return added;
+      const at = prev.findIndex((s) => s.scene_id === sceneId) + 1 || prev.length;
+      return [...prev.slice(0, at), ...added, ...prev.slice(at)];
+    }, { label: added.length > 1 ? `Đã chèn ${added.length} đoạn` : "Đã chèn đoạn của bạn" });
+    setCurrentSceneIndex(film.placeholder ? 0 : scenes.findIndex((s) => s.scene_id === sceneId) + 1);
+  };
+
   const handleDuplicateCurrentScene = () => {
     const cloned: DirectorSceneScript = JSON.parse(JSON.stringify(currentScene));
     cloned.scene_id = `${currentScene.scene_id}_copy_${Date.now().toString().slice(-4)}`;
@@ -380,8 +413,9 @@ export function App() {
     }
   };
 
-  const inStudio = activeTab === "editor" && !fullPanel;
-  const inFullPanel = activeTab === "editor" && fullPanel;
+  // Bảng đầy đủ chỉ sửa được cảnh vẽ
+  const inFullPanel = activeTab === "editor" && fullPanel && !currentScene.footage;
+  const inStudio = activeTab === "editor" && !inFullPanel;
   const picture = useThumbnails(scenes, !inFullPanel);
   const showTab = (tab: Screen) => {
     // Phim đã có rắc-co hoặc đã có cảnh thì việc tiếp theo là nạp cảnh
@@ -408,6 +442,7 @@ export function App() {
           onUseMusicForWholeFilm={handleUseMusicForWholeFilm}
           onRestoreScene={canRestore ? handleRestoreScene : undefined}
           onAddScene={handleAddScene}
+          onTakeFootage={handleTakeFootage}
           onDuplicateScene={handleDuplicateCurrentScene}
           onDeleteScene={handleDeleteCurrentScene}
           onMoveScene={handleMoveCurrentScene}

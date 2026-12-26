@@ -48,7 +48,7 @@ export function auditYouTubeRetention(scenes: DirectorSceneScript[]): RetentionA
     const hasActorMotion = Boolean(s.events?.length) || s.actors?.some((a) => Boolean(a.motion) || Boolean(a.actions?.length));
     const hasSfx = (s.audio?.sfx?.length || 0) > 0;
     const hasShake = s.camera?.shake && s.camera.shake !== "none";
-    if (hasCamMotion || hasActorMotion || hasSfx || hasShake) {
+    if (s.footage?.kind === "video" || hasCamMotion || hasActorMotion || hasSfx || hasShake) {
       first15sHasMotionOrSfx = true;
     }
     elapsed += s.duration_sec || 6;
@@ -69,10 +69,16 @@ export function auditYouTubeRetention(scenes: DirectorSceneScript[]): RetentionA
   let silentScenes = 0;
   const uniqueShots = new Set<string>();
   let consecutiveSameShot = 1;
-  let prevShot = scenes[0]?.camera?.shot || "wide";
-  uniqueShots.add(prevShot);
+  let prevShot: string = scenes[0]?.camera?.shot || "wide";
+  if (!scenes[0]?.footage) uniqueShots.add(prevShot);
 
   scenes.forEach((s, idx) => {
+    // Video, ảnh của người dùng không có góc máy hay nhân vật để chấm
+    if (s.footage) {
+      consecutiveSameShot = 0;
+      prevShot = "";
+      return;
+    }
     const dur = s.duration_sec || 6;
     const shot = s.camera?.shot || "wide";
     uniqueShots.add(shot);
@@ -149,7 +155,7 @@ export function auditYouTubeRetention(scenes: DirectorSceneScript[]): RetentionA
   // Chuỗi cảnh không có bóng người
   let empty = 0;
   scenes.forEach((s, idx) => {
-    empty = (s.actors?.length ?? 0) === 0 && s.perspective !== "pov_handheld" && !(s.tabletop_config?.edge_hands && s.tabletop_config.edge_hands !== "none") ? empty + 1 : 0;
+    empty = !s.footage && (s.actors?.length ?? 0) === 0 && s.perspective !== "pov_handheld" && !(s.tabletop_config?.edge_hands && s.tabletop_config.edge_hands !== "none") ? empty + 1 : 0;
     if (empty === 3) {
       penalty += 5;
       issues.push({

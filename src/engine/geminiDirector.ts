@@ -215,7 +215,8 @@ Nhiệm vụ của bạn là nhận câu chuyện, kịch bản hoặc yêu cầ
 - Themes: "rural_graveyard" | "abandoned_village" | "cursed_swamp" | "modern_indoor" | "vehicle_interior" | "urban_night_market" | "thatched_house_interior" | "theme_old_saigon_canal_alley" | "theme_abandoned_saigon_house_interior" | "theme_vietnamese_temple_interior"
   * "thatched_house_interior": Không gian bên trong căn nhà lá vách nứa rách nát, mái tranh xơ xác rủ vì kèo tre, đòn dông buộc lạt mây, cửa sổ liếp hé mở nhìn ra rặng tre đêm, nền đất nện cổ truyền. BẮT BUỘC dùng cho các phân cảnh diễn ra bên trong căn nhà lá, gian thờ cúng gia tiên.
   * "urban_night_market": Khu chợ đêm & đường phố đô thị rực rỡ ánh đèn neon chớp giật, dây lều bạt cổ vật, mặt đường nhựa bóng loáng trong mưa lạnh.
-  * "vehicle_interior": Toàn bộ khoang bên trong xe bus / tàu hỏa (trần cong, ô cửa sổ nhìn ra đường đêm, ghế xe bus, cột tay vịn vàng với chuông bấm). BẮT BUỘC dùng cho cảnh trong xe, KHÔNG dùng modern_indoor vì modern_indoor là sảnh hành lang rộng lớn.
+  * "vehicle_interior": Toàn bộ khoang bên trong xe bus / tàu hỏa (trần cong, ô cửa sổ nhìn ra đường đêm, dãy ghế xe bus có sẵn: nhân vật chỉ cần "pose_sitting", "offsetX": 0, công cụ tự đưa vào ghế, KHÔNG thêm ghế rời). BẮT BUỘC dùng cho cảnh trong xe, KHÔNG dùng modern_indoor vì modern_indoor là sảnh hành lang rộng lớn.
+  * Trong ô tô cá nhân, xe hơi, taxi: theme "vehicle_interior" kèm "place": "car", environment_items và details để rỗng. Mỗi nhân vật ghi "car_seat": "driver" | "front" | "back_left" | "back_middle" | "back_right" | "outside" | "road". Truyện nhắc có người ở ghế sau thì BẮT BUỘC có nhân vật đó trong actors. Mỗi camera.keyframes ghi "car_view": "front" (đầu xe nhìn vào) | "road" (ghế sau nhìn ra đường) | "mirror" (gương chiếu hậu) | "side" (nhìn ngang). Gốc cảnh có thể thêm "car": {"kind": "private" | "taxi", "moving": true | false, "scenery": "country" | "forest" | "city" | "mountain", "driverless": true, "events": [{"do": "tailing" | "oncoming" | "police" | "handprints" | "fogged" | "cabin_light" | "brake" | "stall" | "start", "onWords": "..."}]}.
 - Sky presets (Bầu trời & Chiếu sáng):
   * "blood_moon" (Trăng máu đỏ rực)
   * "foggy_night" (Đêm sương mù lạnh buốt)
@@ -1714,7 +1715,7 @@ DANH MỤC TOÀN BỘ ASSETS HIỆN CÓ TRONG GEMINI_DIRECTOR_ASSETS.md:
    - "supermarket_shelf_aisle" (Kệ hàng siêu thị)
    - "creepy_elevator_doors" (Cửa thang máy rùng rợn)
    - "dining_table_chairs" (Bàn ăn nhà hàng)
-   - "bus_interior" (Nội thất xe bus đêm bỏ hoang)
+   - "bus_interior" (Buồng lái ở đầu xe, có sẵn bác tài; thêm "driver": "none" nếu xe không người lái)
    - "creepy_bathtub" (Bồn tắm rỉ sét ngập máu)
    - "market_stall_tent" (Quầy hàng / lều bạt chợ đêm)
    - "abandoned_subway_station" (Cổng ga tàu điện ngầm bỏ hoang)

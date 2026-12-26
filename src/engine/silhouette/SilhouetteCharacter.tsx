@@ -15,9 +15,9 @@ import { INK, LAMP_CORE } from "./style";
 import { SilhouetteHeldItem } from "./SilhouetteHeldItem";
 
 /** Đầu nhìn từ sau lưng. */
-const HEAD_BACK = blob([[-37, -4], [-34, -30], [-16, -46], [6, -48], [28, -38], [39, -12], [36, 14], [22, 36], [-18, 36], [-32, 18]]);
+export const HEAD_BACK = blob([[-37, -4], [-34, -30], [-16, -46], [6, -48], [28, -38], [39, -12], [36, 14], [22, 36], [-18, 36], [-32, 18]]);
 
-const HAIR: Record<HairStyle, { side: string; back: string }> = {
+export const HAIR: Record<HairStyle, { side: string; back: string }> = {
   headless: { side: "", back: "" },
   bald: { side: "", back: "" },
   short: { side: "M-42,2C-48,-30 -28,-52 0,-50C24,-49 36,-34 34,-20C20,-30 0,-28 -8,-16C-14,-4 -20,10 -34,14Z", back: "M-39,4C-42,-34 -22,-54 4,-54C32,-52 44,-30 41,2C36,14 -32,14 -39,4Z" },
@@ -34,7 +34,7 @@ const CLOTH_NEAR = "#1A2329";
 const HAIR_NEAR = "#182127";
 
 /** Tóc và vành tai tách khỏi da khi máy vào gần, để đầu không thành một khối trơn */
-const HairSheen: React.FC<{ hair: HairStyle; opacity: number; loose: number }> = ({ hair, opacity, loose }) => (
+export const HairSheen: React.FC<{ hair: HairStyle; opacity: number; loose: number }> = ({ hair, opacity, loose }) => (
   <g opacity={opacity}>
     {HAIR[hair].side && (
       <g transform={loose ? `rotate(${loose.toFixed(1)})` : undefined}>
@@ -46,7 +46,7 @@ const HairSheen: React.FC<{ hair: HairStyle; opacity: number; loose: number }> =
   </g>
 );
 
-const HeadGear: React.FC<{ item: HeadItemId | "cap" | "none"; back: boolean; tint?: string }> = ({ item, back, tint = INK }) => {
+export const HeadGear: React.FC<{ item: HeadItemId | "cap" | "none"; back: boolean; tint?: string }> = ({ item, back, tint = INK }) => {
   switch (item) {
     case "cap":
       return <path d={back ? "M-41,-6C-46,-48 -20,-62 4,-60C34,-58 48,-34 47,-6C20,-14 -18,-14 -41,-6Z" : "M-43,-8C-46,-34 -26,-52 0,-51C22,-50 33,-34 34,-20L66,-13C68,-8 64,-6 58,-7L28,-12Z"} fill={tint} />;
@@ -107,14 +107,14 @@ const ShoulderGear: React.FC<{ item: ShoulderItemId | undefined; sk: SolvedSkele
 };
 
 /** Băng buộc đầu mang màu nhận dạng */
-const Headband: React.FC<{ color: string; back: boolean }> = ({ color, back }) => (
+export const Headband: React.FC<{ color: string; back: boolean }> = ({ color, back }) => (
   <path
     d={back ? "M-41,-26C-14,-17 20,-17 43,-26L44,-9C20,0 -16,0 -42,-9Z M-2,-10L-16,44L0,38L6,-10Z M6,-10L18,50L28,40L16,-12Z" : "M-44,-22C-14,-24 14,-31 35,-28L36,-12C12,-16 -14,-8 -43,-5Z M-40,-18C-58,-6 -66,14 -74,38L-58,34C-54,16 -48,4 -38,-6Z"}
     fill={color}
   />
 );
 
-const Hand: React.FC<{ at: Pt; from: Pt; scale: number; claw?: boolean; flat?: number }> = ({ at, from, scale, claw, flat = 0 }) => {
+export const Hand: React.FC<{ at: Pt; from: Pt; scale: number; claw?: boolean; flat?: number }> = ({ at, from, scale, claw, flat = 0 }) => {
   const deg = ((Math.atan2(at.y - from.y, at.x - from.x) * 180) / Math.PI) * (1 - flat);
   const d = claw
     ? ribbon([[-4, 0, 7], [10, 1, 8]]) + ribbon([[12, -5, 3.4], [34, -12, 2.8], [52, -4, 1.4]]) + ribbon([[14, 0, 3.4], [40, -1, 2.8], [58, 10, 1.4]]) + ribbon([[12, 5, 3.4], [32, 12, 2.8], [44, 24, 1.4]]) + ribbon([[4, -6, 3.2], [16, -20, 2.6], [30, -22, 1.4]])

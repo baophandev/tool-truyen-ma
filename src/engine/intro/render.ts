@@ -1,4 +1,5 @@
 import { createExportStage } from "../exportStage";
+import { footagePainter } from "../footage";
 import { svgToImage, type VideoExportSegment } from "../exportUtils";
 import { loadFonts, paintThumbnail, type ThumbFilm } from "../thumbnail/paint";
 import type { ThumbnailSpec } from "../thumbnail/spec";
@@ -23,6 +24,7 @@ function artImage(art: ThumbnailSpec, film: ThumbFilm): Promise<HTMLCanvasElemen
 /** Lấy hình của từng giây trong intro. Nhớ gọi `close` khi dùng xong */
 export function openIntro(film: ThumbFilm) {
   let stage: ReturnType<typeof createExportStage> | undefined;
+  const clips = footagePainter();
   return {
     async picture(shot: IntroShot, local: number): Promise<CanvasImageSource | null> {
       await loadFonts();
@@ -32,13 +34,18 @@ export function openIntro(film: ThumbFilm) {
       // Cảnh đã bị xoá khỏi phim thì chỉ còn chữ trên nền tối
       if (!scene) return null;
       const at = Math.min(shot.scene.at + local, (scene.duration_sec || 6) - 0.02);
+      if (scene.footage) {
+        const canvas = Object.assign(document.createElement("canvas"), { width: 1920, height: 1080 });
+        await clips.paint(canvas.getContext("2d")!, scene.footage, at, 1920, 1080);
+        return canvas;
+      }
       stage ??= createExportStage(false);
       // Phụ đề không nằm trong hình SVG nên vẫn giữ lời kể, vì khẩu hình và cảnh nhìn từ ngoài tính theo nó
       stage.show({ ...scene, transitionIn: undefined, chapterTitle: undefined }, at);
       const svg = stage.getSvg();
       return svg && svgToImage(svg, at);
     },
-    close() { stage?.destroy(); stage = undefined; },
+    close() { stage?.destroy(); stage = undefined; clips.close(); },
   };
 }
 

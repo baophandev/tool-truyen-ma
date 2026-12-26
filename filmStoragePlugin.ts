@@ -8,11 +8,14 @@ import { pipeline } from 'node:stream/promises'
  * Kho phim trên ổ đĩa: mỗi phim một thư mục trong `kho-phim/`.
  *   <mã phim>/film.json   cảnh, rắc-co, kịch bản, điểm cắt giọng
  *   <mã phim>/giong/*     file giọng đọc gốc
+ *   <mã phim>/hinh/*      video, ảnh của người dùng được chèn vào phim
  *   <mã phim>/video/*     phim đã xuất
  * Phim bị xoá trong Kho phim được dời vào `kho-phim/_da-xoa/`, tới khi người dùng dọn hẳn.
  * Xoá dự án đang mở thì xoá luôn, không giữ lại.
  */
 const ID = /^[a-z0-9][a-z0-9-]{0,79}$/
+/** Thư mục chứa từng loại file */
+const FOLDERS: Record<string, string> = { audio: 'giong', media: 'hinh', video: 'video' }
 const AUDIO_NAME = /^[a-z0-9][a-z0-9-]{0,79}(\.[a-z0-9]{1,5})?$/
 // Tên file video có thể có dấu tiếng Việt, nhưng không được chứa đường dẫn hay ký tự Windows cấm
 const VIDEO_NAME = /^[^\\/:*?"<>|\x00-\x1f]{1,150}\.(mp4|webm)$/
@@ -170,15 +173,17 @@ export function filmStoragePlugin(rootDir: string): Plugin {
         const film = readFilm(id)
         const dest = path.join(root, newId)
         if (fs.existsSync(dest)) throw new HttpError(409, 'Mã phim đã có')
-        const voices = path.join(root, id, 'giong')
-        if (fs.existsSync(voices)) fs.cpSync(voices, path.join(dest, 'giong'), { recursive: true })
+        for (const folder of [FOLDERS.audio, FOLDERS.media]) {
+          const from = path.join(root, id, folder)
+          if (fs.existsSync(from)) fs.cpSync(from, path.join(dest, folder), { recursive: true })
+        }
         await writeSafely(filmFile(newId), (tmp) => fs.promises.writeFile(tmp, JSON.stringify({ ...film, id: newId, name: newName, rev: 1, updatedAt: new Date().toISOString() }, null, 1), 'utf8'))
         return { ok: true }
       }))
     }
 
-    if ((kind === 'audio' && AUDIO_NAME.test(name ?? '')) || (kind === 'video' && VIDEO_NAME.test(name ?? ''))) {
-      const file = path.join(root, id, kind === 'audio' ? 'giong' : 'video', name)
+    if (((kind === 'audio' || kind === 'media') && AUDIO_NAME.test(name ?? '')) || (kind === 'video' && VIDEO_NAME.test(name ?? ''))) {
+      const file = path.join(root, id, FOLDERS[kind], name)
       if (method === 'PUT') {
         await writeSafely(file, (tmp) => pipeline(req, fs.createWriteStream(tmp)))
         return json({ ok: true, path: file })

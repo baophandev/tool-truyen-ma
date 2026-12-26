@@ -1,6 +1,7 @@
 import type { DirectorSceneScript } from "../types";
 import skill from "../../../skill/6. Intro.txt?raw";
 import { actionName } from "../acting";
+import { storyScenes } from "../footage";
 import { filmBrief, type BriefFilm } from "../thumbnail/prompt";
 import { SOUNDS, type IntroSound } from "./spec";
 
@@ -16,7 +17,7 @@ function momentsOf(scene: DirectorSceneScript): string[] {
 export function momentBrief(scenes: DirectorSceneScript[]): string {
   return [
     `Độ dài từng cảnh và giây có chuyện xảy ra, để chọn \`at\`:`,
-    ...scenes.map((s) => {
+    ...storyScenes(scenes).map((s) => {
       const moments = momentsOf(s);
       const cast = (s.actors ?? []).map((a) => a.id).join(", ");
       return `- ${s.scene_id}: dài ${sec(s.duration_sec || 6)} giây, ${cast ? `có ${cast}` : "không có người"}${moments.length ? `. ${moments.join("; ")}` : ""}`;

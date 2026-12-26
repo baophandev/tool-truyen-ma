@@ -193,7 +193,7 @@ export const STRUCTURE_OPTIONS: Option<StructureId>[] = [
   ["supermarket_shelf_aisle", "Dãy kệ hàng siêu thị hoang tàn (supermarket_shelf_aisle)"],
   ["creepy_elevator_doors", "Cửa thang máy rùng rợn hé mở (creepy_elevator_doors)"],
   ["dining_table_chairs", "Bàn ăn nhà hàng khăn rách (dining_table_chairs)"],
-  ["bus_interior", "Buồng lái tài xế & máy bán vé xe bus (bus_interior)"],
+  ["bus_interior", "Buồng lái bác tài (bus_interior)"],
   ["creepy_bathtub", "Bồn tắm rỉ sét ngập máu (creepy_bathtub)"],
   ["market_stall_tent", "Quầy hàng / Lều bạt chợ đêm (market_stall_tent)"],
   ["abandoned_subway_station", "Cổng vào & ga tàu điện ngầm bỏ hoang (abandoned_subway_station)"],

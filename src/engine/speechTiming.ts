@@ -53,6 +53,7 @@ export function resolveOnWords(script: any, duration: number): string[] {
       : list;
   if (Array.isArray(script.actors)) script.actors = script.actors.map((a: any) => (a && typeof a === "object" && a.actions ? { ...a, actions: fix(a.actions, "atSec") } : a));
   if (script.events) script.events = fix(script.events, "atSec");
+  if (script.car?.events) script.car = { ...script.car, events: fix(script.car.events, "atSec") };
   if (script.camera?.keyframes) script.camera = { ...script.camera, keyframes: fix(script.camera.keyframes, "startTimeSec") };
   if (script.audio?.sfx) script.audio = { ...script.audio, sfx: fix(script.audio.sfx, "atTimeSec") };
   return missing;

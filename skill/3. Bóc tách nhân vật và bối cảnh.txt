@@ -128,9 +128,10 @@ Viết ba ý, mỗi ý một câu ngắn, vì bước Đạo diễn sẽ đọc:
   - Bốn mã `structure_hill_villa`, `structure_villa`, `structure_big_block`, `structure_pagoda` là nhà nhìn từ ngoài, không bao giờ đặt trong bối cảnh trong nhà.
 
 - Mỗi bối cảnh ghi thêm **`place`**: nơi chốn cụ thể. Công cụ dựa vào đó vẽ sẵn tường, cửa sổ, đồ treo, dãy nhà xa và vật mờ sát ống kính, nên không cần khai thêm công trình để lấp chỗ trống. Chọn đúng một mã:
-  - Trong nhà: `office` văn phòng, đồn; `guard_hut` chòi gác, chòi tôn; `living_room` phòng khách; `bedroom` phòng ngủ; `kitchen` bếp; `classroom` lớp học; `hospital` bệnh viện; `warehouse` nhà kho; `container` trong thùng công ten nơ; `shop` cửa hàng, quán; `corridor` hành lang; `thatched_house` nhà lá; `temple` chùa, đền; `vehicle` trong xe, tàu.
+  - Trong nhà: `office` văn phòng, đồn; `guard_hut` chòi gác, chòi tôn; `living_room` phòng khách; `bedroom` phòng ngủ; `kitchen` bếp; `classroom` lớp học; `hospital` bệnh viện; `warehouse` nhà kho; `container` trong thùng công ten nơ; `shop` cửa hàng, quán; `corridor` hành lang; `thatched_house` nhà lá; `temple` chùa, đền; `vehicle` trong xe buýt, xe khách, tàu (có sẵn dãy ghế, đừng thêm ghế; cần bác tài thì thêm `bus_interior`); `car` trong ô tô cá nhân, xe hơi, taxi.
   - Ngoài trời: `alley` hẻm; `city` phố lớn; `port` bến cảng; `highway` đường lớn, cầu vượt; `village` đường làng; `field` đồng ruộng; `forest` rừng; `graveyard` nghĩa địa; `riverside` bờ sông, đầm; `hillside` triền đồi, rừng thông, sườn núi.
 - `place` và `theme` phải cùng trong nhà hoặc cùng ngoài trời. Không có mã nào đúng hẳn thì lấy mã gần nhất, không tự đặt mã mới.
+- **Trong ô tô (`car`):** `theme` ghi `vehicle_interior`, `environment_items` và `details` để rỗng vì xe đã vẽ đủ kính, ghế, vô lăng, gương, con đường ngoài kính. Trong `description` ghi rõ: xe cá nhân hay taxi, chạy qua đường quê, đường rừng, đường phố hay đường đèo, và **ai ngồi ghế nào** (ghế lái, ghế phụ, ghế sau). Mọi người từng ở trong xe đều phải là nhân vật trong Rắc-co, kể cả người chỉ được nhắc một câu là ngồi ở ghế sau, hồn ma hiện trong gương chiếu hậu, xác nằm ở băng ghế sau. Cảnh nhìn chiếc xe từ bên ngoài thì tạo bối cảnh riêng, dùng `structure_car_exterior`.
 
 ### 3.2. Bố cục cho người diễn
 - **2 đến 4 công trình.** Chừa ít nhất 1/3 bề ngang trống.

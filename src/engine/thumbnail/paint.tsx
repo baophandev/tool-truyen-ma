@@ -2,6 +2,7 @@ import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 import type { DetailId, DirectorSceneScript, StructureId } from "../types";
 import { createExportStage } from "../exportStage";
+import { footageStill } from "../footage";
 import anton from "../../assets/fonts/Anton.woff2";
 import baloo from "../../assets/fonts/Baloo2-ExtraBold.woff2";
 import playfair from "../../assets/fonts/PlayfairDisplay-Black.woff2";
@@ -88,10 +89,11 @@ async function drawScene(ctx: CanvasRenderingContext2D, spec: ThumbnailSpec, sce
   await new Promise((r) => window.setTimeout(r, 0));
   const stage = createExportStage(false);
   try {
-    stage.show({ ...scene, transitionIn: undefined, dialogue: "", chapterTitle: undefined }, Math.min(at, (scene.duration_sec || 6) - 0.05));
-    const img = await toImage(stage.getSvg()!);
+    const time = Math.min(at, (scene.duration_sec || 6) - 0.05);
+    if (!scene.footage) stage.show({ ...scene, transitionIn: undefined, dialogue: "", chapterTitle: undefined }, time);
+    const img = scene.footage ? await footageStill(scene.footage, time, THUMB_W, THUMB_H) : await toImage(stage.getSvg()!);
     ctx.save();
-    ctx.filter = "brightness(1.55) contrast(1.22) saturate(1.45)";
+    if (!scene.footage) ctx.filter = "brightness(1.55) contrast(1.22) saturate(1.45)";
     ctx.drawImage(img, THUMB_W / 2 - (x / 100) * THUMB_W * size, THUMB_H / 2 - (y / 100) * THUMB_H * size, THUMB_W * size, THUMB_H * size);
     ctx.restore();
     ctx.save();

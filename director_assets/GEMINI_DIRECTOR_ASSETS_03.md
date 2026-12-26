@@ -218,7 +218,7 @@ Những món dưới đây chưa được vẽ riêng cho phong cách bóng đen
 - Mỗi cảnh nên có ít nhất một công trình không nằm trong danh sách này, khi bối cảnh cho phép.
 
 <!-- ban-cu:start (tự sinh bởi npm run build, đừng sửa tay) -->
-**Công trình bản cũ (35):** `broken_wooden_bridge`, `scarecrow_of_the_damned`, `hospital_operating_bed`, `hotel_reception_desk`, `supermarket_shelf_aisle`, `creepy_elevator_doors`, `dining_table_chairs`, `bus_interior`, `creepy_bathtub`, `market_stall_tent`, `abandoned_subway_station`, `rusty_train_tracks_tunnel`, `structure_old_apartment_gate`, `structure_wooden_sampan`, `structure_monkey_bridge`, `structure_wooden_coffin`, `structure_bamboo_bed_net`, `structure_rural_passenger_bus`, `structure_coconut_banana_grove`, `structure_wooden_bed`, `structure_hammock`, `structure_wooden_stairs`, `structure_overgrown_ruins`, `structure_grocery_counter`, `structure_rolling_shutter_door`, `structure_columbarium_wall`, `structure_wooden_altar`, `structure_wooden_wardrobe`, `structure_hospital_ward_bed`, `structure_grocery_shelves`, `structure_car_exterior`, `structure_mechanic_repair_stall`, `structure_metal_filing_cabinet`, `structure_locked_storage_locker`, `structure_clean_columbarium_wall`.
+**Công trình bản cũ (34):** `broken_wooden_bridge`, `scarecrow_of_the_damned`, `hospital_operating_bed`, `hotel_reception_desk`, `supermarket_shelf_aisle`, `creepy_elevator_doors`, `dining_table_chairs`, `creepy_bathtub`, `market_stall_tent`, `abandoned_subway_station`, `rusty_train_tracks_tunnel`, `structure_old_apartment_gate`, `structure_wooden_sampan`, `structure_monkey_bridge`, `structure_wooden_coffin`, `structure_bamboo_bed_net`, `structure_rural_passenger_bus`, `structure_coconut_banana_grove`, `structure_wooden_bed`, `structure_hammock`, `structure_wooden_stairs`, `structure_overgrown_ruins`, `structure_grocery_counter`, `structure_rolling_shutter_door`, `structure_columbarium_wall`, `structure_wooden_altar`, `structure_wooden_wardrobe`, `structure_hospital_ward_bed`, `structure_grocery_shelves`, `structure_car_exterior`, `structure_mechanic_repair_stall`, `structure_metal_filing_cabinet`, `structure_locked_storage_locker`, `structure_clean_columbarium_wall`.
 
 **Đạo cụ bản cũ (31):** `detail_black_crow`, `detail_incense_bowl`, `detail_skull_pile`, `detail_iv_drip_stand`, `detail_shopping_cart`, `detail_surveillance_camera`, `detail_flickering_ceiling_lamp`, `detail_broken_mirror`, `detail_muddy_water_puddle`, `detail_vintage_radio`, `detail_water_hyacinth`, `detail_child_sandals`, `detail_offering_tray_toys`, `detail_matchbox`, `detail_porridge_bowl`, `detail_fish_splash`, `detail_falling_coconut`, `detail_rooster_crowing`, `detail_water_spinach_garden`, `detail_wooden_abacus`, `detail_cookie_tin_box`, `detail_vintage_framed_photo`, `detail_ceiling_fan`, `detail_sweet_soup_pot`, `detail_motorbike_parked`, `detail_small_stone_plaque`, `detail_coal_stove_alley`, `detail_vegetable_basket`, `detail_beer_table_glasses`, `detail_columbarium_nameplate`, `detail_wall_calendar_2017`.
 
@@ -323,6 +323,7 @@ Công cụ tự vẽ phông xa, tường, cửa sổ, đồ treo và vật mờ 
 | `thatched_house` | Trong nhà lá, nhà tranh | Trong nhà | `window` |
 | `temple` | Trong chùa, đền | Trong nhà | `doorway` |
 | `vehicle` | Trong khoang xe, tàu | Trong nhà | `headlights` |
+| `car` | Trong ô tô cá nhân, xe hơi, taxi. Xem mục 8.5f | Trong nhà | `none` |
 | `alley` | Hẻm phố, khu xóm | Ngoài trời | `none` |
 | `city` | Đường phố lớn | Ngoài trời | `none` |
 | `port` | Bến cảng, bãi công ten nơ | Ngoài trời | `none` |
@@ -379,9 +380,66 @@ Mỗi mục: `do`, `atSec` hoặc `onWords`, `target` (bỏ trống ở nhóm đ
 | `open`, `close` | `structure_frosted_glass_door`, `structure_wooden_latch_door` |
 | `show`, `hide`, `shake`, `move` (`toOffsetX`, `toOffsetY`) | mọi đạo cụ, công trình, đồ trên mặt bàn. `show`, `hide` dùng được cho cả nhân vật |
 
+### 8.5e. Ngồi trên xe (`place: "vehicle"`)
+- **Trong xe (`place: "vehicle"`):** xe có sẵn dãy ghế, không ghi thêm ghế nào vào `environment_items`. Ai ngồi thì ghi `pose_sitting` và `slot` gần chỗ muốn ngồi, để `offsetX`, `offsetY` bằng 0; công cụ tự đưa vào ghế trống gần nhất, mỗi người một ghế, ghế quay theo `facing`. Muốn thấy bác tài thì thêm `{"asset_id": "bus_interior", "slot": "mid_right"}`: buồng lái tự nằm ở đầu xe bên phải (`mid_left` thì đầu xe bên trái) và có sẵn bác tài. Bác tài là nhân vật trong truyện thì đặt `id` là `tai_xe` hoặc `bac_tai`, `pose_driving_car`, cùng `slot` với buồng lái. Xe ma không người lái thì thêm `"driver": "none"` vào món `bus_interior`. Giữ nguyên bên đặt buồng lái ở mọi cảnh trên cùng chuyến xe.
+
+### 8.5f. Trong ô tô (`place: "car"`)
+Dùng cho mọi cảnh trong ô tô cá nhân, xe hơi, taxi. Xe buýt, xe khách, tàu vẫn dùng `vehicle`. `theme` ghi `vehicle_interior`. Kính, ghế, vô lăng, gương, bùa treo, con đường chạy ngoài kính có sẵn, nên `environment_items` và `details` để rỗng.
+
+- **Ai trong xe cũng phải có trong `actors`**, kể cả người chỉ được nhắc một câu, hồn ma hiện trong gương, xác nằm ở băng ghế sau. Truyện nói ghế sau có người thì cảnh đó, và mọi cảnh sau trên cùng chuyến xe, phải có người đó. Người mới hiện ra giữa cảnh thì thêm `events`: `{"do": "show", "target": "<id>", "onWords": "..."}`, biến mất thì `hide`.
+- **`car_seat`** của từng nhân vật: `driver` ghế lái, `front` ghế phụ, `back_left` sau lưng người lái, `back_middle` giữa băng sau (hiện rõ nhất, hợp với hồn ma), `back_right` sau lưng ghế phụ, `outside` đứng ngoài áp sát cửa kính, `road` đứng giữa đường trước mũi xe. Giữ nguyên ghế suốt chuyến xe. Người ngồi ghi `pose_sitting`, người lái `pose_driving_car`, nằm hoặc bất tỉnh ở ghế sau `pose_lying_ground`. `slot` ghi `center`. Không dùng động tác đi lại; ngoái ra sau là `look_back`, nhìn ai là `look_at` kèm `on`.
+- **`car_view`** trong từng mục `camera.keyframes`, quyết định máy đặt ở đâu:
+
+| Mã | Thấy gì | Dùng khi |
+| :--- | :--- | :--- |
+| `front` | Từ đầu xe nhìn vào qua kính lái: rõ mặt hai người ghế trước, người ghế sau lộ ra ở khoảng giữa | Mở cảnh, nói chuyện, để lộ có người ngồi phía sau |
+| `road` | Từ băng sau nhìn tới: lưng người ghế trước, con đường, gương nhỏ có bóng người ghế sau | Đường vắng, có người đứng giữa đường, xe ngược chiều |
+| `mirror` | Gương chiếu hậu chiếm gần hết khung, soi băng ghế sau | Liếc gương thấy có người, thấy đèn xe bám theo |
+| `side` | Nhìn ngang khoang xe, thấy tay trên vô lăng | Cận tay, hai người đối đáp, có người ngoài cửa kính |
+
+Mỗi cảnh trong xe nên có ít nhất hai góc khác nhau. Đổi góc thì `transition` là `cut`. `shot` và `target_actor_id` dùng như mọi cảnh.
+- **`car`** (gốc của cảnh, không bắt buộc): `kind` là `private` hoặc `taxi` (có đèn nóc, đồng hồ tiền, tài xế); `moving` là `false` khi xe đỗ; `scenery` là `country`, `forest`, `city`, `mountain`; `driverless: true` khi xe chạy mà ghế lái trống; `events` là những chuyện xảy ra, mỗi mục có `do`, `onWords` hoặc `atSec`, và `lastsSec` nếu chỉ kéo dài một lúc:
+
+| `do` | Hình trên phim |
+| :--- | :--- |
+| `tailing` | Đèn pha của chiếc xe bám theo rọi qua kính sau |
+| `oncoming` | Xe ngược chiều lao tới, đèn quét qua khoang xe |
+| `police` | Đèn xanh đỏ của xe cảnh sát |
+| `handprints` | Từng dấu bàn tay hiện lên trên kính |
+| `fogged` | Kính mờ hơi nước |
+| `cabin_light` | Đèn trần bật sáng |
+| `brake` | Phanh gấp, mọi người chúi tới, xe dừng hẳn (có `lastsSec` thì dừng ngần ấy giây rồi chạy tiếp) |
+| `stall` | Xe chết máy, đèn chập chờn rồi tắt |
+| `start` | Nổ máy, xe lăn bánh |
+
+Trời mưa (`weather: "heavy_rain"`) thì cần gạt nước tự chạy. `lights_off`, `flicker` trong `events` của cảnh vẫn dùng được cho đèn trong xe.
+
+Ví dụ, phần liên quan của một cảnh:
+
+```json
+{
+  "theme": "vehicle_interior", "place": "car",
+  "dialogue": "Minh liếc lên gương chiếu hậu. Ở ghế sau, một người phụ nữ tóc dài đang ngồi im. Anh đạp phanh gấp.",
+  "car": { "kind": "private", "scenery": "forest", "events": [{ "do": "brake", "onWords": "đạp phanh gấp" }] },
+  "environment_items": [], "details": [],
+  "actors": [
+    { "id": "minh", "name": "Minh", "base": "male_adult", "face": "face_calm", "costume": "outfit_modern_casual", "pose": "pose_driving_car", "slot": "center", "facing": "left", "car_seat": "driver", "mood": "tired",
+      "actions": [{ "do": "startle", "onWords": "người phụ nữ" }, { "do": "look_back", "onWords": "ngồi im" }] },
+    { "id": "nguoi_dan_ba", "name": "Người đàn bà", "base": "ghost_wraith", "face": "face_hair_draped_faceless", "pose": "pose_sitting", "slot": "center", "facing": "left", "car_seat": "back_middle" }
+  ],
+  "events": [{ "do": "show", "target": "nguoi_dan_ba", "onWords": "ghế sau" }],
+  "camera": { "keyframes": [
+    { "startTimeSec": 0, "shot": "close_up", "target_actor_id": "minh", "car_view": "front" },
+    { "onWords": "gương chiếu hậu", "shot": "wide", "car_view": "mirror" },
+    { "onWords": "Anh đạp", "shot": "medium", "car_view": "front" }
+  ] }
+}
+```
+
 ### 8.6. Công trình & đạo cụ mới
 | Mã | Tên tiếng Việt | Bóng trông thế nào | Slot | Cách dùng |
 | :--- | :--- | :--- | :--- | :--- |
+| `bus_interior` | Buồng lái bác tài | Ghế lái lưng cao, vô lăng lớn nghiêng, táp lô bo tròn có một vệt đèn, gương chiếu hậu treo bùa đung đưa, kính lái cao tới trần. Có sẵn bác tài đội mũ lưỡi trai, vắt khăn | `mid_left`, `mid_right` | Chỉ trong xe. Tự nằm sát đầu xe, xem mục 8.5e |
 | `structure_hill_villa` | Biệt thự trên triền đồi | Sườn đồi rộng ~1.000px, trên cao là biệt thự kiểu Pháp mái dốc, ống khói, một ô cửa kính sáng đèn, hai bên là thông | Đất (`ALL_GROUND_SLOT_IDS`), nên ở `center` | Chỉ ngoài trời, đi với `place: "hillside"` |
 | `structure_villa` | Biệt thự kiểu Pháp | Nhà hai tầng rộng ~370px cao 300px, đầu hồi dốc bên trái, mái dài, ống khói, hiên kính bên phải | Đất (`ALL_GROUND_SLOT_IDS`) | Chỉ ngoài trời |
 | `structure_big_block` | Khối nhà nhiều tầng | Khối chữ nhật năm tầng rộng ~490px cao 430px, hàng cửa sổ đều, vài ô sáng, sảnh ở giữa | Đất (`ALL_GROUND_SLOT_IDS`) | Bệnh viện, trường, khách sạn, chung cư, công sở nhìn từ ngoài |

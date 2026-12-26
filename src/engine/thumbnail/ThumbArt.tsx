@@ -9,6 +9,7 @@ import { SilhouetteDetail, SilhouetteStructure } from "../silhouette/SilhouetteA
 import { SilhouetteCharacter } from "../silhouette/SilhouetteCharacter";
 import { hasLivingFace } from "../silhouette/expression";
 import { SilhouetteDefs } from "../silhouette/SilhouetteDefs";
+import { CabinSeats, EMPTY_SEATS } from "../silhouette/CabinSeats";
 import { SilhouetteBackdrop, SilhouetteGround, SilhouetteSky } from "../silhouette/SilhouetteWorld";
 import { BACKDROPS, lookFor, THUMB_H, THUMB_W, type CastMember, type ThumbFigure, type ThumbnailSpec } from "./spec";
 
@@ -126,6 +127,8 @@ const LIGHT: DirectorLightingConfig = { sky_preset: "foggy_night", fog_density: 
 /** Toàn bộ phần hình của ảnh bìa, chưa có chữ. `bounds` là khung của món đồ, đo sẵn từ ngoài */
 export const ThumbArt: React.FC<{ spec: ThumbnailSpec; cast: CastMember[]; bounds?: Box; svgRef?: React.Ref<SVGSVGElement> }> = ({ spec, cast, bounds, svgRef }) => {
   const { ramp, rim } = BACKDROPS[spec.backdrop];
+  // Trong ô tô không có phông rời để người đứng trước, nên ảnh bìa lấy con đường đêm
+  const behind = spec.place === "car" ? "highway" : spec.place;
   const people = spec.figures.map((f, i) => ({ f, i, at: placeFigure(f, cast) }));
   const object = spec.object && bounds ? placeObject(spec.object, bounds) : undefined;
   const main = people[0]?.at.head;
@@ -189,10 +192,11 @@ export const ThumbArt: React.FC<{ spec: ThumbnailSpec; cast: CastMember[]; bound
         {object && <Rim id="thumb-rim-object" color={rim} px={object.k} lightFrom={1} weight={0.6} />}
       </defs>
       <g filter="url(#thumb-grade)">
-        <SilhouetteSky place={spec.place} tone="ash" lighting={LIGHT} time={1.3} />
+        <SilhouetteSky place={behind} tone="ash" lighting={LIGHT} time={1.3} />
         <g transform="translate(-96,-150) scale(1.1)">
-          <SilhouetteBackdrop place={spec.place} tone="ash" lighting={LIGHT} time={1.3} />
-          <SilhouetteGround place={spec.place} tone="ash" lighting={LIGHT} time={1.3} />
+          <SilhouetteBackdrop place={behind} tone="ash" lighting={LIGHT} time={1.3} />
+          <SilhouetteGround place={behind} tone="ash" lighting={LIGHT} time={1.3} />
+          {spec.place === "vehicle" && <CabinSeats seats={EMPTY_SEATS} lighting={LIGHT} tone="ash" />}
         </g>
       </g>
       <circle cx={gx} cy={gy} r={760} fill="url(#thumb-glow)" />

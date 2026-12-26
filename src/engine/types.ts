@@ -34,8 +34,29 @@ export type ThemeId =
 /** Nơi chốn cụ thể: chọn tường, cửa sổ, đồ treo, sàn và vật sát máy. Chi tiết ở places.ts */
 export type PlaceId =
   | "office" | "guard_hut" | "living_room" | "bedroom" | "kitchen" | "classroom" | "hospital"
-  | "warehouse" | "container" | "shop" | "corridor" | "thatched_house" | "temple" | "vehicle"
+  | "warehouse" | "container" | "shop" | "corridor" | "thatched_house" | "temple" | "vehicle" | "car"
   | "alley" | "city" | "port" | "highway" | "village" | "field" | "forest" | "graveyard" | "riverside" | "hillside";
+
+/** Góc nhìn trong ô tô: từ đầu xe nhìn vào, từ ghế sau nhìn ra đường, qua gương chiếu hậu, nhìn ngang khoang xe */
+export type CarViewId = "front" | "road" | "mirror" | "side";
+export type CarSeatId = "driver" | "front" | "back" | "back_left" | "back_middle" | "back_right" | "outside" | "road";
+export type CarSceneryId = "country" | "forest" | "city" | "mountain";
+export type CarEventId = "tailing" | "oncoming" | "police" | "handprints" | "fogged" | "cabin_light" | "brake" | "stall" | "start";
+export interface CarEvent {
+  do: CarEventId;
+  atSec: number;
+  lastsSec?: number;
+}
+/** Cảnh trong ô tô ("place": "car"). Bỏ trống mục nào thì car.ts tự suy từ lời kể */
+export interface CarConfig {
+  view?: CarViewId;
+  kind?: "private" | "taxi";
+  moving?: boolean;
+  scenery?: CarSceneryId;
+  /** Ghế lái không có ai mà xe vẫn chạy */
+  driverless?: boolean;
+  events?: CarEvent[];
+}
 
 /** Tông màu chung của cả phim. Đèn, lửa vẫn ấm nên lúc có đèn sẽ nổi hẳn lên */
 export type FilmToneId = "teal" | "indigo" | "moss" | "amber" | "rose" | "ash";
@@ -433,6 +454,8 @@ export interface EnvironmentItemConfig {
   zIndex?: number;  // Độ sâu lớp hiển thị (ai trên ai dưới - số càng lớn càng ở phía trên)
   /** Người dùng đã tự đặt món này: lúc vẽ giữ nguyên chỗ, không tự xếp lại */
   by_hand?: boolean;
+  /** Chỉ cho "bus_interior". "none": ghế lái trống, xe chạy không người lái */
+  driver?: "none";
 }
 
 export interface DetailItemConfig {
@@ -519,6 +542,10 @@ export interface HandState {
 export interface ActorConfig {
   /** carry.ts tự điền lúc vẽ, thay cho chuỗi `hold`. Không ghi vào JSON */
   hands?: HandState[];
+  /** cabin.ts tự điền lúc vẽ cho người ngồi ghế trên xe: hông và chỗ để chân cao hơn sàn bao nhiêu px, vô lăng ở đâu so với gốc nhân vật. Không ghi vào JSON */
+  seat?: { hip: number; floor: number; wheel?: { x: number; y: number } };
+  /** Chỗ ngồi trong ô tô, chỉ dùng khi "place" là "car" */
+  car_seat?: CarSeatId;
   id: string;
   name?: string; // Optional character display name
   base: CharacterBaseId;
@@ -706,6 +733,7 @@ export interface CameraKeyframe extends CameraOperatorOptions, CameraPropAim {
   dutch_angle?: number;                 // Góc xoay nghiêng (-25 đến 25 độ)
   shake?: CameraShakeIntensity;         // Rung lắc ống kính riêng cho nhịp này
   motion?: CameraMotionConfig;          // Chuyển động máy quay cục bộ trong đoạn góc máy này
+  car_view?: CarViewId;                 // Góc nhìn trong ô tô của riêng cú máy này
   auto?: boolean;                       // Công cụ tự thêm vì JSON thiếu
 }
 
@@ -888,6 +916,26 @@ export interface OutsideShot {
   untilWords?: string; // Vào trong khi đọc tới cụm chữ này. Bỏ trống là hết câu
 }
 
+/** Video hoặc ảnh của người dùng nằm trong phim, xem engine/footage.ts */
+export interface FootageConfig {
+  /** Tên file trong thư mục `hinh` của phim */
+  file: string;
+  /** Tên file lúc người dùng chọn */
+  name: string;
+  kind: "video" | "image";
+  /** Đoạn chèn thêm, bên dưới không có cảnh vẽ. Thiếu: thay hình của một cảnh có sẵn */
+  inserted?: true;
+  /** own: tiếng của chính video. scene: giọng đọc, nhạc, tiếng động của cảnh. mute: im lặng */
+  sound: "own" | "scene" | "mute";
+  fit: "contain" | "cover";
+  /** Bỏ qua mấy giây đầu của video */
+  startSec?: number;
+  /** Cả video dài bao nhiêu giây. Ảnh thì không có */
+  lengthSec?: number;
+  /** Video có tiếng đọc được */
+  hasSound?: boolean;
+}
+
 export interface DirectorSceneScript {
   scene_id: string;
   genre?: FilmGenreId; // Chỉ cần ghi ở cảnh đầu phim
@@ -899,6 +947,7 @@ export interface DirectorSceneScript {
   perspective?: ScenePerspective; // Mặc định "side_stage" (cảnh nhìn ngang); hỗ trợ "pov_handheld" & "tabletop_topdown"
   theme: ThemeId;
   place?: PlaceId; // Nơi chốn cụ thể, bỏ trống thì công cụ tự đoán
+  car?: CarConfig; // Ô tô cá nhân, taxi: chỉ dùng khi place là "car"
   outside?: OutsideShot; // Mấy giây nhìn nơi này từ bên ngoài, khi lời kể tả nó
   tone?: FilmToneId; // Tông màu của phim, bỏ trống thì theo sky_preset
   weather?: WeatherEffectId; // Hiệu ứng thời tiết cấp phân cảnh (none, heavy_rain, storm_thunder, haunted_mist...)
@@ -918,6 +967,7 @@ export interface DirectorSceneScript {
   narrative_note?: string;
   /** Người xưng "tôi" trong lời kể, công cụ tự suy ra từ cả phim */
   narrator_id?: string;
+  footage?: FootageConfig; // Video, ảnh của người dùng. Chỉ thêm trong công cụ, không viết trong JSON
 }
 
 /**

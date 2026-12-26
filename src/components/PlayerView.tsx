@@ -1,6 +1,8 @@
 import React, { useState, useEffect, useMemo, useRef } from "react";
 import type { DirectorSceneScript } from "../engine/types";
 import { SceneRenderer } from "../engine/SceneRenderer";
+import { FootageView } from "./FootageView";
+import { isInserted } from "../engine/footage";
 import { useSceneSound } from "./useSceneSound";
 import { soundEngine } from "../engine/AudioSynthesizer";
 import {
@@ -250,7 +252,7 @@ export const PlayerView: React.FC<PlayerViewProps> = ({
         <div className="flex-1 min-h-0 flex items-center justify-center" style={{ containerType: "size" }}>
           <div ref={containerRef} className={`bg-black flex items-center justify-center ${isLetterbox ? "p-6" : ""}`} style={{ width: "min(100cqw, calc(100cqh * 16 / 9))" }}>
             <div className="relative w-full overflow-hidden" onClick={togglePlay}>
-              <SceneRenderer
+              {activeScene.footage ? <FootageView key={activeScene.footage.file} scene={activeScene} time={currentTime} playing={isPlaying} muted={isMuted} speed={playbackSpeed} /> : <SceneRenderer
                 script={shown}
                 showGizmo={showGizmo}
                 showCameraHud={showGizmo}
@@ -258,7 +260,7 @@ export const PlayerView: React.FC<PlayerViewProps> = ({
                 showVignette={showVignette}
                 currentTime={currentTime}
                 interactiveDrag={false}
-              />
+              />}
             </div>
           </div>
         </div>
@@ -298,7 +300,7 @@ export const PlayerView: React.FC<PlayerViewProps> = ({
             <button type="button" className={button} onClick={() => { warmUpWhisper(); fullAudioInputRef.current?.click(); }}><Upload className="w-4 h-4" />Tải một file cho cả phim</button>
             <button type="button" className={button} title="Ghép theo tên file scene_01, scene_02, hoặc theo thứ tự" onClick={() => batchAudioInputRef.current?.click()}><Upload className="w-4 h-4" />Tải nhiều file, mỗi cảnh một file</button>
             <div className="flex gap-1.5">
-              <button type="button" className={`${button} flex-1`} onClick={() => singleAudioInputRef.current?.click()}><Upload className="w-4 h-4" />{ownVoice ? `Đổi giọng cảnh ${currentSceneIndex + 1} (${ownVoice.durationSec.toFixed(1)} giây)` : `Tải riêng cho cảnh ${currentSceneIndex + 1}`}</button>
+              <button type="button" className={`${button} flex-1`} disabled={isInserted(activeScene)} onClick={() => singleAudioInputRef.current?.click()}><Upload className="w-4 h-4" />{ownVoice ? `Đổi giọng cảnh ${currentSceneIndex + 1} (${ownVoice.durationSec.toFixed(1)} giây)` : `Tải riêng cho cảnh ${currentSceneIndex + 1}`}</button>
               {ownVoice && (
                 <button
                   type="button" className={`${button} text-danger!`} title="Gỡ giọng của cảnh này" aria-label="Gỡ giọng của cảnh này"
@@ -347,7 +349,7 @@ export const PlayerView: React.FC<PlayerViewProps> = ({
                   className={`w-full rounded-md px-2 py-1.5 text-left text-[13px] flex gap-2 focus-visible:outline-2 focus-visible:outline-white ${idx === currentSceneIndex ? "bg-picked text-ink" : "text-ink2 hover:bg-raised"}`}
                 >
                   <span className="w-5 shrink-0 text-right text-ink3">{idx + 1}</span>
-                  <span className="min-w-0">{sc.dialogue || <span className="text-ink3">Không có lời</span>}</span>
+                  <span className="min-w-0">{sc.dialogue || <span className="text-ink3">{isInserted(sc) ? `Đoạn chèn: ${sc.title}` : "Không có lời"}</span>}</span>
                 </button>
               </li>
             ))}

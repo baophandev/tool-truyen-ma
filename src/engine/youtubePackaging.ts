@@ -1,3 +1,4 @@
+import { isInserted, storyScenes } from "./footage";
 import type { DirectorSceneScript, FilmGenreId } from "./types";
 
 interface GenrePack {
@@ -184,31 +185,39 @@ export function generateYouTubePackaging(
   const pack = GENRE_PACKS[genre];
   const chapters: YouTubeChapter[] = [];
   let cursor = introSec;
+  const story = storyScenes(scenes);
+  /** Thứ tự trong các cảnh kể chuyện */
+  let idx = -1;
 
-  scenes.forEach((s, idx) => {
+  scenes.forEach((s) => {
+    const start = cursor;
+    cursor += Math.max(0.5, s.duration_sec || 6);
+    // Đoạn chèn vẫn tính giờ, nhưng tên của nó là tên file nên không đưa vào mục lục
+    if (isInserted(s) && !s.chapterTitle?.trim()) return;
+    if (!isInserted(s)) idx++;
+    const first = !chapters.length;
     const cleanTitle =
       s.chapterTitle?.trim() ||
       s.title?.trim() ||
       `Phân cảnh ${idx + 1}`;
 
     // Luôn có mốc 00:00 đầu tiên, và ưu tiên đưa các cảnh có chapterTitle hoặc cách nhau hợp lý
-    if (idx === 0 || s.chapterTitle?.trim() || scenes.length <= 15 || idx % 3 === 0) {
+    if (first || s.chapterTitle?.trim() || story.length <= 15 || idx % 3 === 0) {
       chapters.push({
-        // YouTube chỉ nhận danh sách mốc khi mốc đầu là 00:00, nên intro gộp vào mốc đầu
-        timecode: formatYouTubeTimecode(idx ? cursor : 0),
-        startSec: idx ? cursor : 0,
+        // YouTube chỉ nhận danh sách mốc khi mốc đầu là 00:00, nên intro và đoạn chèn đứng trước gộp vào mốc đầu
+        timecode: formatYouTubeTimecode(first ? 0 : start),
+        startSec: first ? 0 : start,
         label: cleanTitle,
       });
     }
-    cursor += Math.max(1, s.duration_sec || 6);
   });
 
   const chaptersText = chapters.map((c) => `${c.timecode} - ${c.label}`).join("\n");
 
   const leadSceneTitle =
     projectTitle?.trim() ||
-    scenes[0]?.chapterTitle?.trim() ||
-    scenes[0]?.title?.trim() ||
+    story[0]?.chapterTitle?.trim() ||
+    story[0]?.title?.trim() ||
     pack.fallbackTitle;
 
   const firstDialogue = scenes.find((s) => s.dialogue?.trim())?.dialogue?.trim() || "";

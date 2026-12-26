@@ -1,3 +1,4 @@
+import { boardCabin, cockpitSpot, frontOf, type Cabin } from "./cabin";
 import { targetsOf } from "./contacts";
 import { getSlotCoordinates } from "./layoutRouter";
 import { keySideOf, placeOf } from "./places";
@@ -14,7 +15,7 @@ import type { DetailItemConfig, DirectorSceneScript, EnvironmentItemConfig, Plac
  *  3. đồ treo tường nằm ở mảng tường trống, đồ nhỏ nằm trên mặt bàn hoặc dưới sàn, công trình chạm đất.
  * Món vốn bay hoặc treo, và món người dùng tự đặt (`by_hand`), thì giữ nguyên.
  */
-type SceneLike = Pick<DirectorSceneScript, "theme" | "lighting" | "environment_items"> & Partial<Pick<DirectorSceneScript, "place" | "details" | "actors" | "events" | "artStyle">>;
+type SceneLike = Pick<DirectorSceneScript, "theme" | "lighting" | "environment_items"> & Partial<Pick<DirectorSceneScript, "place" | "details" | "actors" | "events" | "artStyle" | "duration_sec">>;
 type Placed = EnvironmentItemConfig | DetailItemConfig;
 
 export interface HungScene {
@@ -26,6 +27,8 @@ export interface HungScene {
   housed: ReadonlySet<string>;
   /** Thứ của phông nhường chỗ cho món trong cảnh: `door0`, `door1`…, `fan`, `lamp` */
   yielded: ReadonlySet<string>;
+  /** Khoang xe: dãy ghế, buồng lái và nhân vật đã ngồi vào ghế */
+  cabin?: Cabin;
 }
 
 export const structureKey = (index: number) => `structure:${index}`;
@@ -100,13 +103,26 @@ function arrange(scene: SceneLike): HungScene {
   const gone = new Set<string>();
   const housed = new Set<string>();
   const yielded = new Set<string>();
-  const result = { environment_items: items, details, gone, housed, yielded };
+  const result: HungScene = { environment_items: items, details, gone, housed, yielded };
   // Phong cách cũ có phông khác, các chỗ đo ở đây không khớp
   if ((scene.artStyle ?? DEFAULT_ART_STYLE) !== "silhouette") return result;
   const place = placeOf(scene);
   const indoor = isIndoor(place);
   const flip = keySideOf(scene) === "left";
   const mirror = (x: number) => (flip ? CANVAS_WIDTH - x : x);
+
+  // 0. Khoang xe: buồng lái nằm ở đầu xe, ghế rời nhường chỗ cho ghế của xe
+  if (place === "vehicle") {
+    const at0 = items.findIndex((it) => it.asset_id === "bus_interior");
+    const held = at0 >= 0 && byHand(items[at0]);
+    if (at0 >= 0) {
+      const it = items[at0];
+      const front = frontOf(at(it).x);
+      items[at0] = { ...(held ? it : moveTo(it, cockpitSpot(front), GROUND_Y)), facing: front };
+    }
+    items.forEach((it, i) => { if ((it.asset_id === "bus_interior" && i !== at0) || (it.asset_id === "structure_wooden_chair" && !byHand(it))) gone.add(structureKey(i)); });
+    result.cabin = boardCabin(scene.actors ?? [], items[at0], held, scene.duration_sec || 6);
+  }
 
   // 1. Công trình chạm đất, trừ khi nó được chồng lên một công trình khác
   const grounds = targetsOf([], items);

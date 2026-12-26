@@ -233,7 +233,7 @@ export const SilhouetteSky: React.FC<PlaceProps & { time: number }> = ({ place, 
 const isRaining = (lighting: DirectorLightingConfig) => ["heavy_rain", "storm_thunder"].includes(lighting.weather ?? "none");
 
 /** `lit`: đèn trần của phòng còn sáng bao nhiêu, 1 là sáng đủ. `flip`: ánh sáng vào từ bên trái. */
-export const SilhouetteBackdrop: React.FC<PlaceProps & { time: number; lightX?: number; lit?: number; flip?: boolean; yielded?: ReadonlySet<string> }> = ({ place, tone, lighting, time, lightX, lit = 1, flip = false, yielded }) => {
+export const SilhouetteBackdrop: React.FC<PlaceProps & { time: number; lightX?: number; lit?: number; flip?: boolean; front?: "left" | "right"; yielded?: ReadonlySet<string> }> = ({ place, tone, lighting, time, lightX, lit = 1, flip = false, front, yielded }) => {
   const p = getPalette(lighting.sky_preset, tone);
   const rows = useMemo(() => ROWS[place]?.(seededRandom(place), []), [place]);
   const night = !["clear_day", "golden_sunset", "morning_dawn"].includes(lighting.sky_preset);
@@ -241,7 +241,7 @@ export const SilhouetteBackdrop: React.FC<PlaceProps & { time: number; lightX?: 
   if (!rows) {
     return (
       <>
-        <Room place={place} sky={lighting.sky_preset} p={p} time={time} lit={lit} rain={isRaining(lighting)} flash={lighting.thunder_flash ? flashAt(time) : 0} flip={flip} yielded={yielded} />
+        <Room place={place} sky={lighting.sky_preset} p={p} time={time} lit={lit} rain={isRaining(lighting)} flash={lighting.thunder_flash ? flashAt(time) : 0} flip={flip} front={front} yielded={yielded} />
         {lightX !== undefined && <ellipse cx={lightX} cy="470" rx="760" ry="500" fill="url(#sil-glow)" opacity="0.42" />}
       </>
     );
@@ -349,7 +349,7 @@ const NEAR: Record<PlaceId, string> = (() => {
   const shelfEdge = L("M-300,-300H70V1300H-300ZM70,300H170V322H70ZM70,640H170V662H70ZM84,300v-70h30v70ZM122,300v-50h36v50ZM84,640v-90h26v90ZM118,640v-60h40v60ZM2220,1300V980H1850V1300Z");
   const rail = L("M-300,1300V910H2220V934H-300ZM60,934h16V1300H60ZM660,934h16V1300h-16ZM1260,934h16V1300h-16ZM1860,934h16V1300h-16Z");
   return {
-    office: table, guard_hut: boxes, living_room: seat, bedroom: seat, kitchen: table, classroom: L("M-300,1300V960H380l16,24V1300ZM1500,1300V984l16,-24H2220V1300ZM1700,960v-150h22v150Z"), hospital: L("M-300,-300H40Q90,300 60,700Q50,1000 120,1300H-300Z"),
+    office: table, guard_hut: boxes, living_room: seat, bedroom: seat, kitchen: table, classroom: L("M-300,1300V960H380l16,24V1300ZM1500,1300V984l16,-24H2220V1300ZM1700,960v-150h22v150Z"), car: "", hospital: L("M-300,-300H40Q90,300 60,700Q50,1000 120,1300H-300Z"),
     warehouse: boxes, container: boxes, shop: shelfEdge, corridor: L("M-300,-300H90V1300H-300ZM90,-300h22V1300H90Z"), thatched_house: L("M-300,-300H60V1300H-300ZM2220,1300V960Q2100,930 1960,960Q1840,980 1830,1300Z"), temple: L("M-300,-300H80V1300H-300ZM80,960h60V1300H80Z"), vehicle: seat,
     alley: L("M-600,1300V-300H-20V1300ZM-20,420H70V444H-20ZM1700,1300q-10,-250 60,-280h110q80,20 70,280Z"), city: L("M2220,1300V880H1880q-60,10 -90,90l-60,60V1300ZM-300,1300V-300H-10V1300Z"), port: L("M-300,1300V690H150V1300ZM2220,1300V960H1760V1300Z"), highway: rail,
     village: leaves, field: leaves, forest: L("M-300,1300V-300H30Q80,300 40,620Q70,980 150,1300ZM2220,1300V860Q2020,850 1960,960Q1860,980 1840,1300Z"), graveyard: L("M-300,1300V760H60q50,-70 100,0V1300ZM2220,1300V900H1900V1300Z"), riverside: leaves, hillside: leaves,

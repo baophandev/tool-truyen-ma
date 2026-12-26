@@ -1,10 +1,12 @@
 import React from "react";
-import type { DetailId, FacingDirection, StructureId } from "../types";
+import type { ActorConfig, DetailId, FacingDirection, StructureId } from "../types";
+import { DRIVER_SEAT } from "../cabin";
 import { StructureRenderer } from "../graphics/Structures";
 import { DetailRenderer } from "../graphics/Details";
 import type { PropState } from "../sceneEvents";
 import { isItem, ITEM_REST } from "../itemRest";
-import { RIG_SCALE } from "./skeleton";
+import { RIG_SCALE, seatLift } from "./skeleton";
+import { SilhouetteCharacter } from "./SilhouetteCharacter";
 import { SilhouetteHeldItem } from "./SilhouetteHeldItem";
 import { blob, ribbon, seededRandom } from "./geometry";
 import { BigBlock, HillVilla, Pagoda, Villa } from "./Buildings";
@@ -242,6 +244,30 @@ const STRUCTURES: Partial<Record<StructureId, Draw>> = {
     </>
   ),
   structure_small_wooden_table: () => <path fill={INK} d="M-72,-75H72V-66H-72ZM-62,-68H-54L-58,0H-65ZM62,-68H54L58,0H65ZM-58,-56H58V-49H-58Z" />,
+  // Buồng lái: đầu xe ở bên phải. Ghế và vô lăng khớp với DRIVER_SEAT trong cabin.ts
+  bus_interior: (t) => {
+    const sway = Math.sin(t * 2.1) * 9 + Math.sin(t * 3.7) * 3;
+    return (
+      <>
+        <path fill={INK} d="M-150,0V-7H-138V-14H164V0Z" />
+        <path fill={INK} d="M-132,-14V-664H-125V-14ZM-137,-14V-150H-120V-14Z" />
+        <path fill={INK_SOFT} d="M-68,-68C-60,-72 -62,-82 -64,-92L-78,-186C-80,-196 -78,-204 -76,-212C-76,-224 -84,-228 -94,-226C-104,-224 -107,-216 -104,-204C-104,-196 -108,-190 -106,-178L-92,-84C-90,-70 -80,-64 -68,-68Z" />
+        <path fill={INK} d="M-88,-80H-14C-4,-80 0,-75 0,-70C0,-62 -6,-59 -14,-59H-80C-90,-59 -94,-72 -88,-80ZM-72,-60H-24L-30,-48L-22,-38L-30,-28L-24,-14H-72L-66,-28L-74,-38L-66,-48Z" />
+        <circle cx="96" cy="-140" r="96" fill="url(#sil-glow)" opacity="0.55" />
+        <path fill={INK} d="M72,-14C64,-44 68,-78 80,-98C88,-112 100,-116 112,-122C124,-134 148,-134 164,-124V-14Z" />
+        <path fill={LAMP} d="M84,-99C90,-109 100,-113 109,-118L112,-113C103,-108 95,-104 89,-95Z" />
+        <path fill={INK} d={ribbon([[84, -62, 6], [40, -104, 4.5], [11, -126, 4]])} />
+        <ellipse cx={DRIVER_SEAT.x + DRIVER_SEAT.wheel.x} cy={DRIVER_SEAT.wheel.y} rx="33" ry="8" fill="none" stroke={INK} strokeWidth="6" transform={`rotate(-27 ${DRIVER_SEAT.x + DRIVER_SEAT.wheel.x} ${DRIVER_SEAT.wheel.y})`} />
+        <path fill={INK} d={ribbon([[160, -118, 7], [151, -300, 6], [125, -664, 6]], "none")} />
+        <path fill={INK} d={`${ribbon([[146, -372, 3.4], [122, -376, 3.4], [100, -346, 3.4]])}`} />
+        <path fill={INK} transform="rotate(14 92 -332)" d="M62,-352H122Q130,-352 130,-344V-324Q130,-314 120,-314H64Q54,-314 54,-324V-344Q54,-352 62,-352Z" />
+        <path fill={INK_SOFT} transform="rotate(14 92 -332)" d="M62,-345H122V-321H62Z" />
+        <g transform={`translate(104,-312) rotate(${sway.toFixed(1)})`}>
+          <path fill={INK} d="M-1.6,0H1.6V26H-1.6ZM0,24L9,36L0,48L-9,36ZM-5,46H5L8,70L3,66L0,74L-3,66L-8,70Z" />
+        </g>
+      </>
+    );
+  },
   structure_wooden_chair: () => <path fill={INK} d="M-42,-150H-34L-32,-70H36V-60H32L36,0H28L24,-58H-28L-34,0H-42L-38,-62ZM-40,-140H-34V-70H-40ZM-46,-148L-30,-154V-146L-44,-140Z" />,
   structure_motorbike: () => (
     <g transform="translate(74,0)">
@@ -459,6 +485,17 @@ const LIGHT_TOUCH: ReadonlySet<DetailId> = new Set<DetailId>([
   "detail_water_droplets", "detail_wet_footprints", "detail_glass_wiping_condensation", "detail_dust_motes_cobwebs",
 ]);
 
+/** Bác tài có sẵn của buồng lái, khi cảnh không có nhân vật nào cầm lái */
+const HOUSE_DRIVER: ActorConfig = {
+  id: "bac_tai", base: "male_adult", costume: "outfit_electrician_uniform", face: "face_calm", pose: "pose_driving_car", facing: "right", slot: "center",
+  shoulderItem: "shoulder_towel", seat: { hip: DRIVER_SEAT.hip, floor: DRIVER_SEAT.floor, wheel: DRIVER_SEAT.wheel },
+};
+const HouseDriver: React.FC<{ time: number; rimFilter?: string }> = ({ time, rimFilter }) => (
+  <g transform={`translate(${DRIVER_SEAT.x},${-seatLift(HOUSE_DRIVER, HOUSE_DRIVER.pose)})`}>
+    <SilhouetteCharacter actor={HOUSE_DRIVER} state={{ pose: HOUSE_DRIVER.pose, facing: "right" }} time={time} rimFilter={rimFilter} />
+  </g>
+);
+
 /** Bộ lọc cho một đạo cụ cũ. Đèn ống giữ nguyên màu gốc vì cả hai bộ lọc đều làm nó tắt sáng. */
 const legacyFilter = (id: DetailId) => (id === "detail_flickering_ceiling_lamp" ? undefined : LIGHT_TOUCH.has(id) ? "url(#sil-ink)" : "url(#sil-recast)");
 
@@ -471,7 +508,9 @@ export const SilhouetteStructure: React.FC<{
   time: number;
   rimFilter?: string;
   live?: PropState;
-}> = ({ id, scale, facing = "right", isShaking, showAnchor, time, rimFilter, live }) => {
+  /** Buồng lái: đã có người trong cảnh cầm lái, hoặc ghế lái để trống */
+  unmanned?: boolean;
+}> = ({ id, scale, facing = "right", isShaking, showAnchor, time, rimFilter, live, unmanned }) => {
   const draw = STRUCTURES[id];
   const rim = rimFilter ? `url(#${rimFilter})` : undefined;
   const jolt = isShaking ? 1 : live?.shake ?? 0;
@@ -485,10 +524,14 @@ export const SilhouetteStructure: React.FC<{
       </g>
     );
   }
+  const place = `translate(${shake.toFixed(1)},0) scale(${(facing === "left" ? -1 : 1) * scale},${scale})`;
   return (
-    <g filter={rim}>
-      <g transform={`translate(${shake.toFixed(1)},0) scale(${(facing === "left" ? -1 : 1) * scale},${scale})`}>{draw(time, 0, live ?? AT_REST)}</g>
-    </g>
+    <>
+      <g filter={rim}>
+        <g transform={place}>{draw(time, 0, live ?? AT_REST)}</g>
+      </g>
+      {id === "bus_interior" && !unmanned && <g filter={rim}><g transform={place}><HouseDriver time={time} /></g></g>}
+    </>
   );
 };
 

@@ -328,27 +328,27 @@ const RoomLive: React.FC<RoomProps & { c: Tint; yielded?: ReadonlySet<string> }>
 };
 
 /** Khoang xe: cửa sổ có cảnh đêm trôi qua */
-const Cabin: React.FC<{ sky: SkyPresetId; c: Tint; t: number; rain: boolean }> = ({ sky, c, t, rain }) => {
+const Cabin: React.FC<{ sky: SkyPresetId; c: Tint; t: number; rain: boolean; /** Xe chạy về phía nào, tính trong phòng chưa lật gương */ ahead: 1 | -1 }> = ({ sky, c, t, rain, ahead }) => {
   const xs = [-240, 140, 520, 900, 1280, 1660];
   const out = outsideColor(sky);
-  const shift = (t * 620) % 700;
+  const shift = (((t * 620 * ahead) % 700) + 700) % 700;
   return (
     <>
       <clipPath id="set-cabin"><path d={xs.map((x) => R(x, 250, 320, 250)).join("")} /></clipPath>
       <g clipPath="url(#set-cabin)">
         <rect x={W0} y="250" width={W1 - W0} height="250" fill={mix(out, "#0C1820", 0.35)} />
-        <path fill={mix(out, c.deep, 0.5)} d={`M${W0},500V420${row(W0, W1, 160, (x) => `Q${x + 80},${360 + ((((x - W0) / 160) * 37) % 50)} ${x + 160},420`)}V500Z`} transform={`translate(${-(t * 40) % 160},0)`} />
+        <path fill={mix(out, c.deep, 0.5)} d={`M${W0},500V420${row(W0, W1, 160, (x) => `Q${x + 80},${360 + ((((x - W0) / 160) * 37) % 50)} ${x + 160},420`)}V500Z`} transform={`translate(${-((((t * 40 * ahead) % 160) + 160) % 160)},0)`} />
         {[0, 1, 2, 3].map((i) => <g key={i} transform={`translate(${W1 + 100 - shift - i * 700 + 700},0)`}><path fill={c.deep} d={R(0, 250, 12, 250)} /><circle cx="6" cy="300" r="120" fill="url(#sil-glow)" /></g>)}
         {rain && xs.map((x) => <GlassRain key={x} win={{ x, y: 250, w: 320, h: 250, style: "grid", view: "none" }} time={t} />)}
       </g>
       <path fill={c.piece} d={xs.map((x) => frame(x - 14, 236, 348, 278, 15)).join("") + R(W0, 120, W1 - W0, 16) + R(W0, F - 22, W1 - W0, 34)} />
-      <path fill={c.deep} d={row(W0 + 60, W1, 190, (x) => `${R(x, 136, 4, 44)}M${x - 12},180h28l6,30h-40ZM${x - 4},186l-5,18h22l-5,-18Z`) + row(W0 + 20, W1, 300, (x) => `M${x},${F}v-150q0,-34 30,-34h74q30,0 30,34v66h70v84Z`)} />
+      <path fill={c.deep} d={row(W0 + 60, W1, 190, (x) => `${R(x, 136, 4, 44)}M${x - 12},180h28l6,30h-40ZM${x - 4},186l-5,18h22l-5,-18Z`)} />
     </>
   );
 };
 
 /** Toàn bộ phía sau của một căn phòng. `flip`: ánh sáng vào từ bên trái. */
-export const Room: React.FC<{ place: PlaceId; sky: SkyPresetId; p: SilhouettePalette; time: number; lit: number; rain: boolean; flash: number; flip: boolean; /** Thứ của phông không vẽ nữa vì cảnh đã có món đó, xem hangings.ts */ yielded?: ReadonlySet<string> }> = ({ place, sky, p, time, lit, rain, flash, flip, yielded }) => {
+export const Room: React.FC<{ place: PlaceId; sky: SkyPresetId; p: SilhouettePalette; time: number; lit: number; rain: boolean; flash: number; flip: boolean; /** Đầu xe ở phía nào của khung hình, chỉ cho khoang xe */ front?: "left" | "right"; /** Thứ của phông không vẽ nữa vì cảnh đã có món đó, xem hangings.ts */ yielded?: ReadonlySet<string> }> = ({ place, sky, p, time, lit, rain, flash, flip, front = "right", yielded }) => {
   const c = roomTint(p);
   const doors = BACKDROP_DOORS[place]?.filter((_, i) => !yielded?.has(`door${i}`)) ?? [];
   const win = WINDOWS[place];
@@ -356,7 +356,7 @@ export const Room: React.FC<{ place: PlaceId; sky: SkyPresetId; p: SilhouettePal
     <g transform={flip ? `translate(${CANVAS_WIDTH},0) scale(-1,1)` : undefined}>
       <RoomShapes place={place} c={c} />
       {doors.map((d) => <path key={d.x} fill={c.piece} d={door(d.x, d.w, d.h) + (d.piece ?? "")} />)}
-      {place === "vehicle" && <Cabin sky={sky} c={c} t={time} rain={rain} />}
+      {place === "vehicle" && <Cabin sky={sky} c={c} t={time} rain={rain} ahead={(front === "right") !== flip ? 1 : -1} />}
       {win && <WindowPane win={win} sky={sky} c={c} time={time} rain={rain} flash={flash} id={`set-win-${place}`} />}
       <RoomNear place={place} c={c} />
       {doors.map((d) => d.pale && <path key={d.x} fill={c.pale} opacity="0.5" d={d.pale} />)}

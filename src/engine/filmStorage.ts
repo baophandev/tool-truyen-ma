@@ -84,6 +84,9 @@ export const emptyTrash = async (folders: string[]) => void (await call("/_da-xo
 export const copyFilm = async (id: string, newId: string, name: string) => void (await call(`/${id}/copy`, { method: "POST", body: JSON.stringify({ newId, name }) }));
 export const saveAudio = async (id: string, name: string, blob: Blob) => void (await call(`/${id}/audio/${name}`, { method: "PUT", body: blob }));
 export const loadAudio = async (id: string, name: string): Promise<Blob> => (await call(`/${id}/audio/${name}`)).blob();
+/** Video, ảnh người dùng chèn vào phim */
+export const saveMedia = async (id: string, name: string, blob: Blob) => void (await call(`/${id}/media/${name}`, { method: "PUT", body: blob }));
+export const loadMedia = async (id: string, name: string): Promise<Blob> => (await call(`/${id}/media/${name}`)).blob();
 /** Lưu phim đã xuất vào thư mục của phim, trả về đường dẫn trên máy */
 export const saveVideo = async (id: string, name: string, blob: Blob): Promise<string> =>
   (await (await call(`/${id}/video/${encodeURIComponent(name)}`, { method: "PUT", body: blob })).json()).path;

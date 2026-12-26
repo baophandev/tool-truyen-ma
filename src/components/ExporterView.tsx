@@ -1,9 +1,13 @@
 import React, { useState, useEffect, useRef } from "react";
 import type { DirectorSceneScript, FilmGenreId, NamedCharacterPreset } from "../engine/types";
 import { SceneRenderer } from "../engine/SceneRenderer";
+import { footageStill, heardScene } from "../engine/footage";
+import { FootageView } from "./FootageView";
 import { createExportStage } from "../engine/exportStage";
 import {
+  downloadFile,
   downloadJson,
+  drawCinemaSubtitle,
   exportSvgFile,
   exportPngSnapshot,
   recordScenesToVideo,
@@ -82,6 +86,8 @@ export const ExporterView: React.FC<ExporterViewProps> = ({
   const [recordProgress, setRecordProgress] = useState<number>(0);
   const [exportMode, setExportMode] = useState<"all_scenes" | "current_scene">("all_scenes");
   const sceneDuration = currentScene.duration_sec || 6;
+  /** Giây được lấy làm hình đại diện cho cảnh dùng video của người dùng */
+  const stillAt = sceneDuration * 0.4;
   const [recordDuration, setRecordDuration] = useState<number>(sceneDuration);
   const [copiedScript, setCopiedScript] = useState<boolean>(false);
   const [copiedPrompt, setCopiedPrompt] = useState<boolean>(false);
@@ -174,7 +180,6 @@ export const ExporterView: React.FC<ExporterViewProps> = ({
 
   // Handle Video Recording
   const handleRecordVideo = async () => {
-    if (!svgElementRef.current) return;
     const stage = createExportStage(showVignette);
     const opening = exportMode === "all_scenes" && intro && withIntro ? introSegment(intro, { scenes: sceneList, cast: castOf(sceneList, characters) }) : null;
     /** Số đoạn đứng trước cảnh 1 */
@@ -239,7 +244,7 @@ export const ExporterView: React.FC<ExporterViewProps> = ({
       if (silentReason) alert(`Phim vừa tải về KHÔNG CÓ TIẾNG.\n\n${silentReason}`);
     } catch (err) {
       console.error("Lỗi khi quay video:", err);
-      alert("Quá trình xuất video gặp lỗi. Vui lòng thử lại.");
+      alert(`Quá trình xuất video gặp lỗi: ${err instanceof Error ? err.message : err}`);
     } finally {
       stage.destroy();
       opening?.close();
@@ -250,8 +255,14 @@ export const ExporterView: React.FC<ExporterViewProps> = ({
 
   // Handle PNG Snapshot
   const handleSnapshotPng = async () => {
-    if (!svgElementRef.current) return;
     try {
+      if (currentScene.footage) {
+        const canvas = await footageStill(currentScene.footage, stillAt, 1920, 1080);
+        drawCinemaSubtitle(canvas.getContext("2d")!, heardScene(currentScene).dialogue, 1920, 1080, stillAt, sceneDuration);
+        canvas.toBlob((blob) => blob && downloadFile(blob, `${currentScene.scene_id}_frame.png`, "image/png"), "image/png");
+        return;
+      }
+      if (!svgElementRef.current) return;
       await exportPngSnapshot(
         svgElementRef.current,
         `${currentScene.scene_id || "scene"}_frame.png`,
@@ -394,7 +405,7 @@ HÃY XUẤT RA CHÍNH XÁC MỘT ĐOẠN JSON DUY NHẤT theo cấu trúc Direct
                 height={exportFormat === "shorts_9_16" ? 960 : 540}
                 className="w-full h-full object-contain bg-black"
               />
-            ) : (
+            ) : currentScene.footage ? <FootageView key={currentScene.footage.file} scene={currentScene} time={stillAt} /> : (
               <SceneRenderer
                 script={currentScene}
                 showGizmo={false}
@@ -494,7 +505,7 @@ HÃY XUẤT RA CHÍNH XÁC MỘT ĐOẠN JSON DUY NHẤT theo cấu trúc Direct
               <Heading>Cảnh {currentSceneIndex + 1}</Heading>
               <div className="grid grid-cols-2 gap-2">
                 <button type="button" className={button} disabled={isRecording} onClick={handleSnapshotPng}><Download className="w-4 h-4" />Ảnh PNG</button>
-                <button type="button" className={button} disabled={isRecording} onClick={handleExportSvg}><Download className="w-4 h-4" />Ảnh SVG</button>
+                <button type="button" className={button} disabled={isRecording || Boolean(currentScene.footage)} onClick={handleExportSvg}><Download className="w-4 h-4" />Ảnh SVG</button>
                 <button type="button" className={button} onClick={() => downloadJson(currentScene, `${currentScene.scene_id}.json`)}><Download className="w-4 h-4" />File JSON</button>
                 <button type="button" className={button} onClick={handleCopyJson}>{copyIcon(copiedScript)}{copiedScript ? "Đã chép" : "Chép JSON"}</button>
               </div>

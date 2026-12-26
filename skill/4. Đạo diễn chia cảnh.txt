@@ -479,10 +479,65 @@ Dùng làm khung rồi biến tấu, không lặp nguyên xi.
 ### 7.1. Nơi chốn, tông màu, luồng sáng
 
 **`place`** (gốc của cảnh): nơi chốn cụ thể. Chép từ Rắc-co. Cảnh ở nơi mới thì chọn một mã:
-- Trong nhà: `office` văn phòng, đồn; `guard_hut` chòi gác, chòi tôn; `living_room` phòng khách; `bedroom` phòng ngủ; `kitchen` bếp; `classroom` lớp học; `hospital` bệnh viện; `warehouse` nhà kho; `container` trong thùng công ten nơ; `shop` cửa hàng, quán; `corridor` hành lang; `thatched_house` nhà lá; `temple` chùa, đền; `vehicle` trong xe, tàu.
+- Trong nhà: `office` văn phòng, đồn; `guard_hut` chòi gác, chòi tôn; `living_room` phòng khách; `bedroom` phòng ngủ; `kitchen` bếp; `classroom` lớp học; `hospital` bệnh viện; `warehouse` nhà kho; `container` trong thùng công ten nơ; `shop` cửa hàng, quán; `corridor` hành lang; `thatched_house` nhà lá; `temple` chùa, đền; `vehicle` trong xe buýt, xe khách, tàu; `car` trong ô tô cá nhân, xe hơi, taxi.
 - Ngoài trời: `alley` hẻm; `city` phố lớn; `port` bến cảng; `highway` đường lớn, cầu vượt; `village` đường làng; `field` đồng ruộng; `forest` rừng; `graveyard` nghĩa địa; `riverside` bờ sông, đầm; `hillside` triền đồi, rừng thông, sườn núi.
 
 `place` phải khớp `theme`: cùng trong nhà hoặc cùng ngoài trời. Cảnh cùng một nơi thì cùng một `place`.
+
+- **Trong xe (`place: "vehicle"`):** xe có sẵn dãy ghế, không ghi thêm ghế nào vào `environment_items`. Ai ngồi thì ghi `pose_sitting` và `slot` gần chỗ muốn ngồi, để `offsetX`, `offsetY` bằng 0; công cụ tự đưa vào ghế trống gần nhất, mỗi người một ghế, ghế quay theo `facing`. Muốn thấy bác tài thì thêm `{"asset_id": "bus_interior", "slot": "mid_right"}`: buồng lái tự nằm ở đầu xe bên phải (`mid_left` thì đầu xe bên trái) và có sẵn bác tài. Bác tài là nhân vật trong truyện thì đặt `id` là `tai_xe` hoặc `bac_tai`, `pose_driving_car`, cùng `slot` với buồng lái. Xe ma không người lái thì thêm `"driver": "none"` vào món `bus_interior`. Giữ nguyên bên đặt buồng lái ở mọi cảnh trên cùng chuyến xe.
+
+#### Trong ô tô (`place: "car"`)
+Dùng cho mọi cảnh trong ô tô cá nhân, xe hơi, taxi. Xe buýt, xe khách, tàu vẫn dùng `vehicle`. `theme` ghi `vehicle_interior`. Kính, ghế, vô lăng, gương, bùa treo, con đường chạy ngoài kính có sẵn, nên `environment_items` và `details` để rỗng.
+
+- **Ai trong xe cũng phải có trong `actors`**, kể cả người chỉ được nhắc một câu, hồn ma hiện trong gương, xác nằm ở băng ghế sau. Truyện nói ghế sau có người thì cảnh đó, và mọi cảnh sau trên cùng chuyến xe, phải có người đó. Người mới hiện ra giữa cảnh thì thêm `events`: `{"do": "show", "target": "<id>", "onWords": "..."}`, biến mất thì `hide`.
+- **`car_seat`** của từng nhân vật: `driver` ghế lái, `front` ghế phụ, `back_left` sau lưng người lái, `back_middle` giữa băng sau (hiện rõ nhất, hợp với hồn ma), `back_right` sau lưng ghế phụ, `outside` đứng ngoài áp sát cửa kính, `road` đứng giữa đường trước mũi xe. Giữ nguyên ghế suốt chuyến xe. Người ngồi ghi `pose_sitting`, người lái `pose_driving_car`, nằm hoặc bất tỉnh ở ghế sau `pose_lying_ground`. `slot` ghi `center`. Không dùng động tác đi lại; ngoái ra sau là `look_back`, nhìn ai là `look_at` kèm `on`.
+- **`car_view`** trong từng mục `camera.keyframes`, quyết định máy đặt ở đâu:
+
+| Mã | Thấy gì | Dùng khi |
+| :--- | :--- | :--- |
+| `front` | Từ đầu xe nhìn vào qua kính lái: rõ mặt hai người ghế trước, người ghế sau lộ ra ở khoảng giữa | Mở cảnh, nói chuyện, để lộ có người ngồi phía sau |
+| `road` | Từ băng sau nhìn tới: lưng người ghế trước, con đường, gương nhỏ có bóng người ghế sau | Đường vắng, có người đứng giữa đường, xe ngược chiều |
+| `mirror` | Gương chiếu hậu chiếm gần hết khung, soi băng ghế sau | Liếc gương thấy có người, thấy đèn xe bám theo |
+| `side` | Nhìn ngang khoang xe, thấy tay trên vô lăng | Cận tay, hai người đối đáp, có người ngoài cửa kính |
+
+Mỗi cảnh trong xe nên có ít nhất hai góc khác nhau. Đổi góc thì `transition` là `cut`. `shot` và `target_actor_id` dùng như mọi cảnh.
+- **`car`** (gốc của cảnh, không bắt buộc): `kind` là `private` hoặc `taxi` (có đèn nóc, đồng hồ tiền, tài xế); `moving` là `false` khi xe đỗ; `scenery` là `country`, `forest`, `city`, `mountain`; `driverless: true` khi xe chạy mà ghế lái trống; `events` là những chuyện xảy ra, mỗi mục có `do`, `onWords` hoặc `atSec`, và `lastsSec` nếu chỉ kéo dài một lúc:
+
+| `do` | Hình trên phim |
+| :--- | :--- |
+| `tailing` | Đèn pha của chiếc xe bám theo rọi qua kính sau |
+| `oncoming` | Xe ngược chiều lao tới, đèn quét qua khoang xe |
+| `police` | Đèn xanh đỏ của xe cảnh sát |
+| `handprints` | Từng dấu bàn tay hiện lên trên kính |
+| `fogged` | Kính mờ hơi nước |
+| `cabin_light` | Đèn trần bật sáng |
+| `brake` | Phanh gấp, mọi người chúi tới, xe dừng hẳn (có `lastsSec` thì dừng ngần ấy giây rồi chạy tiếp) |
+| `stall` | Xe chết máy, đèn chập chờn rồi tắt |
+| `start` | Nổ máy, xe lăn bánh |
+
+Trời mưa (`weather: "heavy_rain"`) thì cần gạt nước tự chạy. `lights_off`, `flicker` trong `events` của cảnh vẫn dùng được cho đèn trong xe.
+
+Ví dụ, phần liên quan của một cảnh:
+
+```json
+{
+  "theme": "vehicle_interior", "place": "car",
+  "dialogue": "Minh liếc lên gương chiếu hậu. Ở ghế sau, một người phụ nữ tóc dài đang ngồi im. Anh đạp phanh gấp.",
+  "car": { "kind": "private", "scenery": "forest", "events": [{ "do": "brake", "onWords": "đạp phanh gấp" }] },
+  "environment_items": [], "details": [],
+  "actors": [
+    { "id": "minh", "name": "Minh", "base": "male_adult", "face": "face_calm", "costume": "outfit_modern_casual", "pose": "pose_driving_car", "slot": "center", "facing": "left", "car_seat": "driver", "mood": "tired",
+      "actions": [{ "do": "startle", "onWords": "người phụ nữ" }, { "do": "look_back", "onWords": "ngồi im" }] },
+    { "id": "nguoi_dan_ba", "name": "Người đàn bà", "base": "ghost_wraith", "face": "face_hair_draped_faceless", "pose": "pose_sitting", "slot": "center", "facing": "left", "car_seat": "back_middle" }
+  ],
+  "events": [{ "do": "show", "target": "nguoi_dan_ba", "onWords": "ghế sau" }],
+  "camera": { "keyframes": [
+    { "startTimeSec": 0, "shot": "close_up", "target_actor_id": "minh", "car_view": "front" },
+    { "onWords": "gương chiếu hậu", "shot": "wide", "car_view": "mirror" },
+    { "onWords": "Anh đạp", "shot": "medium", "car_view": "front" }
+  ] }
+}
+```
 
 **`tone`** (gốc của cảnh): màu chung của cả phim. Chọn một lần ở cảnh đầu, ghi y nguyên ở **mọi** cảnh: `teal` xanh két, bí ẩn, kinh dị; `indigo` chàm, đêm cô độc, trinh thám; `moss` rêu, ẩm và cũ; `amber` hổ phách, hoài niệm; `rose` hồng đất, dịu và buồn; `ash` tro xám, khô và nặng.
 

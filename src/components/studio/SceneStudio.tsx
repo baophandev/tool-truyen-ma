@@ -8,10 +8,12 @@ import { outsideAt } from "../../engine/outside";
 import { isAirPose } from "../../engine/placementRules";
 import { layersOf, patchActor, patchDetail, patchStructure, type SceneEntity } from "../../engine/sceneEdits";
 import { SceneRenderer } from "../../engine/SceneRenderer";
+import { FootageView } from "../FootageView";
 import { useSceneSound } from "../useSceneSound";
-import { lengthOf, nameOfActor, nameOfEntity, shortNameOf, shotsOf, stillThere, type Change, type Selection } from "./edits";
+import { lengthOf, nameOfActor, nameOfEntity, shortNameOf, seconds, shotsOf, stillThere, type Change, type Selection } from "./edits";
 import { groupOfTravel, Inspector, posesAt, TRAVELS, travelling, wearing } from "./Inspector";
 import { Gallery } from "./Look";
+import { FootagePanel, type TakeFootage } from "./FootagePanel";
 import { GeminiPanel } from "./GeminiPanel";
 import { ManyPanel } from "./ManyPanel";
 import { ReviewPanel, weakScenes } from "./ReviewPanel";
@@ -20,6 +22,7 @@ import { SceneStrip } from "./SceneStrip";
 import { SelectionBox } from "./SelectionBox";
 import { Timeline } from "./Timeline";
 import { button, Segments, sidebar } from "./ui";
+import { placeOf } from "../../engine/places";
 import { canWalk, flightAt, flightOf, isMove, moveFlight, moveStop, routeOf, sendTo, setStopPose, setTravel, stopAt, whereIs, type Stop, type StopKey, type WalkOrder } from "./walk";
 import { useThumbnails } from "./useThumbnails";
 
@@ -32,6 +35,7 @@ export interface SceneStudioProps {
   onUseMusicForWholeFilm: (music: MusicId, volume: number) => void;
   onRestoreScene?: () => void;
   onAddScene: () => void;
+  onTakeFootage: TakeFootage;
   onDuplicateScene: () => void;
   onDeleteScene: () => void;
   onMoveScene: (step: -1 | 1) => void;
@@ -50,9 +54,9 @@ const startOf = (scene: DirectorSceneScript) => Math.min(1, lengthOf(scene) / 4)
 /** Mở cảnh nào cũng có sẵn một món được chọn, để cột phải không trống */
 const firstChoice = (scene: DirectorSceneScript): Selection => (scene.actors[0] ? { kind: "entity", entity: { type: "actor", id: scene.actors[0].id } } : { kind: "scene" });
 
-/** Việc đang làm ở cột phải: sửa món đang chọn, hoặc một trong ba công cụ */
-type Tool = "many" | "review" | "gemini";
-const TOOL_NAMES: Record<Tool, string> = { many: "Sửa nhiều cảnh", review: "Cần xem lại", gemini: "Nhờ Gemini sửa" };
+/** Việc đang làm ở cột phải: sửa món đang chọn, hoặc một trong các công cụ */
+type Tool = "footage" | "many" | "review" | "gemini";
+const TOOL_NAMES: Record<Tool, string> = { footage: "Video, ảnh của tôi", many: "Sửa nhiều cảnh", review: "Cần xem lại", gemini: "Nhờ Gemini sửa" };
 
 const keyOf = (e: SceneEntity) => `${e.type}:${e.type === "structure" ? e.index : e.id}`;
 const entityOf = (key: string): SceneEntity => {
@@ -174,7 +178,7 @@ export const SceneStudio: React.FC<SceneStudioProps> = (props) => {
   const pickEntity = useStable((entity: SelectedEntity) => select(entity ? { kind: "entity", entity } : { kind: "scene" }));
 
   const remove = useStable(() => {
-    if (selection.kind !== "entity") return;
+    if (selection.kind !== "entity" || scene.footage) return;
     const { entity } = selection;
     const name = nameOfEntity(scene, entity);
     const next: DirectorSceneScript =
@@ -212,6 +216,8 @@ export const SceneStudio: React.FC<SceneStudioProps> = (props) => {
   const openFull = useStable(props.onOpenFullPanel);
   const music = useStable(props.onUseMusicForWholeFilm);
 
+  // Trong ô tô thì đổi ghế ở bảng bên phải, không kéo người và không có đường đi
+  const inCar = placeOf(scene) === "car";
   const studio = useMemo(
     () => ({
       baseOf: (id: string) => {
@@ -308,6 +314,8 @@ export const SceneStudio: React.FC<SceneStudioProps> = (props) => {
   };
   /** Dừng lại để sửa thì bỏ lớp chuyển cảnh, nếu không giây đầu chỉ thấy màn đen. Xem cả sân khấu thì bỏ máy quay */
   const shown = useMemo<DirectorSceneScript>(() => ({ ...(preview ?? scene), ...(playing ? {} : { transitionIn: undefined }), ...(wide ? { camera: undefined, outside: undefined } : {}) }), [scene, preview, playing, wide]);
+  /** Đang hiện video, ảnh của người dùng thay cho cảnh vẽ */
+  const footage = Boolean(scene.footage) && !preview;
   const box: SceneEntity | null = selection.kind === "entity" ? selection.entity : selection.kind === "action" || selection.kind === "motion" ? { type: "actor", id: selection.actorId } : null;
 
   /**
@@ -316,7 +324,7 @@ export const SceneStudio: React.FC<SceneStudioProps> = (props) => {
    */
   const pressStage = (e: React.PointerEvent) => {
     const target = e.target as Element;
-    if (!e.nativeEvent.isTrusted || e.button !== 0 || playing || preview || order || target.closest("button") || !target.closest("svg")) return;
+    if (!e.nativeEvent.isTrusted || e.button !== 0 || playing || preview || footage || order || target.closest("button") || !target.closest("svg")) return;
     const found = new Map<string, Element>();
     for (const el of document.elementsFromPoint(e.clientX, e.clientY)) {
       const owner = stage.current!.contains(el) ? el.closest("[data-entity]") : null;
@@ -346,7 +354,7 @@ export const SceneStudio: React.FC<SceneStudioProps> = (props) => {
   const posed = posedRoute.find((s) => s.key === posing?.key);
   /** Hình đang ở bên ngoài thì người và đồ của cảnh không có trong khung */
   const outside = Boolean(outsideAt(shown, time));
-  const editing = !playing && !preview && !outside && (!tool || tool === "review");
+  const editing = !playing && !preview && !footage && !outside && (!tool || tool === "review");
 
   const tools = (
     <div className="grid grid-cols-2 gap-2">
@@ -370,7 +378,7 @@ export const SceneStudio: React.FC<SceneStudioProps> = (props) => {
           </button>
           <span className="flex gap-1.5" role="group" aria-label="Công cụ">
             {(Object.keys(TOOL_NAMES) as Tool[]).map((id) => (
-              <button key={id} type="button" className={`${button} ${tool === id ? "border-pick!" : ""}`} aria-pressed={tool === id} onClick={() => openTool(id)}>
+              <button key={id} type="button" disabled={id === "gemini" && Boolean(scene.footage)} className={`${button} ${tool === id ? "border-pick!" : ""}`} aria-pressed={tool === id} onClick={() => openTool(id)}>
                 {TOOL_NAMES[id]}{id === "review" && weak.length > 0 && <span className="rounded-full bg-warn text-onpick text-xs font-semibold px-1.5">{weak.length}</span>}
               </button>
             ))}
@@ -378,7 +386,7 @@ export const SceneStudio: React.FC<SceneStudioProps> = (props) => {
           <span className="ml-auto flex gap-1.5">
             <button type="button" className={button} onClick={() => setPlaying(!playing)} title="Phím cách">{playing ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}{playing ? "Dừng" : "Chạy thử"}</button>
             <button type="button" className={button} aria-pressed={!muted} title={muted ? "Đang tắt tiếng" : "Đang bật tiếng"} aria-label="Tiếng" onClick={() => { soundEngine.setMuted(!muted); setMuted(!muted); }}>{muted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}</button>
-            <Segments label="Khung nhìn" value={wide ? "wide" : "camera"} options={[["camera", "Máy quay"], ["wide", "Cả sân khấu"]]} onPick={(v) => setWide(v === "wide")} />
+            {!footage && <Segments label="Khung nhìn" value={wide ? "wide" : "camera"} options={[["camera", "Máy quay"], ["wide", "Cả sân khấu"]]} onPick={(v) => setWide(v === "wide")} />}
           </span>
         </div>
 
@@ -388,18 +396,18 @@ export const SceneStudio: React.FC<SceneStudioProps> = (props) => {
             onPointerDownCapture={pressStage}
             onPointerDown={() => (playing ? setPlaying(false) : !preview && select({ kind: "scene" }))}
           >
-            <SceneRenderer
+            {footage ? <FootageView key={scene.footage!.file} scene={scene} time={time} playing={playing} muted={muted} /> : <SceneRenderer
               script={shown} showGizmo={false} showCameraHud={false} showVignette={showVignette} showSubtitles={!wide} currentTime={time}
               interactiveDrag={!playing && !preview} studio={studio} onSelectEntity={pickEntity}
               onUpdateActorPosition={drop}
               onUpdateStructurePosition={(i, slot, offsetX, offsetY) => change(patchStructure(scene, i, { slot, offsetX, offsetY }), `Đã dời ${nameOfEntity(scene, { type: "structure", index: i })}`)}
               onUpdateDetailPosition={(id, slot, offsetX, offsetY) => change(patchDetail(scene, id, { slot, offsetX, offsetY }), `Đã dời ${nameOfEntity(scene, { type: "detail", id })}`)}
               onUpdateTabletopPropPosition={(id, x, y) => scene.tabletop_config && change({ ...scene, tabletop_config: { ...scene.tabletop_config, props: scene.tabletop_config.props.map((p) => (p.id === id ? { ...p, x, y } : p)) } }, "Đã dời món trên bàn")}
-            />
+            />}
             {preview && <span className="absolute z-30 top-2 left-2 rounded-md bg-warn text-onpick font-semibold text-[13px] px-2 py-0.5 pointer-events-none">Xem trước, chưa đổi phim</span>}
-            {outside && !playing && !preview && <span className="absolute z-30 top-2 left-2 rounded-md bg-panel border border-edge text-ink font-semibold text-[13px] px-2 py-0.5 pointer-events-none">Đang nhìn từ bên ngoài. Bấm Cả sân khấu để sửa bên trong</span>}
-            {editing && !order && box && <SelectionBox stage={stage} entity={box} name={nameOfEntity(scene, box)} onGo={walker && canWalk(walker) ? () => go({ actorId: walker.id, move: "walk" }) : undefined} />}
-            {editing && walker && canWalk(walker) && (
+            {outside && !playing && !preview && !footage && <span className="absolute z-30 top-2 left-2 rounded-md bg-panel border border-edge text-ink font-semibold text-[13px] px-2 py-0.5 pointer-events-none">Đang nhìn từ bên ngoài. Bấm Cả sân khấu để sửa bên trong</span>}
+            {editing && !order && box && <SelectionBox stage={stage} entity={box} name={nameOfEntity(scene, box)} onGo={walker && !inCar && canWalk(walker) ? () => go({ actorId: walker.id, move: "walk" }) : undefined} />}
+            {editing && walker && !inCar && canWalk(walker) && (
               <RouteLayer
                 stage={stage} name={shortNameOf(walker)} route={route} duration={duration} active={selection.kind === "action" ? selection.index : selection.kind === "motion" ? "motion" : undefined}
                 placing={order ? { fromX: underway ? route[underwayAt - 1].x : whereIs(scene, order.actorId, leaveAt), step: underway ? underwayAt : route.filter((s) => s.from <= leaveAt).length } : undefined}
@@ -408,7 +416,7 @@ export const SceneStudio: React.FC<SceneStudioProps> = (props) => {
                 onTravel={(key) => setPosing({ actorId: walker.id, key, travel: true })} travelPicture={travelling(walker)}
               />
             )}
-            {editing && walker && flight.length > 1 && (
+            {editing && walker && !inCar && flight.length > 1 && (
               <RouteLayer
                 stage={stage} name={shortNameOf(walker)} route={flight} duration={duration} flying active={selection.kind === "motion" ? "motion" : undefined}
                 onPlace={place} onCancel={() => setOrder(null)} onMove={(key, x, y) => dragFlight(walker.id, key, x, y)} onWatch={watch}
@@ -424,7 +432,7 @@ export const SceneStudio: React.FC<SceneStudioProps> = (props) => {
                 })}
               </div>
             )}
-            {!playing && !preview && !wide && scene.dialogue && (
+            {!playing && !preview && !footage && !wide && scene.dialogue && (
               <button
                 type="button" aria-label="Sửa lời kể" title="Bấm để sửa lời kể" onPointerDown={(e) => e.stopPropagation()} onClick={() => select({ kind: "line" })}
                 className={`absolute z-30 left-[12%] right-[12%] bottom-[3.5%] h-[11%] rounded-md border-2 ${selection.kind === "line" ? "border-pick" : "border-transparent hover:border-white/40"}`}
@@ -432,8 +440,14 @@ export const SceneStudio: React.FC<SceneStudioProps> = (props) => {
             )}
           </div>
         </div>
-        <Timeline scene={scene} time={time} selection={selection} onSelect={select} onSeek={seek} onChange={change} onGo={go} />
-        <p className="shrink-0 m-0 text-xs text-ink3">Góc máy {shot}/{shotsOf(scene).length}, {layersOf(scene).length} món. Bấm một khúc để sửa, kéo mép để đổi dài ngắn. Phím cách để chạy thử.</p>
+        {footage ? (
+          <div className="shrink-0 rounded-lg bg-panel px-3 py-2.5 flex items-center gap-3 text-[13px] text-ink3">
+            <span className="w-16 text-right">{seconds(time)}</span>
+            <input type="range" aria-label="Tua trong đoạn" className="flex-1 accent-pick" min={0} max={duration} step={0.05} value={time} onChange={(e) => seek(Number(e.target.value))} />
+            <span className="w-16">{seconds(duration)}</span>
+          </div>
+        ) : <><Timeline scene={scene} time={time} selection={selection} onSelect={select} onSeek={seek} onChange={change} onGo={go} />
+        <p className="shrink-0 m-0 text-xs text-ink3">Góc máy {shot}/{shotsOf(scene).length}, {layersOf(scene).length} món. Bấm một khúc để sửa, kéo mép để đổi dài ngắn. Phím cách để chạy thử.</p></>}
       </main>
 
       {posing?.travel && posed && (
@@ -455,6 +469,7 @@ export const SceneStudio: React.FC<SceneStudioProps> = (props) => {
             <button type="button" className={button} onClick={() => setTool(null)} aria-label="Đóng" title="Đóng"><X className="w-4 h-4" /></button>
           </div>
         )}
+        {(tool === "footage" || (!tool && scene.footage)) && <FootagePanel key={scene.scene_id} scene={scene} number={current + 1} onTake={props.onTakeFootage} onChange={change} sceneTools={tools} />}
         {tool === "many" && <ManyPanel scenes={scenes} current={current} picture={picture} onSelectScene={props.onSelectScene} onPreview={setDraft} onApply={props.onChangeAll} />}
         {tool === "review" && (
           <ReviewPanel
@@ -463,8 +478,8 @@ export const SceneStudio: React.FC<SceneStudioProps> = (props) => {
             onAskGemini={(index, text) => { goTo(index); setWish({ sceneId: scenes[index].scene_id, text }); setTool("gemini"); }}
           />
         )}
-        {tool === "gemini" && <GeminiPanel key={scene.scene_id} scenes={scenes} current={current} wish={wish.sceneId === scene.scene_id ? wish.text : ""} onWish={(text) => setWish({ sceneId: scene.scene_id, text })} onPreview={setDraft} onAccept={change} />}
-        {!tool && <Inspector
+        {tool === "gemini" && !scene.footage && <GeminiPanel key={scene.scene_id} scenes={scenes} current={current} wish={wish.sceneId === scene.scene_id ? wish.text : ""} onWish={(text) => setWish({ sceneId: scene.scene_id, text })} onPreview={setDraft} onAccept={change} />}
+        {!tool && !scene.footage && <Inspector
           scene={scene} number={current + 1} selection={selection} onSelect={select} onChange={change} onGo={go} onDressEverywhere={dressEverywhere} onUseMusicForWholeFilm={music}
           onRestoreScene={props.onRestoreScene} onOpenFullPanel={openFull} sceneTools={tools}
         />}

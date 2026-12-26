@@ -1,4 +1,6 @@
 import { GESTURES, MOVES, POSTURES, actionName } from "./acting";
+import { carNotes } from "./car";
+import { placeOf } from "./places";
 import { hasDoor, hasTable, settleScene } from "./contacts";
 import { getSlotCoordinates, validateDirectorScript } from "./layoutRouter";
 import { evaluateActorAtTime, legsOf } from "./motionUtils";
@@ -370,7 +372,10 @@ export function checkScene(raw: DirectorSceneScript, withAuto = false): SceneChe
     if (!feels && duration >= 5) lose(15, `Tâm trạng không đổi lần nào. Đặt "mood" lúc mở cảnh rồi đổi bằng "mood" trong một mục "actions".`, { text: "Tâm trạng không đổi suốt cảnh", where: "actor", actorId: lead });
     const close = frames.some((k) => CLOSE.includes(k.shot) || (k.zoom ?? 0) >= 2.8 || k.target_prop) || CLOSE.includes(scene.camera?.shot ?? "wide");
     if (!close && duration >= 6) lose(15, `Không có góc cận nào. Thêm "face", "bust", "hands" vào nhân vật, hoặc "close_up" kèm "target_prop" vào món đồ được nhắc.`, { text: "Không có góc cận nào", where: "camera" });
-    const { notes } = settleScene(scene);
+    // Trong ô tô không ai đi lại để với đồ: chỗ ngồi do car.ts xếp
+    const inCar = placeOf(scene) === "car";
+    if (inCar) out.issues.push(...carNotes(scene));
+    const notes = inCar ? [] : settleScene(scene).notes;
     out.misses = notes.filter((n) => n.miss).map((n) => `${n.text}, lúc giây ${n.atSec.toFixed(1)}. Thêm món đó vào cảnh, hoặc đổi động tác khác.`);
     out.misses.forEach((m) => lose(10, m));
     notes.filter((n) => n.miss).forEach((n) => out.problems.push({ text: n.text, at: n.atSec, where: "actor", actorId: n.actorId }));

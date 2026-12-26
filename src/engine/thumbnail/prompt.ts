@@ -1,6 +1,7 @@
 import type { DirectorSceneScript, FilmGenreId } from "../types";
 import skill from "../../../skill/5. Ảnh bìa.txt?raw";
 import { DETAIL_RULES, STRUCTURE_RULES } from "../placementRules";
+import { storyScenes } from "../footage";
 import { PLACES, placeOf } from "../places";
 import { ACCENT_COLOR_CATALOG } from "../silhouette/style";
 import { GENRE_PACKS } from "../youtubePackaging";
@@ -15,7 +16,8 @@ const count = <T extends string>(ids: T[]): T[] => {
 };
 
 /** Những gì Gemini cần biết về phim để nghĩ ảnh bìa, gọn hơn nhiều so với cả JSON phim */
-export function filmBrief({ name, genre, scenes, script, cast }: BriefFilm): string {
+export function filmBrief({ name, genre, scenes: all, script, cast }: BriefFilm): string {
+  const scenes = storyScenes(all);
   const props = count(scenes.flatMap((s) => [
     ...(s.environment_items ?? []).map((i) => i.asset_id), ...(s.details ?? []).map((d) => d.asset_id), ...(s.actors ?? []).flatMap((a) => (a.heldItem && a.heldItem !== "none" ? [a.heldItem] : [])),
   ])).slice(0, 24);

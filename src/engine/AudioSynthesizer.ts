@@ -4,6 +4,7 @@ import {
   VOICE_LEAD_IN_SEC,
   getCachedVoiceEntry,
 } from "./ttsService";
+import { footageAudio, footageFile, heardScene } from "./footage";
 import { makeIntroSound } from "./intro/sounds";
 
 /**
@@ -203,6 +204,8 @@ interface BedPart {
   volume: number;
   startSec: number;
   endSec: number;
+  /** Đoạn chèn hoặc cảnh tắt tiếng: tiếng của cảnh trước phải dứt ngay, không ngân sang */
+  hush?: boolean;
 }
 
 /**
@@ -225,13 +228,14 @@ function scheduleBed(
     else runs.push([part]);
   }
 
-  for (const run of runs) {
+  for (const [r, run] of runs.entries()) {
     const buffer = buffers.get(run[0].id);
     if (!buffer || run.every((p) => p.volume <= 0)) continue;
     const start = run[0].startSec;
     const runEnd = run[run.length - 1].endSec;
     // Ngân thêm sang cảnh sau để hai món chồng lên nhau lúc chuyển
-    const end = Math.min(filmEnd, runEnd + fadeSec);
+    const tail = runs[r + 1]?.[0].hush ? 0.12 : fadeSec;
+    const end = Math.min(filmEnd, runEnd + tail);
 
     const step = 0.05;
     const count = Math.max(2, Math.ceil((end - start) / step) + 1);
@@ -246,7 +250,7 @@ function scheduleBed(
       // Hạ nhanh khi lời bắt đầu, dâng lên từ từ khi lời dứt
       level = level < 0 ? target : level + (target - level) * (target < level ? 0.3 : 0.08);
       const fadeIn = Math.min(1, (t - start) / fadeSec);
-      const fadeOut = Math.min(1, Math.max(0, (end - t) / Math.min(fadeSec, end - start)));
+      const fadeOut = Math.min(1, Math.max(0, (end - t) / Math.min(tail, end - start)));
       curve[i] = level * fadeIn * fadeOut;
     }
 
@@ -269,9 +273,10 @@ function scheduleBed(
  * Missing local files are cleanly skipped; returns null if no audio files exist at all.
  */
 export async function renderFilmAudioBuffer(
-  segments: Array<{ scene: DirectorSceneScript; durationSec: number; /** Tiếng còn ngân lúc hết đoạn thì nhỏ dần, không cụt */ fadeSfxAtEnd?: boolean }>,
+  rawSegments: Array<{ scene: DirectorSceneScript; durationSec: number; /** Tiếng còn ngân lúc hết đoạn thì nhỏ dần, không cụt */ fadeSfxAtEnd?: boolean }>,
   sampleRate = 44100
 ): Promise<AudioBuffer | null> {
+  const segments = rawSegments.map((s) => ({ ...s, scene: heardScene(s.scene) }));
   const totalDurationSec = segments.reduce((sum, s) => sum + Math.max(0.5, s.durationSec), 0);
   if (totalDurationSec <= 0) return null;
 
@@ -294,7 +299,8 @@ export async function renderFilmAudioBuffer(
       hasAnyVoice = true;
     }
   }
-  if (neededIds.size === 0 && !hasAnyVoice) return null;
+  const hasOwnSound = segments.some(({ scene: { footage: f } }) => f?.sound === "own" && f.hasSound);
+  if (neededIds.size === 0 && !hasAnyVoice && !hasOwnSound) return null;
 
   const totalSamples = Math.ceil(totalDurationSec * sampleRate);
   const offlineCtx = new OfflineCtx(2, totalSamples, sampleRate);
@@ -308,7 +314,7 @@ export async function renderFilmAudioBuffer(
   );
 
   // If none of the referenced files exist on disk and there's no voice track, skip audio cleanly
-  if (decodedMap.size === 0 && !hasAnyVoice) {
+  if (decodedMap.size === 0 && !hasAnyVoice && !hasOwnSound) {
     return null;
   }
 
@@ -335,12 +341,33 @@ export async function renderFilmAudioBuffer(
   let cursorSec = 0;
   for (const seg of segments) {
     const dur = Math.max(0.5, seg.durationSec);
-    const span = { startSec: cursorSec, endSec: cursorSec + dur };
+    const span = { startSec: cursorSec, endSec: cursorSec + dur, hush: Boolean(seg.scene.footage && seg.scene.footage.sound !== "scene") };
     const { ambience, volume } = resolveSceneAmbience(seg.scene);
     ambienceParts.push({ id: ambience, volume, ...span });
     const { music, volume: musicVolume } = resolveSceneMusic(seg.scene);
     musicParts.push({ id: music, volume: musicVolume, ...span });
     const voiceEntry = getCachedVoiceEntry(seg.scene, DEFAULT_TTS_VOICE);
+
+    const clip = seg.scene.footage;
+    const clipFile = clip?.sound === "own" && clip.hasSound ? footageFile(clip.file) : undefined;
+    const clipSound = clipFile && (await footageAudio(clipFile, offlineCtx));
+    if (clip && clipSound) {
+      const from = clip.startSec ?? 0;
+      const lasts = Math.min(dur, clipSound.duration - from);
+      if (lasts > 0.05) {
+        const src = offlineCtx.createBufferSource();
+        src.buffer = clipSound;
+        // Vào và ra êm vài phần trăm giây cho khỏi nghe tiếng tách ở chỗ cắt
+        const g = offlineCtx.createGain();
+        g.gain.setValueAtTime(0, cursorSec);
+        g.gain.linearRampToValueAtTime(1, cursorSec + 0.02);
+        g.gain.setValueAtTime(1, cursorSec + lasts - 0.02);
+        g.gain.linearRampToValueAtTime(0, cursorSec + lasts);
+        src.connect(g);
+        g.connect(masterGain);
+        src.start(cursorSec, from, lasts);
+      }
+    }
 
     if (voiceEntry) {
       const voiceSrc = offlineCtx.createBufferSource();

@@ -3,8 +3,9 @@ import type { DirectorSceneScript, NamedCharacterPreset, NamedEnvironmentPreset 
 import { loadStoredNamedEnvironments, resetStoredNamedEnvironments, setProjectNamedEnvironments } from "../engine/environmentPresets";
 import { loadStoredNamedCharacters, resetStoredNamedCharacters, setProjectNamedCharacters } from "../engine/characterPresets";
 import { clearAllVoices, describeVoices, getCachedVoiceEntry, markAllAudioUnsaved, markAudioSaved, rememberVoices, rescaleSceneToVoiceDuration, restoreVoices, unsavedAudio } from "../engine/ttsService";
-import { defaultFilmName, FilmStorageError, listFilms, loadAudio, loadFilm, newFilmId, purgeFilm, saveAudio, saveFilm, type Film } from "../engine/filmStorage";
+import { defaultFilmName, FilmStorageError, listFilms, loadAudio, loadFilm, loadMedia, newFilmId, purgeFilm, saveAudio, saveFilm, saveMedia, type Film } from "../engine/filmStorage";
 import { uniqueIds } from "../engine/filmAssembly";
+import { clearFootage, markAllFootageUnsaved, markFootageSaved, restoreFootage, unsavedFootage } from "../engine/footage";
 import type { IntroSpec } from "../engine/intro/spec";
 import type { ThumbnailSpec } from "../engine/thumbnail/spec";
 import { emptyHistory, firstDifference, record, type Step } from "../engine/editHistory";
@@ -94,6 +95,10 @@ export function useFilm(placeholderScenes: DirectorSceneScript[], firstPlacehold
           await saveAudio(snap.id, f.name, f.blob);
           markAudioSaved(f.name);
         }
+        for (const f of unsavedFootage(scenes)) {
+          await saveMedia(snap.id, f.name, f.blob);
+          markFootageSaved(f.name);
+        }
         const data: Film = {
           id: snap.id, name: snap.name, createdAt: snap.createdAt, updatedAt: new Date().toISOString(),
           scenes, originals: snap.originals, ...snap.raccord, thumbnails: snap.thumbnails, intros: snap.intros, script: snap.script, voice,
@@ -177,6 +182,7 @@ export function useFilm(placeholderScenes: DirectorSceneScript[], firstPlacehold
   const read = useCallback(async (id: string) => {
     const f = await loadFilm(id);
     const lost = await restoreVoices(f.voice, (name) => loadAudio(id, name));
+    const lostMedia = await restoreFootage(f.scenes, (name) => loadMedia(id, name));
     const placeholder = f.scenes.length === 0;
     show({
       id: f.id, name: f.name, createdAt: f.createdAt, script: f.script ?? "",
@@ -188,7 +194,10 @@ export function useFilm(placeholderScenes: DirectorSceneScript[], firstPlacehold
       intros: f.intros ?? [],
     }, true, f.rev);
     rememberFilm(id);
-    setNotice(lost.length ? `Không đọc lại được giọng của ${lost.length} cảnh. Hãy tải lại file giọng cho phim này.` : "");
+    setNotice([
+      ...(lost.length ? [`Không đọc lại được giọng của ${lost.length} cảnh. Hãy tải lại file giọng cho phim này.`] : []),
+      ...(lostMedia.length ? [`Không đọc lại được ${lostMedia.length} video, ảnh đã chèn. Hãy mở cảnh đó ở bước Sửa cảnh rồi chọn lại file.`] : []),
+    ].join(" "));
     return f;
   }, [placeholderScenes, show]);
 
@@ -209,6 +218,7 @@ export function useFilm(placeholderScenes: DirectorSceneScript[], firstPlacehold
     if (!(await leave())) return false;
     const old = latest.current;
     clearAllVoices();
+    clearFootage();
     show({
       ...blankFilm(placeholderScenes, options.keepRaccord ? old.raccord : { characters: [], environments: [] }, options.name),
       script: options.keepScript ? old.script : "",
@@ -230,6 +240,7 @@ export function useFilm(placeholderScenes: DirectorSceneScript[], firstPlacehold
         if (!(err instanceof FilmStorageError && err.status === 404 && !saved.current)) throw err;
       }
       clearAllVoices();
+      clearFootage();
       show(blankFilm(placeholderScenes, { characters: [], environments: [] }), false, 0);
       setNotice("");
     });
@@ -240,6 +251,7 @@ export function useFilm(placeholderScenes: DirectorSceneScript[], firstPlacehold
   /** Phim đang mở bị tab khác sửa: giữ bản trong tab này thành một phim riêng */
   const saveAsNew = useCallback(async () => {
     markAllAudioUnsaved();
+    markAllFootageUnsaved();
     const name = `${latest.current.name} (bản của tab này)`;
     update((f) => ({ ...f, id: newFilmId(name), name }));
     saved.current = null;

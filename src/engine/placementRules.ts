@@ -95,9 +95,9 @@ export const STRUCTURE_RULES: Record<StructureId, StructureRule> = {
     reason: "Bàn ăn nhà hàng đặt tiếp đất tại khu vực giữa sân khấu (mid_left, center, mid_right).",
   },
   bus_interior: {
-    name: "Buồng lái tài xế & Máy bán vé xe bus",
+    name: "Buồng lái bác tài",
     allowedSlots: ["mid_left", "center", "mid_right"],
-    reason: "Buồng lái tài xế, vô lăng, bảng đồng hồ và máy thu vé xe bus đặt tại khu vực giữa sân khấu (mid_left, center, mid_right) tạo điểm nhấn chân thực trong khoang xe.",
+    reason: "Buồng lái tự nằm sát đầu xe: đặt mid_left thì đầu xe bên trái, center hoặc mid_right thì đầu xe bên phải.",
   },
   creepy_bathtub: {
     name: "Bồn tắm rỉ sét ngập máu",

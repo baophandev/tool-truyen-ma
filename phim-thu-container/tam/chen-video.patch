@@ -1,0 +1,1649 @@
+diff --git a/filmStoragePlugin.ts b/filmStoragePlugin.ts
+index 875ffbe..3d9ff9c 100755
+--- a/filmStoragePlugin.ts
++++ b/filmStoragePlugin.ts
+@@ -8,11 +8,14 @@ import { pipeline } from 'node:stream/promises'
+  * Kho phim trên ổ đĩa: mỗi phim một thư mục trong `kho-phim/`.
+  *   <mã phim>/film.json   cảnh, rắc-co, kịch bản, điểm cắt giọng
+  *   <mã phim>/giong/*     file giọng đọc gốc
++ *   <mã phim>/hinh/*      video, ảnh của người dùng được chèn vào phim
+  *   <mã phim>/video/*     phim đã xuất
+  * Phim bị xoá trong Kho phim được dời vào `kho-phim/_da-xoa/`, tới khi người dùng dọn hẳn.
+  * Xoá dự án đang mở thì xoá luôn, không giữ lại.
+  */
+ const ID = /^[a-z0-9][a-z0-9-]{0,79}$/
++/** Thư mục chứa từng loại file */
++const FOLDERS: Record<string, string> = { audio: 'giong', media: 'hinh', video: 'video' }
+ const AUDIO_NAME = /^[a-z0-9][a-z0-9-]{0,79}(\.[a-z0-9]{1,5})?$/
+ // Tên file video có thể có dấu tiếng Việt, nhưng không được chứa đường dẫn hay ký tự Windows cấm
+ const VIDEO_NAME = /^[^\\/:*?"<>|\x00-\x1f]{1,150}\.(mp4|webm)$/
+@@ -170,15 +173,17 @@ export function filmStoragePlugin(rootDir: string): Plugin {
+         const film = readFilm(id)
+         const dest = path.join(root, newId)
+         if (fs.existsSync(dest)) throw new HttpError(409, 'Mã phim đã có')
+-        const voices = path.join(root, id, 'giong')
+-        if (fs.existsSync(voices)) fs.cpSync(voices, path.join(dest, 'giong'), { recursive: true })
++        for (const folder of [FOLDERS.audio, FOLDERS.media]) {
++          const from = path.join(root, id, folder)
++          if (fs.existsSync(from)) fs.cpSync(from, path.join(dest, folder), { recursive: true })
++        }
+         await writeSafely(filmFile(newId), (tmp) => fs.promises.writeFile(tmp, JSON.stringify({ ...film, id: newId, name: newName, rev: 1, updatedAt: new Date().toISOString() }, null, 1), 'utf8'))
+         return { ok: true }
+       }))
+     }
+ 
+-    if ((kind === 'audio' && AUDIO_NAME.test(name ?? '')) || (kind === 'video' && VIDEO_NAME.test(name ?? ''))) {
+-      const file = path.join(root, id, kind === 'audio' ? 'giong' : 'video', name)
++    if (((kind === 'audio' || kind === 'media') && AUDIO_NAME.test(name ?? '')) || (kind === 'video' && VIDEO_NAME.test(name ?? ''))) {
++      const file = path.join(root, id, FOLDERS[kind], name)
+       if (method === 'PUT') {
+         await writeSafely(file, (tmp) => pipeline(req, fs.createWriteStream(tmp)))
+         return json({ ok: true, path: file })
+diff --git a/src/App.tsx b/src/App.tsx
+index ac83291..1d62688 100755
+--- a/src/App.tsx
++++ b/src/App.tsx
+@@ -1,8 +1,10 @@
+ import { useState, useEffect, useCallback, useRef } from "react";
+-import type { DirectorSceneScript, MusicId, ThemeId, SkyPresetId, CharacterBaseId, CostumeId, CharacterFaceId, CharacterPoseId, StructureId } from "./engine/types";
++import type { DirectorSceneScript, FootageConfig, MusicId, ThemeId, SkyPresetId, CharacterBaseId, CostumeId, CharacterFaceId, CharacterPoseId, StructureId } from "./engine/types";
+ import { DEFAULT_HORROR_SCENES } from "./engine/defaultScenes";
+ import { carryVoices, copyVoice } from "./engine/ttsService";
+ import { joinScenes, uniqueIds, type JoinResult } from "./engine/filmAssembly";
++import { importFootage, insertedScene, storyScenes } from "./engine/footage";
++import type { TakeFootage } from "./components/studio/FootagePanel";
+ import { useFilm } from "./components/useFilm";
+ import { listFilms } from "./engine/filmStorage";
+ import { resetRaccordFilesOnDisk } from "./engine/raccordStorage";
+@@ -141,7 +143,7 @@ export function App() {
+     if (cachedCount > 0) {
+       setTtsStatus({
+         state: "ready",
+-        message: `Đã nạp audio (${cachedCount}/${scenes.length} cảnh)`,
++        message: `Đã nạp audio (${cachedCount}/${storyScenes(scenes).length} cảnh)`,
+       });
+     } else {
+       setTtsStatus({ state: "idle", message: "" });
+@@ -307,6 +309,37 @@ export function App() {
+     setActiveTab("editor");
+   };
+ 
++  /** Chèn video, ảnh sau một cảnh, hoặc thay hình của chính cảnh đó. Đọc file mất vài giây nên tìm lại cảnh theo mã */
++  const handleTakeFootage: TakeFootage = async (sceneId, files, how) => {
++    const filmId = currentId();
++    const clips: FootageConfig[] = [];
++    for (const file of how === "insert" ? files : files.slice(0, 1)) {
++      try {
++        clips.push(await importFootage(file));
++      } catch (err) {
++        throw new Error(`${file.name}: ${err instanceof Error ? err.message : err}`);
++      }
++    }
++    if (currentId() !== filmId) return;
++    if (how === "replace") {
++      setScenes((prev) => prev.map((s) => {
++        if (s.scene_id !== sceneId) return s;
++        // Đoạn chèn đổi sang file khác thì dài theo file mới
++        if (s.footage?.inserted) return { ...insertedScene(clips[0]), scene_id: s.scene_id };
++        return { ...s, footage: { ...clips[0], ...(s.footage && { sound: s.footage.sound, fit: s.footage.fit }) } };
++      }), { label: "Đã thay hình bằng file của bạn" });
++      return;
++    }
++    const added = clips.map(insertedScene);
++    setScenes((prev) => {
++      // Phim chưa có cảnh nào thì cảnh mẫu nhường chỗ
++      if (film.placeholder) return added;
++      const at = prev.findIndex((s) => s.scene_id === sceneId) + 1 || prev.length;
++      return [...prev.slice(0, at), ...added, ...prev.slice(at)];
++    }, { label: added.length > 1 ? `Đã chèn ${added.length} đoạn` : "Đã chèn đoạn của bạn" });
++    setCurrentSceneIndex(film.placeholder ? 0 : scenes.findIndex((s) => s.scene_id === sceneId) + 1);
++  };
++
+   const handleDuplicateCurrentScene = () => {
+     const cloned: DirectorSceneScript = JSON.parse(JSON.stringify(currentScene));
+     cloned.scene_id = `${currentScene.scene_id}_copy_${Date.now().toString().slice(-4)}`;
+@@ -380,8 +413,9 @@ export function App() {
+     }
+   };
+ 
+-  const inStudio = activeTab === "editor" && !fullPanel;
+-  const inFullPanel = activeTab === "editor" && fullPanel;
++  // Bảng đầy đủ chỉ sửa được cảnh vẽ
++  const inFullPanel = activeTab === "editor" && fullPanel && !currentScene.footage;
++  const inStudio = activeTab === "editor" && !inFullPanel;
+   const picture = useThumbnails(scenes, !inFullPanel);
+   const showTab = (tab: Screen) => {
+     // Phim đã có rắc-co hoặc đã có cảnh thì việc tiếp theo là nạp cảnh
+@@ -408,6 +442,7 @@ export function App() {
+           onUseMusicForWholeFilm={handleUseMusicForWholeFilm}
+           onRestoreScene={canRestore ? handleRestoreScene : undefined}
+           onAddScene={handleAddScene}
++          onTakeFootage={handleTakeFootage}
+           onDuplicateScene={handleDuplicateCurrentScene}
+           onDeleteScene={handleDeleteCurrentScene}
+           onMoveScene={handleMoveCurrentScene}
+diff --git a/src/components/ExportChecks.tsx b/src/components/ExportChecks.tsx
+index 9c4e8b9..a2197e5 100755
+--- a/src/components/ExportChecks.tsx
++++ b/src/components/ExportChecks.tsx
+@@ -1,6 +1,7 @@
+ import React from "react";
+ import type { DirectorSceneScript } from "../engine/types";
+ import { getCachedVoiceEntry, VOICE_LEAD_IN_SEC } from "../engine/ttsService";
++import { missingFootage } from "../engine/footage";
+ import { coverScript } from "../engine/scriptCoverage";
+ import { Notice } from "./studio/ui";
+ 
+@@ -8,13 +9,17 @@ import { Notice } from "./studio/ui";
+ export function exportProblems(scenes: DirectorSceneScript[], script: string): string[] {
+   const at = (list: number[]) => `cảnh ${list.slice(0, 12).map((k) => k + 1).join(", ")}${list.length > 12 ? "..." : ""}`;
+   const out: string[] = [];
+-  const spoken = scenes.flatMap((s, k) => (s.dialogue?.trim() ? [k] : []));
++  const lost = missingFootage(scenes);
++  if (lost.length) out.push(`Không tìm thấy file video, ảnh đã chèn: ${at(lost)}.`);
++  /** Cảnh thay hình mà tắt tiếng thì không cần giọng */
++  const heard = (s: DirectorSceneScript) => !s.footage || s.footage.sound === "scene";
++  const spoken = scenes.flatMap((s, k) => (s.dialogue?.trim() && heard(s) ? [k] : []));
+   const mute = spoken.filter((k) => !getCachedVoiceEntry(scenes[k]));
+   if (spoken.length && mute.length === spoken.length) out.push("Phim chưa có giọng đọc.");
+   else if (mute.length) out.push(`${mute.length} cảnh có lời nhưng chưa có giọng: ${at(mute)}.`);
+   const clipped = scenes.flatMap((s, k) => {
+     const v = getCachedVoiceEntry(s);
+-    return v && v.durationSec + VOICE_LEAD_IN_SEC > (s.duration_sec || 6) + 0.05 ? [k] : [];
++    return v && heard(s) && v.durationSec + VOICE_LEAD_IN_SEC > (s.duration_sec || 6) + 0.05 ? [k] : [];
+   });
+   if (clipped.length) out.push(`Giọng dài hơn cảnh nên sẽ bị cắt cụt: ${at(clipped)}.`);
+   if (script.trim()) {
+diff --git a/src/components/ExporterView.tsx b/src/components/ExporterView.tsx
+index 7dc19a8..afc497b 100755
+--- a/src/components/ExporterView.tsx
++++ b/src/components/ExporterView.tsx
+@@ -1,9 +1,13 @@
+ import React, { useState, useEffect, useRef } from "react";
+ import type { DirectorSceneScript, FilmGenreId, NamedCharacterPreset } from "../engine/types";
+ import { SceneRenderer } from "../engine/SceneRenderer";
++import { footageStill, heardScene } from "../engine/footage";
++import { FootageView } from "./FootageView";
+ import { createExportStage } from "../engine/exportStage";
+ import {
++  downloadFile,
+   downloadJson,
++  drawCinemaSubtitle,
+   exportSvgFile,
+   exportPngSnapshot,
+   recordScenesToVideo,
+@@ -82,6 +86,8 @@ export const ExporterView: React.FC<ExporterViewProps> = ({
+   const [recordProgress, setRecordProgress] = useState<number>(0);
+   const [exportMode, setExportMode] = useState<"all_scenes" | "current_scene">("all_scenes");
+   const sceneDuration = currentScene.duration_sec || 6;
++  /** Giây được lấy làm hình đại diện cho cảnh dùng video của người dùng */
++  const stillAt = sceneDuration * 0.4;
+   const [recordDuration, setRecordDuration] = useState<number>(sceneDuration);
+   const [copiedScript, setCopiedScript] = useState<boolean>(false);
+   const [copiedPrompt, setCopiedPrompt] = useState<boolean>(false);
+@@ -174,7 +180,6 @@ export const ExporterView: React.FC<ExporterViewProps> = ({
+ 
+   // Handle Video Recording
+   const handleRecordVideo = async () => {
+-    if (!svgElementRef.current) return;
+     const stage = createExportStage(showVignette);
+     const opening = exportMode === "all_scenes" && intro && withIntro ? introSegment(intro, { scenes: sceneList, cast: castOf(sceneList, characters) }) : null;
+     /** Số đoạn đứng trước cảnh 1 */
+@@ -239,7 +244,7 @@ export const ExporterView: React.FC<ExporterViewProps> = ({
+       if (silentReason) alert(`Phim vừa tải về KHÔNG CÓ TIẾNG.\n\n${silentReason}`);
+     } catch (err) {
+       console.error("Lỗi khi quay video:", err);
+-      alert("Quá trình xuất video gặp lỗi. Vui lòng thử lại.");
++      alert(`Quá trình xuất video gặp lỗi: ${err instanceof Error ? err.message : err}`);
+     } finally {
+       stage.destroy();
+       opening?.close();
+@@ -250,8 +255,14 @@ export const ExporterView: React.FC<ExporterViewProps> = ({
+ 
+   // Handle PNG Snapshot
+   const handleSnapshotPng = async () => {
+-    if (!svgElementRef.current) return;
+     try {
++      if (currentScene.footage) {
++        const canvas = await footageStill(currentScene.footage, stillAt, 1920, 1080);
++        drawCinemaSubtitle(canvas.getContext("2d")!, heardScene(currentScene).dialogue, 1920, 1080, stillAt, sceneDuration);
++        canvas.toBlob((blob) => blob && downloadFile(blob, `${currentScene.scene_id}_frame.png`, "image/png"), "image/png");
++        return;
++      }
++      if (!svgElementRef.current) return;
+       await exportPngSnapshot(
+         svgElementRef.current,
+         `${currentScene.scene_id || "scene"}_frame.png`,
+@@ -394,7 +405,7 @@ HÃY XUẤT RA CHÍNH XÁC MỘT ĐOẠN JSON DUY NHẤT theo cấu trúc Direct
+                 height={exportFormat === "shorts_9_16" ? 960 : 540}
+                 className="w-full h-full object-contain bg-black"
+               />
+-            ) : (
++            ) : currentScene.footage ? <FootageView key={currentScene.footage.file} scene={currentScene} time={stillAt} /> : (
+               <SceneRenderer
+                 script={currentScene}
+                 showGizmo={false}
+@@ -494,7 +505,7 @@ HÃY XUẤT RA CHÍNH XÁC MỘT ĐOẠN JSON DUY NHẤT theo cấu trúc Direct
+               <Heading>Cảnh {currentSceneIndex + 1}</Heading>
+               <div className="grid grid-cols-2 gap-2">
+                 <button type="button" className={button} disabled={isRecording} onClick={handleSnapshotPng}><Download className="w-4 h-4" />Ảnh PNG</button>
+-                <button type="button" className={button} disabled={isRecording} onClick={handleExportSvg}><Download className="w-4 h-4" />Ảnh SVG</button>
++                <button type="button" className={button} disabled={isRecording || Boolean(currentScene.footage)} onClick={handleExportSvg}><Download className="w-4 h-4" />Ảnh SVG</button>
+                 <button type="button" className={button} onClick={() => downloadJson(currentScene, `${currentScene.scene_id}.json`)}><Download className="w-4 h-4" />File JSON</button>
+                 <button type="button" className={button} onClick={handleCopyJson}>{copyIcon(copiedScript)}{copiedScript ? "Đã chép" : "Chép JSON"}</button>
+               </div>
+diff --git a/src/components/FootageView.tsx b/src/components/FootageView.tsx
+new file mode 100644
+index 0000000..a2936c1
+--- /dev/null
++++ b/src/components/FootageView.tsx
+@@ -0,0 +1,86 @@
++import React, { useEffect, useRef, useState } from "react";
++import type { DirectorSceneScript } from "../engine/types";
++import { drawCinemaSubtitle } from "../engine/exportUtils";
++import { drawFootage, footageFile, footageTime, heardScene, openFootage, type OpenFootage } from "../engine/footage";
++
++// Phụ đề tính cỡ chữ theo bề ngang, dưới 1200 là khung dọc
++const WIDTH = 1280;
++const HEIGHT = 720;
++
++interface Props {
++  /** Cảnh có `footage` */
++  scene: DirectorSceneScript;
++  time: number;
++  playing?: boolean;
++  muted?: boolean;
++  speed?: number;
++}
++
++/** Xem cảnh dùng video, ảnh của người dùng. Vẽ bằng đúng hàm của bản xuất nên thấy sao thì ra phim vậy */
++export const FootageView: React.FC<Props> = ({ scene, time, playing = false, muted = true, speed = 1 }) => {
++  const clip = scene.footage!;
++  const canvas = useRef<HTMLCanvasElement | null>(null);
++  const [source, setSource] = useState<OpenFootage | null>(null);
++  const [problem, setProblem] = useState("");
++
++  useEffect(() => {
++    let open: OpenFootage | null = null;
++    let gone = false;
++    setSource(null);
++    setProblem("");
++    const blob = footageFile(clip.file);
++    if (!blob) {
++      setProblem(`Không tìm thấy file "${clip.name}". Hãy chọn lại file ở bước Sửa cảnh.`);
++      return;
++    }
++    openFootage(blob, clip.kind).then(
++      (got) => { if (gone) got.close(); else setSource((open = got)); },
++      (err: Error) => { if (!gone) setProblem(err.message); }
++    );
++    return () => { gone = true; open?.close(); };
++  }, [clip.file, clip.kind, clip.name]);
++
++  const paint = useRef(() => {});
++  paint.current = () => {
++    const ctx = canvas.current?.getContext("2d");
++    if (!ctx || !source) return;
++    drawFootage(ctx, source.media, source.width, source.height, WIDTH, HEIGHT, clip.fit);
++    drawCinemaSubtitle(ctx, heardScene(scene).dialogue, WIDTH, HEIGHT, time, scene.duration_sec || 6);
++  };
++
++  // Tua xong mới có hình mới, nên vẽ lại lúc đó
++  useEffect(() => {
++    const media = source?.media;
++    if (!(media instanceof HTMLVideoElement)) return;
++    const redraw = () => paint.current();
++    media.addEventListener("seeked", redraw);
++    return () => media.removeEventListener("seeked", redraw);
++  }, [source]);
++
++  // Video tự chạy theo nhịp của nó, đồng hồ của cảnh chỉ kéo lại khi lệch thấy được
++  useEffect(() => {
++    const media = source?.media;
++    if (media instanceof HTMLVideoElement) {
++      const wanted = footageTime(clip, time);
++      const running = playing && footageTime(clip, time + 0.1) > wanted;
++      const drift = Math.abs(media.currentTime - wanted);
++      media.muted = muted || clip.sound !== "own";
++      media.playbackRate = speed;
++      if (running) {
++        if (drift > 0.3) media.currentTime = wanted;
++        if (media.paused) media.play().catch(() => {});
++      } else {
++        if (!media.paused) media.pause();
++        if (drift > 0.02) media.currentTime = wanted;
++      }
++    }
++    paint.current();
++  }, [source, clip, time, playing, muted, speed, scene]);
++
++  return (
++    <div className="relative w-full aspect-video bg-black">
++      <canvas ref={canvas} width={WIDTH} height={HEIGHT} className="block w-full h-full" />
++      {problem && <p role="alert" className="absolute inset-0 m-0 flex items-center justify-center p-8 text-center text-sm text-ink">{problem}</p>}
++    </div>
++  );
++};
+diff --git a/src/components/PlayerView.tsx b/src/components/PlayerView.tsx
+index cb1bc88..998b6d6 100755
+--- a/src/components/PlayerView.tsx
++++ b/src/components/PlayerView.tsx
+@@ -1,6 +1,8 @@
+ import React, { useState, useEffect, useMemo, useRef } from "react";
+ import type { DirectorSceneScript } from "../engine/types";
+ import { SceneRenderer } from "../engine/SceneRenderer";
++import { FootageView } from "./FootageView";
++import { isInserted } from "../engine/footage";
+ import { useSceneSound } from "./useSceneSound";
+ import { soundEngine } from "../engine/AudioSynthesizer";
+ import {
+@@ -250,7 +252,7 @@ export const PlayerView: React.FC<PlayerViewProps> = ({
+         <div className="flex-1 min-h-0 flex items-center justify-center" style={{ containerType: "size" }}>
+           <div ref={containerRef} className={`bg-black flex items-center justify-center ${isLetterbox ? "p-6" : ""}`} style={{ width: "min(100cqw, calc(100cqh * 16 / 9))" }}>
+             <div className="relative w-full overflow-hidden" onClick={togglePlay}>
+-              <SceneRenderer
++              {activeScene.footage ? <FootageView key={activeScene.footage.file} scene={activeScene} time={currentTime} playing={isPlaying} muted={isMuted} speed={playbackSpeed} /> : <SceneRenderer
+                 script={shown}
+                 showGizmo={showGizmo}
+                 showCameraHud={showGizmo}
+@@ -258,7 +260,7 @@ export const PlayerView: React.FC<PlayerViewProps> = ({
+                 showVignette={showVignette}
+                 currentTime={currentTime}
+                 interactiveDrag={false}
+-              />
++              />}
+             </div>
+           </div>
+         </div>
+@@ -298,7 +300,7 @@ export const PlayerView: React.FC<PlayerViewProps> = ({
+             <button type="button" className={button} onClick={() => { warmUpWhisper(); fullAudioInputRef.current?.click(); }}><Upload className="w-4 h-4" />Tải một file cho cả phim</button>
+             <button type="button" className={button} title="Ghép theo tên file scene_01, scene_02, hoặc theo thứ tự" onClick={() => batchAudioInputRef.current?.click()}><Upload className="w-4 h-4" />Tải nhiều file, mỗi cảnh một file</button>
+             <div className="flex gap-1.5">
+-              <button type="button" className={`${button} flex-1`} onClick={() => singleAudioInputRef.current?.click()}><Upload className="w-4 h-4" />{ownVoice ? `Đổi giọng cảnh ${currentSceneIndex + 1} (${ownVoice.durationSec.toFixed(1)} giây)` : `Tải riêng cho cảnh ${currentSceneIndex + 1}`}</button>
++              <button type="button" className={`${button} flex-1`} disabled={isInserted(activeScene)} onClick={() => singleAudioInputRef.current?.click()}><Upload className="w-4 h-4" />{ownVoice ? `Đổi giọng cảnh ${currentSceneIndex + 1} (${ownVoice.durationSec.toFixed(1)} giây)` : `Tải riêng cho cảnh ${currentSceneIndex + 1}`}</button>
+               {ownVoice && (
+                 <button
+                   type="button" className={`${button} text-danger!`} title="Gỡ giọng của cảnh này" aria-label="Gỡ giọng của cảnh này"
+@@ -347,7 +349,7 @@ export const PlayerView: React.FC<PlayerViewProps> = ({
+                   className={`w-full rounded-md px-2 py-1.5 text-left text-[13px] flex gap-2 focus-visible:outline-2 focus-visible:outline-white ${idx === currentSceneIndex ? "bg-picked text-ink" : "text-ink2 hover:bg-raised"}`}
+                 >
+                   <span className="w-5 shrink-0 text-right text-ink3">{idx + 1}</span>
+-                  <span className="min-w-0">{sc.dialogue || <span className="text-ink3">Không có lời</span>}</span>
++                  <span className="min-w-0">{sc.dialogue || <span className="text-ink3">{isInserted(sc) ? `Đoạn chèn: ${sc.title}` : "Không có lời"}</span>}</span>
+                 </button>
+               </li>
+             ))}
+diff --git a/src/components/studio/FootagePanel.tsx b/src/components/studio/FootagePanel.tsx
+new file mode 100644
+index 0000000..d366903
+--- /dev/null
++++ b/src/components/studio/FootagePanel.tsx
+@@ -0,0 +1,118 @@
++import React, { useRef, useState } from "react";
++import { ImagePlus, Replace, Undo2 } from "lucide-react";
++import type { DirectorSceneScript, FootageConfig } from "../../engine/types";
++import { longestClip, MIN_CLIP_SEC, trimClip } from "../../engine/footage";
++import { setSceneDuration } from "../../engine/sceneEdits";
++import { getCachedVoiceEntry } from "../../engine/ttsService";
++import { lengthOf, seconds, type Change } from "./edits";
++import { button, Field, Heading, Note, Notice, Num, primary, Segments, Text } from "./ui";
++
++/** Nhận file người dùng chọn. Lỗi thì ném ra để bảng báo lại */
++export type TakeFootage = (sceneId: string, files: File[], how: "insert" | "replace") => Promise<void>;
++
++interface Props {
++  scene: DirectorSceneScript;
++  /** Số thứ tự để đọc, bắt đầu từ 1 */
++  number: number;
++  onTake: TakeFootage;
++  onChange: Change;
++  sceneTools: React.ReactNode;
++}
++
++/** Chèn video, ảnh của người dùng thành đoạn mới, hoặc thay hình của cảnh đang mở */
++export const FootagePanel: React.FC<Props> = ({ scene, number, onTake, onChange, sceneTools }) => {
++  const picker = useRef<HTMLInputElement | null>(null);
++  const how = useRef<"insert" | "replace">("insert");
++  const [busy, setBusy] = useState(false);
++  const [problem, setProblem] = useState("");
++  const clip = scene.footage;
++  const length = lengthOf(scene);
++
++  const choose = (next: "insert" | "replace") => {
++    how.current = next;
++    picker.current!.multiple = next === "insert";
++    picker.current!.click();
++  };
++  const take = async (e: React.ChangeEvent<HTMLInputElement>) => {
++    const files = [...(e.target.files ?? [])];
++    e.target.value = "";
++    if (!files.length) return;
++    setBusy(true);
++    setProblem("");
++    try {
++      await onTake(scene.scene_id, files, how.current);
++    } catch (err) {
++      setProblem(err instanceof Error ? err.message : String(err));
++    } finally {
++      setBusy(false);
++    }
++  };
++  const patch = (change: Partial<FootageConfig>, label: string) => onChange({ ...scene, footage: { ...clip!, ...change } }, label);
++
++  const status = (
++    <>
++      <input ref={picker} type="file" accept="video/*,image/*,.mkv" className="hidden" onChange={take} />
++      {busy && <Notice tone="good">Đang đọc file. Video dài có thể mất vài giây.</Notice>}
++      {problem && <Notice tone="danger">{problem}</Notice>}
++    </>
++  );
++  const insert = (
++    <section className="flex flex-col gap-2">
++      <Heading>Chèn thêm sau cảnh {number}</Heading>
++      <Note>Thành một đoạn mới, dùng tiếng có sẵn trong video. Ảnh thì hiện 5 giây và không có tiếng, đổi độ dài được.</Note>
++      <button type="button" className={clip ? button : primary} disabled={busy} onClick={() => choose("insert")}><ImagePlus className="w-4 h-4" />Chèn video, ảnh</button>
++    </section>
++  );
++
++  if (!clip) {
++    return (
++      <>
++        {status}
++        {insert}
++        <section className="border-t border-line pt-3.5 flex flex-col gap-2">
++          <Heading>Thay hình cảnh {number}</Heading>
++          <Note>Cảnh vẫn dài {seconds(length)}. Chọn file xong thì chọn giữ tiếng đang có của cảnh hoặc tắt tiếng.</Note>
++          <button type="button" className={button} disabled={busy} onClick={() => choose("replace")}><Replace className="w-4 h-4" />Thay bằng video, ảnh</button>
++        </section>
++      </>
++    );
++  }
++
++  const start = clip.startSec ?? 0;
++  const left = (clip.lengthSec ?? 0) - start;
++  const isVideo = clip.kind === "video";
++  const freeLength = clip.sound === "mute" || !getCachedVoiceEntry(scene);
++  return (
++    <>
++      <div className="flex flex-col gap-1">
++        <h1 className="m-0 text-xl leading-tight font-semibold">{clip.inserted ? "Đoạn chèn" : `Hình thay cho cảnh ${number}`}</h1>
++        <Note><span className="break-words">{clip.name}{isVideo && `, dài ${seconds(clip.lengthSec ?? 0)}`}</span></Note>
++      </div>
++      {status}
++      {!clip.inserted && (
++        <Field name="Tiếng của đoạn này">
++          <Segments label="Tiếng của đoạn này" value={clip.sound} options={[["scene", "Giữ tiếng của cảnh"], ["mute", "Tắt tiếng"]]} onPick={(sound) => patch({ sound }, sound === "mute" ? `Đã tắt tiếng cảnh ${number}` : `Giữ tiếng của cảnh ${number}`)} />
++        </Field>
++      )}
++      {!clip.inserted && <Note>{clip.sound === "mute" ? "Đoạn này im lặng, không có lời kể, nhạc và phụ đề." : "Giọng đọc, nhạc, tiếng động và phụ đề của cảnh giữ nguyên."}{isVideo && " Tiếng trong video của bạn không được dùng."}</Note>}
++      {clip.inserted && isVideo && !clip.hasSound && <Notice tone="warn">Không đọc được tiếng trong video này nên đoạn chèn sẽ im lặng.</Notice>}
++      <Field name="Khi hình không vừa khung">
++        <Segments label="Khi hình không vừa khung" value={clip.fit} options={[["contain", "Giữ đủ hình"], ["cover", "Phủ kín, cắt mép"]]} onPick={(fit) => patch({ fit }, "Đã đổi cách đặt hình")} />
++      </Field>
++      <div className="grid grid-cols-2 gap-2">
++        {isVideo && <Num name="Bắt đầu từ giây" value={start} min={0} max={Math.max(0, (clip.lengthSec ?? 0) - MIN_CLIP_SEC)} step={0.5} onSet={(n) => (clip.inserted ? onChange(trimClip(scene, n!, length), "Đã cắt đoạn chèn") : patch({ startSec: n! }, "Đã đổi chỗ bắt đầu của video"))} />}
++        {clip.inserted
++          ? <Num name="Dài bao nhiêu giây" value={length} min={MIN_CLIP_SEC} max={longestClip(clip)} step={0.5} onSet={(n) => onChange(trimClip(scene, start, n!), "Đã đổi độ dài đoạn chèn")} />
++          : freeLength && <Num name="Dài bao nhiêu giây" value={length} min={1} max={60} step={0.5} onSet={(n) => onChange(setSceneDuration(scene, n!), "Đã đổi độ dài cảnh")} />}
++      </div>
++      {!clip.inserted && isVideo && left < length - 0.05 && <Notice tone="warn">Video ngắn hơn cảnh {seconds(length - left)}. Hết video thì hình cuối đứng yên tới hết cảnh.</Notice>}
++      {!clip.inserted && isVideo && left > length + 0.05 && <Note>Cảnh chỉ dài {seconds(length)} nên phần sau của video không hiện.</Note>}
++      {!clip.inserted && scene.chapterTitle?.trim() && <Note>Tên hồi "{scene.chapterTitle.trim()}" không hiện trên hình của bạn.</Note>}
++      {clip.inserted && <Text name="Tên đoạn" value={scene.title ?? ""} onSet={(title) => onChange({ ...scene, title }, "Đã đổi tên đoạn chèn")} />}
++      <button type="button" className={button} disabled={busy} onClick={() => choose("replace")}><Replace className="w-4 h-4" />Đổi file khác</button>
++      {!clip.inserted && <button type="button" className={button} onClick={() => onChange({ ...scene, footage: undefined }, `Đã lấy lại hình vẽ cảnh ${number}`)}><Undo2 className="w-4 h-4" />Bỏ, dùng lại hình vẽ</button>}
++      <div className="border-t border-line pt-3.5">{insert}</div>
++      <div className="border-t border-line pt-3.5">{sceneTools}</div>
++    </>
++  );
++};
+diff --git a/src/components/studio/ManyPanel.tsx b/src/components/studio/ManyPanel.tsx
+index a8e2e00..572323e 100755
+--- a/src/components/studio/ManyPanel.tsx
++++ b/src/components/studio/ManyPanel.tsx
+@@ -1,5 +1,6 @@
+ import React, { useEffect, useMemo, useState } from "react";
+ import type { ActorConfig, DirectorSceneScript } from "../../engine/types";
++import { isInserted } from "../../engine/footage";
+ import { resolveSceneMusic } from "../../engine/AudioSynthesizer";
+ import { HEAD_ITEM_CATALOG, SHOULDER_ITEM_CATALOG } from "../../engine/graphics/BodySocketItems";
+ import { HELD_ITEM_CATALOG } from "../../engine/graphics/HandheldItems";
+@@ -83,7 +84,7 @@ export const ManyPanel: React.FC<Props> = ({ scenes, current, picture, onSelectS
+   const labelOf = (v: string) => (v === "mixed" ? "Mỗi góc một kiểu" : job.options.find(([id]) => id === v)?.[1] ?? v);
+   const now = job.read(scenes[current]);
+   const target = value ?? now ?? job.options[0][0];
+-  const rows = scenes.map((scene, index) => ({ scene, index, had: job.read(scene) })).filter((r): r is typeof r & { had: string } => r.had !== undefined);
++  const rows = scenes.map((scene, index) => ({ scene, index, had: isInserted(scene) ? undefined : job.read(scene) })).filter((r): r is typeof r & { had: string } => r.had !== undefined);
+   const open = rows.filter((r) => r.had !== target);
+   const chosen = open.filter((r) => !off.has(r.scene.scene_id));
+ 
+diff --git a/src/components/studio/ReviewPanel.tsx b/src/components/studio/ReviewPanel.tsx
+index 9af75b7..4ce6408 100755
+--- a/src/components/studio/ReviewPanel.tsx
++++ b/src/components/studio/ReviewPanel.tsx
+@@ -2,6 +2,7 @@ import React from "react";
+ import type { DirectorSceneScript } from "../../engine/types";
+ import { checkScene, fillScene, type SceneCheck, type SceneProblem } from "../../engine/autoDirect";
+ import { repairFilm, type RepairResult } from "../../engine/repairFilm";
++import { storyScenes } from "../../engine/footage";
+ import { loadStoredNamedCharacters } from "../../engine/characterPresets";
+ import { CopyButton } from "../CopyButton";
+ import { button, Note } from "./ui";
+@@ -31,13 +32,16 @@ function repair(scenes: DirectorSceneScript[]): RepairResult {
+   return hit;
+ }
+ /** Những cảnh nên xem lại, cảnh yếu nhất trước */
+-export const weakScenes = (scenes: DirectorSceneScript[], seen: ReadonlySet<DirectorSceneScript>) =>
+-  scenes.map((scene, index) => {
++export const weakScenes = (scenes: DirectorSceneScript[], seen: ReadonlySet<DirectorSceneScript>) => {
++  // So với cảnh bên cạnh thì bỏ qua đoạn chèn, vì nó không phải một phần của câu chuyện
++  const story = storyScenes(scenes);
++  const { fixes, doubts, scenes: mended } = repair(story);
++  return story.map((scene, at) => {
+     const { problems, score } = check(scene);
+-    const { fixes, doubts, scenes: mended } = repair(scenes);
+-    const wrong: SceneProblem[] = [...fixes[index].map((f): SceneProblem => ({ text: `Nên sửa: ${f.text.charAt(0).toLowerCase()}${f.text.slice(1)}`, where: "actor" })), ...doubts[index]];
+-    return { scene, index, problems: [...wrong, ...problems], score: score - 5 * wrong.length, mended: mended[index], fixes: fixes[index] };
+-  }).filter((c) => c.problems.length && !seen.has(c.scene)).sort((a, b) => a.score - b.score || a.index - b.index);
++    const wrong: SceneProblem[] = [...fixes[at].map((f): SceneProblem => ({ text: `Nên sửa: ${f.text.charAt(0).toLowerCase()}${f.text.slice(1)}`, where: "actor" })), ...doubts[at]];
++    return { scene, index: scenes.indexOf(scene), problems: [...wrong, ...problems], score: score - 5 * wrong.length, mended: mended[at], fixes: fixes[at] };
++  }).filter((c) => c.problems.length && !c.scene.footage && !seen.has(c.scene)).sort((a, b) => a.score - b.score || a.index - b.index);
++};
+ 
+ const secondOf = (p: SceneProblem) => (p.at === undefined ? "" : `, giây ${(Math.round(p.at * 10) / 10).toLocaleString("vi-VN")}`);
+ /** Ghi chú kèm tên cảnh và lời kể, để dán ra ngoài vẫn biết đang nói về cảnh nào */
+diff --git a/src/components/studio/SceneStudio.tsx b/src/components/studio/SceneStudio.tsx
+index f22a8a9..cf377d3 100755
+--- a/src/components/studio/SceneStudio.tsx
++++ b/src/components/studio/SceneStudio.tsx
+@@ -8,10 +8,12 @@ import { outsideAt } from "../../engine/outside";
+ import { isAirPose } from "../../engine/placementRules";
+ import { layersOf, patchActor, patchDetail, patchStructure, type SceneEntity } from "../../engine/sceneEdits";
+ import { SceneRenderer } from "../../engine/SceneRenderer";
++import { FootageView } from "../FootageView";
+ import { useSceneSound } from "../useSceneSound";
+-import { lengthOf, nameOfActor, nameOfEntity, shortNameOf, shotsOf, stillThere, type Change, type Selection } from "./edits";
++import { lengthOf, nameOfActor, nameOfEntity, shortNameOf, seconds, shotsOf, stillThere, type Change, type Selection } from "./edits";
+ import { groupOfTravel, Inspector, posesAt, TRAVELS, travelling, wearing } from "./Inspector";
+ import { Gallery } from "./Look";
++import { FootagePanel, type TakeFootage } from "./FootagePanel";
+ import { GeminiPanel } from "./GeminiPanel";
+ import { ManyPanel } from "./ManyPanel";
+ import { ReviewPanel, weakScenes } from "./ReviewPanel";
+@@ -33,6 +35,7 @@ export interface SceneStudioProps {
+   onUseMusicForWholeFilm: (music: MusicId, volume: number) => void;
+   onRestoreScene?: () => void;
+   onAddScene: () => void;
++  onTakeFootage: TakeFootage;
+   onDuplicateScene: () => void;
+   onDeleteScene: () => void;
+   onMoveScene: (step: -1 | 1) => void;
+@@ -51,9 +54,9 @@ const startOf = (scene: DirectorSceneScript) => Math.min(1, lengthOf(scene) / 4)
+ /** Mở cảnh nào cũng có sẵn một món được chọn, để cột phải không trống */
+ const firstChoice = (scene: DirectorSceneScript): Selection => (scene.actors[0] ? { kind: "entity", entity: { type: "actor", id: scene.actors[0].id } } : { kind: "scene" });
+ 
+-/** Việc đang làm ở cột phải: sửa món đang chọn, hoặc một trong ba công cụ */
+-type Tool = "many" | "review" | "gemini";
+-const TOOL_NAMES: Record<Tool, string> = { many: "Sửa nhiều cảnh", review: "Cần xem lại", gemini: "Nhờ Gemini sửa" };
++/** Việc đang làm ở cột phải: sửa món đang chọn, hoặc một trong các công cụ */
++type Tool = "footage" | "many" | "review" | "gemini";
++const TOOL_NAMES: Record<Tool, string> = { footage: "Video, ảnh của tôi", many: "Sửa nhiều cảnh", review: "Cần xem lại", gemini: "Nhờ Gemini sửa" };
+ 
+ const keyOf = (e: SceneEntity) => `${e.type}:${e.type === "structure" ? e.index : e.id}`;
+ const entityOf = (key: string): SceneEntity => {
+@@ -175,7 +178,7 @@ export const SceneStudio: React.FC<SceneStudioProps> = (props) => {
+   const pickEntity = useStable((entity: SelectedEntity) => select(entity ? { kind: "entity", entity } : { kind: "scene" }));
+ 
+   const remove = useStable(() => {
+-    if (selection.kind !== "entity") return;
++    if (selection.kind !== "entity" || scene.footage) return;
+     const { entity } = selection;
+     const name = nameOfEntity(scene, entity);
+     const next: DirectorSceneScript =
+@@ -311,6 +314,8 @@ export const SceneStudio: React.FC<SceneStudioProps> = (props) => {
+   };
+   /** Dừng lại để sửa thì bỏ lớp chuyển cảnh, nếu không giây đầu chỉ thấy màn đen. Xem cả sân khấu thì bỏ máy quay */
+   const shown = useMemo<DirectorSceneScript>(() => ({ ...(preview ?? scene), ...(playing ? {} : { transitionIn: undefined }), ...(wide ? { camera: undefined, outside: undefined } : {}) }), [scene, preview, playing, wide]);
++  /** Đang hiện video, ảnh của người dùng thay cho cảnh vẽ */
++  const footage = Boolean(scene.footage) && !preview;
+   const box: SceneEntity | null = selection.kind === "entity" ? selection.entity : selection.kind === "action" || selection.kind === "motion" ? { type: "actor", id: selection.actorId } : null;
+ 
+   /**
+@@ -319,7 +324,7 @@ export const SceneStudio: React.FC<SceneStudioProps> = (props) => {
+    */
+   const pressStage = (e: React.PointerEvent) => {
+     const target = e.target as Element;
+-    if (!e.nativeEvent.isTrusted || e.button !== 0 || playing || preview || order || target.closest("button") || !target.closest("svg")) return;
++    if (!e.nativeEvent.isTrusted || e.button !== 0 || playing || preview || footage || order || target.closest("button") || !target.closest("svg")) return;
+     const found = new Map<string, Element>();
+     for (const el of document.elementsFromPoint(e.clientX, e.clientY)) {
+       const owner = stage.current!.contains(el) ? el.closest("[data-entity]") : null;
+@@ -349,7 +354,7 @@ export const SceneStudio: React.FC<SceneStudioProps> = (props) => {
+   const posed = posedRoute.find((s) => s.key === posing?.key);
+   /** Hình đang ở bên ngoài thì người và đồ của cảnh không có trong khung */
+   const outside = Boolean(outsideAt(shown, time));
+-  const editing = !playing && !preview && !outside && (!tool || tool === "review");
++  const editing = !playing && !preview && !footage && !outside && (!tool || tool === "review");
+ 
+   const tools = (
+     <div className="grid grid-cols-2 gap-2">
+@@ -373,7 +378,7 @@ export const SceneStudio: React.FC<SceneStudioProps> = (props) => {
+           </button>
+           <span className="flex gap-1.5" role="group" aria-label="Công cụ">
+             {(Object.keys(TOOL_NAMES) as Tool[]).map((id) => (
+-              <button key={id} type="button" className={`${button} ${tool === id ? "border-pick!" : ""}`} aria-pressed={tool === id} onClick={() => openTool(id)}>
++              <button key={id} type="button" disabled={id === "gemini" && Boolean(scene.footage)} className={`${button} ${tool === id ? "border-pick!" : ""}`} aria-pressed={tool === id} onClick={() => openTool(id)}>
+                 {TOOL_NAMES[id]}{id === "review" && weak.length > 0 && <span className="rounded-full bg-warn text-onpick text-xs font-semibold px-1.5">{weak.length}</span>}
+               </button>
+             ))}
+@@ -381,7 +386,7 @@ export const SceneStudio: React.FC<SceneStudioProps> = (props) => {
+           <span className="ml-auto flex gap-1.5">
+             <button type="button" className={button} onClick={() => setPlaying(!playing)} title="Phím cách">{playing ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}{playing ? "Dừng" : "Chạy thử"}</button>
+             <button type="button" className={button} aria-pressed={!muted} title={muted ? "Đang tắt tiếng" : "Đang bật tiếng"} aria-label="Tiếng" onClick={() => { soundEngine.setMuted(!muted); setMuted(!muted); }}>{muted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}</button>
+-            <Segments label="Khung nhìn" value={wide ? "wide" : "camera"} options={[["camera", "Máy quay"], ["wide", "Cả sân khấu"]]} onPick={(v) => setWide(v === "wide")} />
++            {!footage && <Segments label="Khung nhìn" value={wide ? "wide" : "camera"} options={[["camera", "Máy quay"], ["wide", "Cả sân khấu"]]} onPick={(v) => setWide(v === "wide")} />}
+           </span>
+         </div>
+ 
+@@ -391,16 +396,16 @@ export const SceneStudio: React.FC<SceneStudioProps> = (props) => {
+             onPointerDownCapture={pressStage}
+             onPointerDown={() => (playing ? setPlaying(false) : !preview && select({ kind: "scene" }))}
+           >
+-            <SceneRenderer
++            {footage ? <FootageView key={scene.footage!.file} scene={scene} time={time} playing={playing} muted={muted} /> : <SceneRenderer
+               script={shown} showGizmo={false} showCameraHud={false} showVignette={showVignette} showSubtitles={!wide} currentTime={time}
+               interactiveDrag={!playing && !preview} studio={studio} onSelectEntity={pickEntity}
+               onUpdateActorPosition={drop}
+               onUpdateStructurePosition={(i, slot, offsetX, offsetY) => change(patchStructure(scene, i, { slot, offsetX, offsetY }), `Đã dời ${nameOfEntity(scene, { type: "structure", index: i })}`)}
+               onUpdateDetailPosition={(id, slot, offsetX, offsetY) => change(patchDetail(scene, id, { slot, offsetX, offsetY }), `Đã dời ${nameOfEntity(scene, { type: "detail", id })}`)}
+               onUpdateTabletopPropPosition={(id, x, y) => scene.tabletop_config && change({ ...scene, tabletop_config: { ...scene.tabletop_config, props: scene.tabletop_config.props.map((p) => (p.id === id ? { ...p, x, y } : p)) } }, "Đã dời món trên bàn")}
+-            />
++            />}
+             {preview && <span className="absolute z-30 top-2 left-2 rounded-md bg-warn text-onpick font-semibold text-[13px] px-2 py-0.5 pointer-events-none">Xem trước, chưa đổi phim</span>}
+-            {outside && !playing && !preview && <span className="absolute z-30 top-2 left-2 rounded-md bg-panel border border-edge text-ink font-semibold text-[13px] px-2 py-0.5 pointer-events-none">Đang nhìn từ bên ngoài. Bấm Cả sân khấu để sửa bên trong</span>}
++            {outside && !playing && !preview && !footage && <span className="absolute z-30 top-2 left-2 rounded-md bg-panel border border-edge text-ink font-semibold text-[13px] px-2 py-0.5 pointer-events-none">Đang nhìn từ bên ngoài. Bấm Cả sân khấu để sửa bên trong</span>}
+             {editing && !order && box && <SelectionBox stage={stage} entity={box} name={nameOfEntity(scene, box)} onGo={walker && !inCar && canWalk(walker) ? () => go({ actorId: walker.id, move: "walk" }) : undefined} />}
+             {editing && walker && !inCar && canWalk(walker) && (
+               <RouteLayer
+@@ -427,7 +432,7 @@ export const SceneStudio: React.FC<SceneStudioProps> = (props) => {
+                 })}
+               </div>
+             )}
+-            {!playing && !preview && !wide && scene.dialogue && (
++            {!playing && !preview && !footage && !wide && scene.dialogue && (
+               <button
+                 type="button" aria-label="Sửa lời kể" title="Bấm để sửa lời kể" onPointerDown={(e) => e.stopPropagation()} onClick={() => select({ kind: "line" })}
+                 className={`absolute z-30 left-[12%] right-[12%] bottom-[3.5%] h-[11%] rounded-md border-2 ${selection.kind === "line" ? "border-pick" : "border-transparent hover:border-white/40"}`}
+@@ -435,8 +440,14 @@ export const SceneStudio: React.FC<SceneStudioProps> = (props) => {
+             )}
+           </div>
+         </div>
+-        <Timeline scene={scene} time={time} selection={selection} onSelect={select} onSeek={seek} onChange={change} onGo={go} />
+-        <p className="shrink-0 m-0 text-xs text-ink3">Góc máy {shot}/{shotsOf(scene).length}, {layersOf(scene).length} món. Bấm một khúc để sửa, kéo mép để đổi dài ngắn. Phím cách để chạy thử.</p>
++        {footage ? (
++          <div className="shrink-0 rounded-lg bg-panel px-3 py-2.5 flex items-center gap-3 text-[13px] text-ink3">
++            <span className="w-16 text-right">{seconds(time)}</span>
++            <input type="range" aria-label="Tua trong đoạn" className="flex-1 accent-pick" min={0} max={duration} step={0.05} value={time} onChange={(e) => seek(Number(e.target.value))} />
++            <span className="w-16">{seconds(duration)}</span>
++          </div>
++        ) : <><Timeline scene={scene} time={time} selection={selection} onSelect={select} onSeek={seek} onChange={change} onGo={go} />
++        <p className="shrink-0 m-0 text-xs text-ink3">Góc máy {shot}/{shotsOf(scene).length}, {layersOf(scene).length} món. Bấm một khúc để sửa, kéo mép để đổi dài ngắn. Phím cách để chạy thử.</p></>}
+       </main>
+ 
+       {posing?.travel && posed && (
+@@ -458,6 +469,7 @@ export const SceneStudio: React.FC<SceneStudioProps> = (props) => {
+             <button type="button" className={button} onClick={() => setTool(null)} aria-label="Đóng" title="Đóng"><X className="w-4 h-4" /></button>
+           </div>
+         )}
++        {(tool === "footage" || (!tool && scene.footage)) && <FootagePanel key={scene.scene_id} scene={scene} number={current + 1} onTake={props.onTakeFootage} onChange={change} sceneTools={tools} />}
+         {tool === "many" && <ManyPanel scenes={scenes} current={current} picture={picture} onSelectScene={props.onSelectScene} onPreview={setDraft} onApply={props.onChangeAll} />}
+         {tool === "review" && (
+           <ReviewPanel
+@@ -466,8 +478,8 @@ export const SceneStudio: React.FC<SceneStudioProps> = (props) => {
+             onAskGemini={(index, text) => { goTo(index); setWish({ sceneId: scenes[index].scene_id, text }); setTool("gemini"); }}
+           />
+         )}
+-        {tool === "gemini" && <GeminiPanel key={scene.scene_id} scenes={scenes} current={current} wish={wish.sceneId === scene.scene_id ? wish.text : ""} onWish={(text) => setWish({ sceneId: scene.scene_id, text })} onPreview={setDraft} onAccept={change} />}
+-        {!tool && <Inspector
++        {tool === "gemini" && !scene.footage && <GeminiPanel key={scene.scene_id} scenes={scenes} current={current} wish={wish.sceneId === scene.scene_id ? wish.text : ""} onWish={(text) => setWish({ sceneId: scene.scene_id, text })} onPreview={setDraft} onAccept={change} />}
++        {!tool && !scene.footage && <Inspector
+           scene={scene} number={current + 1} selection={selection} onSelect={select} onChange={change} onGo={go} onDressEverywhere={dressEverywhere} onUseMusicForWholeFilm={music}
+           onRestoreScene={props.onRestoreScene} onOpenFullPanel={openFull} sceneTools={tools}
+         />}
+diff --git a/src/components/studio/useThumbnails.ts b/src/components/studio/useThumbnails.ts
+index a8b221a..e548736 100755
+--- a/src/components/studio/useThumbnails.ts
++++ b/src/components/studio/useThumbnails.ts
+@@ -1,5 +1,6 @@
+ import { useEffect, useRef, useState } from "react";
+ import { createExportStage } from "../../engine/exportStage";
++import { footageStill } from "../../engine/footage";
+ import { outsideAt } from "../../engine/outside";
+ import type { DirectorSceneScript } from "../../engine/types";
+ 
+@@ -9,6 +10,7 @@ const HEIGHT = 135;
+ const done = new WeakMap<DirectorSceneScript, string>();
+ 
+ export async function draw(stage: ReturnType<typeof createExportStage>, scene: DirectorSceneScript, at = (scene.duration_sec || 6) * 0.4): Promise<string> {
++  if (scene.footage) return (await footageStill(scene.footage, at, WIDTH, HEIGHT)).toDataURL("image/jpeg", 0.8);
+   // Giờ ra vào bên ngoài tính theo lời kể, nên phải hỏi trước khi bỏ lời kể đi
+   stage.show({ ...(outsideAt(scene, at) ?? scene), outside: undefined, transitionIn: undefined, dialogue: "" }, at);
+   const copy = stage.getSvg()!.cloneNode(true) as SVGSVGElement;
+diff --git a/src/components/useFilm.ts b/src/components/useFilm.ts
+index 657dc64..ff9d683 100755
+--- a/src/components/useFilm.ts
++++ b/src/components/useFilm.ts
+@@ -3,8 +3,9 @@ import type { DirectorSceneScript, NamedCharacterPreset, NamedEnvironmentPreset
+ import { loadStoredNamedEnvironments, resetStoredNamedEnvironments, setProjectNamedEnvironments } from "../engine/environmentPresets";
+ import { loadStoredNamedCharacters, resetStoredNamedCharacters, setProjectNamedCharacters } from "../engine/characterPresets";
+ import { clearAllVoices, describeVoices, getCachedVoiceEntry, markAllAudioUnsaved, markAudioSaved, rememberVoices, rescaleSceneToVoiceDuration, restoreVoices, unsavedAudio } from "../engine/ttsService";
+-import { defaultFilmName, FilmStorageError, listFilms, loadAudio, loadFilm, newFilmId, purgeFilm, saveAudio, saveFilm, type Film } from "../engine/filmStorage";
++import { defaultFilmName, FilmStorageError, listFilms, loadAudio, loadFilm, loadMedia, newFilmId, purgeFilm, saveAudio, saveFilm, saveMedia, type Film } from "../engine/filmStorage";
+ import { uniqueIds } from "../engine/filmAssembly";
++import { clearFootage, markAllFootageUnsaved, markFootageSaved, restoreFootage, unsavedFootage } from "../engine/footage";
+ import type { IntroSpec } from "../engine/intro/spec";
+ import type { ThumbnailSpec } from "../engine/thumbnail/spec";
+ import { emptyHistory, firstDifference, record, type Step } from "../engine/editHistory";
+@@ -94,6 +95,10 @@ export function useFilm(placeholderScenes: DirectorSceneScript[], firstPlacehold
+           await saveAudio(snap.id, f.name, f.blob);
+           markAudioSaved(f.name);
+         }
++        for (const f of unsavedFootage(scenes)) {
++          await saveMedia(snap.id, f.name, f.blob);
++          markFootageSaved(f.name);
++        }
+         const data: Film = {
+           id: snap.id, name: snap.name, createdAt: snap.createdAt, updatedAt: new Date().toISOString(),
+           scenes, originals: snap.originals, ...snap.raccord, thumbnails: snap.thumbnails, intros: snap.intros, script: snap.script, voice,
+@@ -177,6 +182,7 @@ export function useFilm(placeholderScenes: DirectorSceneScript[], firstPlacehold
+   const read = useCallback(async (id: string) => {
+     const f = await loadFilm(id);
+     const lost = await restoreVoices(f.voice, (name) => loadAudio(id, name));
++    const lostMedia = await restoreFootage(f.scenes, (name) => loadMedia(id, name));
+     const placeholder = f.scenes.length === 0;
+     show({
+       id: f.id, name: f.name, createdAt: f.createdAt, script: f.script ?? "",
+@@ -188,7 +194,10 @@ export function useFilm(placeholderScenes: DirectorSceneScript[], firstPlacehold
+       intros: f.intros ?? [],
+     }, true, f.rev);
+     rememberFilm(id);
+-    setNotice(lost.length ? `Không đọc lại được giọng của ${lost.length} cảnh. Hãy tải lại file giọng cho phim này.` : "");
++    setNotice([
++      ...(lost.length ? [`Không đọc lại được giọng của ${lost.length} cảnh. Hãy tải lại file giọng cho phim này.`] : []),
++      ...(lostMedia.length ? [`Không đọc lại được ${lostMedia.length} video, ảnh đã chèn. Hãy mở cảnh đó ở bước Sửa cảnh rồi chọn lại file.`] : []),
++    ].join(" "));
+     return f;
+   }, [placeholderScenes, show]);
+ 
+@@ -209,6 +218,7 @@ export function useFilm(placeholderScenes: DirectorSceneScript[], firstPlacehold
+     if (!(await leave())) return false;
+     const old = latest.current;
+     clearAllVoices();
++    clearFootage();
+     show({
+       ...blankFilm(placeholderScenes, options.keepRaccord ? old.raccord : { characters: [], environments: [] }, options.name),
+       script: options.keepScript ? old.script : "",
+@@ -230,6 +240,7 @@ export function useFilm(placeholderScenes: DirectorSceneScript[], firstPlacehold
+         if (!(err instanceof FilmStorageError && err.status === 404 && !saved.current)) throw err;
+       }
+       clearAllVoices();
++      clearFootage();
+       show(blankFilm(placeholderScenes, { characters: [], environments: [] }), false, 0);
+       setNotice("");
+     });
+@@ -240,6 +251,7 @@ export function useFilm(placeholderScenes: DirectorSceneScript[], firstPlacehold
+   /** Phim đang mở bị tab khác sửa: giữ bản trong tab này thành một phim riêng */
+   const saveAsNew = useCallback(async () => {
+     markAllAudioUnsaved();
++    markAllFootageUnsaved();
+     const name = `${latest.current.name} (bản của tab này)`;
+     update((f) => ({ ...f, id: newFilmId(name), name }));
+     saved.current = null;
+diff --git a/src/components/useSceneSound.ts b/src/components/useSceneSound.ts
+index e383856..24d44ae 100755
+--- a/src/components/useSceneSound.ts
++++ b/src/components/useSceneSound.ts
+@@ -1,17 +1,20 @@
+-import { useCallback, useEffect, useRef } from "react";
++import { useCallback, useEffect, useMemo, useRef } from "react";
+ import type { DirectorSceneScript } from "../engine/types";
+ import { resolveSceneAmbience, resolveSceneMusic, soundEngine } from "../engine/AudioSynthesizer";
++import { heardScene } from "../engine/footage";
+ import { DEFAULT_TTS_VOICE, getCachedVoiceEntry, VOICE_LEAD_IN_SEC } from "../engine/ttsService";
+ 
+ /**
+  * Tiếng của cảnh chạy theo đồng hồ `time`: nhạc, tiếng nền, giọng đọc và tiếng động đúng giờ.
+  * Tua lùi thì phát lại từ chỗ mới. Trả về hàm để phát lại giọng khi vừa nạp giọng khác.
+  */
+-export function useSceneSound(scene: DirectorSceneScript | undefined, time: number, playing: boolean, muted: boolean): () => void {
++export function useSceneSound(shown: DirectorSceneScript | undefined, time: number, playing: boolean, muted: boolean): () => void {
+   const fired = useRef<Set<number>>(new Set());
+   const voiceStarted = useRef(false);
+   const before = useRef(0);
+-  const sceneId = scene?.scene_id;
++  const sceneId = shown?.scene_id;
++  /** Đoạn chèn và cảnh tắt tiếng thì không có gì để phát ở đây. Tiếng của video do FootageView phát */
++  const scene = useMemo(() => shown && heardScene(shown), [shown]);
+   const restartVoice = useCallback(() => {
+     voiceStarted.current = false;
+     soundEngine.stopSceneVoice();
+diff --git a/src/engine/AudioSynthesizer.ts b/src/engine/AudioSynthesizer.ts
+index 73d2162..7fb087e 100755
+--- a/src/engine/AudioSynthesizer.ts
++++ b/src/engine/AudioSynthesizer.ts
+@@ -4,6 +4,7 @@ import {
+   VOICE_LEAD_IN_SEC,
+   getCachedVoiceEntry,
+ } from "./ttsService";
++import { footageAudio, footageFile, heardScene } from "./footage";
+ import { makeIntroSound } from "./intro/sounds";
+ 
+ /**
+@@ -203,6 +204,8 @@ interface BedPart {
+   volume: number;
+   startSec: number;
+   endSec: number;
++  /** Đoạn chèn hoặc cảnh tắt tiếng: tiếng của cảnh trước phải dứt ngay, không ngân sang */
++  hush?: boolean;
+ }
+ 
+ /**
+@@ -225,13 +228,14 @@ function scheduleBed(
+     else runs.push([part]);
+   }
+ 
+-  for (const run of runs) {
++  for (const [r, run] of runs.entries()) {
+     const buffer = buffers.get(run[0].id);
+     if (!buffer || run.every((p) => p.volume <= 0)) continue;
+     const start = run[0].startSec;
+     const runEnd = run[run.length - 1].endSec;
+     // Ngân thêm sang cảnh sau để hai món chồng lên nhau lúc chuyển
+-    const end = Math.min(filmEnd, runEnd + fadeSec);
++    const tail = runs[r + 1]?.[0].hush ? 0.12 : fadeSec;
++    const end = Math.min(filmEnd, runEnd + tail);
+ 
+     const step = 0.05;
+     const count = Math.max(2, Math.ceil((end - start) / step) + 1);
+@@ -246,7 +250,7 @@ function scheduleBed(
+       // Hạ nhanh khi lời bắt đầu, dâng lên từ từ khi lời dứt
+       level = level < 0 ? target : level + (target - level) * (target < level ? 0.3 : 0.08);
+       const fadeIn = Math.min(1, (t - start) / fadeSec);
+-      const fadeOut = Math.min(1, Math.max(0, (end - t) / Math.min(fadeSec, end - start)));
++      const fadeOut = Math.min(1, Math.max(0, (end - t) / Math.min(tail, end - start)));
+       curve[i] = level * fadeIn * fadeOut;
+     }
+ 
+@@ -269,9 +273,10 @@ function scheduleBed(
+  * Missing local files are cleanly skipped; returns null if no audio files exist at all.
+  */
+ export async function renderFilmAudioBuffer(
+-  segments: Array<{ scene: DirectorSceneScript; durationSec: number; /** Tiếng còn ngân lúc hết đoạn thì nhỏ dần, không cụt */ fadeSfxAtEnd?: boolean }>,
++  rawSegments: Array<{ scene: DirectorSceneScript; durationSec: number; /** Tiếng còn ngân lúc hết đoạn thì nhỏ dần, không cụt */ fadeSfxAtEnd?: boolean }>,
+   sampleRate = 44100
+ ): Promise<AudioBuffer | null> {
++  const segments = rawSegments.map((s) => ({ ...s, scene: heardScene(s.scene) }));
+   const totalDurationSec = segments.reduce((sum, s) => sum + Math.max(0.5, s.durationSec), 0);
+   if (totalDurationSec <= 0) return null;
+ 
+@@ -294,7 +299,8 @@ export async function renderFilmAudioBuffer(
+       hasAnyVoice = true;
+     }
+   }
+-  if (neededIds.size === 0 && !hasAnyVoice) return null;
++  const hasOwnSound = segments.some(({ scene: { footage: f } }) => f?.sound === "own" && f.hasSound);
++  if (neededIds.size === 0 && !hasAnyVoice && !hasOwnSound) return null;
+ 
+   const totalSamples = Math.ceil(totalDurationSec * sampleRate);
+   const offlineCtx = new OfflineCtx(2, totalSamples, sampleRate);
+@@ -308,7 +314,7 @@ export async function renderFilmAudioBuffer(
+   );
+ 
+   // If none of the referenced files exist on disk and there's no voice track, skip audio cleanly
+-  if (decodedMap.size === 0 && !hasAnyVoice) {
++  if (decodedMap.size === 0 && !hasAnyVoice && !hasOwnSound) {
+     return null;
+   }
+ 
+@@ -335,13 +341,34 @@ export async function renderFilmAudioBuffer(
+   let cursorSec = 0;
+   for (const seg of segments) {
+     const dur = Math.max(0.5, seg.durationSec);
+-    const span = { startSec: cursorSec, endSec: cursorSec + dur };
++    const span = { startSec: cursorSec, endSec: cursorSec + dur, hush: Boolean(seg.scene.footage && seg.scene.footage.sound !== "scene") };
+     const { ambience, volume } = resolveSceneAmbience(seg.scene);
+     ambienceParts.push({ id: ambience, volume, ...span });
+     const { music, volume: musicVolume } = resolveSceneMusic(seg.scene);
+     musicParts.push({ id: music, volume: musicVolume, ...span });
+     const voiceEntry = getCachedVoiceEntry(seg.scene, DEFAULT_TTS_VOICE);
+ 
++    const clip = seg.scene.footage;
++    const clipFile = clip?.sound === "own" && clip.hasSound ? footageFile(clip.file) : undefined;
++    const clipSound = clipFile && (await footageAudio(clipFile, offlineCtx));
++    if (clip && clipSound) {
++      const from = clip.startSec ?? 0;
++      const lasts = Math.min(dur, clipSound.duration - from);
++      if (lasts > 0.05) {
++        const src = offlineCtx.createBufferSource();
++        src.buffer = clipSound;
++        // Vào và ra êm vài phần trăm giây cho khỏi nghe tiếng tách ở chỗ cắt
++        const g = offlineCtx.createGain();
++        g.gain.setValueAtTime(0, cursorSec);
++        g.gain.linearRampToValueAtTime(1, cursorSec + 0.02);
++        g.gain.setValueAtTime(1, cursorSec + lasts - 0.02);
++        g.gain.linearRampToValueAtTime(0, cursorSec + lasts);
++        src.connect(g);
++        g.connect(masterGain);
++        src.start(cursorSec, from, lasts);
++      }
++    }
++
+     if (voiceEntry) {
+       const voiceSrc = offlineCtx.createBufferSource();
+       voiceSrc.buffer = voiceEntry.buffer;
+diff --git a/src/engine/exportUtils.ts b/src/engine/exportUtils.ts
+index f2c9cec..dc7fcd7 100755
+--- a/src/engine/exportUtils.ts
++++ b/src/engine/exportUtils.ts
+@@ -14,14 +14,17 @@ import {
+   wrapSubtitle,
+ } from "./subtitleUtils";
+ import { renderFilmAudioBuffer } from "./AudioSynthesizer";
++import { footagePainter, heardScene, missingFootage } from "./footage";
+ 
+ export type VideoExportFormat = "landscape_16_9" | "shorts_9_16";
+ 
+ export interface VideoExportSegment {
+-  scene: Partial<Pick<DirectorSceneScript, "dialogue" | "audio" | "weather" | "lighting" | "theme" | "actors">>;
++  scene: Partial<Pick<DirectorSceneScript, "dialogue" | "audio" | "weather" | "lighting" | "theme" | "actors" | "footage">>;
+   durationSec: number;
+   /** Đoạn tự vẽ hình của mình thay vì dựng cảnh, như intro. Vẽ kín cả khung `width` x `height` */
+   draw?: (ctx: CanvasRenderingContext2D, localTimeSec: number, width: number, height: number) => Promise<void>;
++  /** Hình thật của người dùng thì không phủ hạt phim lên */
++  clean?: boolean;
+ }
+ 
+ export interface RecordedVideoResult {
+@@ -384,7 +387,7 @@ async function findSupportedH264Config(
+  * Record one or more sequential scenes into a single continuous MP4 (via WebCodecs + mp4-muxer)
+  * or fallback to WebM (via MediaRecorder) if WebCodecs H.264 is unavailable.
+  */
+-export async function recordScenesToVideo(
++async function record(
+   getSvgElement: () => SVGSVGElement | null,
+   segments: VideoExportSegment[],
+   onProgress?: (
+@@ -462,7 +465,7 @@ export async function recordScenesToVideo(
+             normalizedSegments.map((s) => ({
+               scene: s.scene as DirectorSceneScript,
+               durationSec: s.durationSec,
+-              fadeSfxAtEnd: Boolean(s.draw),
++              fadeSfxAtEnd: Boolean(s.draw) && !s.scene.footage,
+             })),
+             chosen.sampleRate
+           );
+@@ -554,7 +557,7 @@ export async function recordScenesToVideo(
+         const svgElement = segment.draw ? null : getSvgElement();
+         if (segment.draw) {
+           await segment.draw(ctx, localTimeSec, width, height);
+-          drawGrain(ctx, localTimeSec, width, height);
++          if (!segment.clean) drawGrain(ctx, localTimeSec, width, height);
+         } else if (svgElement) {
+           try {
+             await renderSvgFrameToCanvas(
+@@ -687,7 +690,7 @@ export async function recordScenesToVideo(
+         const svgElement = segment.draw ? null : getSvgElement();
+         if (segment.draw) {
+           await segment.draw(ctx, localTimeSec, width, height);
+-          drawGrain(ctx, localTimeSec, width, height);
++          if (!segment.clean) drawGrain(ctx, localTimeSec, width, height);
+         } else if (svgElement) {
+           try {
+             await renderSvgFrameToCanvas(
+@@ -719,6 +722,32 @@ export async function recordScenesToVideo(
+   });
+ }
+ 
++/**
++ * Xuất phim. Cảnh dùng video, ảnh của người dùng thì tự vẽ hình của mình, không qua sân khấu.
++ */
++export async function recordScenesToVideo(getSvgElement: Parameters<typeof record>[0], segments: VideoExportSegment[], ...rest: DropTwo<Parameters<typeof record>>): Promise<RecordedVideoResult> {
++  const lost = missingFootage(segments.map((s) => s.scene));
++  if (lost.length) throw new Error(`Không tìm thấy file ${lost.map((i) => `"${segments[i].scene.footage!.name}"`).join(", ")}. Hãy mở cảnh đó ở bước Sửa cảnh rồi chọn lại file.`);
++  const painter = footagePainter();
++  try {
++    return await record(getSvgElement, segments.map((seg): VideoExportSegment => {
++      const { footage } = seg.scene;
++      if (!footage || seg.draw) return seg;
++      const { dialogue } = heardScene(seg.scene);
++      return {
++        ...seg, clean: true,
++        draw: async (ctx, time, width, height) => {
++          await painter.paint(ctx, footage, time, width, height);
++          drawCinemaSubtitle(ctx, dialogue, width, height > width ? height - 220 : height, time, seg.durationSec);
++        },
++      };
++    }), ...rest);
++  } finally {
++    painter.close();
++  }
++}
++type DropTwo<T extends unknown[]> = T extends [unknown, unknown, ...infer R] ? R : never;
++
+ /**
+  * Record single animated SVG to video (MP4 via WebCodecs, or WebM fallback)
+  */
+diff --git a/src/engine/filmAssembly.ts b/src/engine/filmAssembly.ts
+index 39e6ac4..5a589e6 100755
+--- a/src/engine/filmAssembly.ts
++++ b/src/engine/filmAssembly.ts
+@@ -1,4 +1,5 @@
+ import type { DirectorSceneScript } from "./types";
++import { storyScenes } from "./footage";
+ import { coverScript, sameWords } from "./scriptCoverage";
+ 
+ /** Cùng mã và cùng lời kể mới là một cảnh. Gemini hay đánh số lại từ 01 ở lượt sau, nên chỉ nhìn mã là đè nhầm */
+@@ -62,7 +63,9 @@ export function joinScenes(film: DirectorSceneScript[], incoming: DirectorSceneS
+ }
+ 
+ /** Lời nhắc cho lượt kế tiếp. Có đủ tình trạng cuối phim nên dùng được cả khi mở cuộc trò chuyện mới */
+-export function nextRoundPrompt(script: string, scenes: DirectorSceneScript[]): string | null {
++export function nextRoundPrompt(script: string, film: DirectorSceneScript[]): string | null {
++  const scenes = storyScenes(film);
++  if (!scenes.length) return null;
+   const cover = coverScript(script, scenes.map((s) => s.dialogue ?? ""));
+   if (cover.reachedWords >= cover.totalWords) return null;
+   const last = scenes[scenes.length - 1];
+@@ -93,7 +96,8 @@ export function nextRoundPrompt(script: string, scenes: DirectorSceneScript[]):
+ }
+ 
+ /** Lời nhắc viết thêm các đoạn bị sót và sửa các cảnh sai chữ */
+-export function missingPrompt(script: string, scenes: DirectorSceneScript[]): string | null {
++export function missingPrompt(script: string, film: DirectorSceneScript[]): string | null {
++  const scenes = storyScenes(film);
+   const cover = coverScript(script, scenes.map((s) => s.dialogue ?? ""));
+   if (!cover.missing.length && !cover.changed.length) return null;
+   const id = (k: number) => scenes[k]?.scene_id ?? "đầu phim";
+diff --git a/src/engine/filmStorage.ts b/src/engine/filmStorage.ts
+index abda6ca..5fc1aa5 100755
+--- a/src/engine/filmStorage.ts
++++ b/src/engine/filmStorage.ts
+@@ -84,6 +84,9 @@ export const emptyTrash = async (folders: string[]) => void (await call("/_da-xo
+ export const copyFilm = async (id: string, newId: string, name: string) => void (await call(`/${id}/copy`, { method: "POST", body: JSON.stringify({ newId, name }) }));
+ export const saveAudio = async (id: string, name: string, blob: Blob) => void (await call(`/${id}/audio/${name}`, { method: "PUT", body: blob }));
+ export const loadAudio = async (id: string, name: string): Promise<Blob> => (await call(`/${id}/audio/${name}`)).blob();
++/** Video, ảnh người dùng chèn vào phim */
++export const saveMedia = async (id: string, name: string, blob: Blob) => void (await call(`/${id}/media/${name}`, { method: "PUT", body: blob }));
++export const loadMedia = async (id: string, name: string): Promise<Blob> => (await call(`/${id}/media/${name}`)).blob();
+ /** Lưu phim đã xuất vào thư mục của phim, trả về đường dẫn trên máy */
+ export const saveVideo = async (id: string, name: string, blob: Blob): Promise<string> =>
+   (await (await call(`/${id}/video/${encodeURIComponent(name)}`, { method: "PUT", body: blob })).json()).path;
+diff --git a/src/engine/footage.test.ts b/src/engine/footage.test.ts
+new file mode 100644
+index 0000000..c307b2a
+--- /dev/null
++++ b/src/engine/footage.test.ts
+@@ -0,0 +1,56 @@
++/** Chạy: npx tsx src/engine/footage.test.ts */
++import assert from "node:assert/strict";
++import { exportProblems } from "../components/ExportChecks";
++import { nextRoundPrompt } from "./filmAssembly";
++import { footageTime, heardScene, insertedScene, longestClip, missingFootage, storyScenes, trimClip } from "./footage";
++import { auditYouTubeRetention } from "./retentionAudit";
++import { carryVoices } from "./ttsService";
++import type { DirectorSceneScript, FootageConfig } from "./types";
++import { generateYouTubePackaging } from "./youtubePackaging";
++
++const scene = (id: string, dialogue: string, footage?: FootageConfig): DirectorSceneScript => ({
++  scene_id: id, title: `Tên ${id}`, duration_sec: 10, theme: "rural_graveyard", lighting: { sky_preset: "foggy_night" }, environment_items: [], actors: [], dialogue,
++  audio: { ambience: "amb_rain_heavy", music: "mus_dark" }, ...(footage ? { footage } : {}),
++} as DirectorSceneScript);
++const video: FootageConfig = { file: "abc-1.mp4", name: "chuyến đi.mp4", kind: "video", sound: "scene", fit: "contain", lengthSec: 7.52, hasSound: true };
++
++// Đoạn chèn: dài đúng bằng video (khớp khung hình), dùng tiếng của video
++const clip = insertedScene(video);
++assert.equal(clip.title, "chuyến đi");
++assert.ok(Math.abs(clip.duration_sec! - 7.52) < 1 / 30);
++assert.equal(clip.footage!.sound, "own");
++assert.equal(insertedScene({ ...video, kind: "image", lengthSec: undefined }).duration_sec, 5);
++
++// Cắt đoạn chèn không vượt ra ngoài video
++const cut = trimClip(clip, 5, 20);
++assert.equal(cut.footage!.startSec, 5);
++assert.equal(cut.duration_sec, longestClip(clip.footage!, 5));
++assert.ok(trimClip(clip, 99, 5).footage!.startSec! < 7.52);
++// Hết video thì đứng ở hình cuối
++assert.equal(footageTime({ ...video, startSec: 2 }, 1), 3);
++assert.ok(footageTime(video, 60) < 7.52);
++
++// Tiếng: giữ thì nguyên cả cảnh, tắt thì không còn giọng, nhạc, phụ đề
++const kept = scene("a", "Xin chào", video);
++assert.equal(heardScene(kept), kept);
++const quiet = heardScene({ ...kept, footage: { ...video, sound: "mute" } });
++assert.deepEqual([quiet.scene_id, quiet.dialogue, quiet.audio], ["", "", { ambience: "none", music: "none" }]);
++
++// Mốc YouTube: các cảnh sau lùi đúng bằng đoạn chèn, tên file không lọt vào mục lục
++const five = { ...clip, duration_sec: 5 };
++const [a, b] = [scene("a", "Một."), scene("b", "Hai.")];
++assert.equal(generateYouTubePackaging([a, five, b], "drama").chaptersText, "00:00 - Tên a\n00:15 - Tên b");
++assert.equal(generateYouTubePackaging([five, a, b], "drama").chaptersText, "00:00 - Tên a\n00:15 - Tên b");
++assert.equal(generateYouTubePackaging([a, b], "drama", undefined, 4).chaptersText, "00:00 - Tên a\n00:14 - Tên b");
++
++// Đoạn chèn không phải chuyện kể
++assert.deepEqual(storyScenes([a, five, b]), [a, b]);
++assert.match(nextRoundPrompt("Một. Hai. Ba bốn năm sáu bảy.", [a, b, five])!, /Phim đã có 2 cảnh/);
++assert.ok(!auditYouTubeRetention([a, five, b]).issues.some((i) => i.sceneIndex === 1));
++assert.deepEqual(missingFootage([a, five]), [1]);
++assert.ok(exportProblems([a, five], "").some((p) => p.includes("cảnh 2")));
++
++// Nạp lại JSON mà lời kể không đổi thì giữ hình đã thay
++assert.equal(carryVoices([kept], [scene("a", "xin chào!")])[0].footage, video);
++assert.equal(carryVoices([kept], [scene("a", "Câu khác")])[0].footage, undefined);
++console.log("footage: đạt");
+diff --git a/src/engine/footage.ts b/src/engine/footage.ts
+new file mode 100644
+index 0000000..b908e09
+--- /dev/null
++++ b/src/engine/footage.ts
+@@ -0,0 +1,216 @@
++import type { DirectorSceneScript, FootageConfig } from "./types";
++
++/**
++ * Video và ảnh của người dùng trong phim.
++ * - Đoạn chèn: một cảnh mới chỉ có video hoặc ảnh, dùng tiếng của chính video.
++ * - Thay hình: cảnh vẽ vẫn còn nguyên bên dưới, chỉ hình là lấy từ video hoặc ảnh.
++ * File gốc nằm trong `kho-phim/<mã phim>/hinh/`, cảnh chỉ ghi tên file.
++ */
++
++type Heard = Pick<DirectorSceneScript, "footage">;
++export const isInserted = (scene: Heard) => Boolean(scene.footage?.inserted);
++/** Các cảnh kể chuyện, không tính đoạn chèn */
++export const storyScenes = <T extends Heard>(scenes: T[]): T[] => (scenes.some(isInserted) ? scenes.filter((s) => !isInserted(s)) : scenes);
++
++/** Cảnh dưới tai người xem. Chỉ dùng tiếng của video, hoặc tắt tiếng, thì không còn giọng đọc, nhạc, tiếng động và phụ đề */
++export function heardScene<T extends Partial<DirectorSceneScript>>(scene: T): T {
++  if (!scene.footage || scene.footage.sound === "scene") return scene;
++  return { ...scene, scene_id: "", dialogue: "", actors: [], audio: { ambience: "none", music: "none" } };
++}
++
++/** Giây trong video ứng với giây `time` của cảnh. Video hết trước thì đứng ở hình cuối */
++export const footageTime = (f: FootageConfig, time: number) => Math.max(0, Math.min((f.startSec ?? 0) + time, (f.lengthSec ?? Infinity) - 0.01));
++
++/** Khớp khung hình 30 hình/giây, giống lúc xuất */
++const onFrame = (sec: number) => Math.round(sec * 30) / 30;
++export const MIN_CLIP_SEC = 0.5;
++export const IMAGE_SEC = 5;
++/** Đoạn chèn dài được tối đa bao lâu khi bắt đầu từ giây `startSec`. Ảnh thì muốn dài bao nhiêu cũng được */
++export const longestClip = (f: FootageConfig, startSec = f.startSec ?? 0) => (f.kind === "image" ? 600 : Math.max(MIN_CLIP_SEC, onFrame((f.lengthSec ?? 0) - startSec)));
++
++/** Cắt đoạn chèn: đổi chỗ bắt đầu, độ dài, luôn nằm trong video */
++export function trimClip(scene: DirectorSceneScript, startSec: number, seconds: number): DirectorSceneScript {
++  const footage = scene.footage!;
++  const start = footage.kind === "image" ? 0 : Math.max(0, Math.min(startSec, (footage.lengthSec ?? 0) - MIN_CLIP_SEC));
++  return { ...scene, footage: { ...footage, startSec: start }, duration_sec: Math.max(MIN_CLIP_SEC, Math.min(longestClip(footage, start), onFrame(seconds))) };
++}
++
++export function insertedScene(footage: FootageConfig): DirectorSceneScript {
++  return {
++    scene_id: `chen_${footage.file.replace(/\.[^.]*$/, "")}`,
++    title: footage.name.replace(/\.[^.]*$/, ""),
++    duration_sec: footage.kind === "image" ? IMAGE_SEC : longestClip(footage, 0),
++    theme: "modern_indoor", lighting: { sky_preset: "foggy_night", fog_density: 0 }, environment_items: [], actors: [], details: [],
++    audio: { ambience: "none", music: "none" },
++    footage: { ...footage, inserted: true, sound: "own" },
++  };
++}
++
++/* ---------- File gốc của phim đang mở ---------- */
++let files = new Map<string, { blob: Blob; saved: boolean }>();
++export const clearFootage = () => { files = new Map(); };
++export const footageFile = (name: string): Blob | undefined => files.get(name)?.blob;
++const usedFiles = (scenes: Heard[]) => [...new Set(scenes.flatMap((s) => (s.footage ? [s.footage.file] : [])))];
++export const unsavedFootage = (scenes: Heard[]) => usedFiles(scenes).flatMap((name) => { const f = files.get(name); return f && !f.saved ? [{ name, blob: f.blob }] : []; });
++export const markFootageSaved = (name: string) => { const f = files.get(name); if (f) f.saved = true; };
++export const markAllFootageUnsaved = () => files.forEach((f) => { f.saved = false; });
++/** Số thứ tự các cảnh cần file mà file không còn, bắt đầu từ 0 */
++export const missingFootage = (scenes: Heard[]): number[] => scenes.flatMap((s, i) => (s.footage && !files.has(s.footage.file) ? [i] : []));
++
++const TYPES: Record<string, string> = { mp4: "video/mp4", m4v: "video/mp4", mov: "video/mp4", webm: "video/webm", mkv: "video/webm", jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png", webp: "image/webp", gif: "image/gif", avif: "image/avif", bmp: "image/bmp", svg: "image/svg+xml" };
++const extensionOf = (name: string) => /\.([a-z0-9]{1,5})$/i.exec(name)?.[1].toLowerCase() ?? "";
++
++/** Nạp lại file của một phim đã lưu, thay cho file của phim trước. Trả về tên các file không đọc được */
++export async function restoreFootage(scenes: Heard[], load: (name: string) => Promise<Blob>): Promise<string[]> {
++  const next: typeof files = new Map();
++  const lost: string[] = [];
++  await Promise.all(usedFiles(scenes).map(async (name) => {
++    try {
++      const blob = await load(name);
++      next.set(name, { blob: blob.slice(0, blob.size, TYPES[extensionOf(name)] ?? ""), saved: true });
++    } catch (err) {
++      console.warn(`Không đọc lại được ${name}:`, err);
++      lost.push(name);
++    }
++  }));
++  files = next;
++  return lost;
++}
++
++/* ---------- Đọc hình ---------- */
++const event = (el: EventTarget, name: string, ms: number, problem: string) =>
++  new Promise<void>((resolve, reject) => {
++    const end = (err?: Error) => { window.clearTimeout(timer); el.removeEventListener(name, ok); el.removeEventListener("error", bad); if (err) reject(err); else resolve(); };
++    const ok = () => end();
++    const bad = () => end(new Error(problem));
++    const timer = window.setTimeout(bad, ms);
++    el.addEventListener(name, ok);
++    el.addEventListener("error", bad);
++  });
++
++const CANNOT_OPEN = "Trình duyệt không mở được file này. Hãy đổi sang video MP4 (H.264) hoặc ảnh JPG, PNG rồi thử lại.";
++
++export interface OpenFootage { media: HTMLVideoElement | HTMLImageElement; width: number; height: number; close: () => void }
++export async function openFootage(blob: Blob, kind: FootageConfig["kind"]): Promise<OpenFootage> {
++  const url = URL.createObjectURL(blob);
++  if (kind === "image") {
++    const img = new Image();
++    img.src = url;
++    try {
++      await img.decode();
++    } catch {
++      URL.revokeObjectURL(url);
++      throw new Error(CANNOT_OPEN);
++    }
++    return { media: img, width: img.naturalWidth, height: img.naturalHeight, close: () => URL.revokeObjectURL(url) };
++  }
++  const video = document.createElement("video");
++  const close = () => { video.pause(); video.removeAttribute("src"); video.load(); URL.revokeObjectURL(url); };
++  video.muted = true;
++  video.playsInline = true;
++  video.preload = "auto";
++  video.src = url;
++  try {
++    await event(video, "loadeddata", 30_000, CANNOT_OPEN);
++    // File chỉ có tiếng, hoặc hình nén kiểu trình duyệt không đọc được
++    if (!video.videoWidth) throw new Error(CANNOT_OPEN);
++  } catch (err) {
++    close();
++    throw err;
++  }
++  return { media: video, width: video.videoWidth, height: video.videoHeight, close };
++}
++
++async function seek(video: HTMLVideoElement, sec: number) {
++  if (Math.abs(video.currentTime - sec) < 0.001) return;
++  const done = event(video, "seeked", 20_000, "Không đọc được hình trong video đã chèn.");
++  video.currentTime = sec;
++  await done;
++}
++
++let backdrop: HTMLCanvasElement | null = null;
++/** Đặt hình vào khung. "contain" giữ đủ hình, chỗ thừa là chính nó làm nhoè. "cover" phủ kín khung và cắt bớt mép */
++export function drawFootage(ctx: CanvasRenderingContext2D, media: CanvasImageSource, width: number, height: number, W: number, H: number, fit: FootageConfig["fit"]) {
++  const place = (to: CanvasRenderingContext2D, w: number, h: number, scale: number) => to.drawImage(media, (w - width * scale) / 2, (h - height * scale) / 2, width * scale, height * scale);
++  const [inside, over] = [Math.min(W / width, H / height), Math.max(W / width, H / height)];
++  ctx.fillStyle = "#000";
++  ctx.fillRect(0, 0, W, H);
++  if (fit === "contain" && over / inside > 1.01) {
++    // Nền nhoè nên vẽ ở cỡ nhỏ rồi phóng lên
++    backdrop ??= document.createElement("canvas");
++    const [w, h] = [Math.round(W / 8), Math.round(H / 8)];
++    if (backdrop.width !== w || backdrop.height !== h) Object.assign(backdrop, { width: w, height: h });
++    const small = backdrop.getContext("2d")!;
++    small.filter = "blur(5px) brightness(0.45)";
++    place(small, w, h, Math.max(w / width, h / height) * 1.15);
++    ctx.drawImage(backdrop, 0, 0, W, H);
++  }
++  place(ctx, W, H, fit === "cover" ? over : inside);
++}
++
++/** Vẽ hình của các cảnh dùng video, ảnh. Chỉ mở một file mỗi lúc, vì phim xuất lần lượt từng cảnh. Nhớ gọi `close` */
++export function footagePainter() {
++  let open: { file: string; source: OpenFootage } | null = null;
++  const close = () => { open?.source.close(); open = null; };
++  return {
++    async paint(ctx: CanvasRenderingContext2D, f: FootageConfig, time: number, W: number, H: number) {
++      if (open?.file !== f.file) {
++        close();
++        const blob = footageFile(f.file);
++        if (!blob) throw new Error(`Không tìm thấy file "${f.name}" trong thư mục của phim.`);
++        open = { file: f.file, source: await openFootage(blob, f.kind) };
++      }
++      const { media, width, height } = open.source;
++      // Nhắm vào giữa khung hình để làm tròn số không rơi về khung trước
++      if (media instanceof HTMLVideoElement) await seek(media, footageTime(f, time + 1 / 120));
++      drawFootage(ctx, media, width, height, W, H, f.fit);
++    },
++    close,
++  };
++}
++
++/** Một hình của cảnh, để làm hình nhỏ, ảnh bìa và intro */
++export async function footageStill(f: FootageConfig, time: number, W: number, H: number): Promise<HTMLCanvasElement> {
++  const canvas = Object.assign(document.createElement("canvas"), { width: W, height: H });
++  const painter = footagePainter();
++  try {
++    await painter.paint(canvas.getContext("2d")!, f, time, W, H);
++  } finally {
++    painter.close();
++  }
++  return canvas;
++}
++
++/* ---------- Tiếng ---------- */
++/** Tiếng trong video, hoặc null khi video không có tiếng */
++export async function footageAudio(blob: Blob, ctx: BaseAudioContext): Promise<AudioBuffer | null> {
++  try {
++    const sound = await ctx.decodeAudioData(await blob.arrayBuffer());
++    return sound.length ? sound : null;
++  } catch {
++    return null;
++  }
++}
++
++/** Nhận một file người dùng vừa chọn */
++export async function importFootage(file: File): Promise<FootageConfig> {
++  const ext = extensionOf(file.name);
++  const type = file.type || TYPES[ext] || "";
++  const kind = type.startsWith("image/") ? "image" : "video";
++  const source = await openFootage(file, kind);
++  let lengthSec: number | undefined;
++  try {
++    if (source.media instanceof HTMLVideoElement) {
++      const video = source.media;
++      // Video quay từ màn hình thường không ghi độ dài, phải tua tới cuối mới biết
++      if (!Number.isFinite(video.duration)) await seek(video, 1e7);
++      lengthSec = Number.isFinite(video.duration) ? video.duration : video.currentTime;
++    }
++  } finally {
++    source.close();
++  }
++  const hasSound = kind === "video" && (await footageAudio(file, new OfflineAudioContext(2, 1, 44100))) !== null;
++  const name = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}${ext ? `.${ext}` : ""}`;
++  files.set(name, { blob: file, saved: false });
++  return { file: name, name: file.name, kind, fit: "contain", sound: "scene", ...(lengthSec ? { lengthSec, hasSound } : {}) };
++}
+diff --git a/src/engine/intro/prompt.ts b/src/engine/intro/prompt.ts
+index fe7de25..3f15b44 100755
+--- a/src/engine/intro/prompt.ts
++++ b/src/engine/intro/prompt.ts
+@@ -1,6 +1,7 @@
+ import type { DirectorSceneScript } from "../types";
+ import skill from "../../../skill/6. Intro.txt?raw";
+ import { actionName } from "../acting";
++import { storyScenes } from "../footage";
+ import { filmBrief, type BriefFilm } from "../thumbnail/prompt";
+ import { SOUNDS, type IntroSound } from "./spec";
+ 
+@@ -16,7 +17,7 @@ function momentsOf(scene: DirectorSceneScript): string[] {
+ export function momentBrief(scenes: DirectorSceneScript[]): string {
+   return [
+     `Độ dài từng cảnh và giây có chuyện xảy ra, để chọn \`at\`:`,
+-    ...scenes.map((s) => {
++    ...storyScenes(scenes).map((s) => {
+       const moments = momentsOf(s);
+       const cast = (s.actors ?? []).map((a) => a.id).join(", ");
+       return `- ${s.scene_id}: dài ${sec(s.duration_sec || 6)} giây, ${cast ? `có ${cast}` : "không có người"}${moments.length ? `. ${moments.join("; ")}` : ""}`;
+diff --git a/src/engine/intro/render.ts b/src/engine/intro/render.ts
+index 04be466..67ff53d 100755
+--- a/src/engine/intro/render.ts
++++ b/src/engine/intro/render.ts
+@@ -1,4 +1,5 @@
+ import { createExportStage } from "../exportStage";
++import { footagePainter } from "../footage";
+ import { svgToImage, type VideoExportSegment } from "../exportUtils";
+ import { loadFonts, paintThumbnail, type ThumbFilm } from "../thumbnail/paint";
+ import type { ThumbnailSpec } from "../thumbnail/spec";
+@@ -23,6 +24,7 @@ function artImage(art: ThumbnailSpec, film: ThumbFilm): Promise<HTMLCanvasElemen
+ /** Lấy hình của từng giây trong intro. Nhớ gọi `close` khi dùng xong */
+ export function openIntro(film: ThumbFilm) {
+   let stage: ReturnType<typeof createExportStage> | undefined;
++  const clips = footagePainter();
+   return {
+     async picture(shot: IntroShot, local: number): Promise<CanvasImageSource | null> {
+       await loadFonts();
+@@ -32,13 +34,18 @@ export function openIntro(film: ThumbFilm) {
+       // Cảnh đã bị xoá khỏi phim thì chỉ còn chữ trên nền tối
+       if (!scene) return null;
+       const at = Math.min(shot.scene.at + local, (scene.duration_sec || 6) - 0.02);
++      if (scene.footage) {
++        const canvas = Object.assign(document.createElement("canvas"), { width: 1920, height: 1080 });
++        await clips.paint(canvas.getContext("2d")!, scene.footage, at, 1920, 1080);
++        return canvas;
++      }
+       stage ??= createExportStage(false);
+       // Phụ đề không nằm trong hình SVG nên vẫn giữ lời kể, vì khẩu hình và cảnh nhìn từ ngoài tính theo nó
+       stage.show({ ...scene, transitionIn: undefined, chapterTitle: undefined }, at);
+       const svg = stage.getSvg();
+       return svg && svgToImage(svg, at);
+     },
+-    close() { stage?.destroy(); stage = undefined; },
++    close() { stage?.destroy(); stage = undefined; clips.close(); },
+   };
+ }
+ 
+diff --git a/src/engine/retentionAudit.ts b/src/engine/retentionAudit.ts
+index 38d5a85..e78ac0c 100755
+--- a/src/engine/retentionAudit.ts
++++ b/src/engine/retentionAudit.ts
+@@ -48,7 +48,7 @@ export function auditYouTubeRetention(scenes: DirectorSceneScript[]): RetentionA
+     const hasActorMotion = Boolean(s.events?.length) || s.actors?.some((a) => Boolean(a.motion) || Boolean(a.actions?.length));
+     const hasSfx = (s.audio?.sfx?.length || 0) > 0;
+     const hasShake = s.camera?.shake && s.camera.shake !== "none";
+-    if (hasCamMotion || hasActorMotion || hasSfx || hasShake) {
++    if (s.footage?.kind === "video" || hasCamMotion || hasActorMotion || hasSfx || hasShake) {
+       first15sHasMotionOrSfx = true;
+     }
+     elapsed += s.duration_sec || 6;
+@@ -69,10 +69,16 @@ export function auditYouTubeRetention(scenes: DirectorSceneScript[]): RetentionA
+   let silentScenes = 0;
+   const uniqueShots = new Set<string>();
+   let consecutiveSameShot = 1;
+-  let prevShot = scenes[0]?.camera?.shot || "wide";
+-  uniqueShots.add(prevShot);
++  let prevShot: string = scenes[0]?.camera?.shot || "wide";
++  if (!scenes[0]?.footage) uniqueShots.add(prevShot);
+ 
+   scenes.forEach((s, idx) => {
++    // Video, ảnh của người dùng không có góc máy hay nhân vật để chấm
++    if (s.footage) {
++      consecutiveSameShot = 0;
++      prevShot = "";
++      return;
++    }
+     const dur = s.duration_sec || 6;
+     const shot = s.camera?.shot || "wide";
+     uniqueShots.add(shot);
+@@ -149,7 +155,7 @@ export function auditYouTubeRetention(scenes: DirectorSceneScript[]): RetentionA
+   // Chuỗi cảnh không có bóng người
+   let empty = 0;
+   scenes.forEach((s, idx) => {
+-    empty = (s.actors?.length ?? 0) === 0 && s.perspective !== "pov_handheld" && !(s.tabletop_config?.edge_hands && s.tabletop_config.edge_hands !== "none") ? empty + 1 : 0;
++    empty = !s.footage && (s.actors?.length ?? 0) === 0 && s.perspective !== "pov_handheld" && !(s.tabletop_config?.edge_hands && s.tabletop_config.edge_hands !== "none") ? empty + 1 : 0;
+     if (empty === 3) {
+       penalty += 5;
+       issues.push({
+diff --git a/src/engine/thumbnail/paint.tsx b/src/engine/thumbnail/paint.tsx
+index b130c35..860423f 100755
+--- a/src/engine/thumbnail/paint.tsx
++++ b/src/engine/thumbnail/paint.tsx
+@@ -2,6 +2,7 @@ import { flushSync } from "react-dom";
+ import { createRoot } from "react-dom/client";
+ import type { DetailId, DirectorSceneScript, StructureId } from "../types";
+ import { createExportStage } from "../exportStage";
++import { footageStill } from "../footage";
+ import anton from "../../assets/fonts/Anton.woff2";
+ import baloo from "../../assets/fonts/Baloo2-ExtraBold.woff2";
+ import playfair from "../../assets/fonts/PlayfairDisplay-Black.woff2";
+@@ -88,10 +89,11 @@ async function drawScene(ctx: CanvasRenderingContext2D, spec: ThumbnailSpec, sce
+   await new Promise((r) => window.setTimeout(r, 0));
+   const stage = createExportStage(false);
+   try {
+-    stage.show({ ...scene, transitionIn: undefined, dialogue: "", chapterTitle: undefined }, Math.min(at, (scene.duration_sec || 6) - 0.05));
+-    const img = await toImage(stage.getSvg()!);
++    const time = Math.min(at, (scene.duration_sec || 6) - 0.05);
++    if (!scene.footage) stage.show({ ...scene, transitionIn: undefined, dialogue: "", chapterTitle: undefined }, time);
++    const img = scene.footage ? await footageStill(scene.footage, time, THUMB_W, THUMB_H) : await toImage(stage.getSvg()!);
+     ctx.save();
+-    ctx.filter = "brightness(1.55) contrast(1.22) saturate(1.45)";
++    if (!scene.footage) ctx.filter = "brightness(1.55) contrast(1.22) saturate(1.45)";
+     ctx.drawImage(img, THUMB_W / 2 - (x / 100) * THUMB_W * size, THUMB_H / 2 - (y / 100) * THUMB_H * size, THUMB_W * size, THUMB_H * size);
+     ctx.restore();
+     ctx.save();
+diff --git a/src/engine/thumbnail/prompt.ts b/src/engine/thumbnail/prompt.ts
+index 141d621..d4281ad 100755
+--- a/src/engine/thumbnail/prompt.ts
++++ b/src/engine/thumbnail/prompt.ts
+@@ -1,6 +1,7 @@
+ import type { DirectorSceneScript, FilmGenreId } from "../types";
+ import skill from "../../../skill/5. Ảnh bìa.txt?raw";
+ import { DETAIL_RULES, STRUCTURE_RULES } from "../placementRules";
++import { storyScenes } from "../footage";
+ import { PLACES, placeOf } from "../places";
+ import { ACCENT_COLOR_CATALOG } from "../silhouette/style";
+ import { GENRE_PACKS } from "../youtubePackaging";
+@@ -15,7 +16,8 @@ const count = <T extends string>(ids: T[]): T[] => {
+ };
+ 
+ /** Những gì Gemini cần biết về phim để nghĩ ảnh bìa, gọn hơn nhiều so với cả JSON phim */
+-export function filmBrief({ name, genre, scenes, script, cast }: BriefFilm): string {
++export function filmBrief({ name, genre, scenes: all, script, cast }: BriefFilm): string {
++  const scenes = storyScenes(all);
+   const props = count(scenes.flatMap((s) => [
+     ...(s.environment_items ?? []).map((i) => i.asset_id), ...(s.details ?? []).map((d) => d.asset_id), ...(s.actors ?? []).flatMap((a) => (a.heldItem && a.heldItem !== "none" ? [a.heldItem] : [])),
+   ])).slice(0, 24);
+diff --git a/src/engine/ttsService.ts b/src/engine/ttsService.ts
+index 67fda78..c667b19 100755
+--- a/src/engine/ttsService.ts
++++ b/src/engine/ttsService.ts
+@@ -2,6 +2,7 @@ import type { CameraMotionConfig, CameraOperatorOptions, DirectorSceneScript } f
+ import { estimateVoiceDurationSec } from "./voicePacingUtils";
+ import { alignDialoguesToWhisperWords } from "./whisperAligner";
+ import { wordsUntilCut } from "./cutCheck";
++import { isInserted } from "./footage";
+ import { transcribe16k } from "./whisperClient";
+ 
+ /**
+@@ -190,6 +191,8 @@ export function carryVoices(before: DirectorSceneScript[], after: DirectorSceneS
+   return after.map((s) => {
+     if (untouched.has(s)) return s;
+     const same = old.get(s.scene_id);
++    // Lời kể không đổi thì vẫn là cảnh đó, nên giữ luôn video, ảnh người dùng đã thay vào
++    if (same?.footage && !same.footage.inserted && !s.footage && words(same) === words(s)) s = { ...s, footage: same.footage };
+     if (same && words(same) !== words(s)) {
+       sceneVoices.delete(s.scene_id);
+       voiceSources.delete(s.scene_id);
+@@ -249,7 +252,8 @@ export async function uploadCustomAudioBatch(
+   );
+ 
+   const nextScenes = [...scenes];
+-  const assignedIdx = new Set<number>();
++  // Đoạn chèn dùng tiếng của chính nó, nên không nhận file giọng
++  const assignedIdx = new Set<number>(scenes.flatMap((s, i) => (isInserted(s) ? [i] : [])));
+   let matchedCount = 0;
+ 
+   // First pass: match by scene_id in filename (e.g., scene_01.mp3, scene_02.wav)
+@@ -407,6 +411,7 @@ export async function uploadSingleFullAudioForAllScenes(
+   const hasRealDialogue = targetIndices.length > 0;
+   if (!hasRealDialogue) {
+     scenes.forEach((sc, idx) => {
++      if (isInserted(sc)) return;
+       targetIndices.push(idx);
+       dialogues.push(`scene ${idx + 1} ${"x".repeat(Math.max(10, Math.round((sc.duration_sec || 5) * 8)))}`);
+     });
+diff --git a/src/engine/types.ts b/src/engine/types.ts
+index 07e1123..728e00e 100755
+--- a/src/engine/types.ts
++++ b/src/engine/types.ts
+@@ -916,6 +916,26 @@ export interface OutsideShot {
+   untilWords?: string; // Vào trong khi đọc tới cụm chữ này. Bỏ trống là hết câu
+ }
+ 
++/** Video hoặc ảnh của người dùng nằm trong phim, xem engine/footage.ts */
++export interface FootageConfig {
++  /** Tên file trong thư mục `hinh` của phim */
++  file: string;
++  /** Tên file lúc người dùng chọn */
++  name: string;
++  kind: "video" | "image";
++  /** Đoạn chèn thêm, bên dưới không có cảnh vẽ. Thiếu: thay hình của một cảnh có sẵn */
++  inserted?: true;
++  /** own: tiếng của chính video. scene: giọng đọc, nhạc, tiếng động của cảnh. mute: im lặng */
++  sound: "own" | "scene" | "mute";
++  fit: "contain" | "cover";
++  /** Bỏ qua mấy giây đầu của video */
++  startSec?: number;
++  /** Cả video dài bao nhiêu giây. Ảnh thì không có */
++  lengthSec?: number;
++  /** Video có tiếng đọc được */
++  hasSound?: boolean;
++}
++
+ export interface DirectorSceneScript {
+   scene_id: string;
+   genre?: FilmGenreId; // Chỉ cần ghi ở cảnh đầu phim
+@@ -947,6 +967,7 @@ export interface DirectorSceneScript {
+   narrative_note?: string;
+   /** Người xưng "tôi" trong lời kể, công cụ tự suy ra từ cả phim */
+   narrator_id?: string;
++  footage?: FootageConfig; // Video, ảnh của người dùng. Chỉ thêm trong công cụ, không viết trong JSON
+ }
+ 
+ /**
+diff --git a/src/engine/youtubePackaging.ts b/src/engine/youtubePackaging.ts
+index ab04b02..f9f7cc7 100755
+--- a/src/engine/youtubePackaging.ts
++++ b/src/engine/youtubePackaging.ts
+@@ -1,3 +1,4 @@
++import { isInserted, storyScenes } from "./footage";
+ import type { DirectorSceneScript, FilmGenreId } from "./types";
+ 
+ interface GenrePack {
+@@ -184,31 +185,39 @@ export function generateYouTubePackaging(
+   const pack = GENRE_PACKS[genre];
+   const chapters: YouTubeChapter[] = [];
+   let cursor = introSec;
+-
+-  scenes.forEach((s, idx) => {
++  const story = storyScenes(scenes);
++  /** Thứ tự trong các cảnh kể chuyện */
++  let idx = -1;
++
++  scenes.forEach((s) => {
++    const start = cursor;
++    cursor += Math.max(0.5, s.duration_sec || 6);
++    // Đoạn chèn vẫn tính giờ, nhưng tên của nó là tên file nên không đưa vào mục lục
++    if (isInserted(s) && !s.chapterTitle?.trim()) return;
++    if (!isInserted(s)) idx++;
++    const first = !chapters.length;
+     const cleanTitle =
+       s.chapterTitle?.trim() ||
+       s.title?.trim() ||
+       `Phân cảnh ${idx + 1}`;
+ 
+     // Luôn có mốc 00:00 đầu tiên, và ưu tiên đưa các cảnh có chapterTitle hoặc cách nhau hợp lý
+-    if (idx === 0 || s.chapterTitle?.trim() || scenes.length <= 15 || idx % 3 === 0) {
++    if (first || s.chapterTitle?.trim() || story.length <= 15 || idx % 3 === 0) {
+       chapters.push({
+-        // YouTube chỉ nhận danh sách mốc khi mốc đầu là 00:00, nên intro gộp vào mốc đầu
+-        timecode: formatYouTubeTimecode(idx ? cursor : 0),
+-        startSec: idx ? cursor : 0,
++        // YouTube chỉ nhận danh sách mốc khi mốc đầu là 00:00, nên intro và đoạn chèn đứng trước gộp vào mốc đầu
++        timecode: formatYouTubeTimecode(first ? 0 : start),
++        startSec: first ? 0 : start,
+         label: cleanTitle,
+       });
+     }
+-    cursor += Math.max(1, s.duration_sec || 6);
+   });
+ 
+   const chaptersText = chapters.map((c) => `${c.timecode} - ${c.label}`).join("\n");
+ 
+   const leadSceneTitle =
+     projectTitle?.trim() ||
+-    scenes[0]?.chapterTitle?.trim() ||
+-    scenes[0]?.title?.trim() ||
++    story[0]?.chapterTitle?.trim() ||
++    story[0]?.title?.trim() ||
+     pack.fallbackTitle;
+ 
+   const firstDialogue = scenes.find((s) => s.dialogue?.trim())?.dialogue?.trim() || "";
