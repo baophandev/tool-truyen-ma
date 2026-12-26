@@ -1,5 +1,5 @@
 import type { DirectorSceneScript, FilmGenreId } from "../types";
-import skill from "../../../test thumbnail.txt?raw";
+import skill from "../../../skill/test thumbnail.txt?raw";
 import { DETAIL_RULES, STRUCTURE_RULES } from "../placementRules";
 import { PLACES, placeOf } from "../places";
 import { ACCENT_COLOR_CATALOG } from "../silhouette/style";

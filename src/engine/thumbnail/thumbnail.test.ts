@@ -22,7 +22,7 @@ test("người có nhiều cảnh nhất đứng đầu, tên lấy theo rắc-c
   assert.equal(cast[0].name, "Ba Năm");
 });
 
-const skill = readFileSync(new URL("../../../test thumbnail.txt", import.meta.url), "utf8");
+const skill = readFileSync(new URL("../../../skill/test thumbnail.txt", import.meta.url), "utf8");
 test("mẫu trong file hướng dẫn nạp được, không cảnh báo gì", () => {
   const { thumbs, warnings } = readThumbnails(skill, source);
   assert.equal(thumbs.length, 3);

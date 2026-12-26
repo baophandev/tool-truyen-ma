@@ -74,7 +74,7 @@ ok(clash.scenes[0].scene_id === real.scenes[0].scene_id && act(clash.scenes[0], 
 ok(repairFilm(real.scenes, { cast, retime: false }).scenes.every((s, i) => s.duration_sec === real.scenes[i].duration_sec), "phim đã có giọng thì không đổi độ dài");
 
 // ---- JSON tốt trong skill: không được sửa gì
-for (const file of ["../../test.txt", "../../test bóc tách.txt"]) {
+for (const file of ["../../skill/test.txt", "../../skill/test bóc tách.txt"]) {
   let text = "";
   try { text = readFileSync(here(file), "utf8"); } catch { continue; }
   for (const [block] of text.matchAll(/```json\s*[\s\S]*?```/g)) {
