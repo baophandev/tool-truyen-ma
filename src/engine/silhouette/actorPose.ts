@@ -2,7 +2,7 @@ import type { ActorAction, ActorConfig, CharacterPoseId } from "../types";
 import { evaluateActorAtTime, type EvaluatedActorState } from "../motionUtils";
 import { applyActing, carryingAt, type ActedPose, type HandContact } from "../acting";
 import { smoothstep, type Pt } from "./geometry";
-import { applyEmotion, blendPose, BODY_PROFILES, getPoseTargets, RIG_SCALE, sitOnSeat, solveSkeleton, type BodyProfile, type PoseContext, type PoseTargets, type SolvedSkeleton } from "./skeleton";
+import { applyEmotion, blendPose, BODY_PROFILES, getPoseTargets, lieOnDesk, RIG_SCALE, sitOnSeat, solveSkeleton, type BodyProfile, type PoseContext, type PoseTargets, type SolvedSkeleton } from "./skeleton";
 
 /**
  * Dáng cuối cùng của nhân vật ở một thời điểm.
@@ -72,7 +72,7 @@ export function poseActor(actor: ActorConfig, state: ActorPoseState, time: numbe
   // Có `mood` thì cảm xúc do mood lo, không cộng thêm dáng suy từ khuôn mặt
   const directed = duration !== undefined;
   const poseOf = (id: CharacterPoseId, ctx: PoseContext) => {
-    const raw = sitOnSeat(getPoseTargets(id, ctx), actor, id, ctx.time);
+    const raw = lieOnDesk(sitOnSeat(getPoseTargets(id, ctx), actor, id, ctx.time), actor, id);
     const p = directed ? raw : applyEmotion(raw, actor.face, id, time);
     return actor.base === "jiangshi_corpse" && (id === "pose_standing" || id === "pose_walking")
       ? { ...p, lean: 0, nod: 0, handF: [178, 0] as [number, number], handB: [172, 8] as [number, number] }
@@ -105,7 +105,7 @@ export function poseActor(actor: ActorConfig, state: ActorPoseState, time: numbe
     if (a.onActor) {
       const other = evaluateActorAtTime(a.onActor, time, duration);
       const b = BODY_PROFILES[a.onActor.base] ?? BODY_PROFILES.male_adult;
-      const low = other.pose.startsWith("pose_sitting") || other.pose === "pose_kneeling" ? 0.68 : 1;
+      const low = other.pose.startsWith("pose_sitting") || other.pose === "pose_slumped_desk" || other.pose === "pose_kneeling" ? 0.68 : 1;
       // Nhắm vào vai: mắt nhìn hơi thấp hơn mặt, tay chạm đúng vai
       to = { x: other.groundCoords.x, y: other.groundCoords.y - 445 * low * RIG_SCALE * b.stature * (a.onActor.scale ?? 1) };
     }

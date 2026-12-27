@@ -9,8 +9,12 @@ import { DETAIL_RULES, STRUCTURE_RULES } from "./placementRules";
 import { EVENT_NAMES } from "./sceneEvents";
 import { MOODS, startingMood } from "./silhouette/expression";
 import { wordTimes } from "./speechTiming";
+import { ONLY_DETAIL, THINGS } from "./thingNames";
+import { isByHand } from "./handEdits";
+import { MUSIC_NAMES, quietAudio, soundsTold, varyMusic } from "./soundDirect";
+import { shotFor, spanName, unseenIn } from "./visible";
 import { doerAt, linesOf, mentionsIn, quotedWords } from "./whoIsWho";
-import type { ActorAction, ActorActionId, ActorConfig, CameraKeyframe, CameraShotType, DirectorSceneScript, FilmGenreId, MoodId, SceneEvent, DetailId, ItemDetailId, StructureId, AudioSfxCue, SoundEffectId, OutsideShot } from "./types";
+import type { ActorAction, ActorActionId, ActorConfig, CameraKeyframe, CameraShotType, DirectorSceneScript, FilmGenreId, MoodId, SceneEvent, StructureId, AudioSfxCue, SceneAudioConfig, SoundEffectId, OutsideShot } from "./types";
 
 /**
  * SÀN CHẤT LƯỢNG CHO JSON DO AI VIẾT
@@ -44,6 +48,7 @@ const VERBS: Verb[] = [
   { says: ["khựng lại", "khựng người", "sững lại", "sững người", "đứng sững", "đứng hình", "chết lặng", "chết trân", "đứng im", "ngồi yên", "ngồi im", "nín thở"], do: "freeze", mood: "suspicious" },
   { says: ["giật mình", "giật thót", "giật bắn", "giật nảy", "thót tim"], do: "startle", mood: "shocked" },
   { says: ["ngoái lại", "ngoái đầu", "ngoảnh lại", "ngoảnh đầu", "quay đầu", "quay phắt", "liếc ra sau", "nhìn ra sau"], do: "look_back", mood: "suspicious" },
+  { says: ["thét lên", "hét lên", "hét toáng", "la lên", "la toáng", "gào lên", "rú lên", "thét lớn", "hét lớn"], do: "scream", mood: "screaming" },
   { says: ["quay người", "xoay người", "quay lưng", "quay lại"], do: "turn" },
   { says: ["nhìn quanh", "nhìn xung quanh", "đảo mắt", "dáo dác", "ngó quanh"], do: "look_around", mood: "suspicious" },
   { says: ["ngước lên", "ngước nhìn", "ngẩng lên", "ngẩng đầu", "nhìn lên"], do: "look_up" },
@@ -100,21 +105,6 @@ const VERBS: Verb[] = [
   { says: ["đi qua đi lại", "đi tới đi lui"], do: "pace" },
 ];
 
-/** Tên gọi trong lời kể ứng với món nào trong công cụ. Cụm dài đứng trước */
-const THINGS: [string, ItemDetailId][] = [
-  ["đèn dầu", "item_oil_lamp"], ["đèn bão", "item_storm_lantern"], ["đèn lồng", "item_paper_lantern"], ["đèn pin", "item_flashlight"], ["nến", "item_soul_candle"], ["bút", "item_fountain_pen_purple"],
-  ["điện thoại", "item_smartphone"], ["ống nghe", "item_landline_phone"], ["mẩu giấy", "item_mysterious_note"], ["mảnh giấy", "item_mysterious_note"], ["tờ giấy", "item_pencil_note_sheet"], ["lá thư", "item_mysterious_note"], ["bức thư", "item_mysterious_note"],
-  ["phong bì", "item_brown_envelope"], ["bao thư", "item_brown_envelope"], ["cuốn sổ", "item_ledger_book"], ["quyển sổ", "item_ledger_book"], ["cuốn sách", "item_book"], ["quyển sách", "item_book"], ["hồ sơ", "item_folder_documents"], ["bản đồ", "item_hand_drawn_map"],
-  ["tấm ảnh", "item_framed_old_photo"], ["bức ảnh", "item_framed_old_photo"], ["khung ảnh", "item_framed_old_photo"], ["tấm hình", "item_framed_old_photo"], ["chìa khóa", "item_bunch_of_keys"], ["chìa khoá", "item_bunch_of_keys"],
-  ["ly bia", "item_beer_glass"], ["ly nước", "item_beer_glass"], ["cái ly", "item_beer_glass"], ["chiếc ly", "item_beer_glass"], ["cốc nước", "item_beer_glass"], ["chén chè", "item_black_bean_sweet_soup"], ["chai dầu", "item_green_medicated_oil"],
-  ["hộp thiếc", "item_tin_cookie_box"], ["hộp bánh", "item_tin_cookie_box"], ["gói hàng", "item_delivery_parcel"], ["hũ tro", "item_ceramic_ash_urn_held"], ["hũ cốt", "item_ceramic_ash_urn_held"], ["cái hũ", "item_ceramic_ash_urn_held"], ["chiếc hũ", "item_ceramic_ash_urn_held"],
-  ["bàn tính", "item_wooden_abacus"], ["cờ lê", "item_wrench"], ["mỏ hàn", "item_cutting_torch"], ["bình giữ nhiệt", "item_thermos_flask"], ["phích nước", "item_thermos_flask"], ["cây kìm", "item_insulated_pliers"], ["con dao", "item_scalpel"], ["cây rìu", "item_axe"], ["chiếc rìu", "item_axe"], ["lưỡi liềm", "item_rusty_sickle"], ["cây dù", "item_tattered_umbrella"], ["chiếc ô", "item_tattered_umbrella"],
-  ["con búp bê", "item_tattered_doll"], ["búp bê", "item_tattered_doll"], ["lá bùa", "item_yellow_talisman"], ["cây nhang", "item_incense_sticks"], ["nén nhang", "item_incense_sticks"], ["quạt mo", "item_areca_palm_fan"], ["cái quạt", "item_folded_paper_fan"],
-  ["xấp tiền", "item_folded_cash_bundle"], ["cọc tiền", "item_folded_cash_bundle"], ["vé số", "item_lottery_tickets"], ["chiếc khăn", "item_hand_towel"], ["cái chuông", "item_ritual_bell"], ["chiếc chuông", "item_ritual_bell"], ["đèn", "item_oil_lamp"], ["sổ", "item_ledger_book"],
-];
-/** Đạo cụ của cảnh mà không có bản cầm tay */
-const ONLY_DETAIL: [string, DetailId][] = [["đài", "detail_vintage_radio"], ["radio", "detail_vintage_radio"], ["bát cháo", "detail_porridge_bowl"], ["tô cháo", "detail_porridge_bowl"], ["nồi chè", "detail_sweet_soup_pot"], ["rổ rau", "detail_vegetable_basket"], ["bát hương", "detail_incense_bowl"], ["đôi dép", "detail_child_sandals"], ["hộp quẹt", "detail_matchbox"], ["hộp diêm", "detail_matchbox"], ["hộp", "detail_cookie_tin_box"], ["hũ", "detail_ceramic_ash_urn"]];
-
 /** "nhấc cây đèn dầu lên": món nào, có sẵn trong cảnh hay phải bày thêm. Chỉ xét vài chữ ngay sau động từ, trong cùng một vế câu */
 function thingNamed(scene: DirectorSceneScript, after: string[]): Pick<ActorAction, "on" | "hold"> | undefined {
   const said = ` ${after.join(" ")} `;
@@ -160,7 +150,7 @@ const PRONOUNS = new Set(["anh", "chi", "co", "ong", "ba", "han", "no", "cau", "
 const NEGATION = new Set(["không", "chưa", "chẳng", "đừng", "khỏi", "chả"]);
 
 /** Người thật sự diễn được: không phải ma, xác, người đang được cõng */
-export const canAct = (a: ActorConfig) => !a.carried_by && a.idle !== "still" && !/^(ghost_|jiangshi|demon)/.test(a.base) && !/lying|hanging|floating|piggyback|driving|riding|swim|climb/.test(a.pose) && !a.slot.startsWith("air");
+export const canAct = (a: ActorConfig) => !a.carried_by && a.idle !== "still" && !/^(ghost_|jiangshi|demon)/.test(a.base) && !/lying|slumped|hanging|floating|piggyback|driving|riding|swim|climb/.test(a.pose) && !a.slot.startsWith("air");
 const isSceneOfPeople = (s: DirectorSceneScript) => (s.perspective ?? "side_stage") === "side_stage" && s.actors.some(canAct);
 const nameTokens = (a: ActorConfig) => new Set([...(a.name ?? "").split(/\s+/), ...a.id.replace(/^(char|nv|actor)_/, "").split("_")].map(plain).filter((w) => w.length > 1 && !PRONOUNS.has(w)));
 const screenOf = (s: DirectorSceneScript) => s.details?.find((d) => d.asset_id === "detail_cctv_monitor");
@@ -344,6 +334,7 @@ export interface SceneProblem {
 export function checkScene(raw: DirectorSceneScript, withAuto = false): SceneCheck {
   const scene = withAuto ? raw : stripAuto(raw);
   const duration = scene.duration_sec || 6;
+  const long = (Math.round(duration * 10) / 10).toLocaleString("vi-VN");
   const out: SceneCheck = { scene_id: scene.scene_id, title: scene.title ?? scene.scene_id, score: 100, issues: [], misses: [], problems: [] };
   if ((scene.perspective ?? "side_stage") !== "side_stage") return out;
   const lose = (points: number, issue: string, problem?: SceneProblem) => { out.score -= points; out.issues.push(issue); if (problem) out.problems.push(problem); };
@@ -358,14 +349,14 @@ export function checkScene(raw: DirectorSceneScript, withAuto = false): SceneChe
     const nameOf = (id?: string) => scene.actors.find((a) => a.id === id)?.name ?? "Nhân vật";
     const most = Math.max(...people.map((a) => (a.actions?.length ?? 0) + (a.motion ? 1 : 0)));
     const wanted = duration < 5 ? 1 : 2;
-    if (most < wanted) lose(most === 0 ? 30 : 15, most === 0 ? `Nhân vật không làm gì suốt ${duration} giây. Cần ít nhất ${wanted} động tác trong "actions".` : `Mới có ${most} động tác trong ${duration} giây, cần ít nhất ${wanted}.`, { text: most === 0 ? `Nhân vật đứng yên suốt ${duration} giây` : `Mới có ${most} động tác trong ${duration} giây`, where: "actor", actorId: lead });
+    if (most < wanted) lose(most === 0 ? 30 : 15, most === 0 ? `Nhân vật không làm gì suốt ${long} giây. Cần ít nhất ${wanted} động tác trong "actions".` : `Mới có ${most} động tác trong ${long} giây, cần ít nhất ${wanted}.`, { text: most === 0 ? `Nhân vật đứng yên suốt ${long} giây` : `Mới có ${most} động tác trong ${long} giây`, where: "actor", actorId: lead });
     const missing = cues.filter((c) => c.kind !== "mood" && !covered(scene, c));
     const total = cues.filter((c) => c.kind !== "mood").length;
     if (missing.length) {
       out.score -= Math.round((20 * missing.length) / total);
       missing.forEach((c) => {
         out.issues.push(`Lời kể có "${c.words}" mà hình chưa làm: thêm ${suggest(c)}.`);
-        out.problems.push(unseen(c));
+        out.problems.push(unseenCue(c));
       });
     }
     const feels = people.some((a) => a.actions?.some((x) => x.mood || GESTURES[x.do]?.mood));
@@ -381,21 +372,30 @@ export function checkScene(raw: DirectorSceneScript, withAuto = false): SceneChe
     notes.filter((n) => n.miss).forEach((n) => out.problems.push({ text: n.text, at: n.atSec, where: "actor", actorId: n.actorId }));
     notes.filter((n) => n.moved > 90).forEach((n) => out.problems.push({ text: `${nameOf(n.actorId)} đứng xa món cần chạm, công cụ đã đưa lại gần`, at: n.atSec, where: "actor", actorId: n.actorId }));
     notes.filter((n) => n.moved > 90).forEach((n) => out.issues.push(`${scene.actors.find((a) => a.id === n.actorId)?.name ?? n.actorId} đứng quá xa món cần chạm lúc giây ${n.atSec.toFixed(1)} (lệch ${n.moved}px). Công cụ đã tự đưa lại gần.`));
-    if (angles < want) lose(Math.round((20 * (want - angles)) / Math.max(1, want - 1)), `Dài ${duration} giây mà có ${angles} góc máy, cần ${want}.`, { text: `Dài ${duration} giây mà chỉ có ${angles} góc máy, nên có ${want}`, where: "camera" });
+    if (angles < want) lose(Math.round((20 * (want - angles)) / Math.max(1, want - 1)), `Dài ${long} giây mà có ${angles} góc máy, cần ${want}.`, { text: `Dài ${long} giây mà chỉ có ${angles} góc máy, nên có ${want}`, where: "camera" });
   } else {
-    if (angles < Math.min(want, 3)) lose(45, `Cảnh không người, dài ${duration} giây mà có ${angles} góc máy. Cần ${Math.min(want, 3)} góc, mỗi góc nhìn một thứ khác.`, { text: `Dài ${duration} giây mà chỉ có ${angles} góc máy, nên có ${Math.min(want, 3)}`, where: "camera" });
+    if (angles < Math.min(want, 3)) lose(45, `Cảnh không người, dài ${long} giây mà có ${angles} góc máy. Cần ${Math.min(want, 3)} góc, mỗi góc nhìn một thứ khác.`, { text: `Dài ${long} giây mà chỉ có ${angles} góc máy, nên có ${Math.min(want, 3)}`, where: "camera" });
     const missing = cues.filter((c) => c.kind === "event" && !covered(scene, c));
     missing.forEach((c) => {
       out.issues.push(`Lời kể có "${c.words}" mà hình chưa làm: thêm ${suggest(c)}.`);
-      out.problems.push(unseen(c));
+      out.problems.push(unseenCue(c));
     });
     if (!scene.events?.length && duration >= 6) lose(25, `Cảnh không người mà không có gì xảy ra. Thêm "events": đèn chập chờn, chớp loé, đồ vật hiện ra hoặc rung.`, { text: "Cảnh không có người mà cũng không có gì xảy ra", where: "events" });
   }
+  // Thứ đang được kể mà hình không cho thấy: nặng hơn thiếu một động tác, vì người xem không hiểu chuyện gì
+  const unseen = unseenIn(scene);
+  unseen.slice(0, 3).forEach((u) => {
+    const name = u.body ? nameIn(scene, u.id) : spanName(scene, u.id);
+    const reason = u.why === "covered" ? "bị người đứng che" : u.why === "small" ? "quá nhỏ trên hình" : "ở ngoài khung hình";
+    const fix = u.body ? `{"shot": "medium", "target_actor_id": "${u.id}", "onWords": "${u.words}"}` : `{"shot": "close_up", "target_prop": "${u.id}", "onWords": "${u.words}"}`;
+    lose(10, `Lời kể nhắc "${u.words}" mà lúc đó ${name} ${reason}. Thêm vào "camera.keyframes": ${fix}.`, { text: `Lời kể nhắc "${u.words}" mà lúc đó ${name} ${reason}`, at: u.at, where: "camera" });
+  });
   out.score = Math.max(0, out.score);
   return out;
 }
 
-const unseen = (c: Cue): SceneProblem => ({ text: `Lời kể có "${c.words}" mà hình chưa làm`, at: c.at, where: c.kind === "event" ? "events" : "actor", actorId: c.actorId });
+const nameIn = (s: DirectorSceneScript, id: string) => s.actors.find((a) => a.id === id)?.name ?? id;
+const unseenCue = (c: Cue): SceneProblem => ({ text: `Lời kể có "${c.words}" mà hình chưa làm`, at: c.at, where: c.kind === "event" ? "events" : "actor", actorId: c.actorId });
 
 const suggest = (c: Cue) => {
   const item = c.kind === "event" ? c.event! : c.action!;
@@ -434,6 +434,11 @@ export interface Addition {
   text: string;
 }
 
+/** Phần tiếng do JSON hoặc người dùng ghi. Người dùng đã tự chọn nhạc khác thì giữ lựa chọn đó */
+function ownAudio({ auto_music, sfx: _s, ...audio }: SceneAudioConfig, sfx: AudioSfxCue[] | undefined): SceneAudioConfig {
+  return { ...audio, ...(auto_music && audio.music === auto_music.to ? { music: auto_music.from } : {}), ...(sfx ? { sfx } : {}) };
+}
+
 export const stripAuto = (s: DirectorSceneScript): DirectorSceneScript => {
   const keep = <T extends { auto?: boolean }>(list: T[] | undefined) => { const left = list?.filter((x) => !x.auto); return left?.length ? left : undefined; };
   return {
@@ -441,11 +446,29 @@ export const stripAuto = (s: DirectorSceneScript): DirectorSceneScript => {
     actors: s.actors.map((a) => (a.actions?.some((x) => x.auto) ? { ...a, actions: keep(a.actions) } : a)),
     ...(s.events ? { events: keep(s.events) } : {}),
     ...(s.camera?.keyframes?.some((k) => k.auto) ? { camera: { ...s.camera, keyframes: keep(s.camera.keyframes) } } : {}),
-    ...(s.audio?.sfx?.some((c) => c.auto) ? { audio: { ...s.audio, sfx: keep(s.audio.sfx) } } : {}),
+    ...(s.audio && (s.audio.sfx?.some((c) => c.auto) || s.audio.auto_music) ? { audio: ownAudio(s.audio, keep(s.audio.sfx)) } : {}),
   };
 };
+/** Bỏ phần tự thêm để tính lại, trừ những chỗ người dùng đã tự quyết: ở đó còn gì thì giữ nấy */
+function stripForRefill(s: DirectorSceneScript): DirectorSceneScript {
+  const clean = stripAuto(s);
+  if (!s.by_hand?.length) return clean;
+  const { auto_music: _m, ...ownMusic } = s.audio ?? {};
+  const audio = clean.audio && {
+    ...clean.audio,
+    ...(isByHand(s, "sfx") && s.audio?.sfx ? { sfx: s.audio.sfx } : {}),
+    ...(isByHand(s, "music") ? { music: ownMusic.music } : {}),
+  };
+  return {
+    ...clean,
+    actors: clean.actors.map((a, i) => (isByHand(s, `act:${a.id}`) ? s.actors[i] : a)),
+    ...(isByHand(s, "events") && s.events ? { events: s.events } : {}),
+    ...(isByHand(s, "camera") && s.camera ? { camera: s.camera } : {}),
+    ...(audio ? { audio } : {}),
+  };
+}
 export const countAuto = (s: DirectorSceneScript) =>
-  s.actors.reduce((n, a) => n + (a.actions?.filter((x) => x.auto).length ?? 0), 0) + (s.events?.filter((e) => e.auto).length ?? 0) + (s.camera?.keyframes?.filter((k) => k.auto).length ?? 0) + (s.audio?.sfx?.filter((c) => c.auto).length ?? 0);
+  s.actors.reduce((n, a) => n + (a.actions?.filter((x) => x.auto).length ?? 0), 0) + (s.events?.filter((e) => e.auto).length ?? 0) + (s.camera?.keyframes?.filter((k) => k.auto).length ?? 0) + (s.audio?.sfx?.filter((c) => c.auto).length ?? 0) + (s.audio?.auto_music ? 1 : 0);
 
 /** Việc nhỏ hợp cảnh để lấp quãng trống, không kể thêm điều truyện không nói */
 function smallBusiness(scene: DirectorSceneScript, a: ActorConfig, mood: MoodId): ActorAction[] {
@@ -476,7 +499,8 @@ function smallBusiness(scene: DirectorSceneScript, a: ActorConfig, mood: MoodId)
  * Thứ tự: việc lời kể nói, tâm trạng, việc nhỏ cho quãng trống, rồi góc máy đặt đúng lúc các việc đó xảy ra.
  */
 export function fillScene(input: DirectorSceneScript, film: { genre?: FilmGenreId; index?: number } = {}, skip: ReadonlySet<string> = new Set()): { scene: DirectorSceneScript; added: Addition[] } {
-  const clean = stripAuto(input);
+  const clean = stripForRefill(input);
+  const decided = (a: ActorConfig) => isByHand(clean, `act:${a.id}`);
   if ((clean.perspective ?? "side_stage") !== "side_stage") return { scene: clean, added: [] };
   const scene: DirectorSceneScript = { ...clean, actors: clean.actors.map((a) => ({ ...a, ...(a.actions ? { actions: [...a.actions] } : {}) })), events: [...(clean.events ?? [])] };
   const duration = scene.duration_sec || 6;
@@ -501,10 +525,12 @@ export function fillScene(input: DirectorSceneScript, film: { genre?: FilmGenreI
   for (const c of cues) {
     if (covered(scene, c) || c.at > duration - 0.5) continue;
     if (c.kind === "event") {
+      if (isByHand(clean, "events")) continue;
       if (allow(`e${c.at}`, `${EVENT_NAMES[c.event!.do]} ở chữ "${c.words}"`)) addEvent({ ...c.event!, atSec: c.at });
       continue;
     }
     const a = scene.actors.find((p) => p.id === c.actorId)!;
+    if (decided(a)) continue;
     if (c.kind === "mood") {
       if (allow(`m${a.id}${c.at}`, `${who(a)}: nét mặt ${MOODS[c.mood!].name.toLowerCase()} ở chữ "${c.words}"`)) {
         const same = a.actions?.find((x) => Math.abs(x.atSec - c.at) < 0.7 && !x.mood);
@@ -522,7 +548,7 @@ export function fillScene(input: DirectorSceneScript, film: { genre?: FilmGenreI
   const inferred: MoodId | undefined = (music && music !== "none" ? MOOD_BY_MUSIC[music] : undefined) ?? (film.genre ? MOOD_BY_GENRE[film.genre] : undefined);
 
   // 2. Tâm trạng phải đổi ít nhất một lần
-  if (lead && duration >= 5 && inferred && !lead.actions?.some((x) => x.mood || GESTURES[x.do]?.mood)) {
+  if (lead && !decided(lead) && duration >= 5 && inferred && !lead.actions?.some((x) => x.mood || GESTURES[x.do]?.mood)) {
     const from = startingMood(lead);
     // Căng thẳng thì tăng dần, không tự nguội đi giữa cảnh
     const ladder: MoodId[] = ["suspicious", "afraid", "shocked"];
@@ -539,7 +565,7 @@ export function fillScene(input: DirectorSceneScript, film: { genre?: FilmGenreI
   // 3. Quãng trống hơn 3,5 giây: cho một việc nhỏ
   const lines = linesOf(scene);
   people.forEach((a, i) => {
-    if (a.view === "back" || a.facialAction === "talking_jaw" || a.speaks || a.pose === "pose_hugging") return;
+    if (decided(a) || a.view === "back" || a.facialAction === "talking_jaw" || a.speaks || a.pose === "pose_hugging") return;
     const menu = smallBusiness(scene, a, a.actions?.find((x) => x.mood)?.mood ?? inferred ?? "neutral").filter((m) => !a.actions?.some((x) => x.do === m.do));
     const motionEnd = a.motion ? Math.min(duration, a.motion.endTimeSec ?? duration) : 0;
     let turn = (film.index ?? 0) + i;
@@ -570,7 +596,7 @@ export function fillScene(input: DirectorSceneScript, film: { genre?: FilmGenreI
   });
 
   // Cảnh không người mà chẳng có gì động: đèn trong cảnh hụt sáng một nhịp. Phim vui, phim ban ngày thì thôi
-  if (!people.length && !scene.events!.length && duration >= 6 && !["happy"].includes(inferred ?? "") && !/golden|day|clear|sunrise/.test(scene.lighting.sky_preset)) {
+  if (!isByHand(clean, "events") && !people.length && !scene.events!.length && duration >= 6 && !["happy"].includes(inferred ?? "") && !/golden|day|clear|sunrise/.test(scene.lighting.sky_preset)) {
     const lamp = scene.details?.find((d) => /lamp|bulb|lantern/.test(d.asset_id));
     const at = duration * 0.62;
     if (lamp && allow("lamp", `Đèn trong cảnh chập chờn lúc ${clock(at)}`)) addEvent({ do: "flicker", target: lamp.id, atSec: at, lastsSec: 1.4 });
@@ -584,7 +610,7 @@ export function fillScene(input: DirectorSceneScript, film: { genre?: FilmGenreI
   // Cảnh dài thì khung qua vai vẫn cần thêm góc khác xen vào
   const special = camera.keyframes?.some((k) => (k.foreground?.type === "shoulder" && duration < 12) || (k.focus?.shift_to && !shift));
   const want = people.length ? anglesFor(duration) : Math.min(3, anglesFor(duration));
-  if (!special && !scene.actors.some((a) => a.idle === "still" && !/lying/.test(a.pose))) {
+  if (!isByHand(clean, "camera") && !special && !scene.actors.some((a) => a.idle === "still" && !/lying|slumped/.test(a.pose))) {
     const { keyframes, motion: _m, ...opening } = camera;
     const frames: CameraKeyframe[] = keyframes?.length ? keyframes.map((k) => ({ ...k, ...(k.motion ? { motion: { ...k.motion } } : {}) })) : [{ ...opening, shot: camera.shot ?? "wide", startTimeSec: 0, transition: "cut", ...(camera.motion ? { motion: { ...camera.motion } } : {}) }];
     interface Beat { at: number; frame: Partial<CameraKeyframe> & { shot: CameraShotType }; text: string; weight: number }
@@ -616,7 +642,40 @@ export function fillScene(input: DirectorSceneScript, film: { genre?: FilmGenreI
           { shot: "wide", target_slot: "center", zoom: 1.25, motion: { type: "push_in", endZoom: 1.5 } },
         ];
     const key = (f?: Partial<CameraKeyframe>) => `${f?.shot}|${f?.target_prop ?? f?.target_actor_id ?? f?.target_slot ?? ""}`;
+    // Thứ đang được kể mà hình chưa cho thấy: cắt sang nó đúng lúc được nhắc, trước khi lo tới các góc khác
+    const seenAlready = new Set<string>();
+    for (let guard = 0, shots = 0; guard < 6 && shots < 3; guard++) {
+      frames.sort((p, q) => p.startTimeSec - q.startTimeSec);
+      const now: DirectorSceneScript = { ...scene, camera: { ...opening, shot: camera.shot ?? "wide", keyframes: frames.map((f) => ({ ...f })) } };
+      const told = unseenIn(now, scene).find((u) => !seenAlready.has(u.id));
+      if (!told) break;
+      seenAlready.add(told.id);
+      let at = Math.max(told.at - 0.15, quietUntil);
+      const k = frames.findLastIndex((f) => f.startTimeSec <= at);
+      const next = frames[k + 1]?.startTimeSec ?? duration;
+      // Góc đang quay phải ở lại đủ lâu, góc mới cũng vậy
+      if (k >= 0 && at - frames[k].startTimeSec < 1.2) at = frames[k].startTimeSec + 1.2;
+      // Sắp cắt sang góc khác rồi thì vào sớm hơn một chút cho kịp nhìn
+      if (next - at < 1.3) at = next - 1.4;
+      if (Math.abs(at - told.at) > 1.6 || at < quietUntil || (k >= 0 && at - frames[k].startTimeSec < 1.15)) continue;
+      const shot = shotFor(scene, told);
+      const item: CameraKeyframe = { startTimeSec: Math.round(at * 10) / 10, transition: "cut", ...shot, auto: true };
+      const stay = told.body ? 3 : 2.4;
+      // Nhìn đủ rồi thì trả lại đúng góc JSON đang quay dở
+      const back: CameraKeyframe | undefined = next - at > stay + 1.6 ? { ...frames[Math.max(0, k)], startTimeSec: Math.round((at + stay) * 10) / 10, transition: "cut", auto: true, motion: undefined } : undefined;
+      const tried = [...frames, item, ...(back ? [back] : [])];
+      const works = !unseenIn({ ...now, camera: { ...now.camera!, keyframes: tried.sort((p, q) => p.startTimeSec - q.startTimeSec) } }, scene).some((u) => u.id === told.id);
+      if (!works) continue;
+      allow(`seen${told.id}`, `Góc máy cho thấy ${told.body ? nameIn(scene, told.id) : spanName(scene, told.id)} ở chữ "${told.words}"`);
+      owner.set(item, tag);
+      if (back) owner.set(back, tag);
+      frames.push(item, ...(back ? [back] : []));
+      shots++;
+    }
     let view = film.index ?? 0;
+    // Thêm góc cho đỡ đứng hình mà lại cắt khỏi thứ đang được kể thì thôi
+    const missed = (list: CameraKeyframe[]) => unseenIn({ ...scene, camera: { ...opening, shot: camera.shot ?? "wide", keyframes: [...list].sort((p, q) => p.startTimeSec - q.startTimeSec) } }, scene).length;
+    let missedNow = missed(frames);
     const refused = new Set<Beat>();
     for (let guard = 0; frames.length < want && guard < 14; guard++) {
       frames.sort((p, q) => p.startTimeSec - q.startTimeSec);
@@ -638,9 +697,12 @@ export function fillScene(input: DirectorSceneScript, film: { genre?: FilmGenreI
         views.splice(views.indexOf(v), 1);
       }
       refused.add(pick);
-      if (!allow(`k${pick.frame.shot}${pick.at.toFixed(1)}`, `Góc máy ${pick.text} lúc ${clock(pick.at)}`)) continue;
       const cut = Math.round(pick.at * 10) / 10;
       const item: CameraKeyframe = { startTimeSec: cut, transition: "cut", ...pick.frame, auto: true };
+      const after = missed([...frames, item]);
+      if (after > missedNow) continue;
+      if (!allow(`k${pick.frame.shot}${pick.at.toFixed(1)}`, `Góc máy ${pick.text} lúc ${clock(pick.at)}`)) continue;
+      missedNow = after;
       owner.set(item, tag);
       frames.push(item);
     }
@@ -656,7 +718,8 @@ export function fillScene(input: DirectorSceneScript, film: { genre?: FilmGenreI
 
   // 5. Tiếng va chạm, đúng lúc tay chạm vào vật. Bản ghi tiếng gõ có năm nhát, chỉ lấy một nhát cho mỗi lần chạm
   const sounds: { cue: AudioSfxCue; from?: string; own: string }[] = [];
-  settleScene(scene).actors.forEach((settled, i) => {
+  const ownSounds = isByHand(clean, "sfx");
+  if (!ownSounds) settleScene(scene).actors.forEach((settled, i) => {
     settled.actions?.forEach((x) => {
       const hits = !x.touch || x.onActor ? [] : x.do === "slam" ? [0.25] : x.do === "knock" ? [0.43, 1.15, 1.87].filter((t) => t < (x.lastsSec ?? 2.4)) : x.do === "open_door" ? [0.6] : [];
       const id: SoundEffectId = x.do === "open_door" ? "sfx_door_creak" : "sfx_wooden_knock";
@@ -667,8 +730,15 @@ export function fillScene(input: DirectorSceneScript, film: { genre?: FilmGenreI
       hits.filter((t) => x.atSec + t < duration - 0.1).forEach((t) => sounds.push({ own: tag, from: owner.get(source), cue: { id, atTimeSec: round(x.atSec + t), ...(id === "sfx_wooden_knock" ? { durationSec: 0.16 } : {}), volume: x.do === "slam" ? 1.5 : x.do === "knock" ? 1 : 0.7, auto: true } }));
     });
   });
+  // 5b. Tiếng động lời kể có nhắc tới mà cảnh chưa có
+  const noises = ownSounds ? [] : soundsTold(scene);
+  noises.forEach((n) => {
+    if ([...(scene.audio?.sfx ?? []), ...sounds.map((s) => s.cue)].some((c) => c.id === n.cue.id && Math.abs(c.atTimeSec - n.cue.atTimeSec) < 4)) return;
+    allow(`noise${n.cue.id}`, `${n.name} ở chữ "${n.words}"`);
+    sounds.push({ own: tag, cue: { ...n.cue, auto: true } });
+  });
   const heard = sounds.filter((s) => !skip.has(s.own) && !skip.has(s.from ?? "")).map((s) => s.cue);
-  if (heard.length) scene.audio = { ...scene.audio, sfx: [...(scene.audio?.sfx ?? []), ...heard].sort((p, q) => p.atTimeSec - q.atTimeSec) };
+  if (heard.length) scene.audio = { ...(scene.audio ?? quietAudio(scene)), sfx: [...(scene.audio?.sfx ?? []), ...heard].sort((p, q) => p.atTimeSec - q.atTimeSec) };
 
   const off = (item: object, by: Map<object, string>) => skip.has(by.get(item) ?? "");
   for (const a of scene.actors) {
@@ -684,12 +754,25 @@ export function fillScene(input: DirectorSceneScript, film: { genre?: FilmGenreI
   if (!scene.events.length) delete scene.events;
   if (!added.some((a) => !skip.has(a.key))) return { scene: clean, added };
   // Cho qua lại khâu kiểm tra để phần thêm vào cũng hợp lệ như mọi JSON khác
-  return { scene: validateDirectorScript(JSON.parse(JSON.stringify(scene))).normalized ?? clean, added };
+  const valid = validateDirectorScript(JSON.parse(JSON.stringify(scene))).normalized;
+  // Khâu kiểm tra làm tròn độ dài cảnh. Cảnh đã khớp giọng đọc thì phải giữ đúng từng phần giây, không thì giọng bị cắt cụt
+  return { scene: valid ? { ...valid, ...(clean.duration_sec ? { duration_sec: clean.duration_sec } : {}) } : clean, added };
 }
 
-/** Bù cho cả phim. `off` là các cảnh để nguyên như JSON */
-export function fillFilm(scenes: DirectorSceneScript[], skip: ReadonlySet<string> = new Set(), genre?: FilmGenreId): { scenes: DirectorSceneScript[]; added: Addition[][] } {
-  const kind = scenes.find((s) => s.genre)?.genre ?? genre;
-  const out = scenes.map((s, index) => fillScene(s, { genre: kind, index }, skip));
-  return { scenes: out.map((o) => o.scene), added: out.map((o) => o.added) };
+/** Mấy cảnh đang nạp nằm đâu trong phim. `film` là cả phim sau khi ghép, `spots[k]` là chỗ của cảnh thứ k */
+export interface FilmPlace { film: DirectorSceneScript[]; spots: number[] }
+/** Bù cho cả phim. `skip` là các khoá người dùng đã tắt. `place` có khi chỉ nạp một phần phim: để biết nhạc quanh đó đang chạy ra sao */
+export function fillFilm(scenes: DirectorSceneScript[], skip: ReadonlySet<string> = new Set(), genre?: FilmGenreId, place: FilmPlace = { film: scenes, spots: scenes.map((_, k) => k) }): { scenes: DirectorSceneScript[]; added: Addition[][] } {
+  const kind = place.film.find((s) => s.genre)?.genre ?? genre;
+  const out = scenes.map((s, index) => fillScene(s, { genre: kind, index: Math.max(0, place.spots[index]) }, skip));
+  const added = out.map((o) => o.added);
+  const whole = [...place.film];
+  place.spots.forEach((at, k) => { if (at >= 0) whole[at] = out[k].scene; });
+  const plan = varyMusic(whole, kind);
+  const tuned = place.spots.map((at) => plan[at]);
+  tuned.forEach((m, i) => { if (m) added[i] = [...added[i], { key: `${scenes[i].scene_id}|nhạc`, text: `Đổi nhạc sang "${MUSIC_NAMES[m]}", vì một bản nhạc đang chạy quá lâu` }]; });
+  return {
+    scenes: out.map(({ scene }, i) => (tuned[i] && !skip.has(`${scenes[i].scene_id}|nhạc`) ? { ...scene, audio: { ...scene.audio, auto_music: { from: scene.audio!.music!, to: tuned[i]! }, music: tuned[i]! } } : scene)),
+    added,
+  };
 }

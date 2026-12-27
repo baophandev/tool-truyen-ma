@@ -1,9 +1,12 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import type { DirectorSceneScript, FootageConfig, MusicId, ThemeId, SkyPresetId, CharacterBaseId, CostumeId, CharacterFaceId, CharacterPoseId, StructureId } from "./engine/types";
 import { DEFAULT_HORROR_SCENES } from "./engine/defaultScenes";
-import { carryVoices, copyVoice } from "./engine/ttsService";
-import { joinScenes, uniqueIds, type JoinResult } from "./engine/filmAssembly";
+import { carryVoices, copyVoice, splitVoice } from "./engine/ttsService";
+import { joinScenes, lookalikes, uniqueIds, type JoinResult } from "./engine/filmAssembly";
+import { markByHand } from "./engine/handEdits";
 import { importFootage, insertedScene, storyScenes } from "./engine/footage";
+import { splitScene } from "./engine/splitScene";
+import type { SplitScene } from "./components/studio/SplitPanel";
 import type { TakeFootage } from "./components/studio/FootagePanel";
 import { useFilm } from "./components/useFilm";
 import { listFilms } from "./engine/filmStorage";
@@ -181,10 +184,11 @@ export function App() {
     }
   }, [safeSceneIndex, currentSceneIndex]);
 
+  /** Cảnh do người dùng tự sửa. Chỗ họ đã bỏ thì ghi dấu lại, để công cụ không tự thêm trở lại */
   const handleUpdateCurrentScene = (updated: DirectorSceneScript, label = `Đã sửa cảnh ${safeSceneIndex + 1}`) => {
     setScenes((prev) => {
       const next = [...prev];
-      next[safeSceneIndex] = updated;
+      next[safeSceneIndex] = markByHand(prev[safeSceneIndex], updated);
       return next;
     }, { label });
   };
@@ -211,7 +215,7 @@ export function App() {
     setScenes((prev) =>
       prev.map((sc) => {
         const { ambience, volume: ambience_volume } = resolveSceneAmbience(sc);
-        return { ...sc, audio: { ambience, ambience_volume, ...sc.audio, music, music_volume: volume } };
+        return markByHand(sc, { ...sc, audio: { ambience, ambience_volume, ...sc.audio, music, music_volume: volume } });
       }),
       { label: "Đã đổi nhạc cả phim" }
     );
@@ -280,9 +284,9 @@ export function App() {
   };
 
   /** Ghép một lượt Gemini: cảnh đã có thì thay đúng chỗ, cảnh mới thì nối tiếp hoặc chèn vào đoạn bị sót */
-  const handleJoinScenes = (newScenes: DirectorSceneScript[]): JoinResult => {
-    const joined = joinScenes(film.placeholder ? [] : scenes, newScenes, film.script);
-    setScenes((prev) => carryVoices(film.placeholder ? [] : prev, joined.scenes), { label: "Đã nạp thêm cảnh", loaded: true });
+  const handleJoinScenes = (newScenes: DirectorSceneScript[], replacing?: ReadonlyMap<string, string>): JoinResult => {
+    const joined = joinScenes(film.placeholder ? [] : scenes, newScenes, film.script, replacing);
+    setScenes((prev) => carryVoices(film.placeholder ? [] : prev, joined.scenes), { label: joined.added ? "Đã nạp thêm cảnh" : `Đã thay ${joined.replaced} cảnh`, loaded: true });
     setCurrentSceneIndex(joined.firstIndex);
     return joined;
   };
@@ -296,9 +300,11 @@ export function App() {
 
   /** Bản đầu của cảnh đang mở. null khi cảnh không đến từ JSON, hoặc chưa sửa gì */
   const firstVersion = store.originalOf(currentScene);
-  const canRestore = firstVersion !== null && firstVersion !== currentScene && JSON.stringify(firstVersion) !== JSON.stringify(currentScene);
+  // Cảnh đã cắt đôi mà nửa sau còn trong phim thì lấy lại bản đầu sẽ thành kể hai lần
+  const halved = scenes.some((s) => s.scene_id.startsWith(`${currentScene.scene_id}_cat_`));
+  const canRestore = !halved && firstVersion !== null && firstVersion !== currentScene && JSON.stringify(firstVersion) !== JSON.stringify(currentScene);
   const handleRestoreScene = () => {
-    if (firstVersion) handleUpdateCurrentScene(firstVersion, `Đã lấy lại bản đầu của cảnh ${safeSceneIndex + 1}`);
+    if (firstVersion) setScenes((prev) => prev.map((s, i) => (i === safeSceneIndex ? firstVersion : s)), { label: `Đã lấy lại bản đầu của cảnh ${safeSceneIndex + 1}` });
   };
 
   const handleAddScene = () => {
@@ -309,17 +315,38 @@ export function App() {
     setActiveTab("editor");
   };
 
-  /** Chèn video, ảnh sau một cảnh, hoặc thay hình của chính cảnh đó. Đọc file mất vài giây nên tìm lại cảnh theo mã */
-  const handleTakeFootage: TakeFootage = async (sceneId, files, how) => {
-    const filmId = currentId();
+  const readClips = async (files: File[]): Promise<FootageConfig[]> => {
     const clips: FootageConfig[] = [];
-    for (const file of how === "insert" ? files : files.slice(0, 1)) {
+    for (const file of files) {
       try {
         clips.push(await importFootage(file));
       } catch (err) {
         throw new Error(`${file.name}: ${err instanceof Error ? err.message : err}`);
       }
     }
+    return clips;
+  };
+
+  /** Cắt một cảnh thành hai, có video, ảnh thì chèn vào giữa. Hoàn tác một lần là xong cả cụm */
+  const handleSplitScene: SplitScene = async (sceneId, cut, files) => {
+    const filmId = currentId();
+    const added = (await readClips(files)).map(insertedScene);
+    if (currentId() !== filmId) return;
+    let at = -1;
+    setScenes((prev) => {
+      at = prev.findIndex((s) => s.scene_id === sceneId);
+      const halves = at < 0 ? null : splitScene(prev[at], cut.at, cut.words, `${sceneId}_cat_${Date.now().toString(36).slice(-5)}`);
+      if (!halves) return prev;
+      const [first, second] = cut.voiceAt === undefined ? halves : splitVoice(...halves, cut.voiceAt);
+      return [...prev.slice(0, at), first, ...added, second, ...prev.slice(at + 1)];
+    }, { label: added.length ? `Đã cắt cảnh và chèn ${added.length} đoạn vào giữa` : "Đã cắt cảnh thành hai", voices: true });
+    if (at >= 0) setCurrentSceneIndex(at + 1);
+  };
+
+  /** Chèn video, ảnh sau một cảnh, hoặc thay hình của chính cảnh đó. Đọc file mất vài giây nên tìm lại cảnh theo mã */
+  const handleTakeFootage: TakeFootage = async (sceneId, files, how) => {
+    const filmId = currentId();
+    const clips = await readClips(how === "insert" ? files : files.slice(0, 1));
     if (currentId() !== filmId) return;
     if (how === "replace") {
       setScenes((prev) => prev.map((s) => {
@@ -361,20 +388,21 @@ export function App() {
     setCurrentSceneIndex((prevIdx) => Math.max(0, Math.min(prevIdx, scenes.length - 2)));
   };
 
-  const handleMoveCurrentScene = (direction: -1 | 1) => {
-    const targetIdx = safeSceneIndex + direction;
-    if (targetIdx < 0 || targetIdx >= scenes.length) return;
+  const handleMoveScene = (from: number, to: number) => {
+    if (to < 0 || to >= scenes.length) return;
     setScenes((prev) => {
       const next = [...prev];
-      const [moved] = next.splice(safeSceneIndex, 1);
-      next.splice(targetIdx, 0, moved);
+      const [moved] = next.splice(from, 1);
+      next.splice(to, 0, moved);
       return next;
-    }, { label: `Đã dời cảnh ${safeSceneIndex + 1}` });
-    setCurrentSceneIndex(targetIdx);
+    }, { label: `Đã dời cảnh ${from + 1} thành cảnh ${to + 1}` });
+    setCurrentSceneIndex(to);
   };
 
   const handleImportScene = (newScene: DirectorSceneScript) => {
-    handleJoinScenes([newScene]);
+    const [like] = lookalikes(film.placeholder ? [] : scenes, [newScene]);
+    const replace = like && window.confirm(`Cảnh này ${like.by === "id" ? "trùng mã" : "trùng lời kể"} với cảnh ${like.at + 1} trong phim.\n\nBấm OK để thay cảnh ${like.at + 1}. Bấm Huỷ để thêm thành cảnh mới.`);
+    handleJoinScenes([newScene], replace ? new Map([[newScene.scene_id, scenes[like.at].scene_id]]) : undefined);
     setActiveTab("player");
   };
 
@@ -443,9 +471,10 @@ export function App() {
           onRestoreScene={canRestore ? handleRestoreScene : undefined}
           onAddScene={handleAddScene}
           onTakeFootage={handleTakeFootage}
+          onSplitScene={handleSplitScene}
           onDuplicateScene={handleDuplicateCurrentScene}
           onDeleteScene={handleDeleteCurrentScene}
-          onMoveScene={handleMoveCurrentScene}
+          onMoveScene={handleMoveScene}
           onOpenFullPanel={() => setFullPanel(true)}
           showVignette={showVignette}
         />

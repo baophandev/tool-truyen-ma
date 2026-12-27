@@ -6,6 +6,9 @@ import {
 } from "./ttsService";
 import { footageAudio, footageFile, heardScene } from "./footage";
 import { makeIntroSound } from "./intro/sounds";
+import { resolveSceneAmbience } from "./soundDirect";
+
+export { resolveSceneAmbience };
 
 /**
  * FILE-BASED HORROR AUDIO ENGINE (public/sfx/<id>.mp3 | .wav)
@@ -14,6 +17,7 @@ import { makeIntroSound } from "./intro/sounds";
  * - Supports both realtime playback (PlayerView) and OfflineAudioContext mixing (MP4 Export).
  */
 
+const MADE_HERE = new Set(["sfx_clock_chime", "sfx_metal_clank", "sfx_shock_sting"]);
 const rawBytesCache = new Map<string, Promise<ArrayBuffer | null>>();
 
 async function fetchSfxBytes(id: string): Promise<ArrayBuffer | null> {
@@ -24,7 +28,7 @@ async function fetchSfxBytes(id: string): Promise<ArrayBuffer | null> {
 
   const loader = (async () => {
     // Tiếng của intro do công cụ tự tạo, không có file để tìm
-    if (id.startsWith("intro_")) return null;
+    if (id.startsWith("intro_") || MADE_HERE.has(id)) return null;
     for (const ext of ["mp3", "wav", "ogg"]) {
       try {
         const res = await fetch(`/sfx/${id}.${ext}`);
@@ -156,48 +160,42 @@ async function decodeOnContext(
   }
 }
 
-/**
- * Resolves effective ambience for a scene (explicit audio.ambience or smart fallback from weather/theme).
- */
-export function resolveSceneAmbience(scene: DirectorSceneScript): {
-  ambience: AmbientSoundId;
-  volume: number;
-} {
-  if (scene.audio?.ambience) {
-    return {
-      ambience: scene.audio.ambience,
-      volume: scene.audio.ambience_volume ?? 0.55,
-    };
-  }
-  const weather = scene.weather || scene.lighting?.weather;
-  if (weather === "heavy_rain" || weather === "storm_thunder" || weather === "blood_rain") {
-    return { ambience: "amb_rain_heavy", volume: 0.48 };
-  }
-  const sky = scene.lighting?.sky_preset;
-  if (sky === "clear_day" || sky === "golden_sunset" || sky === "morning_dawn") {
-    return { ambience: "amb_countryside_day", volume: 0.4 };
-  }
-  if (scene.theme === "modern_indoor" || scene.lighting?.sky_preset === "flickering_fluorescent") {
-    return { ambience: "amb_fluorescent_hum", volume: 0.42 };
-  }
-  if (scene.theme === "cursed_swamp") {
-    return { ambience: "amb_swamp_night", volume: 0.48 };
-  }
-  const spooky =
-    sky === "blood_moon" || sky === "eclipse_abyss" || sky === "stormy_dark" ||
-    scene.actors?.some((a) => /^(ghost|demon|jiangshi)/.test(a.base));
-  if (spooky) return { ambience: "amb_eerie_drone", volume: 0.45 };
-  if (scene.theme === "thatched_house_interior") return { ambience: "amb_room_clock", volume: 0.5 };
-  return { ambience: "amb_night_crickets", volume: 0.35 };
-}
-
 /** Nhạc nền của cảnh. Không ghi thì cảnh không có nhạc. */
 export function resolveSceneMusic(scene: DirectorSceneScript): { music: MusicId; volume: number } {
   return { music: scene.audio?.music ?? "none", volume: scene.audio?.music_volume ?? 0.4 };
 }
 
 /** Khi có giọng đọc, tiếng nền và nhạc nhỏ lại còn bấy nhiêu lần để nghe rõ lời */
-const VOICE_DUCK = 0.28;
+const VOICE_DUCK = 0.36;
+/** Người đọc nghỉ hơi lâu hơn chừng này thì nhạc và tiếng mưa được dâng lên lấp chỗ trống */
+const BREATH = 0.5;
+/** Những tiếng đánh dấu lúc cao trào: nhạc lên to hơn một lúc ngay sau đó */
+const PEAKS = new Set<string>(["sfx_scream_terror", "sfx_shock_sting", "sfx_knife_slash", "sfx_glass_shatter", "sfx_thunder_crack"]);
+const PEAK_LIFT = 1.7;
+const PEAK_LASTS = 3.2;
+
+/** Những quãng thật sự có tiếng người trong file giọng, tính bằng giây từ đầu file */
+export function speakingSpans(data: Float32Array, sampleRate: number, lasts = data.length / sampleRate): Array<[number, number]> {
+  const size = Math.max(1, Math.round(sampleRate * 0.05));
+  const frames = Math.floor(Math.min(data.length, lasts * sampleRate) / size);
+  const loud = Array.from({ length: frames }, (_, k) => {
+    let sum = 0;
+    for (let i = k * size; i < (k + 1) * size; i += 4) sum += data[i] * data[i];
+    return Math.sqrt(sum / (size / 4));
+  });
+  // So với mức nói thường chứ không so với tiếng to nhất, để một tiếng hét không làm cả câu thành im lặng
+  const usual = [...loud].sort((a, b) => b - a)[Math.floor(frames * 0.2)] ?? 0;
+  const spans: Array<[number, number]> = [];
+  if (usual < 0.001) return lasts > 0 ? [[0, lasts]] : [];
+  loud.forEach((v, k) => {
+    if (v < usual * 0.12) return;
+    const [a, b] = [k * 0.05, (k + 1) * 0.05];
+    const last = spans[spans.length - 1];
+    if (last && a - last[1] < BREATH) last[1] = b;
+    else spans.push([a, b]);
+  });
+  return spans;
+}
 
 interface BedPart {
   id: string;
@@ -218,7 +216,8 @@ function scheduleBed(
   parts: BedPart[],
   buffers: Map<string, AudioBuffer>,
   voiceSpans: Array<[number, number]>,
-  fadeSec: number
+  fadeSec: number,
+  peaks: number[] = []
 ) {
   const filmEnd = parts.length ? parts[parts.length - 1].endSec : 0;
   const runs: BedPart[][] = [];
@@ -246,7 +245,8 @@ function scheduleBed(
       const t = start + (i / (count - 1)) * (end - start);
       while (part < run.length - 1 && t >= run[part].endSec) part++;
       const speaking = voiceSpans.some(([a, b]) => t >= a - 0.2 && t <= b);
-      const target = run[part].volume * (speaking ? VOICE_DUCK : 1);
+      const lifted = peaks.some((p) => t >= p && t < p + PEAK_LASTS);
+      const target = Math.min(1, run[part].volume * (speaking ? VOICE_DUCK : 1) * (lifted ? PEAK_LIFT : 1));
       // Hạ nhanh khi lời bắt đầu, dâng lên từ từ khi lời dứt
       level = level < 0 ? target : level + (target - level) * (target < level ? 0.3 : 0.08);
       const fadeIn = Math.min(1, (t - start) / fadeSec);
@@ -337,6 +337,7 @@ export async function renderFilmAudioBuffer(
   const ambienceParts: BedPart[] = [];
   const musicParts: BedPart[] = [];
   const voiceSpans: Array<[number, number]> = [];
+  const peaks: number[] = [];
 
   let cursorSec = 0;
   for (const seg of segments) {
@@ -432,7 +433,7 @@ export async function renderFilmAudioBuffer(
 
       vGain.connect(masterGain);
       const maxPlayable = Math.max(0.1, dur - VOICE_LEAD_IN_SEC);
-      voiceSpans.push([vStart, vStart + Math.min(voiceEntry.durationSec, maxPlayable)]);
+      for (const [a, b] of speakingSpans(voiceEntry.buffer.getChannelData(0), voiceEntry.buffer.sampleRate, Math.min(voiceEntry.durationSec, maxPlayable))) voiceSpans.push([vStart + a, vStart + b]);
       voiceSrc.start(vStart, 0, Math.min(voiceEntry.durationSec, maxPlayable));
     }
 
@@ -480,6 +481,7 @@ export async function renderFilmAudioBuffer(
       if (!sfxBuf) continue;
       const cueTime = cursorSec + Math.max(0, Math.min(dur - 0.05, cue.atTimeSec));
       const cueGain = Math.max(0.02, Math.min(1.5, cue.volume ?? 1.0));
+      if (PEAKS.has(cue.id)) peaks.push(cueTime);
       const src = offlineCtx.createBufferSource();
       src.buffer = sfxBuf;
 
@@ -519,15 +521,15 @@ export async function renderFilmAudioBuffer(
     cursorSec += dur;
   }
 
-  // Quãng nghỉ ngắn giữa hai câu thì giữ nhỏ luôn, khỏi phập phồng
+  // Nghỉ hơi rất ngắn thì giữ nhỏ luôn, khỏi phập phồng
   const speech = voiceSpans.reduce<Array<[number, number]>>((merged, [a, b]) => {
     const last = merged[merged.length - 1];
-    if (last && a - last[1] < 1.4) last[1] = b;
+    if (last && a - last[1] < BREATH) last[1] = b;
     else merged.push([a, b]);
     return merged;
   }, []);
   scheduleBed(offlineCtx, masterGain, ambienceParts, decodedMap, speech, 0.5);
-  scheduleBed(offlineCtx, masterGain, musicParts, decodedMap, speech, 1.6);
+  scheduleBed(offlineCtx, masterGain, musicParts, decodedMap, speech, 1.6, peaks);
 
   return offlineCtx.startRendering();
 }
@@ -539,6 +541,8 @@ class LiveBed {
   private id = "";
   private volume = 0;
   private ducked = false;
+  /** Lịch nói của giọng đang phát, theo giờ của ctx */
+  private talk: Array<[number, number]> = [];
   private requestSeq = 0;
 
   private get level() {
@@ -557,6 +561,7 @@ class LiveBed {
     if (this.id === id) {
       this.volume = volume;
       this.gain?.gain.setTargetAtTime(this.level, ctx.currentTime, 0.2);
+      this.follow(ctx);
       return;
     }
     this.stop(ctx, fadeSec);
@@ -577,10 +582,28 @@ class LiveBed {
     source.start();
     this.source = source;
     this.gain = gain;
+    this.follow(ctx);
   }
 
-  public duck(ctx: AudioContext, on: boolean) {
+  /** Nhỏ lại đúng những lúc có tiếng người, dâng lên khi người đọc nghỉ, giống hệt bản xuất */
+  private follow(ctx: AudioContext) {
+    if (!this.gain || !this.talk.length) return;
+    const gain = this.gain.gain;
+    const now = ctx.currentTime;
+    gain.cancelScheduledValues(now);
+    const speaking = this.talk.some(([a, b]) => now >= a - 0.2 && now <= b);
+    gain.setTargetAtTime(Math.max(0.0001, this.volume * (speaking ? VOICE_DUCK : 1)), now, 0.15);
+    for (const [a, b] of this.talk) {
+      if (a - 0.2 > now) gain.setTargetAtTime(Math.max(0.0001, this.volume * VOICE_DUCK), a - 0.2, 0.12);
+      if (b > now) gain.setTargetAtTime(Math.max(0.0001, this.volume), b, 0.55);
+    }
+  }
+
+  public duck(ctx: AudioContext, on: boolean, talk: Array<[number, number]> = []) {
     this.ducked = on;
+    this.talk = talk;
+    this.gain?.gain.cancelScheduledValues(ctx.currentTime);
+    if (talk.length) return this.follow(ctx);
     this.gain?.gain.setTargetAtTime(this.level, ctx.currentTime, on ? 0.12 : 0.35);
   }
 
@@ -606,6 +629,7 @@ class HorrorAudioEngine {
   private musicBed = new LiveBed();
   private activeVoiceSource: AudioBufferSourceNode | null = null;
   private activeSfxSources = new Set<AudioBufferSourceNode>();
+  private sample: AudioBufferSourceNode | null = null;
 
   private initContext() {
     if (!this.ctx) {
@@ -676,10 +700,10 @@ class HorrorAudioEngine {
     await this.musicBed.play(this.ctx, this.masterGain, music, volume, (id) => this.getRealtimeBuffer(id), 1.6);
   }
 
-  private duckBeds(on: boolean) {
+  private duckBeds(on: boolean, talk: Array<[number, number]> = []) {
     if (!this.ctx) return;
-    this.ambienceBed.duck(this.ctx, on);
-    this.musicBed.duck(this.ctx, on);
+    this.ambienceBed.duck(this.ctx, on, talk);
+    this.musicBed.duck(this.ctx, on, talk);
   }
 
   public playSceneVoice(buffer: AudioBuffer, offsetSec = 0) {
@@ -698,7 +722,8 @@ class HorrorAudioEngine {
     src.connect(g);
     g.connect(this.masterGain);
 
-    this.duckBeds(true);
+    const from = this.ctx.currentTime - offsetSec;
+    this.duckBeds(true, speakingSpans(buffer.getChannelData(0), buffer.sampleRate).map(([a, b]) => [from + a, from + b]));
 
     src.onended = () => {
       if (this.activeVoiceSource === src) {
@@ -817,6 +842,39 @@ class HorrorAudioEngine {
     } else {
       src.start(now, safeOffset);
     }
+  }
+
+  /** Một tiếng tự nhiên dài mấy giây */
+  public async lengthOf(id: SoundEffectId): Promise<number> {
+    this.initContext();
+    return (await this.getRealtimeBuffer(id))?.duration ?? 1;
+  }
+
+  /** Người dùng bấm Nghe thử: luôn nghe được, kể cả khi màn hình đang tắt tiếng. Mỗi lúc chỉ một tiếng */
+  public async audition(sound: SoundEffectId | AudioBuffer, { volume = 1, from = 0, lasts }: { volume?: number; from?: number; lasts?: number } = {}): Promise<void> {
+    this.stopAudition();
+    this.initContext();
+    const ctx = this.ctx;
+    const buf = typeof sound === "string" ? await this.getRealtimeBuffer(sound) : sound;
+    if (!ctx || !buf) return;
+    this.stopAudition();
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    const g = ctx.createGain();
+    g.gain.value = Math.max(0.02, Math.min(1.5, volume)) * 0.95;
+    src.connect(g);
+    g.connect(ctx.destination);
+    // Kéo dài hơn file thì lặp lại, giống lúc chạy phim
+    src.loop = lasts !== undefined && from + lasts > buf.duration;
+    src.start(0, from);
+    if (lasts !== undefined) src.stop(ctx.currentTime + lasts);
+    src.onended = () => { if (this.sample === src) this.sample = null; };
+    this.sample = src;
+  }
+
+  public stopAudition() {
+    this.sample?.stop();
+    this.sample = null;
   }
 
   public triggerSnapClick() {

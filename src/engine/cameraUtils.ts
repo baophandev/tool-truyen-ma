@@ -12,6 +12,7 @@ import type {
   EnvironmentItemConfig,
 } from "./types";
 import { CANVAS_WIDTH, CANVAS_HEIGHT, GROUND_Y, MAX_ZOOM } from "./constants";
+import { targetsOf } from "./contacts";
 import { getSlotCoordinates } from "./layoutRouter";
 import { applyEasing, evaluateActorAtTime, type Point2D } from "./motionUtils";
 import { bodyPartAt, type BodyPart } from "./silhouette/actorPose";
@@ -345,7 +346,7 @@ function trackActor(
   };
   const lying = (t: number | undefined) => {
     const ev = at(t);
-    if (!ev.pose.startsWith("pose_lying") && ev.pose !== "pose_floating_corpse") return 0;
+    if (!ev.pose.startsWith("pose_lying") && ev.pose !== "pose_floating_corpse" && ev.pose !== "pose_slumped_desk") return 0;
     return headOffset(actor.base, ev.pose).x * 0.8 * (actor.scale ?? 1) * (ev.facing === "left" ? -1 : 1);
   };
 
@@ -594,11 +595,13 @@ function evaluateSingleShot(
   const preset = CAMERA_SHOT_PRESETS[shot] || CAMERA_SHOT_PRESETS.wide;
 
   // Đồ vật nhỏ hơn người nhiều, cùng một cỡ cảnh thì máy phải vào gần hơn mới thấy rõ
-  const propZoom = shotConfig?.target_point && !shotConfig.target_actor_id ? 1.55 : 1;
+  // Cận cảnh thì món đồ chiếm chừng một phần ba bề ngang
+  const small = shot === "close_up" && shotConfig?.prop_width ? (CANVAS_WIDTH * 0.32) / shotConfig.prop_width / preset.defaultZoom : undefined;
+  const propZoom = shotConfig?.target_point && !shotConfig.target_actor_id ? (small === undefined ? 1.55 : Math.max(1.2, Math.min(2.45, small))) : 1;
   const subject = actors.find((a) => a.id === shotConfig?.target_actor_id) ?? (shotConfig?.target_point ? undefined : actors[0]);
   // Trẻ con, người thấp thì cận mặt phải vào gần hơn mới đầy khung
   const partZoom = isPartShot(shot) && subject ? 1 / Math.max(0.6, Math.min(1.3, (BODY_PROFILES[subject.base]?.stature ?? 1) * (subject.scale ?? 1) * (shot === "face" || shot === "eyes" ? BODY_PROFILES[subject.base]?.headScale ?? 1 : 1))) : 1;
-  const baseZoom = shotConfig?.zoom ?? Math.min(isPartShot(shot) ? MAX_ZOOM : 6, preset.defaultZoom * propZoom * partZoom);
+  const baseZoom = shotConfig?.zoom ?? Math.min(isPartShot(shot) ? MAX_ZOOM : small ? 7 : 6, preset.defaultZoom * propZoom * partZoom);
   const baseDutch = shotConfig?.dutch_angle ?? preset.defaultDutch;
 
   const motion = shotConfig?.motion;
@@ -615,9 +618,10 @@ function evaluateSingleShot(
   if (motion && motion.type !== "static") {
     const defaultStart = windowStartSec;
     const defaultEnd = Math.max(windowStartSec, windowEndSec);
-    const startSec = Math.max(0, Math.min(sceneDurationSec, motion.startTimeSec ?? defaultStart));
+    const inside = (sec: number) => (motion.across ? sec : Math.max(0, Math.min(sceneDurationSec, sec)));
+    const startSec = inside(motion.startTimeSec ?? defaultStart);
     const rawEnd = motion.endTimeSec ?? defaultEnd;
-    const endSec = Math.max(startSec, Math.min(sceneDurationSec, rawEnd));
+    const endSec = Math.max(startSec, inside(rawEnd));
 
     let rawProgress = 0;
     if (endSec <= startSec) {
@@ -644,7 +648,7 @@ function evaluateSingleShot(
 
     switch (motion.type) {
       case "push_in": {
-        const targetZoom = endZoom ?? (isPartShot(shot) ? baseZoom * 1.18 : Math.min(propZoom > 1 ? 6 : 4.5, baseZoom * (propZoom > 1 ? 1.3 : 1.6)));
+        const targetZoom = endZoom ?? (isPartShot(shot) ? baseZoom * 1.18 : Math.min(small ? 8.5 : propZoom > 1 ? 6 : 4.5, baseZoom * (propZoom > 1 ? 1.3 : 1.6)));
         currentZoom = baseZoom + (targetZoom - baseZoom) * easedProgress;
         break;
       }
@@ -801,6 +805,14 @@ export function focusBlurPx(
 }
 
 /** Chỗ để nhìn vào, chạm vào của một món đồ */
+/** Đồ nhỏ trong cảnh rộng bao nhiêu px, để cận cảnh vào đủ gần. Công trình thì giữ cỡ cảnh như thường */
+function propWidth(id: string | undefined, details: DetailItemConfig[]): number | undefined {
+  const d = id === undefined ? undefined : details.find((x) => x.id === id) ?? details.find((x) => x.asset_id === id);
+  if (!d || d.slot.startsWith("air")) return undefined;
+  const { x0, x1, y0, y1 } = targetsOf([d], [])[0].box;
+  return Math.max(x1 - x0, (y1 - y0) * 1.7);
+}
+
 function propPoint(id: string | undefined, details: DetailItemConfig[], structures: EnvironmentItemConfig[]): Point2D | undefined {
   if (!id) return undefined;
   const d = details.find((x) => x.id === id) ?? details.find((x) => x.asset_id === id);
@@ -824,7 +836,8 @@ export function aimAtProps<T extends DirectorCameraConfig | undefined>(
   return {
     ...camera,
     target_point: propPoint(camera.target_prop, details, structures),
-    keyframes: camera.keyframes?.map((k) => (k.target_prop ? { ...k, target_point: propPoint(k.target_prop, details, structures) } : k)),
+    prop_width: propWidth(camera.target_prop, details),
+    keyframes: camera.keyframes?.map((k) => (k.target_prop ? { ...k, target_point: propPoint(k.target_prop, details, structures), prop_width: propWidth(k.target_prop, details) } : k)),
   };
 }
 

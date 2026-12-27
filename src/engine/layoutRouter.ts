@@ -337,6 +337,7 @@ export const VALID_POSES: CharacterPoseId[] = [
   "pose_kneeling",
   "pose_squatting",
   "pose_lying_ground",
+  "pose_slumped_desk",
   "pose_swimming",
   "pose_drowning",
   "pose_floating_corpse",
@@ -506,6 +507,7 @@ const VALID_DETAILS: DetailId[] = [
   "detail_steaming_teacup_tray",
   "detail_sleeping_pill_bottle",
   "detail_ceramic_tea_warmer",
+  "detail_pendulum_clock",
   "detail_landline_phone_base",
   "detail_ghost_hand_gentle_pat",
 ];
@@ -680,13 +682,16 @@ export const VALID_SOUND_EFFECTS: SoundEffectId[] = [
   "sfx_scream_terror",
   "sfx_wooden_knock",
   "sfx_phone_buzz",
+  "sfx_clock_chime",
+  "sfx_metal_clank",
+  "sfx_shock_sting",
 ];
 
 /** Cách gọi khác mà AI hay viết */
 const ACTION_ALIASES: Record<string, ActorActionId> = {
   typing: "type", writing: "write", reading: "read", stand: "stand_up", standing: "stand_up", sit: "sit_down", sitting: "sit_down",
   squat: "crouch", squatting: "crouch", kneeling: "kneel", walking: "walk", walk_to: "walk", running: "run", run_to: "run", step_back: "back_away",
-  cry: "sob", weep: "sob", inhale: "sigh", surprised: "startle", tiptoe: "sneak", creep: "sneak", whispering: "talk_low", hit_table: "slam", hug_knees: "hug_self", cover_mouth_shock: "cover_mouth", open: "open_door", take_picture: "take_photo", photograph: "take_photo", smoking: "smoke", listen_in: "listen", look: "look_at", stare: "look_at",
+  cry: "sob", weep: "sob", inhale: "sigh", surprised: "startle", shout: "scream", yell: "scream", shriek: "scream", screaming: "scream", tiptoe: "sneak", creep: "sneak", whispering: "talk_low", hit_table: "slam", hug_knees: "hug_self", cover_mouth_shock: "cover_mouth", open: "open_door", take_picture: "take_photo", photograph: "take_photo", smoking: "smoke", listen_in: "listen", look: "look_at", stare: "look_at",
   look_behind: "look_back", turn_around: "turn", reaching: "reach", crying: "cover_face", shivering: "shiver", tremble: "shiver",
   pointing: "point", talking: "talk", whisper: "talk_low", stop: "freeze", pause: "freeze", collapse: "fall", holding: "raise",
 };
@@ -1685,7 +1690,7 @@ export function validateDirectorScript(script: any): {
       audio = {
         ambience,
         ambience_volume,
-        ...(music !== "none" ? { music, ...(music_volume !== undefined ? { music_volume } : {}) } : {}),
+        ...(music !== "none" ? { music, ...(music_volume !== undefined ? { music_volume } : {}), ...(rawAudio.auto_music?.to === music && VALID_MUSIC.includes(rawAudio.auto_music.from) ? { auto_music: { from: rawAudio.auto_music.from, to: music } } : {}) } : {}),
         ...(sfx.length > 0 ? { sfx } : {}),
         ...(script.audio?.voiceFx ? { voiceFx: script.audio.voiceFx } : {}),
         ...(script.audio?.tensionRiser !== undefined ? { tensionRiser: Boolean(script.audio.tensionRiser) } : {}),
@@ -1738,6 +1743,7 @@ export function validateDirectorScript(script: any): {
     subtitle_anim,
     narrative_note,
     ...(typeof script.narrator_id === "string" && script.narrator_id ? { narrator_id: script.narrator_id } : {}),
+    ...(Array.isArray(script.by_hand) && script.by_hand.length ? { by_hand: script.by_hand.filter((m: unknown) => typeof m === "string") } : {}),
   };
 
   if (normalized.place === "car") carNotes(normalized).forEach(warn);

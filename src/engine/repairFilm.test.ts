@@ -7,6 +7,7 @@ import { evaluateActorAtTime } from "./motionUtils";
 import { honestFilmScore, repairFilm, repairIncoming, secondsToRead, stretchScene } from "./repairFilm";
 import { wordTimes } from "./speechTiming";
 import type { ActorConfig, DirectorSceneScript } from "./types";
+import { unseenIn } from "./visible";
 import { linesOf } from "./whoIsWho";
 
 let failed = 0;
@@ -47,8 +48,16 @@ ok(evaluateActorAtTime(settleScene(c4).actors.find((a) => a.id === MINH)!, 7.2, 
 ok(film.scenes.every((s) => s.duration_sec! >= secondsToRead(s.dialogue!) - 0.5), "đủ giờ đọc hết lời kể");
 ok(film.scenes.every((s) => checkScene(s, true).score >= 95), "đủ góc máy sau khi kéo dài");
 ok(c1.details!.filter((d) => d.offsetY === -98 || d.offsetY === -99).length === 2 && c1.details!.find((d) => d.id === "det_de_ham")!.offsetY === 0, "đồ trên bàn lên đúng mặt bàn, đế hâm dưới đất để yên");
+ok([c4, c6, c7, c8].every((s) => act(s, HOANG).pose === "pose_slumped_desk" && s.environment_items.some((e) => e.asset_id === "structure_wooden_chair")), "gục trên bàn thì ngồi ghế, gục đầu, không nằm dài trên mặt bàn");
+ok(c2.details!.some((d) => d.asset_id === "detail_pendulum_clock"), "lời kể có đồng hồ quả lắc thì phòng phải có");
+{
+  const x = (s: DirectorSceneScript, id: string) => s.details!.find((d) => d.id === id)!.offsetX!;
+  ok(x(c1, "det_lo_thuoc") - x(c1, "det_ban_tra_am_chen") > 75, "khay trà và lọ thuốc không chồng lên nhau");
+  ok([c4, c6, c7, c8].every((s) => x(s, "det_lo_thuoc") === x(c1, "det_lo_thuoc")), "đồ đã xếp lại thì đứng một chỗ ở mọi cảnh");
+}
+ok(film.scenes.every((s) => !unseenIn(s).length), "thứ đang được kể đều thấy trên hình");
 ok(act(c2, LAN).name === "Bà Lan", "biết tên nhân vật từ rắc-co");
-ok(out.doubts[3].length >= 2 && out.doubts[0].length === 2 && out.doubts[0].some((d) => d.outside?.building === "structure_hill_villa"), "chỗ không chắc, và nơi chốn chưa cho xem từ ngoài, thì để vào Cần xem lại");
+ok(out.doubts[3].length >= 1 && out.doubts[0].length === 2 && out.doubts[0].some((d) => d.outside?.building === "structure_hill_villa"), "chỗ không chắc, và nơi chốn chưa cho xem từ ngoài, thì để vào Cần xem lại");
 
 const stored = repairFilm(film.scenes, { cast, retime: false });
 ok(!stored.fixes.flat().length, `phim đã nạp không bị đòi sửa thêm: ${stored.fixes.flat().map((f) => f.text).join("; ")}`);

@@ -41,7 +41,8 @@ import {
 import { soundEngine } from "./AudioSynthesizer";
 import { evaluateActorAtTime } from "./motionUtils";
 import { poseActor } from "./silhouette/actorPose";
-import { propsNow, settleScene } from "./contacts";
+import { propsNow, settleScene, targetsOf } from "./contacts";
+import { steppingAside } from "./visible";
 import { aimable, detailKey, hangScene, structureKey } from "./hangings";
 import { carCamera, carViewAt, seatCar } from "./car";
 import { outsideAt } from "./outside";
@@ -71,6 +72,9 @@ import { CeilingCord, HouseBehind, SilhouetteDetail, SilhouetteStructure } from 
 import { SilhouetteCharacter } from "./silhouette/SilhouetteCharacter";
 import { attachCarriedActors } from "./pairPoses";
 import { propStateAt, roomLightAt } from "./sceneEvents";
+
+/** Nơi hợp với cửa ván then cài */
+const RUSTIC_PLACES = new Set<string>(["thatched_house", "temple", "guard_hut", "village", "field", "forest", "graveyard", "riverside", "warehouse"]);
 
 export type DragSnapMode = "strict_slot" | "allowed_offset";
 
@@ -189,6 +193,7 @@ const SceneStage: React.FC<SceneRendererProps> = ({
   // Nơi chốn và luồng sáng chính của phong cách bóng đen
   const place = placeOf(script);
   const indoor = isIndoor(place);
+  const rustic = RUSTIC_PLACES.has(place);
   const keySide = keySideOf(script);
   const keyLight = isSilhouette && indoor && place !== "car" ? resolveKeyLight(place, keyLightOf(script), keySide, lighting) : null;
   const rimFilterAt = (x: number): string => {
@@ -200,6 +205,18 @@ const SceneStage: React.FC<SceneRendererProps> = ({
     // Không có đèn gần: sáng theo trăng ở bên phải khung hình
     return x <= 1420 ? "sil-rim-right" : "sil-rim-left";
   };
+  /** Bàn đã bày đồ của truyện hoặc có người gục lên thì bỏ chồng hồ sơ và ghế xoay vẽ sẵn, để thứ đang kể không bị lẫn */
+  const tidyDesk = (item: EnvironmentItemConfig) => {
+    if (item.asset_id !== "structure_office_desk_files") return false;
+    const c = getSlotCoordinates(item.slot, item.offsetX, item.offsetY);
+    const k = item.scale ?? 1;
+    const top = c.y - 82 * k;
+    const near = (x: number, reach: number) => Math.abs(x - c.x) < 104 * k + reach;
+    return hung.details.some((d) => { const p = getSlotCoordinates(d.slot, d.offsetX, d.offsetY); return Math.abs(p.y - top) < 30 && near(p.x, 0); })
+      || actors.some((p) => p.pose === "pose_slumped_desk" && near(getSlotCoordinates(p.slot, p.offsetX).x, 90));
+  };
+  /** Đồ nhỏ bày trên mặt bàn, mặt kệ: có viền sáng như người thì mới tách khỏi mặt bàn đen */
+  const onTable = (d: DetailItemConfig) => !d.slot.startsWith("air") && (d.offsetY ?? 0) < -40 && !LIGHT_SOURCES.has(d.asset_id) && !/wall|mirror|calendar|ghost|aura|smoke|mist/.test(d.asset_id);
   const noDriver = (item: EnvironmentItemConfig) => hung.cabin?.manned || item.driver === "none";
   const internalSvgRef = useRef<SVGSVGElement | null>(null);
   const activeSvgRef = externalSvgRef || internalSvgRef;
@@ -252,6 +269,10 @@ const SceneStage: React.FC<SceneRendererProps> = ({
     const s = castShadow(x, source);
     return { ...s, alpha: s.alpha * (1 - 0.6 * roomLight.dark) };
   };
+
+  // Cận một món đồ thì ai đứng che nó phải tránh ra. Chỉ lúc chạy phim, đang sửa cảnh thì vẫn thấy đủ mọi người
+  const aside = useMemo(() => (playing && isSilhouette && !car ? targetsOf(details, environment_items) : undefined), [playing, isSilhouette, car, details, environment_items]);
+  const hiddenNow = aside ? steppingAside(script, actors, aside, sceneTime) : undefined;
 
   // Realtime Timed Subtitle Cues (Splits long paragraph into bite-sized sequential 1-line cues)
   const subtitleCues = React.useMemo(() => {
@@ -1035,7 +1056,7 @@ const SceneStage: React.FC<SceneRendererProps> = ({
                       const cast = shadowAt(displayCoords.x);
                       return (
                         <g transform={`skewX(${cast.skew.toFixed(1)}) scale(1,${(-cast.length * 0.7).toFixed(2)})`} opacity={cast.alpha * 0.8} filter="url(#sil-shadow)" pointerEvents="none">
-                          <SilhouetteStructure id={item.asset_id} scale={item.scale || 1} facing={item.facing} time={0} unmanned={noDriver(item)} />
+                          <SilhouetteStructure id={item.asset_id} scale={item.scale || 1} facing={item.facing} time={0} unmanned={noDriver(item)} rustic={rustic} tidy={tidyDesk(item)} />
                         </g>
                       );
                     })()}
@@ -1073,6 +1094,8 @@ const SceneStage: React.FC<SceneRendererProps> = ({
                         rimFilter={rimFilterAt(displayCoords.x)}
                         live={live}
                         unmanned={noDriver(item)}
+                        rustic={rustic}
+                        tidy={tidyDesk(item)}
                       />
                     ) : (
                       <StructureRenderer
@@ -1119,7 +1142,7 @@ const SceneStage: React.FC<SceneRendererProps> = ({
                     key={`actor-${actor.id}`}
                     data-entity={`actor:${actor.id}`}
                     filter={focusFilter(depthFromZIndex(actor.zIndex ?? 20), actor.id, true)}
-                    opacity={shoulderOpacity(actor.id) * liveState(actor.id).opacity}
+                    opacity={hiddenNow?.has(actor.id) ? 0 : shoulderOpacity(actor.id) * liveState(actor.id).opacity}
                     transform={`translate(${displayCoords.x}, ${displayCoords.y})`}
                     className={`${interactiveDrag ? "cursor-grab active:cursor-grabbing" : "cursor-pointer"}`}
                     onPointerDown={(e) => handleActorPointerDown(e, actor.id)}
@@ -1329,6 +1352,7 @@ const SceneStage: React.FC<SceneRendererProps> = ({
                         time={sceneTime}
                         height={GROUND_Y - displayCoords.y}
                         live={live}
+                        rimFilter={onTable(detail) ? rimFilterAt(coords.x) : undefined}
                       />
                     ) : (
                       <DetailRenderer

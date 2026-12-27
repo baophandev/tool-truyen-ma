@@ -12,13 +12,14 @@ import {
   uploadCustomAudioBatch,
   uploadSingleFullAudioForAllScenes,
   clearCustomSceneVoice,
-  hasActiveFullAudioSession,
+  canShiftVoice,
+  VoiceCancelled,
   shiftSceneSplitBoundary,
 } from "../engine/ttsService";
 import { warmUpWhisper } from "../engine/whisperClient";
 import { Maximize2, Pause, Play, SkipBack, SkipForward, Upload, Volume2, VolumeX, X } from "lucide-react";
 import { SceneStrip } from "./studio/SceneStrip";
-import { button, Fold, Heading, Note, Notice, primary, Segments, sidebar, Tick } from "./studio/ui";
+import { button, Fold, Heading, input, Note, Notice, primary, Segments, sidebar, Tick } from "./studio/ui";
 import { useThumbnails } from "./studio/useThumbnails";
 
 interface TtsStatusInfo {
@@ -39,6 +40,8 @@ interface PlayerViewProps {
   onUpdateScenes?: (nextScenes: DirectorSceneScript[]) => void;
 }
 
+type VoiceScope = "empty" | "all" | "range";
+
 export const PlayerView: React.FC<PlayerViewProps> = ({
   scenes,
   currentSceneIndex,
@@ -55,6 +58,9 @@ export const PlayerView: React.FC<PlayerViewProps> = ({
   const batchAudioInputRef = useRef<HTMLInputElement>(null);
   const fullAudioInputRef = useRef<HTMLInputElement>(null);
   const [uploadFeedback, setUploadFeedback] = useState<string>("");
+  /** Nạp giọng cho những cảnh nào. null là để công cụ tự chọn */
+  const [scopePicked, setScopePicked] = useState<VoiceScope | null>(null);
+  const [range, setRange] = useState<[number, number] | null>(null);
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
   const [currentTime, setCurrentTime] = useState<number>(0);
   const [isMuted, setIsMuted] = useState<boolean>(true);
@@ -112,6 +118,17 @@ export const PlayerView: React.FC<PlayerViewProps> = ({
     };
   }, [isPlaying, currentSceneIndex, scenes.length, sceneDuration, playbackSpeed, onSelectScene]);
 
+  // Phim làm nhiều lượt thì giọng cũng nạp nhiều đợt: đợt sau chỉ vào những cảnh chưa có giọng
+  const speaking = scenes.filter((s) => s.dialogue?.trim() && !isInserted(s));
+  const unvoiced = speaking.filter((s) => !getCachedVoiceEntry(s));
+  const partly = unvoiced.length > 0 && unvoiced.length < speaking.length;
+  const scope: VoiceScope = scopePicked === "empty" && !partly ? "all" : scopePicked ?? (partly ? "empty" : "all");
+  const numberOf = (s: DirectorSceneScript) => scenes.indexOf(s) + 1;
+  const [rangeFrom, rangeTo] = range ?? [unvoiced[0] ? numberOf(unvoiced[0]) : 1, scenes.length];
+  const targetScenes = scope === "all" ? scenes : scope === "empty" ? unvoiced : scenes.slice(Math.max(0, rangeFrom - 1), rangeTo);
+  const voiceTargets = scope === "all" ? undefined : new Set(targetScenes.map((s) => s.scene_id));
+  const overwritten = targetScenes.filter((s) => getCachedVoiceEntry(s)).length;
+
   const activeVoiceEntry = activeScene ? getCachedVoiceEntry(activeScene, DEFAULT_TTS_VOICE) : null;
 
   const handleUploadSingleAudio = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -138,11 +155,13 @@ export const PlayerView: React.FC<PlayerViewProps> = ({
       const { scenes: nextScenes, matchedCount } = await uploadCustomAudioBatch(
         scenes,
         files,
-        DEFAULT_TTS_VOICE
+        DEFAULT_TTS_VOICE,
+        voiceTargets
       );
       onUpdateScenes(nextScenes);
       restartVoice();
-      setUploadFeedback(`Đã nạp ${matchedCount}/${scenes.length} cảnh từ ${files.length} file`);
+      setScopePicked(null);
+      setUploadFeedback(`Đã nạp ${matchedCount}/${targetScenes.length} cảnh từ ${files.length} file`);
       window.setTimeout(() => setUploadFeedback(""), 4000);
     } catch (err: any) {
       setUploadFeedback(`Lỗi đọc file audio: ${err?.message || "Không hỗ trợ định dạng"}`);
@@ -158,17 +177,21 @@ export const PlayerView: React.FC<PlayerViewProps> = ({
       const { scenes: nextScenes, matchedCount, method } =
         await uploadSingleFullAudioForAllScenes(scenes, file, DEFAULT_TTS_VOICE, {
           useWhisper: true,
+          only: voiceTargets,
+          onOdd: (message) => window.confirm(message),
           onProgress: (msg) => setUploadFeedback(msg),
         });
       onUpdateScenes(nextScenes);
       restartVoice();
+      setScopePicked(null);
       setUploadFeedback(
         method === "whisper"
-          ? `Đã khớp giọng với lời thoại (${matchedCount}/${scenes.length} cảnh)`
-          : `Đã cắt theo quãng nghỉ (${matchedCount}/${scenes.length} cảnh), chưa nghe kiểm tra được`
+          ? `Đã khớp giọng với lời thoại (${matchedCount} cảnh)`
+          : `Đã cắt theo quãng nghỉ (${matchedCount} cảnh), chưa nghe kiểm tra được`
       );
       window.setTimeout(() => setUploadFeedback(""), 5000);
     } catch (err: any) {
+      if (err instanceof VoiceCancelled) { setUploadFeedback(""); return; }
       setUploadFeedback(`Lỗi đọc file audio: ${err?.message || "Không hỗ trợ định dạng"}`);
     }
   };
@@ -297,7 +320,25 @@ export const PlayerView: React.FC<PlayerViewProps> = ({
             {uploadFeedback
               ? <Notice tone={uploadFeedback.startsWith("Lỗi") ? "danger" : "good"}>{uploadFeedback}</Notice>
               : <Note>{hasVoice ? ttsStatus?.message : "Phim chưa có giọng. Tải một file cho cả phim, công cụ tự cắt theo lời từng cảnh."}</Note>}
-            <button type="button" className={button} onClick={() => { warmUpWhisper(); fullAudioInputRef.current?.click(); }}><Upload className="w-4 h-4" />Tải một file cho cả phim</button>
+            {speaking.length > 1 && speaking.length > unvoiced.length && (
+              <div className="flex flex-col gap-1.5 text-[13px] text-ink2">
+                <span>Nạp giọng cho:</span>
+                <Segments label="Nạp giọng cho" value={scope} options={[...(partly ? [["empty", "Chưa có giọng"] as const] : []), ["all", "Cả phim"], ["range", "Tự chọn"]]} onPick={setScopePicked} />
+                {scope === "range" && (
+                  <div className="flex items-center gap-1.5">
+                    Từ cảnh
+                    <input type="number" aria-label="Từ cảnh" className={`${input} w-16!`} min={1} max={scenes.length} value={rangeFrom || ""} onChange={(e) => setRange([Number(e.target.value), rangeTo])} />
+                    tới cảnh
+                    <input type="number" aria-label="Tới cảnh" className={`${input} w-16!`} min={1} max={scenes.length} value={rangeTo || ""} onChange={(e) => setRange([rangeFrom, Number(e.target.value)])} />
+                  </div>
+                )}
+                <span className={overwritten ? "text-warn" : "text-ink3"}>
+                  {scope === "empty" && `${unvoiced.length} cảnh, từ cảnh ${numberOf(unvoiced[0])} tới cảnh ${numberOf(unvoiced.at(-1)!)}. Giọng các cảnh khác giữ nguyên.`}
+                  {scope !== "empty" && (overwritten ? `${overwritten} cảnh đang có giọng sẽ bị thay bằng giọng mới.` : "Giọng các cảnh khác giữ nguyên.")}
+                </span>
+              </div>
+            )}
+            <button type="button" className={button} disabled={!targetScenes.length} onClick={() => { warmUpWhisper(); fullAudioInputRef.current?.click(); }}><Upload className="w-4 h-4" />{voiceTargets ? `Tải một file cho ${targetScenes.length} cảnh này` : "Tải một file cho cả phim"}</button>
             <button type="button" className={button} title="Ghép theo tên file scene_01, scene_02, hoặc theo thứ tự" onClick={() => batchAudioInputRef.current?.click()}><Upload className="w-4 h-4" />Tải nhiều file, mỗi cảnh một file</button>
             <div className="flex gap-1.5">
               <button type="button" className={`${button} flex-1`} disabled={isInserted(activeScene)} onClick={() => singleAudioInputRef.current?.click()}><Upload className="w-4 h-4" />{ownVoice ? `Đổi giọng cảnh ${currentSceneIndex + 1} (${ownVoice.durationSec.toFixed(1)} giây)` : `Tải riêng cho cảnh ${currentSceneIndex + 1}`}</button>
@@ -314,7 +355,7 @@ export const PlayerView: React.FC<PlayerViewProps> = ({
                 ><X className="w-4 h-4" /></button>
               )}
             </div>
-            {hasActiveFullAudioSession() && (
+            {canShiftVoice(activeScene) && (
               <div className="flex flex-col gap-1.5 text-[13px] text-ink2">
                 <span>Giọng cảnh {currentSceneIndex + 1} bị cắt lệch thì dời chỗ cắt:</span>
                 {([["start", "Chỗ bắt đầu"], ["end", "Chỗ kết thúc"]] as const).map(([edge, name]) => (

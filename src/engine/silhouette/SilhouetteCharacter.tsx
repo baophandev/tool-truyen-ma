@@ -167,6 +167,8 @@ export interface SilhouetteCharacterProps {
   rimFilter?: string;
 }
 
+/** Lúc xoay ngang, người và đầu còn rộng ít nhất bấy nhiêu phần */
+const TURN_WIDTH = 0.76;
 const UNGROUNDED: CharacterPoseId[] = ["pose_floating", "pose_hanging"];
 
 export const SilhouetteCharacter: React.FC<SilhouetteCharacterProps> = ({ actor, state, time, duration, speaking, faceDetail = 0, rimFilter }) => {
@@ -177,14 +179,14 @@ export const SilhouetteCharacter: React.FC<SilhouetteCharacterProps> = ({ actor,
   const claw = isGhost || actor.base === "demon_shadow";
   const back = actor.view === "back" && ["pose_standing", "pose_holding", "pose_walking"].includes(state.pose);
   const side = state.facing === "left" ? -1 : 1;
-  // Đang xoay người: bóng hẹp lại rồi mở ra phía kia, không hẹp tới mức biến mất
-  const flip = state.flip === undefined ? side : (state.flip < 0 ? -1 : 1) * Math.max(0.3, Math.abs(state.flip));
+  // Đang xoay người: bóng chỉ thu vào chừng một phần tư rồi mở ra phía kia. Hẹp hơn nữa thì nhìn như tờ giấy
+  const flip = state.flip === undefined ? side : (state.flip < 0 ? -1 : 1) * Math.max(TURN_WIDTH, Math.abs(state.flip));
 
   const { palm, targets, sk, skull, acted, breath, held, heldFront, talking } = poseActor(actor, state, time, duration, speaking);
   // Nói thì hàm mấp máy theo từng tiếng, có lúc ngậm lại
   const syllable = talking ? Math.max(0, Math.sin(time * 14.5) * 0.5 + Math.sin(time * 9.1) * 0.4) * (Math.sin(time * 1.9) > -0.75 ? 0.5 : 0) : 0;
   const plain = acted?.mood ?? MOODS.neutral;
-  const mood = { ...plain, jaw: Math.min(1, plain.jaw + syllable) };
+  const mood = { ...plain, jaw: Math.min(Math.max(1, plain.jaw), plain.jaw + syllable) };
   const living = hasLivingFace(actor);
   // Khăn, túi, tóc đi theo trễ một nhịp
   const gait = state.travelled !== undefined ? Math.sin((state.travelled / size / 150) * Math.PI) * 7 + 5 : 0;
@@ -198,7 +200,7 @@ export const SilhouetteCharacter: React.FC<SilhouetteCharacterProps> = ({ actor,
   const accent = resolveAccent(actor, headGear);
   // Có màu nhận dạng thì khăn sẵn của trang phục nhường chỗ: mỗi người chỉ một mảng màu
   const scarfColor = accent ? (accent.part === "scarf" ? accent.color : undefined) : garment.scarf;
-  const lying = Math.abs(targets.lean) > 60;
+  const lying = Math.abs(targets.lean) > 60 || state.pose === "pose_slumped_desk";
   // Khăn quấn ngang cổ theo đúng hướng cổ đang vươn, nên cúi gập hay ngoái lại nó vẫn nằm dưới cằm chứ không đè lên mặt
   const scarfAt = sk.neck;
   const scarfDeg = ((Math.atan2(skull.joint.x - sk.neck.x, sk.neck.y - skull.joint.y) * 180) / Math.PI) * (lying ? 1 : 0.6);
@@ -230,6 +232,8 @@ export const SilhouetteCharacter: React.FC<SilhouetteCharacterProps> = ({ actor,
   const foot = garment.bareFeet ? BARE_FOOT : SHOE;
   const footAt = (a: Pt, deg: number) => <path transform={`translate(${a.x.toFixed(1)},${(a.y + 24).toFixed(1)}) rotate(${deg.toFixed(1)},0,-20)`} d={foot} fill={INK} />;
   const headScale = body.headScale;
+  // Thân đang xoay mà đầu cũng đang ngoái thì hai lần thu hẹp nhân với nhau, nên phải bù lại
+  const headWide = skull.flip * Math.max(1, TURN_WIDTH / Math.abs(flip * skull.flip));
 
   const heldNode = held && (
     <SilhouetteHeldItem itemId={held} at={heldFront ? sk.handF : sk.handB} from={heldFront ? sk.elbowF : sk.elbowB} unit={1 / (RIG_SCALE * body.stature)} time={time} />
@@ -257,7 +261,7 @@ export const SilhouetteCharacter: React.FC<SilhouetteCharacterProps> = ({ actor,
         </g>
       )}
       {hair !== "headless" && (
-        <g transform={`translate(${skull.at.x.toFixed(1)},${skull.at.y.toFixed(1)}) rotate(${skull.deg.toFixed(1)}) scale(${(headScale * skull.flip).toFixed(3)},${headScale})`}>
+        <g transform={`translate(${skull.at.x.toFixed(1)},${skull.at.y.toFixed(1)}) rotate(${skull.deg.toFixed(1)}) scale(${(headScale * headWide).toFixed(3)},${headScale})`}>
           <path d={headProfile(living ? mood.jaw : talking ? syllable : 0, living ? mood.mouth : 0)} fill={INK} />
           {actor.base === "demon_shadow" && <path d="M-20,-36C-40,-60 -44,-88 -30,-112C-26,-84 -12,-62 4,-44Z M8,-40C6,-66 16,-90 36,-106C32,-80 32,-58 26,-34Z" fill={INK} />}
           {/* Tóc dài buông theo trọng lực, không xoay theo đầu cúi */}

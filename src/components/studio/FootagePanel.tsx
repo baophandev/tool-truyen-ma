@@ -1,5 +1,5 @@
 import React, { useRef, useState } from "react";
-import { ImagePlus, Replace, Undo2 } from "lucide-react";
+import { ImagePlus, Replace, Scissors, Undo2 } from "lucide-react";
 import type { DirectorSceneScript, FootageConfig } from "../../engine/types";
 import { longestClip, MIN_CLIP_SEC, trimClip } from "../../engine/footage";
 import { setSceneDuration } from "../../engine/sceneEdits";
@@ -16,11 +16,13 @@ interface Props {
   number: number;
   onTake: TakeFootage;
   onChange: Change;
+  /** Mở bảng cắt cảnh, để chèn vào giữa cảnh này */
+  onSplit: () => void;
   sceneTools: React.ReactNode;
 }
 
 /** Chèn video, ảnh của người dùng thành đoạn mới, hoặc thay hình của cảnh đang mở */
-export const FootagePanel: React.FC<Props> = ({ scene, number, onTake, onChange, sceneTools }) => {
+export const FootagePanel: React.FC<Props> = ({ scene, number, onTake, onChange, onSplit, sceneTools }) => {
   const picker = useRef<HTMLInputElement | null>(null);
   const how = useRef<"insert" | "replace">("insert");
   const [busy, setBusy] = useState(false);
@@ -61,6 +63,7 @@ export const FootagePanel: React.FC<Props> = ({ scene, number, onTake, onChange,
       <Heading>Chèn thêm sau cảnh {number}</Heading>
       <Note>Thành một đoạn mới, dùng tiếng có sẵn trong video. Ảnh thì hiện 5 giây và không có tiếng, đổi độ dài được.</Note>
       <button type="button" className={clip ? button : primary} disabled={busy} onClick={() => choose("insert")}><ImagePlus className="w-4 h-4" />Chèn video, ảnh</button>
+      <button type="button" className={button} disabled={busy} onClick={onSplit}><Scissors className="w-4 h-4" />Chèn vào giữa cảnh {number}</button>
     </section>
   );
 

@@ -1,4 +1,7 @@
+import { missingOutside } from "./outside";
 import type { DirectorSceneScript } from "./types";
+import { longestMusic, MUSIC_NAMES } from "./soundDirect";
+import { unseenIn } from "./visible";
 
 export interface RetentionIssue {
   severity: "high" | "medium" | "tip";
@@ -166,6 +169,72 @@ export function auditYouTubeRetention(scenes: DirectorSceneScript[]): RetentionA
       });
     }
   });
+
+  // Thứ đang được kể mà hình không cho thấy
+  let hiddenThings = 0;
+  scenes.forEach((s, idx) => {
+    for (const u of unseenIn(s)) {
+      if (++hiddenThings <= 6) penalty += 4;
+      issues.push({
+        severity: "high",
+        sceneIndex: idx,
+        title: `Cảnh ${idx + 1}: kể tới "${u.words}" mà hình không cho thấy`,
+        suggestion: u.why === "covered" ? "Có người đứng che mất. Thêm một góc cận đúng lúc đó, hoặc dời người sang bên." : "Thêm một góc máy quay vào nó đúng lúc lời kể nhắc tới.",
+      });
+    }
+  });
+
+  // Mấy giây đầu chỉ có phòng trống
+  let firstBeat = 0;
+  for (const s of scenes) {
+    const dur = s.duration_sec || 6;
+    if (s.footage || s.outside) break;
+    const beats = [...(s.actors.some((a) => !a.opacity || a.opacity > 0) ? [0] : []), ...(s.events ?? []).map((e) => e.atSec), ...(s.audio?.sfx ?? []).map((c) => c.atTimeSec)];
+    if (beats.length) { firstBeat += Math.min(...beats); break; }
+    firstBeat += dur;
+  }
+  if (firstBeat > 5) {
+    penalty += 10;
+    issues.push({
+      severity: "high",
+      sceneIndex: 0,
+      title: `${Math.round(firstBeat)} giây đầu chưa có người và chưa có chuyện gì xảy ra`,
+      suggestion: missingOutside(scenes).some((m) => m.index === 0 && m.shot)
+        ? "Cho xem nơi đó từ bên ngoài (nút có sẵn ở mục Cần xem lại), hoặc dựng một intro lấy khoảnh khắc gay cấn nhất đặt lên đầu phim."
+        : "Dựng một intro lấy khoảnh khắc gay cấn nhất đặt lên đầu phim, hoặc cho nhân vật có mặt ngay từ câu đầu.",
+    });
+  }
+
+  // Tiếng: một bản nhạc từ đầu tới cuối thì cao trào không nổi lên được
+  const music = scenes.map((s) => s.audio?.music ?? "none").filter((m) => m !== "none");
+  if (scenes.length >= 5 && music.length && new Set(music).size === 1) {
+    penalty += 5;
+    issues.push({ severity: "medium", title: "Cả phim chỉ có một bản nhạc", suggestion: "Đổi nhạc ở cảnh phát hiện ra chuyện và ở cảnh kết để người xem cảm được lúc căng, lúc lắng." });
+  }
+  // Phim dài nhiều bản nhạc mà có một bản kéo quá lâu thì tai cũng quen, hết thấy căng
+  const longest = longestMusic(scenes);
+  if (longest && longest.seconds > 240 && new Set(music).size > 1) {
+    penalty += 4;
+    issues.push({
+      severity: "medium", sceneIndex: longest.from,
+      title: `Nhạc "${MUSIC_NAMES[longest.music]}" chạy liền ${Math.round(longest.seconds / 60)} phút (Cảnh ${longest.from + 1}–${longest.to + 1})`,
+      suggestion: "Đổi nhạc ở chỗ truyện chuyển hướng, hoặc để một cảnh im nhạc. Nút Để công cụ sửa hết ở mục Cần xem lại làm được việc này.",
+    });
+  }
+  const noises = scenes.reduce((n, s) => n + (s.audio?.sfx?.length ?? 0), 0);
+  if (totalDurationSec >= 60 && noises < totalDurationSec / 45) {
+    penalty += 4;
+    issues.push({ severity: "tip", title: `Cả phim chỉ có ${noises} tiếng động`, suggestion: "Thêm tiếng cửa, tiếng bước chân, tiếng sấm ở chỗ lời kể có nhắc. Tiếng động đúng lúc làm hình sống hơn." });
+  }
+
+  // Một căn phòng từ đầu tới cuối
+  const rooms = new Map<string, number>();
+  scenes.forEach((s) => { if (s.place && !s.footage) rooms.set(s.place, (rooms.get(s.place) ?? 0) + (s.outside ? 0.5 : 1)); });
+  const most = Math.max(0, ...rooms.values());
+  if (scenes.length >= 8 && most / scenes.length > 0.75) {
+    penalty += 4;
+    issues.push({ severity: "tip", title: `${Math.round((most / scenes.length) * 100)}% số cảnh ở cùng một nơi`, suggestion: "Nhìn mãi một căn phòng dễ chán. Xen cảnh ngoài nhà, hành lang, hoặc hình nhân vật nhớ lại chuyện cũ." });
+  }
 
   // 3. Kiểm tra chuyển cảnh / Chapter Card cho phim dài
   if (scenes.length >= 6 && !scenes.some((s) => Boolean(s.chapterTitle))) {

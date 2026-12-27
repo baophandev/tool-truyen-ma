@@ -58,12 +58,32 @@ const Tile: React.FC<{ id: string; code: string; name: string; on: boolean; shap
   );
 };
 
+/** Khung hộp nổi giữa màn hình. `head`: thứ nằm cạnh tên hộp */
+export const Dialog: React.FC<{ title: string; head?: React.ReactNode; wide?: boolean; list?: React.RefObject<HTMLDivElement | null>; onClose: () => void; children: React.ReactNode }> = ({ title, head, wide, list, onClose, children }) => {
+  const box = useRef<HTMLDialogElement | null>(null);
+  useEffect(() => { box.current?.showModal(); }, []);
+  return createPortal(
+    <dialog
+      ref={box} role="dialog" aria-label={title} onClose={onClose} onClick={(e) => e.target === box.current && onClose()}
+      className={`mx-auto mt-[6vh] mb-auto ${wide ? "w-[min(1080px,94vw)]" : "w-[min(620px,94vw)]"} max-h-[88vh] p-0 overflow-hidden rounded-xl bg-panel text-ink border border-edge backdrop:bg-black/70 font-sans`}
+    >
+      <div className="w-full max-h-[88vh] flex flex-col">
+        <div className="shrink-0 flex items-center gap-3 px-4 py-3 border-b border-line">
+          <h2 className={`m-0 text-lg font-semibold ${head ? "whitespace-nowrap" : ""}`}>{title}</h2>
+          {head}
+          <button type="button" className={`${button} ${head ? "" : "ml-auto"}`} onClick={onClose} aria-label="Đóng"><X className="w-4 h-4" /></button>
+        </div>
+        <div ref={list} className="flex-1 min-h-0 overflow-y-auto p-4 flex flex-col gap-4">{children}</div>
+      </div>
+    </dialog>,
+    document.body
+  );
+};
+
 /** Hộp chọn bằng hình: bấm hình nào là dùng hình đó */
 export const Gallery: React.FC<GalleryProps> = ({ title, options, value, picture, shape = "square", groupOf, idOf = (id) => id, onPick, onClose }) => {
-  const box = useRef<HTMLDialogElement | null>(null);
   const list = useRef<HTMLDivElement | null>(null);
   const [query, setQuery] = useState("");
-  useEffect(() => { box.current?.showModal(); }, []);
   const words = plain(query).split(/\s+/).filter(Boolean);
   const found = options.filter(([id, name]) => words.every((w) => plain(`${name} ${idOf(id)}`).includes(w)));
   const groups = useMemo(() => [...new Set(options.map(([id]) => groupOf?.(id) ?? ""))], [options, groupOf]);
@@ -72,27 +92,17 @@ export const Gallery: React.FC<GalleryProps> = ({ title, options, value, picture
       {items.map(([id, name]) => <Tile key={id} id={id} code={idOf(id)} name={name} on={id === value} shape={shape} picture={picture} root={list} onPick={(v) => { onClose(); if (v !== value) onPick(v); }} />)}
     </div>
   );
-  return createPortal(
-    <dialog
-      ref={box} role="dialog" aria-label={title} onClose={onClose} onClick={(e) => e.target === box.current && onClose()}
-      className="mx-auto mt-[6vh] mb-auto w-[min(1080px,94vw)] max-h-[88vh] p-0 overflow-hidden rounded-xl bg-panel text-ink border border-edge backdrop:bg-black/70 font-sans"
+  return (
+    <Dialog
+      title={title} wide list={list} onClose={onClose}
+      head={options.length > 12 && <input type="search" autoFocus value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Tìm theo tên hoặc id" aria-label="Tìm" className={`${input} max-w-80 ml-auto`} />}
     >
-      <div className="w-full max-h-[88vh] flex flex-col">
-        <div className="shrink-0 flex items-center gap-3 px-4 py-3 border-b border-line">
-          <h2 className="m-0 text-lg font-semibold whitespace-nowrap">{title}</h2>
-          {options.length > 12 && <input type="search" autoFocus value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Tìm theo tên hoặc id" aria-label="Tìm" className={`${input} max-w-80 ml-auto`} />}
-          <button type="button" className={`${button} ${options.length > 12 ? "" : "ml-auto"}`} onClick={onClose} aria-label="Đóng"><X className="w-4 h-4" /></button>
-        </div>
-        <div ref={list} className="flex-1 min-h-0 overflow-y-auto p-4 flex flex-col gap-4">
-          {groups.map((g) => {
-            const items = groups.length > 1 ? found.filter(([id]) => groupOf!(id) === g) : found;
-            return items.length > 0 && <section key={g} className="flex flex-col gap-2">{groups.length > 1 && <h3 className="m-0 text-sm font-semibold text-ink2">{g}</h3>}{grid(items)}</section>;
-          })}
-          {!found.length && <p className="m-0 text-sm text-ink2">Không có món nào tên hoặc id như vậy.</p>}
-        </div>
-      </div>
-    </dialog>,
-    document.body
+      {groups.map((g) => {
+        const items = groups.length > 1 ? found.filter(([id]) => groupOf!(id) === g) : found;
+        return items.length > 0 && <section key={g} className="flex flex-col gap-2">{groups.length > 1 && <h3 className="m-0 text-sm font-semibold text-ink2">{g}</h3>}{grid(items)}</section>;
+      })}
+      {!found.length && <p className="m-0 text-sm text-ink2">Không có món nào tên hoặc id như vậy.</p>}
+    </Dialog>
   );
 };
 

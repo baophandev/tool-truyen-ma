@@ -1,7 +1,8 @@
 import React, { useMemo, useRef, useState } from "react";
 import { Plus } from "lucide-react";
-import type { ActorAction, ActorActionId, ActorConfig, DirectorSceneScript, SceneEvent, SceneEventId } from "../../engine/types";
+import type { ActorAction, ActorActionId, ActorConfig, DirectorSceneScript, SceneEvent, SceneEventId, SoundEffectId } from "../../engine/types";
 import { ACTION_IDS, actionName, MOVES } from "../../engine/acting";
+import { soundEngine } from "../../engine/AudioSynthesizer";
 import { CAMERA_SHOT_PRESETS } from "../../engine/cameraUtils";
 import { GROUND_Y } from "../../engine/constants";
 import { evaluateActorAtTime } from "../../engine/motionUtils";
@@ -10,10 +11,12 @@ import { patchActor } from "../../engine/sceneEdits";
 import { EVENT_IDS, EVENT_NAMES } from "../../engine/sceneEvents";
 import { generateTimedSubtitleCues } from "../../engine/subtitleUtils";
 import { shortLabel } from "../assetOptions";
-import { addShot, endOfAction, labelOfAction, lengthOf, patchAction, patchEvent, retimeShot, seconds, shortNameOf, shotsOf, targetsIn, tenth, type Change, type Selection } from "./edits";
+import { SFX_NAMES } from "../../engine/soundDirect";
+import { addShot, endOfAction, labelOfAction, lengthOf, patchAction, patchEvent, patchSfx, retimeShot, seconds, sfxOf, shortNameOf, shotsOf, targetsIn, tenth, withSfx, type Change, type Selection } from "./edits";
 import { doing, groupOfAction, travelName } from "./Inspector";
 import { AddLook } from "./Look";
 import { ScenePicture } from "./pictures";
+import { SoundPicker, useSoundLengths } from "./Sounds";
 import type { Choice } from "./ui";
 import { canWalk, isMove, travelOfAction, travelOfMotion, type WalkOrder } from "./walk";
 
@@ -29,6 +32,8 @@ interface Clip {
   onLeft?: (at: number) => void;
   onRight?: (at: number) => void;
   onMove?: (start: number) => void;
+  /** Chỉ bấm, không kéo */
+  onTap?: () => void;
 }
 interface Row { key: string; name: string; color: string; clips: Clip[]; add?: React.ReactNode; hint?: string }
 
@@ -76,6 +81,9 @@ export const Timeline: React.FC<Props> = ({ scene, time, selection, onSelect, on
   };
 
   const at = tenth(Math.min(time, Math.max(0, duration - 0.6)));
+  const cues = sfxOf(scene);
+  const soundLengths = useSoundLengths(cues);
+  const [addingSound, setAddingSound] = useState(false);
   const rows = useMemo<Row[]>(() => {
     const shots = shotsOf(scene);
     const actorRow = (actor: ActorConfig): Row => ({
@@ -129,8 +137,18 @@ export const Timeline: React.FC<Props> = ({ scene, time, selection, onSelect, on
           };
         }),
       },
+      {
+        key: "sfx", name: "Tiếng động", color: "#6b3a5c", hint: "Chưa có tiếng động nào",
+        clips: sfxOf(scene).map((c, index): Clip => {
+          const set = (patch: object) => onChange(patchSfx(scene, index, patch), `Đã đổi giờ: ${(SFX_NAMES[c.id] ?? c.id).toLowerCase()}`);
+          return {
+            sel: { kind: "sfx", index }, text: SFX_NAMES[c.id] ?? c.id, start: c.atTimeSec, end: Math.min(duration, c.atTimeSec + (c.durationSec ?? soundLengths[c.id] ?? 1)), auto: c.auto,
+            onRight: (t) => set({ durationSec: tenth(t - c.atTimeSec) }), onMove: (t) => set({ atTimeSec: t }), onTap: () => void soundEngine.audition(c.id, { volume: c.volume, lasts: c.durationSec }),
+          };
+        }),
+      },
     ];
-  }, [scene, duration, onChange]);
+  }, [scene, duration, onChange, soundLengths]);
 
   const grab = (e: React.PointerEvent, key: string, clip: Clip, part: "left" | "right" | "body") => {
     e.stopPropagation();
@@ -161,6 +179,7 @@ export const Timeline: React.FC<Props> = ({ scene, time, selection, onSelect, on
       const inside = from >= clip.start && from < clip.end ? from : clip.start + 0.05;
       onSelect(clip.sel, next ? undefined : Math.min(duration, inside));
       if (next && act && ev.type === "pointerup") act(part === "right" ? next.end : next.start);
+      if (!next && ev.type === "pointerup") clip.onTap?.();
     };
     el.addEventListener("pointermove", move);
     el.addEventListener("pointerup", stop);
@@ -192,6 +211,11 @@ export const Timeline: React.FC<Props> = ({ scene, time, selection, onSelect, on
     onChange({ ...scene, events }, `Đã thêm: ${EVENT_NAMES[id as SceneEventId].toLowerCase()}`);
     onSelect({ kind: "event", index: events.length - 1 });
   };
+  const addSound = (id: SoundEffectId) => {
+    onChange(withSfx(scene, [...cues, { id, atTimeSec: at, volume: 0.8 }]), `Đã thêm ${SFX_NAMES[id].toLowerCase()}`);
+    onSelect({ kind: "sfx", index: cues.length });
+    void soundEngine.audition(id, { volume: 0.8 });
+  };
   const cut = () => {
     const added = addShot(scene, time);
     if (!added) return;
@@ -201,6 +225,7 @@ export const Timeline: React.FC<Props> = ({ scene, time, selection, onSelect, on
   const adder = (row: Row) => {
     if (row.key === "line") return null;
     if (row.key === "camera") return <button type="button" onClick={cut} disabled={!addShot(scene, time)} title="Cắt sang góc máy mới tại giây đang xem" aria-label="Cắt sang góc máy mới" className={`${plus} disabled:opacity-40`}><Plus className="w-4 h-4" /></button>;
+    if (row.key === "sfx") return <button type="button" className={plus} onClick={() => setAddingSound(true)} aria-haspopup="dialog" title="Thêm tiếng động tại giây đang xem" aria-label="Thêm tiếng động tại giây đang xem"><Plus className="w-4 h-4" /></button>;
     if (row.key === "events") return (
       <AddLook
         className={plus} label="Thêm sự kiện tại giây đang xem" title={`Thêm sự kiện ở giây ${at.toLocaleString("vi-VN")}`} shape="wide" options={EVENT_IDS.map((id): Choice => [id, EVENT_NAMES[id]])} onPick={addEvent}
@@ -227,7 +252,7 @@ export const Timeline: React.FC<Props> = ({ scene, time, selection, onSelect, on
         <span className="absolute inset-x-0 top-1/2 h-1 -translate-y-1/2 rounded bg-edge" />
         <span className="absolute top-1/2 w-3.5 h-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white" style={{ left: pct(time) }} />
       </div>
-      <span className="text-xs text-ink3 whitespace-nowrap">{duration}</span>
+      <span className="text-xs text-ink3 whitespace-nowrap">{tenth(duration).toLocaleString("vi-VN")}</span>
       {rows.map((row) => {
         const lanes = lanesOf(row.clips);
         return <React.Fragment key={row.key}>
@@ -243,7 +268,7 @@ export const Timeline: React.FC<Props> = ({ scene, time, selection, onSelect, on
               return (
                 <button
                   key={key} type="button" title={`${clip.text}${clip.auto ? " (công cụ tự thêm)" : ""}. ${seconds(box.start)} đến ${seconds(box.end)}`}
-                  onPointerDown={(e) => grab(e, key, clip, "body")} onKeyDown={(e) => e.key === "Enter" && onSelect(clip.sel, clip.start + 0.05)}
+                  onPointerDown={(e) => grab(e, key, clip, "body")} onKeyDown={(e) => { if (e.key === "Enter") { onSelect(clip.sel, clip.start + 0.05); clip.onTap?.(); } }}
                   className={`absolute min-w-2.5 px-2.5 text-left truncate rounded-[5px] border-2 touch-none ${same(clip.sel, selection) ? "border-white z-10" : "border-well"}`}
                   style={{ left: pct(box.start), width: pct(box.end - box.start), top: lanes[i] * LANE + 2, height: LANE - 2, background: clip.walks ? "#6a5a1f" : row.color }}
                 >
@@ -258,6 +283,7 @@ export const Timeline: React.FC<Props> = ({ scene, time, selection, onSelect, on
           <span>{adder(row)}</span>
         </React.Fragment>;
       })}
+      {addingSound && <SoundPicker title={`Tiếng nào vang lên ở giây ${at.toLocaleString("vi-VN")}?`} onPick={addSound} onClose={() => setAddingSound(false)} />}
     </section>
   );
 };

@@ -8,7 +8,7 @@ function noise(seed: number) {
 }
 
 type Voice = (t: number, rnd: () => number, memory: { low: number; phase: number }, sr: number) => number;
-const VOICES: Record<IntroSoundId, { seconds: number; peak: number; voice: Voice }> = {
+const VOICES: Record<IntroSoundId | "sfx_clock_chime" | "sfx_metal_clank" | "sfx_shock_sting", { seconds: number; peak: number; voice: Voice }> = {
   // Cú dội của trailer: tiếng đập ngắn, đuôi trầm tụt dần
   intro_boom: { seconds: 2.6, peak: 0.95, voice: (t, rnd, m, sr) => {
     m.phase += (TAU * (38 + 70 * Math.exp(-t * 9))) / sr;
@@ -31,6 +31,26 @@ const VOICES: Record<IntroSoundId, { seconds: number; peak: number; voice: Voice
     const s = t - i * 0.07;
     return s < 0 ? sum : sum + Math.sin(TAU * f * s) * Math.min(1, s / 0.006) * Math.exp(-s * (1.3 + i * 0.5)) * (0.5 - i * 0.08);
   }, 0) },
+  // Đồng hồ quả lắc điểm ba tiếng, trầm và ngân
+  sfx_clock_chime: { seconds: 5.2, peak: 0.6, voice: (t) => [0, 1.35, 2.7].reduce((sum, at) => {
+    const s = t - at;
+    if (s < 0) return sum;
+    return sum + [[220, 0.5, 1.1], [441, 0.34, 1.5], [662, 0.2, 2.2], [893, 0.12, 3], [1330, 0.07, 5]].reduce((n, [f, a, d]) => n + Math.sin(TAU * f * s) * a * Math.exp(-s * d), 0) * Math.min(1, s / 0.004);
+  }, 0) },
+  // Thanh sắt cạy ổ khoá: hai cú chạm rồi một cú bật mạnh
+  sfx_metal_clank: { seconds: 1.5, peak: 0.6, voice: (t, rnd) => [[0, 0.5], [0.32, 0.6], [0.78, 1]].reduce((sum, [at, loud]) => {
+    const s = t - at;
+    if (s < 0) return sum;
+    return sum + loud * ([[612, 14], [1033, 18], [1687, 24], [2741, 34]].reduce((n, [f, d], i) => n + Math.sin(TAU * f * s) * Math.exp(-s * d) * (0.4 - i * 0.07), 0) + rnd() * 0.5 * Math.exp(-s * 70));
+  }, 0) },
+  // Dàn dây rít nhẹ chồng lên một cú trầm
+  sfx_shock_sting: { seconds: 2.8, peak: 0.7, voice: (t, rnd, m, sr) => {
+    m.phase += (TAU * (44 + 60 * Math.exp(-t * 11))) / sr;
+    m.low += (rnd() - m.low) * 0.05;
+    const bow = 1 + 0.006 * Math.sin(TAU * 6.2 * t);
+    const strings = [233.1, 247, 349.2, 370].reduce((n, f) => n + Math.sin(TAU * f * bow * t) + 0.4 * Math.sin(TAU * 2 * f * bow * t), 0) * 0.09;
+    return Math.tanh(Math.sin(m.phase) * 1.6) * Math.exp(-t * 2.1) * 0.8 + m.low * 1.8 * Math.exp(-t * 12) + strings * Math.min(1, t / 0.03) * Math.exp(-t * 1.5);
+  } },
   intro_pop: { seconds: 0.5, peak: 0.7, voice: (t, _rnd, m, sr) => {
     m.phase += (TAU * (320 + 520 * Math.min(1, t / 0.09))) / sr;
     return Math.sin(m.phase) * Math.min(1, t / 0.004) * Math.exp(-t * 13);
@@ -42,7 +62,7 @@ const VOICES: Record<IntroSoundId, { seconds: number; peak: number; voice: Voice
 };
 
 export function makeIntroSound(ctx: BaseAudioContext, id: string): AudioBuffer | null {
-  const sound = VOICES[id as IntroSoundId];
+  const sound = VOICES[id as keyof typeof VOICES];
   if (!sound) return null;
   const sr = ctx.sampleRate;
   const buffer = ctx.createBuffer(2, Math.ceil(sound.seconds * sr), sr);

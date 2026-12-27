@@ -1,7 +1,9 @@
 import { actionName, GESTURES, MOVES } from "./acting";
-import { canAct, checkScene, readNarration as read, type Cue, type Addition, type SceneProblem } from "./autoDirect";
+import { canAct, checkScene, readNarration as read, type Cue, type Addition, type FilmPlace, type SceneProblem } from "./autoDirect";
 import { settleScene as settle, surfacesOf, type SettledScene } from "./contacts";
+import { pendulumClock, seatAtDesk, shiftDetails, slumpedAtDesk, spreadOnDesk } from "./deskScene";
 import { isSameScene, joinScenes } from "./filmAssembly";
+import { isByHand } from "./handEdits";
 import { getSlotCoordinates } from "./layoutRouter";
 import { facadeIndoors, missingOutside, outsideName } from "./outside";
 import { evaluateActorAtTime, legsOf } from "./motionUtils";
@@ -9,7 +11,7 @@ import { PLACES } from "./places";
 import { DETAIL_RULES } from "./placementRules";
 import { wordTimes } from "./speechTiming";
 import type { ActorAction, ActorConfig, CameraKeyframe, CameraMotionConfig, CameraOperatorOptions, DetailItemConfig, DirectorSceneScript, EnvironmentItemConfig, NamedCharacterPreset, PlaceId } from "./types";
-import { doerAt, endsSentence, linesOf, mentionsIn, quotedWords, type Line } from "./whoIsWho";
+import { doerAt, endsSentence, linesOf, mentionsIn, quotedWords, STOCK_GHOSTS, type Line } from "./whoIsWho";
 
 /**
  * SỬA CHỖ JSON GHI SAI
@@ -40,7 +42,7 @@ const xOf = (o: { slot: ActorConfig["slot"]; offsetX?: number }) => getSlotCoord
 const lengthOf = (s: DirectorSceneScript) => s.duration_sec || 6;
 const nameOf = (a: ActorConfig) => a.name?.split(/[(,/]/)[0].trim() || a.id.replace(/^(char|nv|actor)_/, "").split("_").map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
 const thingName = (d: DetailItemConfig) => (DETAIL_RULES[d.asset_id]?.name ?? d.id).split(/[(,&/]/)[0].trim().toLowerCase();
-const isBody = (a: ActorConfig) => a.idle === "still" && /lying/.test(a.pose);
+const isBody = (a: ActorConfig) => a.idle === "still" && /lying|slumped/.test(a.pose);
 const onStage = (s: DirectorSceneScript) => (s.perspective ?? "side_stage") === "side_stage";
 const doorOf = (s: DirectorSceneScript) => s.environment_items.find((e) => DOORS.includes(e.asset_id));
 const same = (a: string, b: string) => a.normalize("NFC") === b.normalize("NFC");
@@ -193,7 +195,7 @@ function continuity({ scenes, fix, doubt }: Desk, i: number) {
   if (!a || !carriesOn(a, b)) return;
   const end = lengthOf(a);
   for (const body of a.actors.filter(isBody)) {
-    if (b.actors.some((x) => x.id === body.id) || a.events?.some((e) => e.do === "hide" && e.target === body.id) || says(b, /khiêng|đưa (xác|thi thể|đi)|xe cứu thương|mang (xác|đi)|đem đi|chở đi|chôn|an táng|biến mất|tan biến|không còn ở|tỉnh dậy|ngồi dậy|đứng dậy/)) continue;
+    if (b.actors.some((x) => x.id === body.id) || isByHand(b, `actor:${body.id}`) || a.events?.some((e) => e.do === "hide" && e.target === body.id) || says(b, /khiêng|đưa (xác|thi thể|đi)|xe cứu thương|mang (xác|đi)|đem đi|chở đi|chôn|an táng|biến mất|tan biến|không còn ở|tỉnh dậy|ngồi dậy|đứng dậy/)) continue;
     const { actions: _a, speaks: _s, ...rest } = body;
     fix(i, `body${body.id}`, `Thêm lại ${nameOf(body)} đang nằm, vì cảnh trước còn nằm đó`, () => ({ ...scenes[i], actors: [...scenes[i].actors, { ...rest, zIndex: rest.zIndex ?? 19 }] }));
   }
@@ -259,6 +261,21 @@ function rightPerson({ scenes, fix }: Desk, i: number) {
       return patch(off, right.id, { actions: sorted(list) });
     });
   }
+}
+
+/** "tiếng thét thất thanh của bà Lan": người đó phải há miệng thét, giật mình suông thì không ai hiểu tiếng thét từ đâu ra */
+function whoScreams({ scenes, fix }: Desk, i: number) {
+  const s = scenes[i];
+  const words = wordTimes(s.dialogue ?? "", lengthOf(s));
+  const quoted = quotedWords(words);
+  const at = words.findIndex((w, k) => !quoted[k] && w.word === "tiếng" && ["thét", "hét", "la", "rú"].includes(words[k + 1]?.word) && !["không", "như", "chưa"].includes(words[k - 1]?.word));
+  if (at < 0) return;
+  const owner = mentionsIn(words, s).find((m) => m.from > at && m.from <= at + 6 && words.slice(at, m.from).some((w) => w.word === "của"))?.actor;
+  if (!owner || !canAct(owner) || owner.actions?.some((x) => x.do === "scream")) return;
+  const when = words[at].at;
+  const near = owner.actions?.find((x) => !x.auto && ["startle", "freeze", "recoil", "cover_mouth"].includes(x.do) && Math.abs(x.atSec - when) < 1);
+  fix(i, `scream${owner.id}`, `${nameOf(owner)} há miệng thét ở chữ "${words[at].word} ${words[at + 1].word}"`, () =>
+    patch(s, owner.id, { actions: sorted(near ? owner.actions!.map((x) => (x === near ? { ...x, do: "scream", mood: "screaming" } : x)) : [...(owner.actions ?? []), { do: "scream", atSec: when, mood: "screaming" }]) }));
 }
 
 /** Môi chỉ cử động ở đúng câu của mình */
@@ -396,7 +413,7 @@ function rightSpot({ scenes, fix, doubt }: Desk, i: number) {
 
   // Người nằm đè lên đồ trên bàn: phải người làm phim quyết
   const under = body && tops.find((t) => t.id === body.interact_with);
-  const crowd = body && under && !(scenes[i - 1]?.actors.some((a) => a.id === body.id)) ? (s.details ?? []).filter((d) => { const c = getSlotCoordinates(d.slot, d.offsetX, d.offsetY); return Math.abs(c.y - under.y) < 45 && Math.abs(c.x - xOf(body)) < 135 && c.x > under.x0 && c.x < under.x1; }) : [];
+  const crowd = body && body.pose !== "pose_slumped_desk" && under && !(scenes[i - 1]?.actors.some((a) => a.id === body.id)) ? (s.details ?? []).filter((d) => { const c = getSlotCoordinates(d.slot, d.offsetX, d.offsetY); return Math.abs(c.y - under.y) < 45 && Math.abs(c.x - xOf(body)) < 135 && c.x > under.x0 && c.x < under.x1; }) : [];
   if (body && crowd.length) doubt(i, { text: `${nameOf(body)} nằm dài trên bàn, chồng lên ${crowd.map((d) => thingName(d)).join(" và ")}. Bàn không đủ chỗ cho cả hai`, at: 0, where: "actor", actorId: body.id });
 }
 
@@ -406,7 +423,7 @@ function whoIsMissing({ scenes, doubt }: Desk, i: number, cast: ActorConfig[]) {
   if (!onStage(s) || !s.actors.length) return;
   const words = wordTimes(s.dialogue ?? "", lengthOf(s));
   const quoted = quotedWords(words);
-  const absent = cast.filter((c) => !s.actors.some((a) => a.id === c.id));
+  const absent = cast.filter((c) => !STOCK_GHOSTS.includes(c.id) && !s.actors.some((a) => a.id === c.id));
   const starts = (k: number) => k === 0 || endsSentence(words[k - 1].raw);
   const hit = mentionsIn(words, { ...s, actors: [...s.actors, ...absent] }).find((m) => !m.pronoun && !quoted[m.from] && starts(m.from) && absent.some((a) => a.id === m.actor.id));
   if (hit) doubt(i, { text: `Lời kể nói tới ${nameOf(hit.actor)} mà cảnh không có người này`, at: words[hit.from].at, where: "actor" });
@@ -449,6 +466,9 @@ export function repairFilm(input: DirectorSceneScript[], options: RepairOptions 
     const wrong = onStage(s) ? facadeIndoors(s) : null;
     if (wrong) desk.fix(i, "facade", `Đưa ${outsideName({ place: "village", building: wrong.building })} ra khỏi phòng, cho xem từ bên ngoài`, () => wrong.scene);
   });
+  // Giây đầu tiên là lúc người xem quyết định ở lại, không được để màn đen
+  const opening = scenes[0]?.transitionIn;
+  if (opening && ["fade_black", "vignette_close"].includes(opening)) desk.fix(0, "blackstart", "Vào phim có hình ngay từ giây đầu, bỏ đoạn màn đen", () => { const { transitionIn: _t, ...rest } = scenes[0]; return rest; });
   // Lời kể tả nơi chốn nhìn từ ngoài mà hình chỉ ở trong: chỉ nhắc. Có thêm hay không, thêm hình nào là người dùng quyết
   for (const { index, shot, said, undrawn } of missingOutside(scenes)) {
     const lead = `Lời kể tả "${said}" mà phim chưa cho xem nơi đó từ bên ngoài`;
@@ -461,13 +481,31 @@ export function repairFilm(input: DirectorSceneScript[], options: RepairOptions 
   if (alone.length > 1 && new Set(alone).size === 1) scenes.forEach((s, i) => { if (may(i) && !s.narrator_id && s.actors.length && tellsAsI(s)) scenes[i] = { ...s, narrator_id: alone[0] }; });
   const people = [...new Map(scenes.flatMap((s) => s.actors).map((a) => [a.id, a])).values()];
   lockedRoom(desk);
+  const slumped = slumpedAtDesk(scenes);
+  const seat = (i: number) => slumped.forEach((id) => {
+    const next = seatAtDesk(scenes[i], id);
+    if (next) desk.fix(i, `slump${id}`, `Cho ${nameOf(scenes[i].actors.find((a) => a.id === id)!)} ngồi ghế, gục đầu trên bàn như lời kể, không nằm dài trên mặt bàn`, () => next);
+  });
+  scenes.forEach((s, i) => { if (onStage(s) && may(i)) seat(i); });
+  const spread = (key: string) => spreadOnDesk(scenes, (i) => onStage(scenes[i])).forEach((by, i) => {
+    if (fixes[i].some((f) => f.key.endsWith("|spread"))) return;
+    const names = scenes[i].details!.filter((d) => by.has(d.id)).map(thingName).join(", ");
+    desk.fix(i, key, `Xếp lại ${names} trên bàn cho rời nhau, trước đó chồng lên nhau hoặc bị che`, () => shiftDetails(scenes[i], by));
+  });
+  spread("spread");
   scenes.forEach((s, i) => {
     if (onStage(s)) {
-      if (may(i)) { rightPerson(desk, i); rightSpot(desk, i); rightVoice(desk, i); }
+      if (may(i)) {
+        const clock = isByHand(scenes[i], "clock") ? null : pendulumClock(scenes[i]);
+        if (clock) desk.fix(i, "clock", "Thêm đồng hồ quả lắc vào phòng, vì lời kể nhắc tới nó", () => ({ ...scenes[i], details: [...(scenes[i].details ?? []), clock] }));
+        rightPerson(desk, i); whoScreams(desk, i); rightSpot(desk, i); rightVoice(desk, i); }
       continuity(desk, i);
+      if (may(i)) seat(i);
     }
     whoIsMissing(desk, i, people);
   });
+  // Người vừa được thêm lại vào cảnh sau có thể gục lên món đồ ở đó
+  spread("spread2");
   return { scenes, fixes, doubts };
 }
 
@@ -480,9 +518,9 @@ export const honestFilmScore = (scenes: DirectorSceneScript[], wrong: number[], 
   scenes.length ? Math.round(scenes.reduce((n, s, i) => n + honestScore(s, wrong[i] ?? 0, withAuto) * lengthOf(s), 0) / scenes.reduce((n, s) => n + lengthOf(s), 0)) : 0;
 
 /** Sửa một lượt sắp ghép vào phim: đối chiếu với các cảnh đang có, nhưng không đụng tới chúng */
-export function repairIncoming(film: DirectorSceneScript[], incoming: DirectorSceneScript[], script: string, options: RepairOptions = {}): RepairResult {
-  if (!film.length) return repairFilm(incoming, options);
-  const joined = joinScenes(film, incoming, script).scenes;
+export function repairIncoming(film: DirectorSceneScript[], incoming: DirectorSceneScript[], script: string, options: RepairOptions = {}, replacing?: ReadonlyMap<string, string>): RepairResult & { place: FilmPlace } {
+  if (!film.length) return { ...repairFilm(incoming, options), place: { film: incoming, spots: incoming.map((_, k) => k) } };
+  const joined = joinScenes(film, incoming, script, replacing).scenes;
   const old = new Set(film);
   const spots = incoming.map((s) => {
     const exact = joined.indexOf(s);
@@ -496,5 +534,6 @@ export function repairIncoming(film: DirectorSceneScript[], incoming: DirectorSc
     scenes: spots.map((at, k) => (at >= 0 ? out.scenes[at] : incoming[k])),
     fixes: spots.map((at) => out.fixes[at] ?? []),
     doubts: spots.map((at) => out.doubts[at] ?? []),
+    place: { film: context, spots },
   };
 }

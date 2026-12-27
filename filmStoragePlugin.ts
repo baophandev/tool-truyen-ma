@@ -10,11 +10,15 @@ import { pipeline } from 'node:stream/promises'
  *   <mã phim>/giong/*     file giọng đọc gốc
  *   <mã phim>/hinh/*      video, ảnh của người dùng được chèn vào phim
  *   <mã phim>/video/*     phim đã xuất
+ *   <mã phim>/moc/*.json  các bản người dùng giữ lại để quay về
  * Phim bị xoá trong Kho phim được dời vào `kho-phim/_da-xoa/`, tới khi người dùng dọn hẳn.
  * Xoá dự án đang mở thì xoá luôn, không giữ lại.
  */
 const ID = /^[a-z0-9][a-z0-9-]{0,79}$/
 /** Thư mục chứa từng loại file */
+const MARKS = 'moc'
+/** Mốc do công cụ tự lưu thì chỉ giữ chừng này cái gần nhất */
+const AUTO_MARKS = 5
 const FOLDERS: Record<string, string> = { audio: 'giong', media: 'hinh', video: 'video' }
 const AUDIO_NAME = /^[a-z0-9][a-z0-9-]{0,79}(\.[a-z0-9]{1,5})?$/
 // Tên file video có thể có dấu tiếng Việt, nhưng không được chứa đường dẫn hay ký tự Windows cấm
@@ -95,6 +99,26 @@ export function filmStoragePlugin(rootDir: string): Plugin {
       .sort((a, b) => (a.updatedAt < b.updatedAt ? 1 : -1))
   }
 
+  type Mark = { name: string; at: string; auto?: boolean; film: { scenes: unknown[] } }
+  const markFile = (id: string, mark: string) => path.join(root, id, MARKS, `${mark}.json`)
+  const listMarks = (id: string) => {
+    const dir = path.join(root, id, MARKS)
+    if (!fs.existsSync(dir)) return []
+    return fs.readdirSync(dir).filter((n) => n.endsWith('.json') && ID.test(n.slice(0, -5))).flatMap((n) => {
+      try {
+        const m: Mark = JSON.parse(fs.readFileSync(path.join(dir, n), 'utf8'))
+        return [{ id: n.slice(0, -5), name: m.name, at: m.at, sceneCount: m.film.scenes.length, auto: m.auto }]
+      } catch {
+        return []
+      }
+    }).sort((a, b) => (a.at < b.at ? 1 : -1))
+  }
+  /** Giữ lại bản đang có trên đĩa. File giọng và hình không bao giờ bị ghi đè nên mốc chỉ cần nhớ tên file */
+  const addMark = async (id: string, name: string, auto?: boolean) => {
+    const mark: Mark = { name, at: new Date().toISOString(), auto, film: readFilm(id) }
+    await writeSafely(markFile(id, `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`), (tmp) => fs.promises.writeFile(tmp, JSON.stringify(mark), 'utf8'))
+  }
+
   const trashNames = () => (fs.existsSync(trash) ? fs.readdirSync(trash, { withFileTypes: true }).filter((d) => d.isDirectory() && ID.test(d.name)).map((d) => d.name) : [])
   const listTrash = () => trashNames().map((folder) => {
     try {
@@ -173,13 +197,40 @@ export function filmStoragePlugin(rootDir: string): Plugin {
         const film = readFilm(id)
         const dest = path.join(root, newId)
         if (fs.existsSync(dest)) throw new HttpError(409, 'Mã phim đã có')
-        for (const folder of [FOLDERS.audio, FOLDERS.media]) {
+        for (const folder of [FOLDERS.audio, FOLDERS.media, MARKS]) {
           const from = path.join(root, id, folder)
           if (fs.existsSync(from)) fs.cpSync(from, path.join(dest, folder), { recursive: true })
         }
         await writeSafely(filmFile(newId), (tmp) => fs.promises.writeFile(tmp, JSON.stringify({ ...film, id: newId, name: newName, rev: 1, updatedAt: new Date().toISOString() }, null, 1), 'utf8'))
         return { ok: true }
       }))
+    }
+
+    if (kind === MARKS && !name) {
+      if (method === 'GET') return json(listMarks(id))
+      if (method === 'POST') {
+        const { name: label } = JSON.parse(await readBody(req))
+        if (typeof label !== 'string' || !label.trim() || label.length > 80) throw new HttpError(400, 'Tên mốc không hợp lệ')
+        return json(await inTurn(id, async () => { await addMark(id, label.trim()); return { ok: true } }))
+      }
+    }
+    if (kind === MARKS && ID.test(name ?? '')) {
+      if (method === 'DELETE') {
+        return json(await inTurn(id, async () => { fs.rmSync(markFile(id, name), { force: true }); return { ok: true } }))
+      }
+      if (method === 'POST') {
+        const { baseRev } = JSON.parse(await readBody(req))
+        return json(await inTurn(id, async () => {
+          if (!fs.existsSync(markFile(id, name))) throw new HttpError(404, 'Không tìm thấy mốc này')
+          const { film }: Mark = JSON.parse(fs.readFileSync(markFile(id, name), 'utf8'))
+          const now = readFilm(id)
+          if (now.rev !== baseRev) throw new HttpError(409, 'Phim này vừa được sửa ở một tab khác')
+          await addMark(id, 'Trước khi quay về', true)
+          for (const old of listMarks(id).filter((m) => m.auto).slice(AUTO_MARKS)) if (old.id !== name) fs.rmSync(markFile(id, old.id), { force: true })
+          await writeSafely(filmFile(id), (tmp) => fs.promises.writeFile(tmp, JSON.stringify({ ...film, id, name: now.name, rev: now.rev + 1, updatedAt: new Date().toISOString() }, null, 1), 'utf8'))
+          return { ok: true }
+        }))
+      }
     }
 
     if (((kind === 'audio' || kind === 'media') && AUDIO_NAME.test(name ?? '')) || (kind === 'video' && VIDEO_NAME.test(name ?? ''))) {
@@ -207,9 +258,25 @@ export function filmStoragePlugin(rootDir: string): Plugin {
     })
   }
 
+  /** Bản công cụ đang chạy: file vẽ hình nào đổi thì số này đổi, để không ghép đoạn phim xuất từ bản cũ */
+  const version = (_req: IncomingMessage, res: ServerResponse) => {
+    let latest = 0, count = 0
+    for (const dir of ['src', 'public']) {
+      const base = path.resolve(path.dirname(root), dir)
+      if (!fs.existsSync(base)) continue
+      for (const f of fs.readdirSync(base, { recursive: true, withFileTypes: true })) {
+        if (!f.isFile() || f.name.endsWith('.test.ts')) continue
+        latest = Math.max(latest, fs.statSync(path.join(f.parentPath, f.name)).mtimeMs)
+        count++
+      }
+    }
+    res.setHeader('Content-Type', 'application/json; charset=utf-8')
+    res.end(JSON.stringify({ version: count ? `${Math.round(latest)}-${count}` : null }))
+  }
+
   return {
     name: 'film-storage-plugin',
-    configureServer: (server) => { server.middlewares.use('/api/films', middleware) },
-    configurePreviewServer: (server) => { server.middlewares.use('/api/films', middleware) },
+    configureServer: (server) => { server.middlewares.use('/api/films', middleware); server.middlewares.use('/api/ban-cong-cu', version) },
+    configurePreviewServer: (server) => { server.middlewares.use('/api/films', middleware); server.middlewares.use('/api/ban-cong-cu', version) },
   }
 }

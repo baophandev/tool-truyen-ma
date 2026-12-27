@@ -3,7 +3,7 @@ import type { DirectorSceneScript, NamedCharacterPreset, NamedEnvironmentPreset 
 import { loadStoredNamedEnvironments, resetStoredNamedEnvironments, setProjectNamedEnvironments } from "../engine/environmentPresets";
 import { loadStoredNamedCharacters, resetStoredNamedCharacters, setProjectNamedCharacters } from "../engine/characterPresets";
 import { clearAllVoices, describeVoices, getCachedVoiceEntry, markAllAudioUnsaved, markAudioSaved, rememberVoices, rescaleSceneToVoiceDuration, restoreVoices, unsavedAudio } from "../engine/ttsService";
-import { defaultFilmName, FilmStorageError, listFilms, loadAudio, loadFilm, loadMedia, newFilmId, purgeFilm, saveAudio, saveFilm, saveMedia, type Film } from "../engine/filmStorage";
+import { defaultFilmName, deleteMark, FilmStorageError, listFilms, listMarks as fetchMarks, restoreMark as putBackMark, saveMark, loadAudio, loadFilm, loadMedia, newFilmId, purgeFilm, saveAudio, saveFilm, saveMedia, type Film } from "../engine/filmStorage";
 import { uniqueIds } from "../engine/filmAssembly";
 import { clearFootage, markAllFootageUnsaved, markFootageSaved, restoreFootage, unsavedFootage } from "../engine/footage";
 import type { IntroSpec } from "../engine/intro/spec";
@@ -32,6 +32,8 @@ export interface ChangeOptions {
   label?: string;
   /** Cảnh mới lấy từ JSON: nhớ lại làm bản đầu, và hoàn tác thì trả cả giọng đọc */
   loaded?: boolean;
+  /** Việc này đổi cả giọng đọc: hoàn tác thì trả giọng về như trước */
+  voices?: boolean;
   /** Giọng đọc vừa đổi, nên các bản cũ không còn khớp giờ: bắt đầu lại lịch sử */
   resetHistory?: boolean;
 }
@@ -214,6 +216,30 @@ export function useFilm(placeholderScenes: DirectorSceneScript[], firstPlacehold
     }
   }, [leave, read, save]);
 
+  const listMarks = useCallback(async () => (saved.current ? fetchMarks(latest.current.id) : []), []);
+  const mustSave = useCallback(async () => {
+    if (!(await save())) throw new Error("Phim chưa lưu được xuống ổ đĩa nên chưa làm được việc này");
+  }, [save]);
+  /** Giữ lại phim như lúc này để sau còn quay về */
+  const addMark = useCallback(async (name: string) => {
+    await mustSave();
+    await saveMark(latest.current.id, name);
+  }, [mustSave]);
+  /** Cả phim trở lại như lúc lưu mốc. Bản đang có được giữ thành một mốc khác */
+  const restoreMark = useCallback(async (mark: string) => {
+    await mustSave();
+    const { id } = latest.current;
+    setSaveState("loading");
+    try {
+      await putBackMark(id, mark, rev.current);
+      await read(id);
+    } catch (err) {
+      setSaveState("idle");
+      throw err;
+    }
+  }, [mustSave, read]);
+  const removeMark = useCallback((mark: string) => deleteMark(latest.current.id, mark), []);
+
   const newFilm = useCallback(async (options: { name?: string; keepRaccord?: boolean; keepScript?: boolean } = {}) => {
     if (!(await leave())) return false;
     const old = latest.current;
@@ -280,8 +306,8 @@ export function useFilm(placeholderScenes: DirectorSceneScript[], firstPlacehold
   }, [read]);
 
   const setScenes = useCallback((next: DirectorSceneScript[] | ((prev: DirectorSceneScript[]) => DirectorSceneScript[]), options: ChangeOptions = {}) => {
-    const { label = "Đã sửa cảnh", loaded, resetHistory } = options;
-    const before: Step = { scenes: latest.current.scenes, thumbnails: latest.current.thumbnails, intros: latest.current.intros, placeholder: latest.current.placeholder, label, voices: loaded ? rememberVoices() : undefined };
+    const { label = "Đã sửa cảnh", loaded, voices, resetHistory } = options;
+    const before: Step = { scenes: latest.current.scenes, thumbnails: latest.current.thumbnails, intros: latest.current.intros, placeholder: latest.current.placeholder, label, voices: loaded || voices ? rememberVoices() : undefined };
     update((f) => {
       const scenes = uniqueIds(typeof next === "function" ? next(f.scenes) : next);
       const known = new Set(f.scenes);
@@ -335,5 +361,5 @@ export function useFilm(placeholderScenes: DirectorSceneScript[], firstPlacehold
   const setScript = useCallback((script: string) => update((f) => ({ ...f, script })), [update]);
   const currentId = useCallback(() => latest.current.id, []);
 
-  return { film, saveState, saveError, notice, clearNotice: () => setNotice(""), save, openFilm, newFilm, eraseFilm, saveAsNew, setScenes, setThumbnails, setIntros, undo, redo, canUndo: history.current.past.length > 0, canRedo: history.current.future.length > 0, lastAction, originalOf, setName, setScript, currentId };
+  return { film, saveState, saveError, notice, clearNotice: () => setNotice(""), save, openFilm, newFilm, eraseFilm, saveAsNew, setScenes, setThumbnails, setIntros, undo, redo, canUndo: history.current.past.length > 0, canRedo: history.current.future.length > 0, lastAction, originalOf, setName, setScript, currentId, listMarks, addMark, restoreMark, removeMark };
 }

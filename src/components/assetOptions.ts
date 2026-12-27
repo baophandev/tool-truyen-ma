@@ -141,6 +141,7 @@ export const POSE_OPTIONS: Option<CharacterPoseId>[] = [
   ["pose_balancing_bridge", "Đi thăng bằng trên cầu khỉ / cầu tre (pose_balancing_bridge)"],
   ["pose_kneeling", "Quỳ gối lạy / khấn vái / xin tha (pose_kneeling)"],
   ["pose_squatting", "Ngồi xổm / chồm hổm góc tối (pose_squatting)"],
+  ["pose_slumped_desk", "Ngồi gục trên bàn, nhắm mắt (pose_slumped_desk)"],
   ["pose_lying_ground", "Nằm sõng soài / gục ngã trên đất (pose_lying_ground)"],
   ["pose_swimming", "Bơi lội / rẽ nước sông đầm (pose_swimming)"],
   ["pose_drowning", "Chết đuối / ngoi ngóp chới với (pose_drowning)"],

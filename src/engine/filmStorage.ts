@@ -82,6 +82,13 @@ export const deleteFilm = async (id: string) => void (await call(`/${id}`, { met
 export const purgeFilm = async (id: string) => void (await call(`/${id}?forever=1`, { method: "DELETE" }));
 export const emptyTrash = async (folders: string[]) => void (await call("/_da-xoa", { method: "DELETE", body: JSON.stringify({ folders }) }));
 export const copyFilm = async (id: string, newId: string, name: string) => void (await call(`/${id}/copy`, { method: "POST", body: JSON.stringify({ newId, name }) }));
+/** Một bản của phim được giữ lại để quay về. `auto`: công cụ tự lưu ngay trước khi quay về mốc khác */
+export interface FilmMark { id: string; name: string; at: string; sceneCount: number; auto?: boolean }
+export const listMarks = async (id: string): Promise<FilmMark[]> => (await call(`/${id}/moc`)).json();
+/** Giữ lại bản đang có trên đĩa */
+export const saveMark = async (id: string, name: string) => void (await call(`/${id}/moc`, { method: "POST", body: JSON.stringify({ name }) }));
+export const restoreMark = async (id: string, mark: string, baseRev: number) => void (await call(`/${id}/moc/${mark}`, { method: "POST", body: JSON.stringify({ baseRev }) }));
+export const deleteMark = async (id: string, mark: string) => void (await call(`/${id}/moc/${mark}`, { method: "DELETE" }));
 export const saveAudio = async (id: string, name: string, blob: Blob) => void (await call(`/${id}/audio/${name}`, { method: "PUT", body: blob }));
 export const loadAudio = async (id: string, name: string): Promise<Blob> => (await call(`/${id}/audio/${name}`)).blob();
 /** Video, ảnh người dùng chèn vào phim */

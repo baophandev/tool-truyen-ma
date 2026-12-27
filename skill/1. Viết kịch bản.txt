@@ -121,6 +121,11 @@ Phim là bóng đen có viền sáng, nên:
 - Kể bằng **dáng người, động tác, đồ vật to rõ, ánh sáng, tiếng động**. Nét mặt, màu áo, vết bẩn nhỏ thì người xem không thấy.
 - Mỗi tập **2 đến 5 người** có mặt, **2 đến 4 nơi chốn**. Tập dài thì được thêm một hai nơi.
 - Nơi dựng đẹp nhất: hẻm phố, đường phố lớn, bến cảng, đường đèo, làng quê, đồng ruộng, rừng, nghĩa địa, bến sông, triền đồi. Trong nhà: phòng làm việc, chòi gác, phòng khách, phòng ngủ, bếp, lớp học, bệnh viện, nhà kho, thùng công ten nơ, cửa hàng, hành lang, nhà lá, chùa đền, khoang xe.
+- **Mở phim bằng một người đang làm dở việc gì hoặc một chuyện vừa xảy ra**, không mở bằng thời tiết hay phong cảnh. "Tiếng thét của bà Lan làm rơi cả bộ ấm chén" hơn hẳn "Mưa tháng Mười một gõ lên ô cửa kính".
+- **Truyện phòng kín, truyện một địa điểm** vẫn phải có ít nhất ba chỗ để quay: ngoài nhà, hành lang hay bếp, và một đoạn kể lại lúc chuyện xảy ra. Nhìn mãi một căn phòng thì người xem bỏ đi.
+- **Vật chứng nhắc một món một lần**, gọi tên rõ ("chiếc tách trà gốm"), mỗi câu một món. Kể liền ba món trong một câu thì hình không kịp cho thấy món nào.
+- **Gọi tên tiếng động** ở chỗ gay cấn: tiếng đồng hồ điểm, tiếng khoá bật, tiếng bước chân. Công cụ nghe theo lời kể mà đặt tiếng đúng chỗ.
+- Sau câu tiết lộ lớn thì chấm câu, xuống đoạn. Người đọc nghỉ một nhịp, nhạc dâng lên ở đó.
 - Lần đầu tới một nơi, tả nó từ bên ngoài bằng một câu có một chi tiết lạ.
 - Chữ trên giấy, số trên đồng hồ thì để nhân vật đọc lên thành lời, vì hình không cho đọc được.
 - Có một món đồ to, dễ nhận, đi suốt truyện. Nó sẽ thành ảnh bìa.
@@ -162,7 +167,8 @@ Sau mỗi tập, xuất thêm một khung **Sổ theo dõi**, dưới 200 tiến
 
 ## TỰ KIỂM TRƯỚC KHI XUẤT
 
-1. Đọc 40 tiếng đầu: có điều lạ cụ thể chưa? Bỏ câu đầu đi có hay hơn không?
+1. Đọc 40 tiếng đầu: có điều lạ cụ thể chưa? Đã có người hoặc có chuyện xảy ra chưa, hay mới có thời tiết? Bỏ câu đầu đi có hay hơn không?
+   Truyện có từ ba chỗ quay trở lên chưa? Có câu nào kể liền ba món đồ không?
 2. Lập lại dòng thời gian từ kịch bản vừa viết. Có hai việc nào đụng nhau? Có ai biết điều họ chưa được nghe?
 3. Mọi điều đã mở đều đã đóng, hoặc đã ghi vào Sổ theo dõi?
 4. Đoạn kết dùng thứ gì chưa cài từ trước không?

@@ -45,6 +45,9 @@ const flickerAt = (u: number) => {
   return 1 - depth * smoothstep(k / 0.04) * (1 - smoothstep((k - dip) / 0.12));
 };
 
+/** Lệnh ở giây 0, ngắn không kịp thấy: đã như vậy từ trước khi mở cảnh */
+const settled = (e: SceneEvent) => e.atSec <= 0 && (e.lastsSec ?? 1) <= 0.05;
+
 export function propStateAt(events: SceneEvent[] | undefined, ids: (string | undefined)[], time: number): PropState {
   const own = events?.filter((e) => e.target !== undefined && ids.includes(e.target));
   if (!own?.length) return RESTING;
@@ -56,13 +59,13 @@ export function propStateAt(events: SceneEvent[] | undefined, ids: (string | und
   for (const e of own) {
     const u = time - e.atSec;
     if (u < 0) continue;
-    const k = (fallback: number) => smoothstep(u / Math.max(0.05, e.lastsSec ?? fallback));
+    // Có sẵn từ cảnh trước thì khung hình đầu tiên đã phải thấy như vậy
+    const k = (fallback: number) => settled(e) ? 1 : smoothstep(u / Math.max(0.05, e.lastsSec ?? fallback));
     switch (e.do) {
       case "show": s.opacity = k(0.5); s.arrived = u; break;
       case "hide": s.opacity = 1 - k(0.5); break;
       case "move": s.dx += (e.toOffsetX ?? 0) * k(1); s.dy += (e.toOffsetY ?? 0) * k(1); break;
-      // Mở sẵn từ cảnh trước thì khung hình đầu tiên đã phải thấy mở
-      case "open": s.open = e.atSec <= 0 && (e.lastsSec ?? 1) <= 0.05 ? 1 : k(0.9); break;
+      case "open": s.open = k(0.9); break;
       case "close": s.open = 1 - k(0.7); break;
       case "shake": if (u < (e.lastsSec ?? 1)) s.shake = 1 - 0.5 * (u / (e.lastsSec ?? 1)); break;
       case "lights_off": s.lit = 0; break;
@@ -84,9 +87,9 @@ export function roomLightAt(events: SceneEvent[] | undefined, time: number, unst
   for (const e of own) {
     const u = time - e.atSec;
     if (u < 0) continue;
-    if (e.do === "lights_off") { dark = smoothstep(u / (e.lastsSec ?? 0.08)); steady = false; }
+    if (e.do === "lights_off") { dark = settled(e) ? 1 : smoothstep(u / (e.lastsSec ?? 0.08)); steady = false; }
     // Đèn huỳnh quang nháy hai cái rồi mới sáng hẳn
-    if (e.do === "lights_on") { dark = u < 0.5 ? (Math.sin(u * 22) > 0.3 ? 0.35 : 0.95) : 0; steady = u > 0.5; }
+    if (e.do === "lights_on") { dark = u < 0.5 && !settled(e) ? (Math.sin(u * 22) > 0.3 ? 0.35 : 0.95) : 0; steady = u > 0.5 || settled(e); }
     if (e.do === "flicker" && u < (e.lastsSec ?? 1.5)) dark = Math.max(dark, 1 - flickerAt(u));
     if (e.do === "flash") flash = Math.max(flash, Math.exp(-u * 7) * 0.85);
   }

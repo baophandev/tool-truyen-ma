@@ -9,7 +9,8 @@ import { dressFilm } from "../engine/places";
 import { fillFilm } from "../engine/autoDirect";
 import { repairFilm, repairIncoming } from "../engine/repairFilm";
 import { rawScenesOf, readGeminiReply, type GeminiReply } from "../engine/geminiReply";
-import { isSameScene, uniqueIds, type JoinResult } from "../engine/filmAssembly";
+import { isSameScene, lookalikes, tellsNewPart, uniqueIds, type JoinResult } from "../engine/filmAssembly";
+import { getCachedVoiceEntry } from "../engine/ttsService";
 import { FilmCheckPanel } from "./FilmCheckPanel";
 import { CopyButton } from "./CopyButton";
 import { ScriptProgressPanel } from "./ScriptProgressPanel";
@@ -31,7 +32,7 @@ import {
   resetRaccordFilesOnDisk,
 } from "../engine/raccordStorage";
 import { Check, ClipboardPaste, Copy, Trash2, Upload } from "lucide-react";
-import { button, Heading, input, link, Note, Notice, primary, sidebar } from "./studio/ui";
+import { button, Heading, input, link, Note, Notice, primary, Segments, sidebar } from "./studio/ui";
 
 export type AiModalMode =
   | "pre_production"
@@ -51,6 +52,9 @@ interface ParsedRaccordData {
 }
 
 /** Những món trong một cảnh mà công cụ không có nên đã bỏ hoặc thay */
+type SceneChoice = "replace" | "new";
+const SCENE_CHOICES = [["replace", "Thay cảnh cũ"], ["new", "Thêm cảnh mới"]] as const;
+
 interface SceneWarnings {
   label: string;
   items: string[];
@@ -71,7 +75,7 @@ interface AiDirectorModalProps {
   onRenameFilm: (name: string) => void;
   onApplyAsNewFilm: (scenes: DirectorSceneScript[]) => Promise<boolean>;
   onReplaceFilm: (scenes: DirectorSceneScript[]) => void;
-  onJoinScenes: (scenes: DirectorSceneScript[]) => JoinResult;
+  onJoinScenes: (scenes: DirectorSceneScript[], replacing?: ReadonlyMap<string, string>) => JoinResult;
   initialMode?: AiModalMode;
 }
 
@@ -162,16 +166,24 @@ export const AiDirectorModal: React.FC<AiDirectorModalProps> = ({
   const mended = mend ? repaired.scenes : dressed;
   const film = useMemo(() => fillFilm(mended, skipFill), [mended, skipFill]);
   const readyScenes = fill ? film.scenes : mended;
+  // Cảnh có vẻ là bản sửa mà lời kể hoặc mã đã khác: người dùng quyết thay cảnh cũ hay thêm cảnh mới
+  const alike = useMemo(() => lookalikes(filmScenes, parsedScenes ?? []), [filmScenes, parsedScenes]);
+  const guess = useMemo((): SceneChoice | undefined => (tellsNewPart(filmScenes, alike, script) ? "new" : undefined), [filmScenes, alike, script]);
+  const [choices, setChoices] = useState<Record<string, SceneChoice>>({});
+  useEffect(() => setChoices({}), [parsedScenes]);
+  const choiceOf = (id: string) => choices[id] ?? guess;
+  const undecided = alike.filter((l) => !choiceOf(l.scene.scene_id)).length;
+  const replacing = useMemo(() => new Map(alike.filter((l) => (choices[l.scene.scene_id] ?? guess) === "replace").map((l) => [l.scene.scene_id, filmScenes[l.at].scene_id])), [alike, choices, guess, filmScenes]);
   /** Nối tiếp hoặc thay cảnh trong phim đang có: tông màu theo phim đó. Thay cả phim thì không dính gì tới phim cũ. */
   const joining = useMemo(() => {
     if (!filmScenes.length || !parsedScenes?.length) return null;
     const joined = dressFilm(parsedScenes, namedEnvironments, filmScenes);
     // Cảnh đang có trong phim chỉ để đối chiếu, không bị sửa theo
-    const repair = repairIncoming(filmScenes, joined, script, { cast: namedCharacters, skip: skipFill });
+    const repair = repairIncoming(filmScenes, joined, script, { cast: namedCharacters, skip: skipFill }, replacing);
     const base = mend ? repair.scenes : joined;
-    const filled = fillFilm(base, skipFill);
+    const filled = fillFilm(base, skipFill, undefined, repair.place);
     return { repair, scenes: fill ? filled.scenes : base, added: filled.added };
-  }, [filmScenes, parsedScenes, namedEnvironments, namedCharacters, script, skipFill, mend, fill]);
+  }, [filmScenes, parsedScenes, namedEnvironments, namedCharacters, script, skipFill, mend, fill, replacing]);
 
   if (!isOpen) return null;
 
@@ -483,12 +495,13 @@ export const AiDirectorModal: React.FC<AiDirectorModalProps> = ({
     clearParsed();
   };
 
-  // Mọi cảnh vừa nạp đều đã có trong phim, cùng mã và cùng lời kể: đây là bản sửa
-  const isRepair = filmHasScenes && Boolean(parsedScenes?.length) && parsedScenes!.every((s) => filmScenes.some((f) => isSameScene(f, s)));
+  // Mọi cảnh vừa nạp đều thay cho một cảnh đã có: đây là bản sửa
+  const swaps = (parsedScenes ?? []).filter((s) => replacing.has(s.scene_id) || filmScenes.some((f) => isSameScene(f, s))).length;
+  const isRepair = filmHasScenes && Boolean(parsedScenes?.length) && swaps === parsedScenes!.length;
 
   const handleConfirmJoin = () => {
     if (!parsedScenes || parsedScenes.length === 0) return;
-    const r = onJoinScenes(joining?.scenes ?? readyScenes);
+    const r = onJoinScenes(joining?.scenes ?? readyScenes, replacing);
     clearParsed();
     setScenesNotice(
       [
@@ -619,6 +632,32 @@ export const AiDirectorModal: React.FC<AiDirectorModalProps> = ({
                 )}
                 {parsedScenes && parsedScenes.length > 0 && (
                   <>
+                    {alike.length > 0 && (
+                      <section aria-label="Cảnh giống cảnh đã có" className="flex flex-col gap-2.5 rounded-lg border border-edge p-3 text-[13px] text-ink2">
+                        <Heading>{alike.length} cảnh vừa dán giống cảnh đã có trong phim</Heading>
+                        <Note>{guess ? "Lời của các cảnh này là đoạn kịch bản phim chưa kể, nên công cụ coi là cảnh mới. Không đúng thì chọn lại." : "Nếu đây là bản sửa thì chọn Thay cảnh cũ. Bản cũ vẫn lấy lại được bằng nút Hoàn tác."}</Note>
+                        {alike.length > 1 && (
+                          <div className="flex flex-wrap gap-2">
+                            {SCENE_CHOICES.map(([value, name]) => <button key={value} type="button" className={button} onClick={() => setChoices(Object.fromEntries(alike.map((l) => [l.scene.scene_id, value])))}>{name} hết {alike.length} cảnh</button>)}
+                          </div>
+                        )}
+                        <ul className="m-0 p-0 list-none flex flex-col divide-y divide-line max-h-96 overflow-y-auto">
+                          {alike.map(({ scene: s, at, by }) => {
+                            const old = filmScenes[at];
+                            return (
+                              <li key={s.scene_id} className="py-2.5 flex flex-col gap-1.5">
+                                <span className="font-semibold text-ink">{by === "id" ? "Trùng mã" : "Trùng lời kể"} với cảnh {at + 1}. {old.title}</span>
+                                <span>Lời cũ: {old.dialogue || "không có lời"}</span>
+                                {by === "id" && <span className="text-ink">Lời mới: {s.dialogue || "không có lời"}</span>}
+                                <span className="self-start"><Segments label={`Cảnh ${at + 1}`} value={choiceOf(s.scene_id) ?? ""} options={SCENE_CHOICES} onPick={(v) => { if (v) setChoices({ ...choices, [s.scene_id]: v }); }} /></span>
+                                {by === "id" && choiceOf(s.scene_id) === "replace" && getCachedVoiceEntry(old) && <span className="text-warn">Cảnh này đang có giọng đọc lời cũ. Thay xong phải nạp giọng mới cho cảnh.</span>}
+                                {by === "id" && choiceOf(s.scene_id) === "replace" && old.footage && <span className="text-warn">Cảnh này đang dùng video hoặc ảnh của bạn. Thay xong phải chọn lại file.</span>}
+                              </li>
+                            );
+                          })}
+                        </ul>
+                      </section>
+                    )}
                     <FilmCheckPanel scenes={parsedScenes} filled={joining?.scenes ?? readyScenes} added={joining?.added ?? film.added} repair={joining?.repair ?? repaired} mend={mend} onToggleMend={setMend} fill={fill} onToggleFill={setFill} skip={skipFill} onChangeSkip={setSkipFill} />
                     <section className="flex flex-col gap-2">
                       <Heading>{parsedScenes.length} cảnh vừa đọc, dài {Math.round(totalParsedDuration)} giây</Heading>
@@ -656,7 +695,7 @@ export const AiDirectorModal: React.FC<AiDirectorModalProps> = ({
             )}
             {filmHasScenes && <button type="button" className={button} title="Phim đang mở vẫn được giữ trong Kho phim" onClick={() => void handleConfirmApplyFilm()}>Làm thành phim mới</button>}
             {filmHasScenes
-              ? <button type="button" className={primary} onClick={handleConfirmJoin}>{isRepair ? `Thay ${parsedScenes.length} cảnh đã sửa` : `Nối ${parsedScenes.length} cảnh vào phim đang mở`}</button>
+              ? <button type="button" className={primary} disabled={undecided > 0} onClick={handleConfirmJoin}>{undecided ? `Chọn thay hay thêm cho ${undecided} cảnh ở trên` : isRepair ? `Thay ${parsedScenes.length} cảnh đã sửa` : swaps ? `Thay ${swaps} cảnh, thêm ${parsedScenes.length - swaps} cảnh` : `Nối ${parsedScenes.length} cảnh vào phim đang mở`}</button>
               : <button type="button" className={primary} onClick={() => void handleConfirmApplyFilm()}>Đưa {parsedScenes.length} cảnh vào phim</button>}
           </footer>
         )}

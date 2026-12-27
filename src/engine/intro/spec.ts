@@ -57,6 +57,7 @@ export const SOUNDS: Record<IntroSound, string> = {
   intro_boom: "Tiếng dội trầm", intro_whoosh: "Tiếng vụt qua", intro_riser: "Tiếng dâng dần", intro_chime: "Tiếng chuông trong", intro_pop: "Tiếng bật vui", intro_tick: "Tiếng đồng hồ",
   sfx_heartbeat_fast: "Tim đập", sfx_door_creak: "Cửa kẽo kẹt", sfx_wooden_knock: "Gõ gỗ", sfx_footstep_wood: "Bước chân", sfx_thunder_crack: "Sấm", sfx_glass_shatter: "Kính vỡ", sfx_scream_terror: "Tiếng thét",
   sfx_water_splash: "Nước bắn", sfx_ghost_whisper: "Thì thầm", sfx_ritual_bell: "Chuông ngân", sfx_knife_slash: "Tiếng dao", sfx_phone_buzz: "Điện thoại rung",
+  sfx_clock_chime: "Đồng hồ điểm", sfx_metal_clank: "Kim loại va nhau", sfx_shock_sting: "Cú nhấn giật mình",
 };
 export const MUSICS: Record<MusicId, string> = { none: "Không có nhạc", mus_mystery: "Điều tra, nghi ngờ", mus_dark: "Ma quái, bất an", mus_chase: "Gấp gáp", mus_sad: "Buồn", mus_warm: "Ấm áp", mus_hope: "Hy vọng", mus_wonder: "Cổ tích, phép màu", mus_playful: "Vui nhộn" };
 export const GENRE_MUSIC: Record<FilmGenreId, MusicId> = { horror: "mus_dark", detective: "mus_mystery", drama: "mus_warm", fairy_tale: "mus_wonder", comedy: "mus_playful", adventure: "mus_chase" };

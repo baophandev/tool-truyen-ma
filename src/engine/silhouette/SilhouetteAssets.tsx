@@ -22,7 +22,10 @@ import { CLOTH_RED, INK, INK_SOFT, LAMP, LAMP_CORE, PAPER } from "./style";
  * t: giây trong cảnh. height: gốc đang cách mặt đất bao nhiêu (đơn vị của hình, 0 = chạm đất).
  * s: trạng thái do `events` của cảnh đặt (đèn tắt, cửa mở, màn hình nhiễu)
  */
-type LiveState = Pick<PropState, "open" | "lit" | "screen">;
+type LiveState = Pick<PropState, "open" | "lit" | "screen"> & {
+  /** Bàn làm việc: có đồ của cảnh nằm ở chỗ chồng hồ sơ thì cất chồng hồ sơ đi, để món đó không chìm vào bóng đen */
+  tidy?: boolean;
+};
 type Draw = (t: number, height: number, s: LiveState) => React.ReactNode;
 const AT_REST: LiveState = { open: 0, lit: 1, screen: "on" };
 
@@ -288,20 +291,24 @@ const STRUCTURES: Partial<Record<StructureId, Draw>> = {
       <text x="106" y="-168" textAnchor="end" fill={PAPER} opacity="0.86" fontSize="25" fontWeight="bold" fontFamily="'Arial Narrow', Arial, sans-serif" letterSpacing="2">BN-8402</text>
     </>
   ),
-  structure_office_desk_files: () => (
+  structure_office_desk_files: (_, __, { tidy }) => (
     <>
-      <g transform="translate(-52,0)">
+      {!tidy && <g transform="translate(-52,0)">
         <path fill={INK} d="M-22,-4H22L18,-8H-18ZM-3,-38H3V-6H-3ZM-24,-46H24V-38H-24ZM-4,-88H4V-44H-4ZM-22,-116H22V-84H-22Z" />
-      </g>
+      </g>}
       <path fill={INK_SOFT} d="M36,-75H94V0H36Z" />
       <path fill={INK} d="M-104,-82H104V-73H-104ZM-94,-75H-84V0H-94ZM36,-75H42V0H36ZM88,-75H94V0H88ZM36,-41H94V-36H36ZM36,-8H94V0H36ZM56,-58H72V-52H56ZM56,-26H72V-20H56Z" />
-      <path fill={INK} d="M-82,-92H-34V-82H-82ZM-78,-110H-38V-101H-78Z" />
-      <path fill={INK_SOFT} d="M-80,-101H-36V-92H-80Z" />
+      {!tidy && <path fill={INK} d="M-82,-92H-34V-82H-82ZM-78,-110H-38V-101H-78Z" />}
+      {!tidy && <path fill={INK_SOFT} d="M-80,-101H-36V-92H-80Z" />}
       <path fill={PAPER} d="M-10,-82H44L48,-85H-6Z" />
       <path fill={INK} d="M56,-98H68V-82H56ZM68,-95H73V-86H68Z" />
     </>
   ),
 };
+
+/** Men sứ: sáng hơn bóng đen một bậc để cái tách nhỏ vẫn đọc ra hình trên nền phòng tối */
+const PORCELAIN = "#9AA6AA";
+const PORCELAIN_SHADE = "#6E7B81";
 
 const DETAILS: Partial<Record<DetailId, Draw>> = {
   detail_warm_lit_frosted_window: (t) => <LitWindow x={-46} y={-104} w={92} h={100} t={t} />,
@@ -364,24 +371,35 @@ const DETAILS: Partial<Record<DetailId, Draw>> = {
   detail_curtain_silhouette: (t) => <LitWindow x={-46} y={-104} w={92} h={100} t={t} />,
   detail_ceramic_ash_urn: () => <path fill={INK} d="M-14,0C-26,-14 -26,-36 -12,-44V-48H12V-44C26,-36 26,-14 14,0ZM-16,-50H16L8,-58H-8ZM-4,-62H4V-56H-4Z" />,
   detail_steaming_teacup_tray: (t) => {
-    const s1 = Math.sin(t * 2.1) * 3;
-    const s2 = Math.sin(t * 2.6 + 1.4) * 3;
     return (
       <>
         {/* Khay trà rộng ~104px có quai nhô hai bên */}
         <path fill={INK} d="M-52,-8H-42V-4H42V-8H52V-3L45,0H-45L-52,-3Z" />
         {/* Tách trà gốm bên trái + quai C nhô hẳn ra ngoài */}
-        <path fill={INK} fillRule="evenodd" d="M-30,-30H-2V-14C-2,-6 -8,-4 -16,-4C-24,-4 -30,-6 -30,-14ZM-30,-26C-40,-26 -40,-10 -30,-10V-14C-35,-14 -35,-22 -30,-22Z" />
+        <path fill={PORCELAIN} fillRule="evenodd" d="M-30,-30H-2V-14C-2,-6 -8,-4 -16,-4C-24,-4 -30,-6 -30,-14ZM-30,-26C-40,-26 -40,-10 -30,-10V-14C-35,-14 -35,-22 -30,-22Z" />
+        <path fill={PORCELAIN_SHADE} d="M-14,-30H-2V-14C-2,-6 -8,-4 -16,-4C-11,-8 -12,-20 -14,-30Z" />
+        <path fill={INK} d="M-30,-31H-2V-28H-30Z" />
         {/* Đĩa nhỏ đựng lát chanh + thìa bạc bên phải */}
         <path fill={INK} d="M6,-6H32L28,-4H10Z" />
         <path fill={INK_SOFT} d="M12,-6C14,-14 24,-14 26,-6Z" />
         <path fill="#8FA3AB" d="M29,-6H43C46,-6 47,-4 43,-4H29Z" />
-        {/* Làn khói mảnh phát sáng mờ bay lên từ miệng tách */}
-        <path fill="none" stroke={PAPER} strokeWidth="2.5" strokeLinecap="round" opacity="0.55" d={`M-20,-35Q${(-24 + s1).toFixed(1)},-48 -18,-58Q${(-12 - s1).toFixed(1)},-68 -19,-78`} />
-        <path fill="none" stroke={PAPER} strokeWidth="2.5" strokeLinecap="round" opacity="0.4" d={`M-11,-36Q${(-7 + s2).toFixed(1)},-49 -13,-60Q${(-18 - s2).toFixed(1)},-70 -11,-82`} />
+        <Steam x={-16} y={-32} t={t} />
       </>
     );
   },
+  detail_pendulum_clock: (t) => (
+    <>
+      <path fill={INK} d="M-36,0V-14H-31V-204H-36V-212L-22,-226L0,-238L22,-226L36,-212V-204H31V-14H36V0Z" />
+      <circle cy="-180" r="23" fill={LAMP} opacity="0.86" />
+      <path fill={INK} d={[0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330].map((d) => { const [c, k] = [Math.sin((d * Math.PI) / 180), -Math.cos((d * Math.PI) / 180)]; return ribbon([[c * 17, -180 + k * 17, d % 90 ? 0.8 : 1.4], [c * 21, -180 + k * 21, d % 90 ? 0.8 : 1.4]], "none"); }).join("")} />
+      <path fill={INK} d={ribbon([[0, -180, 1.8], [-11, -180, 1.4]]) + ribbon([[0, -180, 1.5], [0, -197, 1]])} />
+      <path fill="#2B211C" d="M-22,-144H22V-26H-22Z" />
+      <g transform={`rotate(${(Math.sin(t * Math.PI) * 9).toFixed(2)},0,-146)`}>
+        <path fill={LAMP} opacity="0.75" d="M-1.2,-144H1.2V-58H-1.2ZM-9,-52a9,9 0 1,0 18,0a9,9 0 1,0 -18,0Z" />
+      </g>
+      <path fill="none" stroke="#4A3A2E" strokeWidth="1.6" d="M-22,-144H22V-26H-22Z" />
+    </>
+  ),
   detail_sleeping_pill_bottle: () => (
     <>
       {/* Thân lọ thủy tinh nằm ngang đổ nghiêng trên mặt bàn */}
@@ -450,6 +468,48 @@ const DETAILS: Partial<Record<DetailId, Draw>> = {
   },
 };
 
+/** Hơi nóng: vài dải khói mềm nối nhau bay lên, càng cao càng loãng rồi tan, không phải sợi dây cứng */
+const Steam: React.FC<{ x: number; y: number; t: number }> = ({ x, y, t }) => (
+  <g transform={`translate(${x},${y})`} fill={PAPER} filter="url(#sil-steam)" pointerEvents="none">
+    {[0, 1, 2, 3].map((i) => {
+      const k = (((t * 0.32 + i * 0.25) % 1) + 1) % 1;
+      const side = i % 2 ? 1 : -1;
+      const at = (h: number): [number, number] => [side * 3 + Math.sin(h * 0.11 - t * 1.5 + i * 2.1) * (1.5 + h * 0.1), -h];
+      const [low, high] = [k * 30, k * 30 + 22 + k * 40];
+      const wisp = (w: number) => ribbon([0, 0.25, 0.5, 0.75, 1].map((q) => { const [px, py] = at(low + (high - low) * q); return [px, py, 0.3 + Math.sin(q * Math.PI) * w * (0.5 + k * 0.8)] as [number, number, number]; }));
+      const fade = Math.sin(k * Math.PI) ** 1.2;
+      return (
+        <g key={i} opacity={(fade * 0.75).toFixed(2)}>
+          <path d={wisp(5)} opacity="0.3" />
+          <path d={wisp(2.2)} opacity="0.4" />
+        </g>
+      );
+    })}
+  </g>
+);
+
+/** Cửa gỗ đặc của nhà phố, biệt thự, văn phòng. Cùng khổ với cửa then cài của nhà quê, nên tay gõ, tay mở vẫn chạm đúng chỗ */
+const PanelDoor: React.FC<{ open: number }> = ({ open }) => (
+  <>
+    <path fill={INK} d="M-112,0V-340H112V0ZM-124,-354H124V-338H-124Z" />
+    <path fill="none" stroke="#3A2E27" strokeWidth="2" d="M-104,0V-330H104V0" />
+    {open > 0 && <path fill="#5D7780" d="M-100,-326H100V0H-100Z" />}
+    <g transform={`translate(-100,0) scale(${1 - open * 0.86},1) translate(100,0)`}>
+      <path fill="#1C1613" d="M-100,-326H100V0H-100Z" />
+      {[[-306, 84], [-206, 96], [-94, 78]].map(([top, h]) => [-86, 8].map((x) => (
+        <g key={`${top}${x}`}>
+          <path fill="#33271F" d={`M${x},${top}h78v${h}h-78Z`} />
+          <path fill="#241B16" d={`M${x + 9},${top + 9}h60v${h - 18}h-60Z`} />
+          <path fill="none" stroke="#5A4636" strokeWidth="1.6" d={`M${x + 9},${top + h - 9}v${18 - h}h60`} />
+        </g>
+      )))}
+      <path fill="#0B0908" d="M-3,-326H3V0H-3Z" opacity="0.7" />
+      <path fill={LAMP} opacity="0.85" d="M84,-168H94V-132H84ZM70,-156H92V-150H70Z" />
+      <circle cx="89" cy="-139" r="2" fill="#0B0908" />
+    </g>
+  </>
+);
+
 /** Căn nhà mái dốc đứng sau một ô cửa sổ ngoài trời, khi cảnh có cửa sổ mà quên có nhà. Gốc ở chân nhà, cửa sổ nằm giữa tường */
 export const HouseBehind: React.FC = () => (
   <g pointerEvents="none">
@@ -510,8 +570,11 @@ export const SilhouetteStructure: React.FC<{
   live?: PropState;
   /** Buồng lái: đã có người trong cảnh cầm lái, hoặc ghế lái để trống */
   unmanned?: boolean;
-}> = ({ id, scale, facing = "right", isShaking, showAnchor, time, rimFilter, live, unmanned }) => {
-  const draw = STRUCTURES[id];
+  /** Nhà quê, chùa, chòi dùng cửa ván then cài. Nơi khác thì cùng món đó vẽ thành cửa gỗ đặc */
+  rustic?: boolean;
+  tidy?: boolean;
+}> = ({ id, scale, facing = "right", isShaking, showAnchor, time, rimFilter, live, unmanned, rustic, tidy }) => {
+  const draw: Draw | undefined = id === "structure_wooden_latch_door" && !rustic ? (_, __, { open }) => <PanelDoor open={open} /> : STRUCTURES[id];
   const rim = rimFilter ? `url(#${rimFilter})` : undefined;
   const jolt = isShaking ? 1 : live?.shake ?? 0;
   const shake = jolt ? Math.sin(time * 52) * 2.4 * jolt * (live?.shake ? 1.6 : 1) : 0;
@@ -528,14 +591,19 @@ export const SilhouetteStructure: React.FC<{
   return (
     <>
       <g filter={rim}>
-        <g transform={place}>{draw(time, 0, live ?? AT_REST)}</g>
+        <g transform={place}>{draw(time, 0, tidy ? { ...(live ?? AT_REST), tidy } : live ?? AT_REST)}</g>
       </g>
       {id === "bus_interior" && !unmanned && <g filter={rim}><g transform={place}><HouseDriver time={time} /></g></g>}
     </>
   );
 };
 
-export const SilhouetteDetail: React.FC<{ id: DetailId; scale: number; showAnchor?: boolean; time: number; height?: number; live?: PropState }> = ({ id, scale, showAnchor, time, height = 0, live }) => {
+export const SilhouetteDetail: React.FC<{ id: DetailId; scale: number; showAnchor?: boolean; time: number; height?: number; live?: PropState; rimFilter?: string }> = ({ rimFilter, ...rest }) => {
+  const art = drawDetail(rest);
+  return rimFilter ? <g filter={`url(#${rimFilter})`}>{art}</g> : art;
+};
+
+const drawDetail = ({ id, scale, showAnchor, time, height = 0, live }: { id: DetailId; scale: number; showAnchor?: boolean; time: number; height?: number; live?: PropState }) => {
   if (isItem(id)) {
     const [deg, flat, x0, , x1, bottom] = ITEM_REST[id];
     return (

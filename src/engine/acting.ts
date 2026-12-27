@@ -172,6 +172,17 @@ export const GESTURES: Partial<Record<ActorActionId, GestureSpec>> = {
       return { hipX: p.hipX - 18 * k, hipH: p.hipH - (seated(p) ? -10 * k : 8), lean: -15 * k, nod: -16 * k, handF: [62, lerp(110, 34, k)], handB: [48, lerp(120, 52, k)] };
     },
   },
+  // Há to miệng, ngửa mặt, hai tay co lên sát má. Hết hơi thì người chùng xuống nhưng miệng vẫn chưa khép
+  scream: {
+    name: "Thét lên",
+    mood: "screaming",
+    lasts: 2, attack: 0.1,
+    draw: (p, u) => {
+      const k = 0.72 + 0.28 * Math.exp(-u * 1.6);
+      const shake = Math.sin(u * 52) * 1.5 * k;
+      return { hipX: p.hipX - 12 * k, lean: -10 * k + shake * 0.4, nod: -17 * k + shake * 0.5, shrug: 15 * k, handF: [54 + shake, 4], handB: [38 - shake, 20] };
+    },
+  },
   shiver: { name: "Run rẩy", mood: "afraid", attack: 0.4, draw: (p, u) => { const s = Math.sin(u * 46) * 1.6; return { hipX: p.hipX + s, lean: 14, nod: 20, handF: [42 + s, 52], handB: [32 - s, 70] }; } },
   recoil: { name: "Co người lùi lại tại chỗ", mood: "afraid", attack: 0.3, draw: (p, u) => ({ hipX: p.hipX - 26, lean: -11 + Math.sin(u * 5) * 0.8, nod: -4, handF: [70, 58], handB: [54, 74], ...(seated(p) ? {} : { footF: [8, 0, 0] as [number, number, number], footB: [-72, 0, 0] as [number, number, number] }) }) },
   freeze: { name: "Khựng lại, bất động", attack: 0.12, draw: (p) => ({ lean: p.lean - 2, nod: p.nod - 9 }) },
@@ -303,7 +314,7 @@ export function improvise(actor: ActorConfig, duration: number): ActorAction[] {
   return out;
 }
 /** Đang ngồi, quỳ, nằm: phải đứng dậy rồi mới đi được */
-export const mustRise = (p: CharacterPoseId) => seatedPose(p) || p.startsWith("pose_lying");
+export const mustRise = (p: CharacterPoseId) => seatedPose(p) || p.startsWith("pose_lying") || p === "pose_slumped_desk";
 const seatedPose = (p: CharacterPoseId) => p === "pose_sitting" || p === "pose_sitting_bed" || p === "pose_kneeling" || p === "pose_squatting";
 
 /** Chỉ đầu, mắt, vai diễn: tay cứ để yên trên việc đang làm */
@@ -572,6 +583,7 @@ export function applyActing(base: PoseTargets, actor: ActorConfig, ctx: ActingCo
     // Xẹt một cái chưa cháy, lần thứ hai mới cháy
     flame: lighter ? lighter.w * (pulse(u, 0.5, 0.05) * 0.8 + smoothstep((u - 0.75) / 0.08)) : 0,
     life, mood, gaze, contacts,
-    blink: Math.max(turning, blinkAt(time, seed, mood) * life),
+    // Người đã nằm im thì mắt nhắm
+    blink: actor.idle === "still" && /lying|slumped/.test(pose) ? 1 : Math.max(turning, blinkAt(time, seed, mood) * life),
   };
 }

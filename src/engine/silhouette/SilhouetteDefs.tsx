@@ -45,6 +45,7 @@ export const SilhouetteDefs: React.FC<{ sky: SkyPresetId; tone?: FilmToneId; zoo
         <stop offset="0.3" stopColor={p.orb ?? p.haze} stopOpacity="0.2" />
         <stop offset="1" stopColor={p.orb ?? p.haze} stopOpacity="0" />
       </radialGradient>
+      <filter id="sil-steam" x="-60%" y="-20%" width="220%" height="140%"><feGaussianBlur stdDeviation="1.8" /></filter>
       <radialGradient id="sil-glow">
         <stop offset="0" stopColor="#FFD98A" stopOpacity="0.85" />
         <stop offset="0.25" stopColor={LAMP} stopOpacity="0.36" />

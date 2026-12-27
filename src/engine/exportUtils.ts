@@ -5,7 +5,7 @@
  * - Realtime Video Recording via HTML5 Canvas & MediaRecorder
  */
 
-import { Muxer, ArrayBufferTarget } from "mp4-muxer";
+import { Muxer, StreamTarget } from "mp4-muxer";
 import type { DirectorSceneScript } from "./types";
 import {
   generateTimedSubtitleCues,
@@ -14,6 +14,7 @@ import {
   wrapSubtitle,
 } from "./subtitleUtils";
 import { renderFilmAudioBuffer } from "./AudioSynthesizer";
+import { loadPart, partKeys, savePart, tidyParts, type VideoPart } from "./exportParts";
 import { footagePainter, heardScene, missingFootage } from "./footage";
 
 export type VideoExportFormat = "landscape_16_9" | "shorts_9_16";
@@ -25,6 +26,19 @@ export interface VideoExportSegment {
   draw?: (ctx: CanvasRenderingContext2D, localTimeSec: number, width: number, height: number) => Promise<void>;
   /** Hình thật của người dùng thì không phủ hạt phim lên */
   clean?: boolean;
+  /** Đoạn tự vẽ mà hình chỉ phụ thuộc vào chuỗi này, nên lần sau dùng lại được */
+  sameAs?: string;
+}
+
+export interface ExportProgress { sceneIndex: number; totalScenes: number; localTimeSec: number; globalTimeSec: number; /** Số khung đã làm trong lần xuất này, và số khung còn phải làm */ madeFrames: number; leftFrames: number }
+export interface ExportOptions {
+  /** Bấm dừng. Các đoạn đã xong vẫn được giữ */
+  signal?: AbortSignal;
+  /** Có giá trị thì giữ từng đoạn đã xong để lần sau khỏi làm lại */
+  keep?: { showVignette: boolean };
+}
+export class ExportStopped extends Error {
+  constructor() { super("Đã dừng xuất phim"); }
 }
 
 export interface RecordedVideoResult {
@@ -383,6 +397,83 @@ async function findSupportedH264Config(
   return null;
 }
 
+type EncodedSound = { chunk: EncodedAudioChunk; meta?: EncodedAudioChunkMetadata }[];
+async function encodeAudio(sound: AudioBuffer, config: AudioEncoderConfig): Promise<EncodedSound> {
+  const out: EncodedSound = [];
+  let failed: unknown = null;
+  const encoder = new AudioEncoder({ output: (chunk, meta) => out.push({ chunk, meta }), error: (err) => { failed = err; } });
+  encoder.configure(config);
+  const ch0 = sound.getChannelData(0);
+  const ch1 = sound.numberOfChannels > 1 ? sound.getChannelData(1) : ch0;
+  const chunkSamples = 4096;
+  for (let offset = 0; offset < sound.length && !failed; offset += chunkSamples) {
+    const count = Math.min(chunkSamples, sound.length - offset);
+    const planar = new Float32Array(count * 2);
+    planar.set(ch0.subarray(offset, offset + count), 0);
+    planar.set(ch1.subarray(offset, offset + count), count);
+    const data = new AudioData({ format: "f32-planar", sampleRate: sound.sampleRate, numberOfFrames: count, numberOfChannels: 2, timestamp: Math.round((offset / sound.sampleRate) * 1_000_000), data: planar });
+    encoder.encode(data);
+    data.close();
+  }
+  if (!failed) await encoder.flush();
+  if (encoder.state !== "closed") encoder.close();
+  if (failed) throw failed;
+  return out;
+}
+
+const PIECE = 16 * 2 ** 20;
+/** File ghi dần từng khúc 16 MB. Khúc đầu ghi được nhiều lần, vì mục lục của MP4 nằm ở đó và ghi sau cùng */
+class FileInPieces {
+  private head = new Uint8Array(PIECE);
+  private headEnd = 0;
+  private rest: Blob[] = [];
+  private end = PIECE;
+  write(data: Uint8Array, position: number) {
+    if (position + data.length <= PIECE) {
+      this.head.set(data, position);
+      this.headEnd = Math.max(this.headEnd, position + data.length);
+    } else if (position === this.end) {
+      this.rest.push(new Blob([new Uint8Array(data)]));
+      this.end += data.length;
+    } else throw new Error("Ghép file phim bị lệch chỗ");
+  }
+  toBlob(type: string) {
+    return new Blob([this.head.subarray(0, this.rest.length ? PIECE : this.headEnd), ...this.rest], { type });
+  }
+}
+
+/** Ghép các đoạn với tiếng thành một file. Đọc từng đoạn một và ghi ra từng khúc, nên phim dài mấy cũng không phải nằm hết trong bộ nhớ */
+export async function joinParts(parts: VideoPart[], video: { codec: string; width: number; height: number; fps: number }, audio: { chunks: EncodedSound; config: AudioEncoderConfig } | null): Promise<Blob> {
+  const { codec, width, height, fps } = video;
+  const file = new FileInPieces();
+  const muxer = new Muxer({
+    target: new StreamTarget({ chunked: true, chunkSize: PIECE, onData: (data, position) => file.write(data, position) }),
+    video: { codec: "avc", width, height },
+    ...(audio ? { audio: { codec: audio.config.codec === "opus" ? ("opus" as const) : ("aac" as const), numberOfChannels: 2, sampleRate: audio.config.sampleRate } } : {}),
+    fastStart: { expectedVideoChunks: parts.reduce((n, p) => n + p.sizes.length, 0), expectedAudioChunks: audio?.chunks.length ?? 0 },
+  });
+  let heard = 0;
+  const soundUntil = (us: number) => {
+    for (; audio && heard < audio.chunks.length && audio.chunks[heard].chunk.timestamp <= us; heard++) muxer.addAudioChunk(audio.chunks[heard].chunk, audio.chunks[heard].meta);
+  };
+  const at = (frame: number) => Math.round((frame * 1_000_000) / fps);
+  let frame = 0;
+  for (const part of parts) {
+    const bytes = new Uint8Array(await part.data.arrayBuffer());
+    let from = 0;
+    part.sizes.forEach((size, f) => {
+      soundUntil(at(frame));
+      const meta = frame === 0 ? { decoderConfig: { codec, codedWidth: width, codedHeight: height, description: part.description } } : undefined;
+      muxer.addVideoChunkRaw(bytes.subarray(from, from + size), part.keys[f] ? "key" : "delta", at(frame), at(frame + 1) - at(frame), meta);
+      from += size;
+      frame++;
+    });
+  }
+  soundUntil(Infinity);
+  muxer.finalize();
+  return file.toBlob("video/mp4");
+}
+
 /**
  * Record one or more sequential scenes into a single continuous MP4 (via WebCodecs + mp4-muxer)
  * or fallback to WebM (via MediaRecorder) if WebCodecs H.264 is unavailable.
@@ -392,7 +483,7 @@ async function record(
   segments: VideoExportSegment[],
   onProgress?: (
     progressPercent: number,
-    info?: { sceneIndex: number; totalScenes: number; localTimeSec: number; globalTimeSec: number }
+    info?: ExportProgress
   ) => void,
   onFrameStep?: (
     sceneIndex: number,
@@ -401,7 +492,8 @@ async function record(
   ) => Promise<void> | void,
   format: VideoExportFormat = "landscape_16_9",
   /** Khung canvas nhỏ trên trang để người dùng thấy phim đang xuất tới đâu */
-  getPreviewCanvas?: () => HTMLCanvasElement | null
+  getPreviewCanvas?: () => HTMLCanvasElement | null,
+  options: ExportOptions = {}
 ): Promise<RecordedVideoResult> {
   if (segments.length === 0) {
     throw new Error("Không có cảnh nào để xuất video.");
@@ -428,6 +520,11 @@ async function record(
   const totalDurationSec = normalizedSegments.reduce((sum, s) => sum + s.durationSec, 0);
   const totalFrames = Math.max(1, Math.round(totalDurationSec * fps));
 
+  let madeFrames = 0;
+  const report = (globalFrame: number, sceneIndex: number, localTimeSec: number, leftFrames: number) =>
+    onProgress?.(Math.min(100, Math.floor((globalFrame / totalFrames) * 100)), { sceneIndex, totalScenes: normalizedSegments.length, localTimeSec, globalTimeSec: globalFrame / fps, madeFrames, leftFrames });
+  const stopIfAsked = () => { if (options.signal?.aborted) throw new ExportStopped(); };
+
   const waitForFrameCommit = async () => {
     await new Promise<void>((res) => {
       const fallback = window.setTimeout(res, 35);
@@ -442,7 +539,7 @@ async function record(
   const h264Config = await findSupportedH264Config(width, height, fps);
   if (h264Config) {
     // Prepare optional AAC Audio Track via OfflineAudioContext + WebCodecs AudioEncoder
-    let renderedAudio: AudioBuffer | null = null;
+    let renderedAudio: AudioBuffer | null = null as AudioBuffer | null;
     let audioConfig: AudioEncoderConfig | null = null;
     let silentReason: string | undefined;
     if (typeof AudioEncoder === "undefined" || typeof AudioData === "undefined") {
@@ -479,159 +576,131 @@ async function record(
       }
     }
 
-    const target = new ArrayBufferTarget();
-    const muxer = new Muxer({
-      target,
-      video: {
-        codec: "avc",
-        width,
-        height,
-      },
-      ...(audioConfig
-        ? {
-            audio: {
-              codec: audioConfig.codec === "opus" ? ("opus" as const) : ("aac" as const),
-              numberOfChannels: 2,
-              sampleRate: audioConfig.sampleRate,
-            },
-          }
-        : {}),
-      fastStart: "in-memory",
-    });
+    const sound = audioConfig && renderedAudio ? await encodeAudio(renderedAudio, audioConfig).catch((err) => {
+      console.warn("AudioEncoder warning:", err);
+      silentReason = `Bộ nén âm thanh báo lỗi: ${err instanceof Error ? err.message : String(err)}`;
+      return null;
+    }) : null;
+    renderedAudio = null;
 
-    let audioEncoder: AudioEncoder | null = null;
-    if (audioConfig && renderedAudio) {
-      audioEncoder = new AudioEncoder({
-        output: (chunk, meta) => {
-          muxer.addAudioChunk(chunk, meta);
-        },
-        error: (err) => {
-          console.warn("AudioEncoder warning:", err);
-          silentReason = `Bộ nén âm thanh báo lỗi: ${err.message}`;
-        },
-      });
-      audioEncoder.configure(audioConfig);
+    const counts = normalizedSegments.map((s) => Math.max(1, Math.round(s.durationSec * fps)));
+    const firstFrames = counts.map((_, i) => counts.slice(0, i).reduce((a, b) => a + b, 0));
+    const keys = options.keep ? await partKeys(normalizedSegments, format, options.keep.showVignette) : normalizedSegments.map(() => null);
+    const inFilm = new Set(keys.filter((k): k is string => k !== null));
+    if (inFilm.size) await tidyParts(inFilm);
+    const parts: (VideoPart | null)[] = [];
+    for (const [i, key] of keys.entries()) {
+      const saved = key ? await loadPart(key) : null;
+      parts.push(saved?.sizes.length === counts[i] ? saved : null);
     }
-
-    let encoderError: unknown = null;
-    const encoder = new VideoEncoder({
-      output: (chunk, meta) => {
-        muxer.addVideoChunk(chunk, meta);
-      },
-      error: (err) => {
-        encoderError = err;
-      },
-    });
-    encoder.configure(h264Config);
-
-    const frameDurationUs = Math.round(1_000_000 / fps);
     let lastPreviewAt = 0;
 
-    try {
-      for (let frameIdx = 0; frameIdx < totalFrames; frameIdx++) {
-        if (encoderError) throw encoderError;
-
-        const globalTimeSec = frameIdx / fps;
-        const { sceneIndex, segment, localTimeSec } = resolveSegmentAtTime(
-          normalizedSegments,
-          globalTimeSec
-        );
-
-        if (onFrameStep && !segment.draw) {
+    /** Dựng và nén một cảnh từ khung đầu tới khung cuối */
+    const makePart = async (i: number): Promise<VideoPart> => {
+      const segment = normalizedSegments[i];
+      const chunks: Uint8Array<ArrayBuffer>[] = [], isKey: boolean[] = [];
+      let description: Uint8Array | null = null, encoderError: unknown = null, badFrames = 0;
+      const encoder = new VideoEncoder({
+        output: (chunk, meta) => {
+          const bytes = new Uint8Array(chunk.byteLength);
+          chunk.copyTo(bytes);
+          chunks.push(bytes);
+          isKey.push(chunk.type === "key");
+          const d = meta?.decoderConfig?.description;
+          if (d) description ??= ArrayBuffer.isView(d) ? new Uint8Array(d.buffer.slice(d.byteOffset, d.byteOffset + d.byteLength) as ArrayBuffer) : new Uint8Array(d.slice(0) as ArrayBuffer);
+        },
+        error: (err) => { encoderError = err; },
+      });
+      try {
+        encoder.configure(h264Config);
+        const waiting = parts.reduce((n, p, k) => (p || k === i ? n : n + counts[k]), 0);
+        for (let f = 0; f < counts[i]; f++) {
+          stopIfAsked();
+          if (encoderError) throw encoderError;
+          const localTimeSec = f / fps;
           // Không chờ requestAnimationFrame hay setTimeout: trình duyệt bóp chậm cả hai khi tab bị che
-          await onFrameStep(sceneIndex, localTimeSec, globalTimeSec);
-        }
-
-        if (onProgress) {
-          onProgress(
-            Math.min(100, Math.round(((frameIdx + 1) / totalFrames) * 100)),
-            {
-              sceneIndex,
-              totalScenes: normalizedSegments.length,
-              localTimeSec,
-              globalTimeSec,
+          if (onFrameStep && !segment.draw) await onFrameStep(i, localTimeSec, (firstFrames[i] + f) / fps);
+          const svgElement = segment.draw ? null : getSvgElement();
+          if (segment.draw) {
+            await segment.draw(ctx, localTimeSec, width, height);
+            if (!segment.clean) drawGrain(ctx, localTimeSec, width, height);
+          } else if (svgElement) {
+            try {
+              await renderSvgFrameToCanvas(svgElement, ctx, serializer, width, height, segment.scene.dialogue, localTimeSec, segment.durationSec);
+            } catch (err) {
+              badFrames++;
+              console.warn("Frame capture error:", err);
             }
-          );
-        }
-
-        const svgElement = segment.draw ? null : getSvgElement();
-        if (segment.draw) {
-          await segment.draw(ctx, localTimeSec, width, height);
-          if (!segment.clean) drawGrain(ctx, localTimeSec, width, height);
-        } else if (svgElement) {
+          }
+          const frame = new VideoFrame(canvas, { timestamp: Math.round((f * 1_000_000) / fps), duration: Math.round(1_000_000 / fps) });
           try {
-            await renderSvgFrameToCanvas(
-              svgElement,
-              ctx,
-              serializer,
-              width,
-              height,
-              segment.scene.dialogue,
-              localTimeSec,
-              segment.durationSec
-            );
-          } catch (err) {
-            console.warn("Frame capture error:", err);
+            encoder.encode(frame, { keyFrame: f % fps === 0 });
+          } finally {
+            frame.close();
+          }
+          madeFrames++;
+          report(firstFrames[i] + f + 1, i, localTimeSec, waiting + counts[i] - f - 1);
+
+          const preview = getPreviewCanvas?.();
+          if (preview && performance.now() - lastPreviewAt > 500) {
+            lastPreviewAt = performance.now();
+            preview.getContext("2d")?.drawImage(canvas, 0, 0, preview.width, preview.height);
+          }
+          // Bộ nén hỏng thì không còn báo "dequeue" nữa, nên phải tự ngó lại mỗi giây
+          while (encoder.encodeQueueSize > 8 && !encoderError && encoder.state === "configured") {
+            await new Promise<void>((res) => {
+              const timer = setTimeout(res, 1000);
+              encoder.addEventListener("dequeue", () => { clearTimeout(timer); res(); }, { once: true });
+            });
           }
         }
-
-        const frame = new VideoFrame(canvas, {
-          timestamp: frameIdx * frameDurationUs,
-          duration: frameDurationUs,
-        });
+        await encoder.flush();
+        if (encoderError) throw encoderError;
+      } finally {
+        if (encoder.state !== "closed") encoder.close();
+      }
+      if (!description || chunks.length !== counts[i]) throw new Error(`Bộ nén trả thiếu hình (${chunks.length}/${counts[i]} khung)`);
+      const part: VideoPart = { key: keys[i] ?? "", data: new Blob(chunks), sizes: chunks.map((c) => c.length), keys: isKey, description, savedAt: Date.now() };
+      // Có khung vẽ hỏng thì dùng tạm cho lần này, lần sau vẽ lại
+      if (keys[i] && !badFrames) await savePart(part);
+      return part;
+    };
+    /** Trình duyệt đôi khi thu lại bộ nén giữa chừng. Làm lại đúng cảnh đó một lần rồi mới chịu thua */
+    const makeSurely = async (i: number) => {
+      try {
+        return await makePart(i);
+      } catch (err) {
+        if (err instanceof ExportStopped) throw err;
+        console.warn(`Cảnh ${i + 1} nén hỏng, làm lại:`, err);
+        await new Promise((res) => setTimeout(res, 1500));
+        stopIfAsked();
         try {
-          encoder.encode(frame, { keyFrame: frameIdx % fps === 0 });
-        } finally {
-          frame.close();
-        }
-
-        const preview = getPreviewCanvas?.();
-        if (preview && performance.now() - lastPreviewAt > 500) {
-          lastPreviewAt = performance.now();
-          preview.getContext("2d")?.drawImage(canvas, 0, 0, preview.width, preview.height);
-        }
-
-        while (encoder.encodeQueueSize > 8 && !encoderError) {
-          await new Promise((res) => encoder.addEventListener("dequeue", res, { once: true }));
+          return await makePart(i);
+        } catch (again) {
+          if (again instanceof ExportStopped) throw again;
+          throw new Error(`${normalizedSegments[i].draw && !normalizedSegments[i].scene.footage ? "Intro" : `Đoạn ${i + 1}`} xuất không được: ${again instanceof Error ? again.message : again}`);
         }
       }
+    };
 
-      await encoder.flush();
-      encoder.close();
-
-      if (audioEncoder && renderedAudio) {
-        const ch0 = renderedAudio.getChannelData(0);
-        const ch1 = renderedAudio.numberOfChannels > 1 ? renderedAudio.getChannelData(1) : ch0;
-        const totalSamples = renderedAudio.length;
-        const chunkSamples = 4096;
-        for (let offset = 0; offset < totalSamples; offset += chunkSamples) {
-          const count = Math.min(chunkSamples, totalSamples - offset);
-          const planar = new Float32Array(count * 2);
-          planar.set(ch0.subarray(offset, offset + count), 0);
-          planar.set(ch1.subarray(offset, offset + count), count);
-          const audioData = new AudioData({
-            format: "f32-planar",
-            sampleRate: renderedAudio.sampleRate,
-            numberOfFrames: count,
-            numberOfChannels: 2,
-            timestamp: Math.round((offset / renderedAudio.sampleRate) * 1_000_000),
-            data: planar,
-          });
-          audioEncoder.encode(audioData);
-          audioData.close();
-        }
-        await audioEncoder.flush();
-        audioEncoder.close();
+    try {
+      const same = (a: Uint8Array, b: Uint8Array) => a.length === b.length && a.every((v, k) => v === b[k]);
+      let latest: Uint8Array | null = null;
+      for (let i = 0; i < parts.length; i++) if (!parts[i]) { parts[i] = await makeSurely(i); latest = parts[i]!.description; }
+      // Máy vừa đổi trình điều khiển hình ảnh thì đoạn cũ không ghép được với đoạn mới: làm lại các đoạn lệch
+      const agreed: Uint8Array = latest ?? parts[0]!.description;
+      for (let i = 0; i < parts.length; i++) if (!same(parts[i]!.description, agreed)) {
+        parts[i] = null;
+        parts[i] = await makeSurely(i);
+        if (!same(parts[i]!.description, agreed)) throw new Error("Các đoạn hình không cùng một kiểu nén nên không ghép được. Hãy bấm Xoá phần đang giữ rồi xuất lại.");
       }
-
-      muxer.finalize();
     } finally {
       resumeSvgAnimations(getSvgElement());
     }
 
-    if (encoderError) throw encoderError;
+    const blob = await joinParts(parts as VideoPart[], { codec: h264Config.codec, width, height, fps }, sound && audioConfig ? { chunks: sound, config: audioConfig } : null);
     return {
-      blob: new Blob([target.buffer], { type: "video/mp4" }),
+      blob,
       extension: "mp4",
       ...(silentReason ? { silentReason } : {}),
     };
@@ -675,17 +744,9 @@ async function record(
           await waitForFrameCommit();
         }
 
-        if (onProgress) {
-          onProgress(
-            Math.min(100, Math.round(((frameIdx + 1) / totalFrames) * 100)),
-            {
-              sceneIndex,
-              totalScenes: normalizedSegments.length,
-              localTimeSec,
-              globalTimeSec,
-            }
-          );
-        }
+        stopIfAsked();
+        madeFrames++;
+        report(frameIdx + 1, sceneIndex, localTimeSec, totalFrames - frameIdx - 1);
 
         const svgElement = segment.draw ? null : getSvgElement();
         if (segment.draw) {
@@ -718,7 +779,7 @@ async function record(
       setTimeout(() => recorder.stop(), 200);
     };
 
-    runCapture().catch(reject);
+    runCapture().catch((err) => { recorder.onstop = null; if (recorder.state !== "inactive") recorder.stop(); reject(err); });
   });
 }
 

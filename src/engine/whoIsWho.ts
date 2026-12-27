@@ -27,6 +27,8 @@ const HE = ["ông", "anh", "hắn", "cậu", "gã", "chàng", "lão", "ba", "cha
 const SHE = ["bà", "cô", "chị", "nàng", "ả", "thị", "mụ", "má", "mẹ"];
 /** "ba", "hai" còn là số đếm: "ba tiếng gõ", "hai người" */
 const COUNTED = new Set(["tiếng", "ngày", "đêm", "giờ", "phút", "giây", "năm", "tháng", "tuần", "người", "cái", "con", "chiếc", "lần", "đứa", "tầng", "bước", "nén", "cây", "căn", "mươi", "trăm", "chục", "ngàn", "nghìn", "triệu", "số", "góc", "phía", "bên", "chữ", "hồi", "câu", "bóng", "bàn", "tay", "mắt", "nhà", "tấm", "tờ", "bức", "ly", "chén", "chìa", "hàng", "dãy", "ô", "cha", "mẹ", "má", "chị", "anh", "ông", "bà", "vợ", "đầu", "mét", "cây"]);
+/** Mã những con ma có sẵn ở Mẫu cảnh ma. Mã tả hình dáng chứ không phải tên, và lời kể không biết tới chúng */
+export const STOCK_GHOSTS: readonly string[] = ["ma_bay", "ma_mat_sang", "ma_toc_dai", "ma_khong_mat", "ma_tre_em", "ma_quy_den"];
 /** Người ngoài cảnh, người chưa rõ là ai. Có mặt trong câu để việc của họ không bị gán cho người khác */
 const SOMEONE_ELSE = { id: "~ngoài cảnh", base: "ghost_wraith", pose: "pose_lying_down", slot: "center", facing: "left", face: "face_calm", idle: "still" } as ActorConfig;
 const genderOf = (a: ActorConfig): "he" | "she" | undefined => {
@@ -56,7 +58,9 @@ function callsOf(a: ActorConfig): { words: string[]; proper: boolean; exact: boo
     raw.forEach((w, i) => { if (isCapital(w) && !TITLES.has(plain(w)) && (own.includes(w) || (i === 0 && raw.length === 1))) out.push({ words: [lower(w)], proper: true, exact: true }); });
   }
   // Mã nhân vật không có dấu, nên chỉ tin khi chữ trong lời kể viết hoa
-  for (const w of a.id.replace(/^(char|nv|actor)_/, "").split("_")) if (w.length > 1 && !TITLES.has(plain(w)) && !/^\d+$/.test(w)) out.push({ words: [plain(w)], proper: true, exact: false });
+  // Chữ thường trong tên tả ("Ma nữ mắt sáng", mã ma_mat_sang) không phải tên riêng: "Sáng hôm sau" không gọi con ma đó
+  const common = new Set((a.name ?? "").split(/[\s(),/|–—-]+/).filter((w) => w && !isCapital(w)).map(plain));
+  if (!STOCK_GHOSTS.includes(a.id)) for (const w of a.id.replace(/^(char|nv|actor)_/, "").split("_")) if (!common.has(w) && w.length > 1 && !TITLES.has(plain(w)) && !/^\d+$/.test(w)) out.push({ words: [plain(w)], proper: true, exact: false });
   return out.sort((p, q) => q.words.length - p.words.length);
 }
 

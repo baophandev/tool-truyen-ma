@@ -208,6 +208,7 @@ export type DetailId =
   | "detail_steaming_teacup_tray"
   | "detail_sleeping_pill_bottle"
   | "detail_ceramic_tea_warmer"
+  | "detail_pendulum_clock"
   | ItemDetailId;
 
 /** Món cầm tay cũng đặt được lên bàn, lên sàn như một đạo cụ */
@@ -325,6 +326,7 @@ export type CharacterPoseId =
   | "pose_kneeling"
   | "pose_squatting"
   | "pose_lying_ground"
+  | "pose_slumped_desk"
   | "pose_swimming"
   | "pose_drowning"
   | "pose_floating_corpse"
@@ -496,7 +498,7 @@ export type ActorActionId =
   | "type" | "write" | "drag" | "search" | "read" | "raise" | "reach" | "reach_up" | "knock" | "point" | "push" | "pull"
   | "give" | "pick_up" | "put_down" | "light_lighter" | "drink" | "phone" | "pray" | "wave"
   // Cảm xúc
-  | "lean_in" | "lean_back" | "think" | "hold_head" | "cover_face" | "clutch_chest" | "startle" | "recoil" | "freeze" | "shiver"
+  | "lean_in" | "lean_back" | "think" | "hold_head" | "cover_face" | "clutch_chest" | "startle" | "scream" | "recoil" | "freeze" | "shiver"
   // Đầu và lời nói
   | "look_up" | "look_down" | "look_back" | "look_around" | "nod" | "shake_head" | "talk" | "talk_low" | "look_at" | "feel"
   | "laugh" | "sob" | "sigh" | "yawn" | "cough" | "listen" | "cover_mouth" | "wipe_tears" | "rub_eyes" | "bow"
@@ -507,7 +509,7 @@ export type ActorActionId =
 
 /** Cảm xúc của nhân vật: đổi mắt, miệng, vai, nhịp thở */
 export type MoodId =
-  | "neutral" | "sad" | "crying" | "afraid" | "shocked" | "angry" | "happy" | "suspicious" | "determined" | "tired" | "pain" | "cold";
+  | "neutral" | "sad" | "crying" | "afraid" | "shocked" | "screaming" | "angry" | "happy" | "suspicious" | "determined" | "tired" | "pain" | "cold";
 
 export interface ActorAction {
   do: ActorActionId;
@@ -544,6 +546,8 @@ export interface ActorConfig {
   hands?: HandState[];
   /** cabin.ts tự điền lúc vẽ cho người ngồi ghế trên xe: hông và chỗ để chân cao hơn sàn bao nhiêu px, vô lăng ở đâu so với gốc nhân vật. Không ghi vào JSON */
   seat?: { hip: number; floor: number; wheel?: { x: number; y: number } };
+  /** contacts.ts tự điền lúc vẽ cho người gục trên bàn: mặt bàn cao hơn chân bao nhiêu px. Không ghi vào JSON */
+  deskTop?: number;
   /** Chỗ ngồi trong ô tô, chỉ dùng khi "place" là "car" */
   car_seat?: CarSeatId;
   id: string;
@@ -711,12 +715,15 @@ export interface CameraMotionConfig {
   startTimeSec?: number;  // Default: 0 (or keyframe startTimeSec)
   endTimeSec?: number;    // Default: scene duration (or next keyframe startTimeSec)
   easing?: EasingType;    // Default: "ease_in_out"
+  /** Cảnh bị cắt đôi giữa chuyển động này: giờ bắt đầu, giờ xong được nằm ngoài cảnh. Công cụ tự ghi, không viết trong JSON */
+  across?: boolean;
 }
 
 /** Ngắm vào một món đồ: cận màn hình, cận tay nắm cửa */
 export interface CameraPropAim {
   target_prop?: string;                 // id đạo cụ hoặc asset_id công trình có trong cảnh
   target_point?: { x: number; y: number };               // Toạ độ của món đó, SceneRenderer tự tính lúc vẽ. Không ghi vào JSON
+  prop_width?: number;                                  // Bề rộng của món đó, cũng tính lúc vẽ. Không ghi vào JSON
 }
 
 export interface CameraKeyframe extends CameraOperatorOptions, CameraPropAim {
@@ -877,7 +884,10 @@ export type SoundEffectId =
   | "sfx_ghost_whisper"
   | "sfx_scream_terror"
   | "sfx_wooden_knock"
-  | "sfx_phone_buzz";
+  | "sfx_phone_buzz"
+  | "sfx_clock_chime"   // Đồng hồ quả lắc điểm giờ
+  | "sfx_metal_clank"   // Kim loại va nhau, phá khoá
+  | "sfx_shock_sting";  // Cú nhấn nhạc lúc phát hiện ra chuyện
 
 export interface AudioSfxCue {
   id: SoundEffectId;
@@ -898,6 +908,7 @@ export interface SceneAudioConfig {
   ambience?: AmbientSoundId;
   ambience_volume?: number;
   music?: MusicId;
+  auto_music?: { from: MusicId; to: MusicId }; // Công cụ đổi nhạc cho hợp cảnh. Giữ bản cũ để bấm bỏ là trả lại
   music_volume?: number; // Mặc định 0.4; tự nhỏ lại khi có giọng đọc
   sfx?: AudioSfxCue[];
   voiceFx?: VoiceFxId;
@@ -967,6 +978,8 @@ export interface DirectorSceneScript {
   narrative_note?: string;
   /** Người xưng "tôi" trong lời kể, công cụ tự suy ra từ cả phim */
   narrator_id?: string;
+  /** Những chỗ người dùng đã tự sửa nên công cụ không tự thêm nữa, xem engine/handEdits.ts. Công cụ tự ghi, không viết trong JSON */
+  by_hand?: string[];
   footage?: FootageConfig; // Video, ảnh của người dùng. Chỉ thêm trong công cụ, không viết trong JSON
 }
 

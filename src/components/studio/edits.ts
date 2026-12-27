@@ -1,10 +1,11 @@
-import type { ActorConfig, CameraKeyframe, DirectorCameraConfig, DirectorSceneScript, SceneEvent } from "../../engine/types";
+import type { ActorConfig, AudioSfxCue, CameraKeyframe, DirectorCameraConfig, DirectorSceneScript, SceneEvent } from "../../engine/types";
 import { actionName, compileActing, POSTURES } from "../../engine/acting";
 import { loadStoredNamedCharacters } from "../../engine/characterPresets";
 import { legsOf } from "../../engine/motionUtils";
 import { DETAIL_RULES, STRUCTURE_RULES } from "../../engine/placementRules";
 import { TABLETOP_PROP_CATALOG } from "../../engine/graphics/TabletopLayer";
 import { patchActor, type SceneEntity } from "../../engine/sceneEdits";
+import { quietAudio } from "../../engine/soundDirect";
 
 /** Thứ đang chọn trên màn hình Sửa cảnh */
 export type Selection =
@@ -14,7 +15,8 @@ export type Selection =
   | { kind: "shot"; index: number }
   | { kind: "action"; actorId: string; index: number }
   | { kind: "motion"; actorId: string }
-  | { kind: "event"; index: number };
+  | { kind: "event"; index: number }
+  | { kind: "sfx"; index: number };
 
 /** Đổi cảnh, kèm tên việc vừa làm để hiện cạnh nút Hoàn tác */
 export type Change = (scene: DirectorSceneScript, label: string) => void;
@@ -66,6 +68,7 @@ export const assetOfEntity = (scene: DirectorSceneScript, entity: SceneEntity): 
 export function stillThere(scene: DirectorSceneScript, sel: Selection): boolean {
   if (sel.kind === "shot") return sel.index < shotsOf(scene).length;
   if (sel.kind === "event") return sel.index < (scene.events?.length ?? 0);
+  if (sel.kind === "sfx") return sel.index < sfxOf(scene).length;
   if (sel.kind === "action") return Boolean(scene.actors.find((a) => a.id === sel.actorId)?.actions?.[sel.index]);
   if (sel.kind === "motion") return Boolean(scene.actors.find((a) => a.id === sel.actorId)?.motion);
   if (sel.kind === "entity") return nameOfEntity(scene, sel.entity) !== "";
@@ -123,6 +126,12 @@ export const patchAction = (scene: DirectorSceneScript, actorId: string, index: 
 export const patchEvent = (scene: DirectorSceneScript, index: number, patch: Partial<SceneEvent>): DirectorSceneScript => ({
   ...scene, events: scene.events?.map((e, i) => (i === index ? { ...e, ...patch, auto: undefined } : e)),
 });
+
+/* ---------- Tiếng động ---------- */
+export const sfxOf = (scene: DirectorSceneScript): AudioSfxCue[] => scene.audio?.sfx ?? [];
+export const withSfx = (scene: DirectorSceneScript, sfx: AudioSfxCue[]): DirectorSceneScript => ({ ...scene, audio: { ...(scene.audio ?? quietAudio(scene)), sfx: sfx.length ? sfx : undefined } });
+export const patchSfx = (scene: DirectorSceneScript, index: number, patch: Partial<AudioSfxCue>) =>
+  withSfx(scene, sfxOf(scene).map((c, i) => (i === index ? { ...c, ...patch, auto: undefined } : c)));
 
 /** Động tác thứ `index` kéo dài tới giây nào */
 export function endOfAction(actor: ActorConfig, index: number, duration: number): number {

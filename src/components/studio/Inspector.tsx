@@ -1,5 +1,5 @@
 import React from "react";
-import { Footprints, Plus, Trash2 } from "lucide-react";
+import { Copy, Footprints, Plus, Trash2 } from "lucide-react";
 import type {
   AccentColorId, AccentPartId, CarConfig, CarEventId, CarSceneryId, CarSeatId, CarViewId, ActorAction, ActorActionId, ActorConfig, CameraKeyframe, CameraMotionType, CameraShotType, CameraTransitionType, CharacterBaseId, CharacterFaceId, CharacterPoseId, CostumeId,
   DetailId, DirectorSceneScript, FacingDirection, FilmToneId, HeadItemId, HeldHand, HeldItemId, KeyLightId, KeySideId, LegItemId, MoodId, MusicId, OutsideShot, PlaceId, SceneEvent, SceneEventId, ScreenState, ShoulderItemId,
@@ -11,15 +11,15 @@ import { CAMERA_SHOT_PRESETS } from "../../engine/cameraUtils";
 import { applyCharacterToActor, loadStoredNamedCharacters } from "../../engine/characterPresets";
 import { GROUND_Y } from "../../engine/constants";
 import { settleScene, surfacesOf } from "../../engine/contacts";
-import { hangScene, isWindowItem } from "../../engine/hangings";
+import { isWindowItem } from "../../engine/hangings";
 import { HEAD_ITEM_CATALOG, LEG_ITEM_CATALOG, SHOULDER_ITEM_CATALOG } from "../../engine/graphics/BodySocketItems";
 import { HELD_ITEM_CATALOG } from "../../engine/graphics/HandheldItems";
 import { TABLETOP_PROP_CATALOG } from "../../engine/graphics/TabletopLayer";
 import { getDefaultCostumeForBase, getSlotCoordinates } from "../../engine/layoutRouter";
-import { coordsToSlotAssignment, DETAIL_RULES, findOpenGroundX, getAllowedSlotsForActor, getAllowedSlotsForDetail, getAllowedSlotsForStructure, getSlotType, isAirPose, STRUCTURE_RULES } from "../../engine/placementRules";
+import { coordsToSlotAssignment, DETAIL_RULES, findOpenGroundX, getAllowedSlotsForActor, getAllowedSlotsForDetail, getSlotType, isAirPose, STRUCTURE_RULES } from "../../engine/placementRules";
 import { OUTSIDE_BUILDINGS, OUTSIDE_PLACES, outsideName, outsideSpan } from "../../engine/outside";
 import { KEY_LIGHT_NAMES, PLACES, placeOf, TONES, VALID_KEY_LIGHTS, VALID_PLACES, VALID_TONES } from "../../engine/places";
-import { layersOf, patchActor, patchDetail, patchEntity, patchStructure, restack, sameEntity, setSceneDuration, type SceneEntity } from "../../engine/sceneEdits";
+import { layersOf, patchActor, patchDetail, patchEntity, patchStructure, placeEntity, restack, sameEntity, setSceneDuration, whereEntity, type SceneEntity } from "../../engine/sceneEdits";
 import { EVENT_IDS, EVENT_NAMES, SCREEN_NAMES } from "../../engine/sceneEvents";
 import { MOOD_IDS, MOODS } from "../../engine/silhouette/expression";
 import { ACCENT_COLOR_CATALOG } from "../../engine/silhouette/style";
@@ -31,8 +31,10 @@ import { CameraOperatorControls } from "../CameraOperatorControls";
 import { MUSIC_LABELS, SceneSoundPanel } from "../SceneSoundPanel";
 import { IdPick, IdTag } from "./IdTag";
 import { AddLook, Look } from "./Look";
+import { SoundFields } from "./Sounds";
+import { SFX_NAMES } from "../../engine/soundDirect";
 import { ActorPicture, DetailPicture, HeldPicture, NonePicture, ScenePicture, StructurePicture, TabletopPicture, TargetPicture, type Crop } from "./pictures";
-import { assetIn, assetOfEntity, endOfAction, lengthOf, nameOfActor, nameOfEntity, patchAction, patchEvent, patchShot, retimeShot, shotsOf, targetsIn, tenth, withShots, type Change, type Selection } from "./edits";
+import { assetIn, assetOfEntity, endOfAction, lengthOf, nameOfActor, nameOfEntity, patchAction, patchEvent, patchShot, retimeShot, sfxOf, shotsOf, targetsIn, tenth, withSfx, withShots, type Change, type Selection } from "./edits";
 import { canWalk, isMove, type WalkOrder, routeOf, setStopPose, setTravel, type StopKey } from "./walk";
 import { button, primary, Fold, Note, Num, percent, Pick, Slide, Text, Tick, type Choice } from "./ui";
 
@@ -48,6 +50,8 @@ export interface InspectorProps {
   /** Đổi đồ trên người của một nhân vật ở mọi cảnh */
   onDressEverywhere: (actor: ActorConfig, patch: Partial<ActorConfig>) => void;
   onUseMusicForWholeFilm: (music: MusicId, volume: number) => void;
+  /** Mở hộp chép món đang chọn sang cảnh khác. Thiếu khi phim chỉ có một cảnh */
+  onCopy?: (entity: SceneEntity) => void;
   onRestoreScene?: () => void;
   onOpenFullPanel: () => void;
   sceneTools: React.ReactNode;
@@ -95,27 +99,20 @@ const Remove: React.FC<{ name: string; onClick: () => void }> = ({ name, onClick
   <button type="button" className={`${button} self-start text-danger!`} onClick={onClick}><Trash2 className="w-4 h-4" />{name}</button>
 );
 
+const CopyTo: React.FC<{ onCopy?: (entity: SceneEntity) => void; entity: SceneEntity }> = ({ onCopy, entity }) => onCopy && (
+  <button type="button" className={button} onClick={() => onCopy(entity)}><Copy className="w-4 h-4" />Chép sang cảnh khác</button>
+);
+
 /** Chỗ đứng theo pixel, độ to nhỏ và lớp trước sau. Dùng chung cho người, đồ và công trình */
 const PlaceFold: React.FC<{ scene: DirectorSceneScript; entity: SceneEntity; onChange: Change; children?: React.ReactNode }> = ({ scene, entity, onChange, children }) => {
-  const item = entity.type === "actor" ? scene.actors.find((a) => a.id === entity.id) : entity.type === "structure" ? hangScene(scene).environment_items[entity.index] : hangScene(scene).details.find((d) => d.id === entity.id);
-  if (!item) return null;
-  const at = getSlotCoordinates(item.slot, item.offsetX, item.offsetY);
+  const at = whereEntity(scene, entity);
+  if (!at) return null;
   const layers = layersOf(scene);
   const layer = layers.findIndex((l) => sameEntity(l.entity, entity));
-  const place = (x: number, y: number) => {
-    const allowed = entity.type === "actor" ? getAllowedSlotsForActor(item as ActorConfig) : entity.type === "structure" ? getAllowedSlotsForStructure((item as { asset_id: StructureId }).asset_id) : getAllowedSlotsForDetail(scene.details!.find((d) => d.id === entity.id)!.asset_id);
-    const ground = getSlotType(item.slot) === "ground";
-    const pool = allowed.allowedSlots.filter((s) => (getSlotType(s) === "ground") === ground);
-    const to = coordsToSlotAssignment(x, ground ? GROUND_Y : y, pool);
-    const patch = { slot: to.slot, offsetX: to.offsetX, offsetY: ground ? Math.min(0, Math.round(y - GROUND_Y)) : to.offsetY };
-    const label = `Đã dời ${nameOfEntity(scene, entity)}`;
-    if (entity.type === "actor") onChange(patchActor(scene, entity.id, patch), label);
-    else if (entity.type === "structure") onChange(patchStructure(scene, entity.index, { ...patch, slot: patch.slot as "center" }), label);
-    else onChange(patchDetail(scene, entity.id, patch), label);
-  };
+  const place = (x: number, y: number) => onChange(placeEntity(scene, entity, x, y), `Đã dời ${nameOfEntity(scene, entity)}`);
   return (
     <Fold name="Vị trí và lớp trước sau">
-      <Note>Kéo trực tiếp trên hình là nhanh nhất. Các ô này để chỉnh thật khít.</Note>
+      <Note>Kéo trực tiếp trên hình là nhanh nhất. Muốn nhích từng chút thì bấm phím mũi tên, giữ thêm Shift để đi bước dài.</Note>
       <div className="grid grid-cols-2 gap-2">
         <Num name="Từ mép trái (0 đến 1920)" value={at.x} min={80} max={1840} step={10} onSet={(x) => place(x!, at.y)} />
         {entity.type !== "structure" && <Num name="Cao hơn mặt đất" value={GROUND_Y - at.y} min={0} max={660} step={5} onSet={(h) => place(at.x, GROUND_Y - h!)} />}
@@ -129,7 +126,7 @@ const PlaceFold: React.FC<{ scene: DirectorSceneScript; entity: SceneEntity; onC
   );
 };
 
-const ActorPanel: React.FC<InspectorProps & { actor: ActorConfig }> = ({ scene, number, actor, onChange, onSelect, onDressEverywhere, onGo }) => {
+const ActorPanel: React.FC<InspectorProps & { actor: ActorConfig }> = ({ scene, number, actor, onChange, onSelect, onDressEverywhere, onGo, onCopy }) => {
   const [everywhere, setEverywhere] = React.useState(true);
   const name = nameOfActor(actor);
   const set = (patch: Partial<ActorConfig>, what: string) => onChange(patchActor(scene, actor.id, patch), `Đã đổi ${what} của ${name}`);
@@ -178,12 +175,13 @@ const ActorPanel: React.FC<InspectorProps & { actor: ActorConfig }> = ({ scene, 
           <Look name="Món mang màu đó" shape="tall" picture={wearing(actor, "accentPart")} value={actor.accentPart ?? "auto"} options={catalog(ACCENT_PART_CATALOG)} onPick={(v) => dress({ accentPart: v as AccentPartId }, "món mang màu")} />
         </Fold>
       </div>
+      <CopyTo onCopy={onCopy} entity={{ type: "actor", id: actor.id }} />
       <Remove name="Bỏ người này khỏi cảnh" onClick={() => { onChange({ ...scene, actors: scene.actors.filter((a) => a.id !== actor.id).map((a) => (a.carried_by === actor.id ? { ...a, carried_by: undefined } : a)) }, `Đã bỏ ${name}`); onSelect({ kind: "scene" }); }} />
     </>
   );
 };
 
-const PropPanel: React.FC<InspectorProps & { entity: Exclude<SceneEntity, { type: "actor" }> }> = ({ scene, number, entity, onChange, onSelect }) => {
+const PropPanel: React.FC<InspectorProps & { entity: Exclude<SceneEntity, { type: "actor" }> }> = ({ scene, number, entity, onChange, onSelect, onCopy }) => {
   const name = nameOfEntity(scene, entity);
   const remove = (next: DirectorSceneScript) => { onChange(next, `Đã bỏ ${name}`); onSelect({ kind: "scene" }); };
   if (entity.type === "structure") {
@@ -199,6 +197,7 @@ const PropPanel: React.FC<InspectorProps & { entity: Exclude<SceneEntity, { type
         <div className="border-t border-line">
           <PlaceFold scene={scene} entity={entity} onChange={onChange} />
         </div>
+        <CopyTo onCopy={onCopy} entity={entity} />
         <Remove name="Bỏ khỏi cảnh" onClick={() => remove({ ...scene, environment_items: scene.environment_items.filter((_, i) => i !== entity.index) })} />
       </>
     );
@@ -225,6 +224,7 @@ const PropPanel: React.FC<InspectorProps & { entity: Exclude<SceneEntity, { type
         <div className="border-t border-line">
           <PlaceFold scene={scene} entity={entity} onChange={onChange} />
         </div>
+        <CopyTo onCopy={onCopy} entity={entity} />
         <Remove name="Bỏ khỏi cảnh" onClick={() => remove({ ...scene, details: scene.details!.filter((d) => d.id !== item.id) })} />
       </>
     );
@@ -239,6 +239,7 @@ const PropPanel: React.FC<InspectorProps & { entity: Exclude<SceneEntity, { type
       <Text name="Chữ trên món đồ" value={item.label ?? ""} onSet={(label) => set({ label: label || undefined }, "Đã đổi chữ trên món đồ")} />
       <Slide name="Kích thước" value={item.scale ?? 1} min={0.3} max={3} step={0.05} show={percent} onSet={(scale) => onChange(patchEntity(scene, entity, { scale }), `Đã đổi cỡ ${name}`)} />
       <Slide name="Xoay" value={item.rotation ?? 0} min={-180} max={180} step={1} show={(n) => `${n} độ`} onSet={(rotation) => set({ rotation }, `Đã xoay ${name}`)} />
+      <CopyTo onCopy={onCopy} entity={entity} />
       <Remove name="Bỏ khỏi bàn" onClick={() => remove({ ...scene, tabletop_config: { ...table, props: table.props.filter((p) => p.id !== item.id) } })} />
     </>
   );
@@ -412,6 +413,17 @@ const EventPanel: React.FC<InspectorProps & { index: number }> = ({ scene, index
   );
 };
 
+const SoundPanel: React.FC<InspectorProps & { index: number }> = ({ scene, index, onChange, onSelect }) => {
+  const cue = sfxOf(scene)[index];
+  return (
+    <>
+      <Title name={SFX_NAMES[cue.id] ?? cue.id} note={`Tiếng động lúc giây ${tenth(cue.atTimeSec).toLocaleString("vi-VN")}`} id={cue.id} />
+      <SoundFields scene={scene} index={index} onChange={onChange} />
+      <Remove name="Bỏ tiếng này" onClick={() => { onChange(withSfx(scene, sfxOf(scene).filter((_, i) => i !== index)), "Đã bỏ tiếng động"); onSelect({ kind: "scene" }); }} />
+    </>
+  );
+};
+
 /** Mấy giây cho xem nơi chốn từ bên ngoài trước khi vào cảnh */
 const OutsidePart: React.FC<Pick<InspectorProps, "scene" | "onChange">> = ({ scene, onChange }) => {
   const shot = scene.outside;
@@ -553,6 +565,7 @@ export const Inspector: React.FC<InspectorProps> = React.memo((props) => {
   if (sel.kind === "line") return <LinePanel {...props} />;
   if (sel.kind === "shot") return <ShotPanel key={sel.index} {...props} index={sel.index} />;
   if (sel.kind === "event") return <EventPanel key={sel.index} {...props} index={sel.index} />;
+  if (sel.kind === "sfx") return <SoundPanel key={sel.index} {...props} index={sel.index} />;
   if (sel.kind === "action" && actor) return <ActionPanel key={`${actor.id}${sel.index}`} {...props} actor={actor} index={sel.index} />;
   if (sel.kind === "motion" && actor) return <MotionPanel key={actor.id} {...props} actor={actor} />;
   if (sel.kind === "entity" && actor) return <ActorPanel key={actor.id} {...props} actor={actor} />;

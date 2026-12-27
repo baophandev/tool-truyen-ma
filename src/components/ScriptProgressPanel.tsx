@@ -1,9 +1,9 @@
 import React, { useMemo, useRef, useState } from "react";
 import type { DirectorSceneScript } from "../engine/types";
 import { coverScript, wordsOf } from "../engine/scriptCoverage";
-import { missingPrompt, nextRoundPrompt } from "../engine/filmAssembly";
+import { DEFAULT_ROUND, missingPrompt, nextRoundPrompt, ROUND_SIZES } from "../engine/filmAssembly";
 import { CopyButton } from "./CopyButton";
-import { Heading, input, link, Progress } from "./studio/ui";
+import { Heading, input, link, Progress, Segments } from "./studio/ui";
 
 interface Props {
   script: string;
@@ -11,12 +11,16 @@ interface Props {
   scenes: DirectorSceneScript[];
 }
 
+const ROUND_KEY = "so_canh_moi_luot";
+const savedRound = () => { const n = Number(localStorage.getItem(ROUND_KEY)); return (ROUND_SIZES as readonly number[]).includes(n) ? n : DEFAULT_ROUND; };
+
 /** Giữ kịch bản gốc và dò xem các lượt Gemini đã kể tới đâu, sót hay sai chữ nào */
 export const ScriptProgressPanel: React.FC<Props> = ({ script, onChangeScript, scenes }) => {
   const fileInput = useRef<HTMLInputElement | null>(null);
   const [open, setOpen] = useState(false);
+  const [round, setRound] = useState<number>(savedRound);
   const cover = useMemo(() => (script.trim() ? coverScript(script, scenes.map((s) => s.dialogue ?? "")) : null), [script, scenes]);
-  const next = useMemo(() => (cover && scenes.length ? nextRoundPrompt(script, scenes) : null), [cover, script, scenes]);
+  const next = useMemo(() => (cover && scenes.length ? nextRoundPrompt(script, scenes, round) : null), [cover, script, scenes, round]);
   const fix = useMemo(() => (cover ? missingPrompt(script, scenes) : null), [cover, script, scenes]);
   const editing = open || !script.trim();
   const problems = cover ? cover.missing.length + cover.changed.length + cover.extra.length + cover.repeated.length : 0;
@@ -58,6 +62,13 @@ export const ScriptProgressPanel: React.FC<Props> = ({ script, onChangeScript, s
           {cover.headings.length > 0 && <span className="text-ink3">Coi là tiêu đề, không đọc thành tiếng: {cover.headings.join("; ")}</span>}
           <div className="flex flex-col items-stretch gap-2">
             {fix && <CopyButton text={fix} label="Chép lời nhắc bù chỗ sót, sai chữ" />}
+            {next && (
+              <div className="flex flex-wrap items-center gap-2">
+                <span>Số cảnh mỗi lượt</span>
+                <Segments label="Số cảnh mỗi lượt" value={round} options={ROUND_SIZES.map((n) => [n, String(n)] as const)} onPick={(n) => { localStorage.setItem(ROUND_KEY, String(n)); setRound(n); }} />
+                <span className="text-ink3">Cảnh cuối lượt sơ sài hoặc JSON bị ngắt thì chọn số nhỏ hơn.</span>
+              </div>
+            )}
             {next && <CopyButton primary text={next} label="Chép lời nhắc làm lượt tiếp theo" />}
             {!next && <span className="font-semibold text-good">Đã kể hết kịch bản.</span>}
           </div>

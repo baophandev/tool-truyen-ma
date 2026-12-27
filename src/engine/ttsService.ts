@@ -33,9 +33,13 @@ interface VoiceSource {
 /** Phần giọng đọc được lưu cùng phim: file nào, cắt ở đâu. Âm thanh nằm riêng trong các file gốc */
 export interface FilmVoice {
   scenes: Record<string, VoiceSource>;
-  /** Lần cắt "1 Audio Chung" gần nhất, để còn dời được điểm cắt sau khi mở lại phim */
-  session?: { audio: string; sceneIds: string[]; cutsSec: number[]; silencesSec: number[] };
+  /** Mỗi file giọng dài đã cắt cho nhiều cảnh, để còn dời được điểm cắt sau khi mở lại phim */
+  sessions?: SavedSplit[];
+  /** Bản cũ chỉ nhớ được file cắt gần nhất */
+  session?: SavedSplit;
 }
+interface SavedSplit { audio: string; sceneIds: string[]; cutsSec: number[]; silencesSec: number[] }
+const savedSplits = (voice: FilmVoice): SavedSplit[] => voice.sessions ?? (voice.session ? [voice.session] : []);
 
 // Giọng gắn theo mã cảnh và chỉ thuộc về phim đang mở. Trước đây còn gắn theo lời thoại,
 // nên hai cảnh trùng câu, hoặc hai phim trùng câu, lấy nhầm giọng của nhau.
@@ -52,21 +56,28 @@ interface FullAudioSplitSession {
   silencePointsSamples: number[];
 }
 
-let activeSplitSession: FullAudioSplitSession | null = null;
+/** Phim dài nạp giọng từng đợt, mỗi đợt một file, nên có thể có nhiều lần cắt cùng lúc */
+let splitSessions: FullAudioSplitSession[] = [];
+const copySessions = (list: FullAudioSplitSession[]) => list.map((s) => ({ ...s, sceneIds: [...s.sceneIds], splitSamples: [...s.splitSamples] }));
+/** Lần cắt đã cho ra giọng cảnh này đang dùng. Cảnh đã đổi sang file riêng thì không còn thuộc lần cắt nào */
+const sessionOf = (sceneId: string | undefined) => (sceneId ? splitSessions.find((s) => s.sceneIds.includes(sceneId) && voiceSources.get(sceneId)?.audio === s.audio) : undefined);
 /** Tăng mỗi lần đổi phim, để giọng đang xử lý dở của phim trước không rơi vào phim sau */
 let filmGeneration = 0;
 const stillSameFilm = (generation: number) => {
   if (generation !== filmGeneration) throw new Error("Đã chuyển sang phim khác nên bỏ file giọng này");
 };
 
-export function hasActiveFullAudioSession(): boolean {
-  return Boolean(activeSplitSession && activeSplitSession.sceneIds.length > 1);
+/** Giọng cảnh này cắt từ một file chung nhiều cảnh, nên dời được chỗ cắt */
+export function canShiftVoice(scene: { scene_id?: string } | undefined): boolean {
+  return (sessionOf(scene?.scene_id)?.sceneIds.length ?? 0) > 1;
 }
 
-/** Giọng của từng cảnh ngay lúc này. Gọi hàm trả về để đặt lại đúng như vậy, dùng khi hoàn tác việc nạp JSON */
+/** Giọng của từng cảnh ngay lúc này. Gọi hàm trả về để đặt lại đúng như vậy, dùng khi hoàn tác việc nạp JSON hoặc cắt cảnh */
 export function rememberVoices(): () => void {
   const voices = new Map(sceneVoices), sources = new Map(voiceSources);
+  const sessions = copySessions(splitSessions);
   return () => {
+    splitSessions = copySessions(sessions);
     sceneVoices.clear();
     voiceSources.clear();
     voices.forEach((v, id) => sceneVoices.set(id, v));
@@ -80,7 +91,7 @@ export function clearAllVoices() {
   sceneVoices.clear();
   voiceSources.clear();
   audioFiles.clear();
-  activeSplitSession = null;
+  splitSessions = [];
 }
 
 function keepAudioFile(file: Blob & { name?: string }): string {
@@ -97,17 +108,18 @@ export function describeVoices(scenes: Pick<DirectorSceneScript, "scene_id">[]):
     const source = voiceSources.get(scene_id);
     if (source) out.scenes[scene_id] = source;
   }
-  if (activeSplitSession) {
-    const { audio, fullBuffer, sceneIds, splitSamples, silencePointsSamples } = activeSplitSession;
+  const inUse = new Set(Object.values(out.scenes).map((s) => s.audio));
+  const sessions = splitSessions.filter((s) => inUse.has(s.audio)).map(({ audio, fullBuffer, sceneIds, splitSamples, silencePointsSamples }) => {
     const sec = (n: number) => n / fullBuffer.sampleRate;
-    out.session = { audio, sceneIds, cutsSec: splitSamples.map(sec), silencesSec: silencePointsSamples.map(sec) };
-  }
+    return { audio, sceneIds: [...sceneIds], cutsSec: splitSamples.map(sec), silencesSec: silencePointsSamples.map(sec) };
+  });
+  if (sessions.length) out.sessions = sessions;
   return out;
 }
 
 /** Các file giọng phim đang dùng mà chưa ghi xuống đĩa */
 export function unsavedAudio(voice: FilmVoice): Array<{ name: string; blob: Blob }> {
-  const used = new Set([...Object.values(voice.scenes).map((s) => s.audio), ...(voice.session ? [voice.session.audio] : [])]);
+  const used = new Set([...Object.values(voice.scenes), ...savedSplits(voice)].map((s) => s.audio));
   return [...used].flatMap((name) => {
     const f = audioFiles.get(name);
     return f && !f.saved ? [{ name, blob: f.blob }] : [];
@@ -141,7 +153,7 @@ export async function restoreVoices(voice: FilmVoice | undefined, load: (name: s
     return buffers.get(name) ?? null;
   };
   const generation = filmGeneration;
-  await Promise.all([...new Set([...Object.values(voice.scenes).map((s) => s.audio), ...(voice.session ? [voice.session.audio] : [])])].map(open));
+  await Promise.all([...new Set([...Object.values(voice.scenes), ...savedSplits(voice)].map((s) => s.audio))].map(open));
   stillSameFilm(generation);
   const lost: string[] = [];
   for (const [sceneId, source] of Object.entries(voice.scenes)) {
@@ -153,15 +165,11 @@ export async function restoreVoices(voice: FilmVoice | undefined, load: (name: s
     const buffer = source.startSec === undefined ? full : sliceAndTrimAudioBuffer(full, Math.round(source.startSec * sr), Math.round((source.endSec ?? full.duration) * sr));
     sceneVoices.set(sceneId, { buffer, durationSec: buffer.duration, voiceName: "custom_upload", cacheKey: `custom::${sceneId}` });
   }
-  if (voice.session) {
-    const full = await open(voice.session.audio);
-    if (full) {
-      const samples = (list: number[]) => list.map((t) => Math.min(full.length, Math.round(t * full.sampleRate)));
-      activeSplitSession = {
-        audio: voice.session.audio, fullBuffer: full, sceneIds: [...voice.session.sceneIds],
-        splitSamples: samples(voice.session.cutsSec), silencePointsSamples: samples(voice.session.silencesSec),
-      };
-    }
+  for (const saved of savedSplits(voice)) {
+    const full = await open(saved.audio);
+    if (!full) continue;
+    const samples = (list: number[]) => list.map((t) => Math.min(full.length, Math.round(t * full.sampleRate)));
+    splitSessions.push({ audio: saved.audio, fullBuffer: full, sceneIds: [...saved.sceneIds], splitSamples: samples(saved.cutsSec), silencePointsSamples: samples(saved.silencesSec) });
   }
   return lost;
 }
@@ -173,7 +181,70 @@ function moveVoice(fromId: string, toId: string, keepOriginal: boolean) {
   if (keepOriginal || fromId === toId) return;
   sceneVoices.delete(fromId);
   voiceSources.delete(fromId);
-  if (activeSplitSession) activeSplitSession.sceneIds = activeSplitSession.sceneIds.map((id) => (id === fromId ? toId : id));
+  const session = splitSessions.find((s) => s.audio === source?.audio);
+  if (session) session.sceneIds = session.sceneIds.map((id) => (id === fromId ? toId : id));
+}
+/** Khúc giọng của mỗi cảnh bắt đầu ở giây nào trong file gốc, sau khi đã bỏ quãng lặng ở đầu */
+const startsInFile = new WeakMap<AudioBuffer, number>();
+/** Quãng lặng ngắn hơn chừng này là hơi trong một chữ, cắt vào đó thì mất tiếng */
+const SHORTEST_PAUSE = 0.07;
+
+/** Những quãng nghỉ trong giọng của cảnh, tính theo giây của giọng. `lasts`: nghỉ bao lâu */
+export function voicePauses(scene: DirectorSceneScript): { at: number; lasts: number }[] {
+  const buffer = getCachedVoiceEntry(scene)?.buffer;
+  if (!buffer) return [];
+  const data = buffer.getChannelData(0);
+  const size = Math.max(1, Math.round(buffer.sampleRate * 0.01));
+  const loud = Array.from({ length: Math.floor(data.length / size) }, (_, k) => {
+    let sum = 0;
+    for (let i = k * size; i < (k + 1) * size; i++) sum += data[i] * data[i];
+    return Math.sqrt(sum / size);
+  });
+  const limit = ([...loud].sort((a, b) => b - a)[Math.floor(loud.length * 0.2)] ?? 0) * 0.12;
+  const out: { at: number; lasts: number }[] = [];
+  let from = -1;
+  loud.forEach((v, k) => {
+    if (v < limit) { if (from < 0) from = k; return; }
+    if (from > 0 && (k - from) * 0.01 >= SHORTEST_PAUSE) out.push({ at: ((from + k) / 2) * 0.01, lasts: (k - from) * 0.01 });
+    from = -1;
+  });
+  return out;
+}
+
+/** Giây trong giọng ứng với chỗ hết `before` và sang `after`, luôn rơi vào một quãng nghỉ. undefined khi cảnh không có giọng */
+export function voiceCutFor(scene: DirectorSceneScript, before: string, after: string): number | undefined {
+  const buffer = getCachedVoiceEntry(scene)?.buffer;
+  if (!buffer || !before.trim() || !after.trim()) return undefined;
+  const guess = splitBatchAudioBySilenceWithMeta(buffer, [before, after]).splitSamples[1] / buffer.sampleRate;
+  const pauses = voicePauses(scene);
+  return pauses.length ? pauses.reduce((best, p) => (Math.abs(p.at - guess) < Math.abs(best.at - guess) ? p : best)).at : guess;
+}
+
+/** Cảnh vừa bị cắt đôi thì giọng cũng cắt ở giây `cut` của nó, và giờ giấc mỗi cảnh kéo theo nửa giọng của mình */
+export function splitVoice(first: DirectorSceneScript, second: DirectorSceneScript, cut: number): [DirectorSceneScript, DirectorSceneScript] {
+  const id = first.scene_id;
+  const buffer = sceneVoices.get(id)?.buffer;
+  const source = voiceSources.get(id);
+  if (!buffer || !source) return [first, second];
+  const sr = buffer.sampleRate;
+  const middle = Math.round(cut * sr);
+  const start = startsInFile.get(buffer) ?? 0;
+  const part = (from: number, to: number) => {
+    const half = sliceAndTrimAudioBuffer(buffer, from, to);
+    startsInFile.set(half, start + startsInFile.get(half)!);
+    return half;
+  };
+  const halves: [DirectorSceneScript, DirectorSceneScript] = [
+    applyBufferToScene(first, part(0, middle), { audio: source.audio, startSec: start, endSec: start + cut }),
+    applyBufferToScene(second, part(middle, buffer.length), { audio: source.audio, startSec: start + cut, endSec: start + buffer.duration }),
+  ];
+  const session = sessionOf(id);
+  if (session) {
+    const k = session.sceneIds.indexOf(id);
+    session.sceneIds.splice(k + 1, 0, second.scene_id);
+    session.splitSamples.splice(k + 1, 0, Math.round((start + cut) * session.fullBuffer.sampleRate));
+  }
+  return halves;
 }
 /** Cảnh nhân bản dùng chung giọng với cảnh gốc */
 export const copyVoice = (fromId: string, toId: string) => moveVoice(fromId, toId, true);
@@ -245,7 +316,9 @@ export async function uploadCustomAudioForScene(
 export async function uploadCustomAudioBatch(
   scenes: DirectorSceneScript[],
   files: File[],
-  voiceName = DEFAULT_TTS_VOICE
+  voiceName = DEFAULT_TTS_VOICE,
+  /** Chỉ nạp cho các cảnh này. Bỏ trống là cả phim */
+  only?: ReadonlySet<string>
 ): Promise<{ scenes: DirectorSceneScript[]; matchedCount: number }> {
   const sorted = [...files].sort((a, b) =>
     a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: "base" })
@@ -253,16 +326,16 @@ export async function uploadCustomAudioBatch(
 
   const nextScenes = [...scenes];
   // Đoạn chèn dùng tiếng của chính nó, nên không nhận file giọng
-  const assignedIdx = new Set<number>(scenes.flatMap((s, i) => (isInserted(s) ? [i] : [])));
+  const assignedIdx = new Set<number>(scenes.flatMap((s, i) => (isInserted(s) || (only && !only.has(s.scene_id)) ? [i] : [])));
   let matchedCount = 0;
 
   // First pass: match by scene_id in filename (e.g., scene_01.mp3, scene_02.wav)
   const unmatchedFiles: File[] = [];
   for (const file of sorted) {
     const lowerName = file.name.toLowerCase();
-    const byIdIdx = nextScenes.findIndex(
-      (sc, idx) => !assignedIdx.has(idx) && sc.scene_id && lowerName.includes(sc.scene_id.toLowerCase())
-    );
+    // canh_1 không được nhận nhầm file canh_10.mp3
+    const named = (id: string) => { const at = lowerName.indexOf(id.toLowerCase()); return at >= 0 && !/^\d/.test(lowerName.slice(at + id.length)); };
+    const byIdIdx = nextScenes.findIndex((sc, idx) => !assignedIdx.has(idx) && sc.scene_id && named(sc.scene_id));
     if (byIdIdx >= 0) {
       assignedIdx.add(byIdIdx);
       nextScenes[byIdIdx] = await uploadCustomAudioForScene(nextScenes[byIdIdx], file, voiceName);
@@ -377,6 +450,9 @@ async function confirmDoubtfulCuts(
   }
 }
 
+/** Người dùng xem lời nhắc rồi thôi không nạp nữa */
+export class VoiceCancelled extends Error {}
+
 /**
  * Uploads ONE single full narration audio file for the entire film,
  * cuts it at pauses by syllable count, listens to the doubtful cuts with Whisper
@@ -389,6 +465,10 @@ export async function uploadSingleFullAudioForAllScenes(
   options?: {
     useWhisper?: boolean;
     onProgress?: (msg: string) => void;
+    /** Chỉ nạp cho các cảnh này, giọng các cảnh khác giữ nguyên. Bỏ trống là cả phim */
+    only?: ReadonlySet<string>;
+    /** File dài ngắn lệch hẳn với lời kể: hỏi trước khi cắt. Trả về false là thôi */
+    onOdd?: (message: string) => boolean;
   }
 ): Promise<{ scenes: DirectorSceneScript[]; matchedCount: number; method: "whisper" | "silence_dp" }> {
   const generation = filmGeneration;
@@ -396,12 +476,13 @@ export async function uploadSingleFullAudioForAllScenes(
   const raw = await file.arrayBuffer();
   const fullBuffer = await ctx.decodeAudioData(raw.slice(0));
 
+  const inScope = (s: DirectorSceneScript) => !options?.only || options.only.has(s.scene_id);
   const targetIndices: number[] = [];
   const dialogues: string[] = [];
 
   scenes.forEach((sc, idx) => {
     const text = sc.dialogue?.trim();
-    if (text) {
+    if (text && inScope(sc)) {
       targetIndices.push(idx);
       dialogues.push(text);
     }
@@ -411,10 +492,19 @@ export async function uploadSingleFullAudioForAllScenes(
   const hasRealDialogue = targetIndices.length > 0;
   if (!hasRealDialogue) {
     scenes.forEach((sc, idx) => {
-      if (isInserted(sc)) return;
+      if (isInserted(sc) || !inScope(sc)) return;
       targetIndices.push(idx);
       dialogues.push(`scene ${idx + 1} ${"x".repeat(Math.max(10, Math.round((sc.duration_sec || 5) * 8)))}`);
     });
+  }
+
+  if (!targetIndices.length) throw new Error("Không có cảnh nào có lời kể trong phần đã chọn");
+  if (hasRealDialogue) {
+    const words = dialogues.join(" ").split(/\s+/).length;
+    const pace = words / fullBuffer.duration;
+    const about = `File dài ${Math.round(fullBuffer.duration)} giây, còn lời kể của ${targetIndices.length} cảnh có ${words} chữ`;
+    const odd = pace > 6.5 ? `${about}, nên có lẽ file này chỉ đọc một phần. Kiểm tra lại đã chọn đúng cảnh chưa. Vẫn cắt?` : pace < 1.2 ? `${about}, nên có lẽ file này đọc cả những cảnh khác. Kiểm tra lại đã chọn đúng cảnh chưa. Vẫn cắt?` : "";
+    if (odd && options?.onOdd && !options.onOdd(odd)) throw new VoiceCancelled();
   }
 
   const dpResult = splitBatchAudioBySilenceWithMeta(fullBuffer, dialogues);
@@ -461,7 +551,7 @@ export async function uploadSingleFullAudioForAllScenes(
 
   stillSameFilm(generation);
   const audio = keepAudioFile(file);
-  activeSplitSession = {
+  const session: FullAudioSplitSession = {
     audio,
     fullBuffer,
     sceneIds: targetIndices.map((idx) => scenes[idx].scene_id),
@@ -475,9 +565,12 @@ export async function uploadSingleFullAudioForAllScenes(
   for (let i = 0; i < targetIndices.length; i++) {
     const scIdx = targetIndices[i];
     const buf = sliceAndTrimAudioBuffer(fullBuffer, splitSamples[i], splitSamples[i + 1]);
-    nextScenes[scIdx] = applyBufferToScene(nextScenes[scIdx], buf, sourceOfCut(activeSplitSession, i));
+    nextScenes[scIdx] = applyBufferToScene(nextScenes[scIdx], buf, sourceOfCut(session, i));
     matchedCount++;
   }
+
+  // File cũ không còn cảnh nào dùng thì thôi giữ, mỗi file giải nén chiếm cả trăm MB
+  splitSessions = [...splitSessions.filter((s) => s.sceneIds.some((id) => voiceSources.get(id)?.audio === s.audio)), session];
 
   return { scenes: nextScenes, matchedCount, method };
 }
@@ -513,14 +606,12 @@ export function shiftSceneSplitBoundary(
   boundary: "start" | "end",
   direction: -1 | 1
 ): DirectorSceneScript[] | null {
-  if (!activeSplitSession) return null;
-  const { fullBuffer, sceneIds, splitSamples, silencePointsSamples } = activeSplitSession;
+  const session = sessionOf(scenes[sceneIndex]?.scene_id);
+  if (!session) return null;
+  const { fullBuffer, sceneIds, splitSamples, silencePointsSamples } = session;
 
   // Tìm theo mã cảnh, vì từ lúc cắt tới giờ có thể đã thêm, xoá hoặc đổi chỗ cảnh
   const targetPos = sceneIds.indexOf(scenes[sceneIndex]?.scene_id);
-  if (targetPos === -1) return null;
-  // Cảnh đã được thay bằng một file giọng riêng thì điểm cắt chung không còn tác dụng
-  if (voiceSources.get(sceneIds[targetPos])?.audio !== activeSplitSession.audio) return null;
 
   const splitIdx = boundary === "start" ? targetPos : targetPos + 1;
   // Cannot move the very beginning (0) or very end (N) outside valid neighbor bounds
@@ -567,13 +658,13 @@ export function shiftSceneSplitBoundary(
   // Re-slice the two scenes sharing this boundary (splitIdx - 1 and splitIdx)
   for (const segIdx of [splitIdx - 1, splitIdx]) {
     const scIdx = nextScenes.findIndex((s) => s.scene_id === sceneIds[segIdx]);
-    if (scIdx >= 0 && voiceSources.get(sceneIds[segIdx])?.audio === activeSplitSession.audio) {
+    if (scIdx >= 0 && voiceSources.get(sceneIds[segIdx])?.audio === session.audio) {
       const buf = sliceAndTrimAudioBuffer(
         fullBuffer,
         splitSamples[segIdx],
         splitSamples[segIdx + 1]
       );
-      nextScenes[scIdx] = applyBufferToScene(nextScenes[scIdx], buf, sourceOfCut(activeSplitSession, segIdx));
+      nextScenes[scIdx] = applyBufferToScene(nextScenes[scIdx], buf, sourceOfCut(session, segIdx));
     }
   }
 
@@ -612,6 +703,7 @@ function sliceAndTrimAudioBuffer(
   const len = Math.max(Math.floor(sr * 0.25), trimmedEnd - trimmedStart);
 
   const out = ctx.createBuffer(1, len, sr);
+  startsInFile.set(out, trimmedStart / sr);
   const outData = out.getChannelData(0);
   const copyLen = Math.min(len, data.length - trimmedStart);
   if (copyLen > 0) {
@@ -921,7 +1013,7 @@ export function rescaleSceneToVoiceDuration(
   const rescaleCameraMotion = (motion: CameraMotionConfig): CameraMotionConfig => ({
     ...motion,
     ...(motion.startTimeSec !== undefined ? { startTimeSec: round2(motion.startTimeSec * ratio) } : {}),
-    ...(motion.endTimeSec !== undefined ? { endTimeSec: round2(Math.min(newDuration, motion.endTimeSec * ratio)) } : {}),
+    ...(motion.endTimeSec !== undefined ? { endTimeSec: round2(motion.across ? motion.endTimeSec * ratio : Math.min(newDuration, motion.endTimeSec * ratio)) } : {}),
   });
 
   /** Động tác và sự kiện dời theo lời đọc. Một cú giật mình dài bao lâu là do cơ thể, nên chỉ kéo dãn động tác trên 2 giây */

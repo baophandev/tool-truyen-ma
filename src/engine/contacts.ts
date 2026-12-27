@@ -33,6 +33,7 @@ const STRUCTURE_BOX: Partial<Record<StructureId, Box>> = {
   scarecrow_of_the_damned: [-60, -250, 60, 0], bus_interior: [-150, -230, 165, 0], structure_motorbike: [-66, -120, 160, 0], structure_wooden_chair: [-42, -150, 36, 0],
 };
 const DETAIL_BOX: Partial<Record<DetailId, Box>> = {
+  detail_steaming_teacup_tray: [-52, -34, 52, 0], detail_sleeping_pill_bottle: [-37, -20, 38, 0], detail_ceramic_tea_warmer: [-30, -24, 30, 0],
   detail_cctv_monitor: [-38, -58, 38, 0], detail_vintage_radio: [-43, -66, 43, 0], detail_oil_lamp: [-15, -58, 15, 0], detail_landline_phone_base: [-26, -28, 26, 0],
   detail_beer_table_glasses: [-40, -68, 40, 0], detail_broken_mirror: [-43, -131, 43, 0], detail_ceramic_ash_urn: [-23, -62, 23, 0], detail_cookie_tin_box: [-33, -45, 33, 4],
   detail_coal_stove_alley: [-25, -41, 25, 0], detail_incense_bowl: [-28, -38, 28, 0], detail_iv_drip_stand: [-12, -170, 12, 0], detail_krama_bundle_altar: [-23, -38, 23, 0],
@@ -40,7 +41,7 @@ const DETAIL_BOX: Partial<Record<DetailId, Box>> = {
   detail_shopping_cart: [-43, -85, 36, 0], detail_small_stone_plaque: [-33, -54, 33, 0], detail_sweet_soup_pot: [-51, -69, 56, 0], detail_two_bw_altar_photos: [-52, -60, 52, 0],
   detail_vegetable_basket: [-28, -31, 33, 0], detail_vintage_framed_photo: [-21, -51, 22, 0], detail_wall_calendar_2017: [-23, -57, 23, 0], detail_wooden_abacus: [-35, -45, 35, 0],
   detail_warm_lit_frosted_window: [-48, -106, 48, -3], detail_curtain_silhouette: [-48, -106, 48, -3], detail_open_krama_cloth: [-50, -14, 50, 10], detail_child_sandals: [-45, -14, 45, 5],
-  detail_npc_silhouette_standing: [-28, -262, 28, 0], detail_npc_silhouette_walking: [-40, -262, 40, 0], detail_blood_lantern: [-20, -100, 18, 0],
+  detail_npc_silhouette_standing: [-28, -262, 28, 0], detail_npc_silhouette_walking: [-40, -262, 40, 0], detail_pendulum_clock: [-36, -236, 36, 0], detail_blood_lantern: [-20, -100, 18, 0],
 };
 /** Mặt phẳng đặt tay được: [trái, phải, cao] */
 const TOPS: Partial<Record<StructureId | DetailId, [number, number, number]>> = {
@@ -190,7 +191,7 @@ const gapTo = (x: number, a: { x0: number; x1: number }) => (x < a.x0 ? a.x0 - x
 
 const sizeOf = (a: ActorConfig) => (BODY_PROFILES[a.base] ?? BODY_PROFILES.male_adult).stature * (a.scale ?? 1);
 const SEATED = ["pose_sitting", "pose_sitting_bed", "pose_kneeling", "pose_squatting"];
-const HANDS_BUSY = /piggyback|lying|hanging|floating|swim|climb|driving|riding|crawl|hugging/;
+const HANDS_BUSY = /piggyback|lying|slumped|hanging|floating|swim|climb|driving|riding|crawl|hugging/;
 
 /** Từ chân tới chỗ chạm nên cách bao nhiêu px: [gần nhất, vừa đẹp, xa nhất] */
 function comfort(kind: "surface" | "point" | "person", seated: boolean, k: number): [number, number, number] {
@@ -429,10 +430,19 @@ export function settleScene(script: Pick<DirectorSceneScript, "actors" | "detail
   // Chạm vào chỗ món đồ thật sự được vẽ. Bên gọi đã xếp đồ sẵn thì không đưa `theme`
   const { theme, lighting } = script;
   const shown = theme && lighting ? hangScene(script as DirectorSceneScript) : script;
-  const base = given ?? ("cabin" in shown ? shown.cabin?.actors : undefined) ?? script.actors ?? [];
+  const cast = given ?? ("cabin" in shown ? shown.cabin?.actors : undefined) ?? script.actors ?? [];
   const details = shown.details ?? [];
   const items = shown.environment_items ?? [];
   const all = targetsOf(details, items);
+  /** Người gục xuống mặt bàn ngay trước mặt: ngực và tay phải nằm đúng độ cao của bàn đó */
+  const onDesk = (a: ActorConfig): ActorConfig => {
+    if (a.pose !== "pose_slumped_desk") return a;
+    const { x, y } = getSlotCoordinates(a.slot, a.offsetX);
+    const ahead = x + (a.facing === "left" ? -70 : 70);
+    const desk = all.filter((o) => o.top && y - o.top.y > 40).map((o) => ({ top: o.top!, d: gapTo(ahead, o.top!) })).filter((o) => o.d < 60).sort((p, q) => p.d - q.d)[0];
+    return desk ? { ...a, deskTop: y - desk.top.y } : a;
+  };
+  const base = cast.some((a) => a.pose === "pose_slumped_desk") ? cast.map(onDesk) : cast;
   let notes: ContactNote[] = [];
   let actors = [...base];
   // Người không cần chạm vào ai xử lý trước, để người chạm vào họ biết họ đứng đâu
@@ -486,6 +496,8 @@ export function settleScene(script: Pick<DirectorSceneScript, "actors" | "detail
 export const needsTable = (id: ActorActionId) => ["type", "write", "drag", "slam"].includes(id);
 export const needsDoor = (id: ActorActionId) => AT_DOOR.includes(id);
 export const hasTable = (s: DirectorSceneScript) => [...s.environment_items, ...(s.details ?? [])].some((e) => TOPS[e.asset_id as StructureId]);
+/** Những cánh cửa mở ra được trong cảnh */
+export const doorsOf = (s: Pick<DirectorSceneScript, "environment_items">): string[] => [...new Set(s.environment_items.map((e) => e.asset_id))].filter((id) => OPENABLE.includes(id));
 export const hasDoor = (s: DirectorSceneScript) => s.environment_items.some((e) => DOORS.includes(e.asset_id) || CABINETS.includes(e.asset_id));
 
 /** Những mặt phẳng đặt đồ lên được trong cảnh: mặt bàn, mặt giường, mặt quầy */

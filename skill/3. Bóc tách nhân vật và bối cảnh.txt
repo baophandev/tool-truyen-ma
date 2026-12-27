@@ -159,6 +159,9 @@ File `03` mục 7 liệt kê các asset **bản cũ**: hợp tông nhưng đư�
 - `details` tối đa 4 món, mỗi món phải có việc trong truyện. Vật motif phải có mặt ở bối cảnh liên quan.
 - Đặt trên `structure_small_wooden_table` hoặc `structure_office_desk_files`: `offsetY: -75`. Đặt trên `structure_ancestor_altar`: `offsetY` bằng -108 nhân với `scale` của bàn thờ.
 - Đạo cụ mặc định vẽ **trước mặt** nhân vật. Món phải nằm sau lưng người thì đặt `zIndex: 15`; bóng người làm nền đặt `zIndex: 5`, `scale` 0.75 đến 0.9.
+- Hai món trên cùng một bàn: tâm cách nhau ít nhất 80px, khay trà 95px. Chồng lên nhau thì bóng đen dính thành một cục, không ai đọc ra món gì.
+- Lời kể có **đồng hồ quả lắc** thì dùng `detail_pendulum_clock` (đồng hồ tủ đứng, đặt slot đất, sát tường trống). Có **cửa gỗ sồi, cửa phòng** thì dùng `structure_wooden_latch_door`: trong nhà tử tế công cụ tự vẽ thành cửa gỗ đặc nhiều ô, chỉ ở nhà lá, nhà hoang, nhà kho mới là cửa ván cài then.
+- Có người gục trên bàn thì bối cảnh phải có bàn **và** `structure_wooden_chair`, chừa trống nửa mặt bàn phía người đó.
 - Không đặt sẵn `detail_ceiling_fan` vì nó tự phát tiếng ồn. Bước Đạo diễn sẽ thêm khi kịch bản nhắc tới.
 
 ---

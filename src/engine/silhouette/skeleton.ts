@@ -77,6 +77,13 @@ const LIE: PoseTargets = {
   footF: [250, 6, -72], footB: [240, 4, -78],
 };
 
+/** Ngồi gục trên bàn: ngực tựa mép bàn, đầu gối lên cánh tay, tay kia buông thõng */
+const SLUMP: PoseTargets = {
+  hipX: -20, hipH: 146, lean: 64, nod: 34,
+  handF: [122, 34], handB: [16, 176],
+  footF: [70, 0, 0], footB: [24, 0, 0],
+};
+
 export interface PoseContext {
   time: number;
   /** Quãng đường đã đi, đơn vị khung xương. Không có khi nhân vật "đi tại chỗ". */
@@ -222,6 +229,8 @@ export function getPoseTargets(pose: CharacterPoseId, ctx: PoseContext): PoseTar
     case "pose_lying_ground":
     case "pose_floating_corpse":
       return LIE;
+    case "pose_slumped_desk":
+      return SLUMP;
     case "pose_lying_hammock":
       return { ...LIE, hipH: 26, lean: -68, nod: 10, footF: [230, 62, -60], footB: [220, 58, -64], handF: [150, 66], handB: [146, 76] };
     case "pose_swimming": {
@@ -264,6 +273,18 @@ export function sitOnSeat(p: PoseTargets, a: Sitter, pose: CharacterPoseId, t: n
   const size = seatSize(a);
   const grip = (along: number): [number, number] => [(wheel.x / size + along - s.x) / body.armLength, ((wheel.y + seatLift(a, pose)) / size - along * 0.5 - s.y) / body.armLength];
   return { ...driving, handF: grip(-26 + turn), handB: grip(20 - turn) };
+}
+
+/** Bàn cao thấp thế nào thì ngực và tay vẫn nằm vừa đúng trên mặt bàn */
+export function lieOnDesk(p: PoseTargets, a: Pick<ActorConfig, "base" | "scale" | "deskTop">, pose: CharacterPoseId): PoseTargets {
+  if (pose !== "pose_slumped_desk") return p;
+  const body = BODY_PROFILES[a.base] ?? BODY_PROFILES.male_adult;
+  const top = (a.deskTop ?? 90) / (RIG_SCALE * body.stature * (a.scale ?? 1));
+  const rest = (lean: number) => -solveSkeleton({ ...p, lean }, body).shoulder.y - top;
+  let [low, high] = [20, 88];
+  for (let i = 0; i < 12; i++) { const m = (low + high) / 2; if (rest(m) > 30) low = m; else high = m; }
+  const drop = rest(high) - 11;
+  return { ...p, lean: high, handF: [Math.sqrt(Math.max(400, 122 ** 2 - drop ** 2)), drop / body.armLength] };
 }
 
 export function blendPose(a: PoseTargets, b: PoseTargets, k: number): PoseTargets {

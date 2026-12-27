@@ -44,6 +44,7 @@
 | `detail_tiny_3watt_bulb` | Bóng đèn tròn nhỏ 3 oát ánh vàng yếu | Bóng đèn sợi đốt nhỏ xíu tỏa ánh sáng vàng dịu rất yếu chỉ đủ soi mờ cạnh di ảnh (tương ứng 1 số điện mỗi tháng) | Cả 5 Ground & 3 Air Slots |
 | `detail_dust_motes_cobwebs` | Mạng nhện góc phòng & hạt bụi lơ lửng | Mạng nhện mỏng giăng góc trần/vách cùng các hạt bụi li ti trôi chậm trong luồng sáng mờ tạo cảm giác căn nhà bỏ kín tám năm | Cả 5 Ground & 3 Air Slots |
 | `detail_wall_calendar_2017` | Tờ lịch treo tường năm 2017 | Tờ lịch giấy xé treo trên tường hiển thị rõ dãy số ngày 28, 30, 31 của các tháng Hai, Ba, Tư, Năm 2017 | Cả 5 Ground & 3 Air Slots |
+| `detail_pendulum_clock` | Đồng hồ quả lắc tủ đứng | Tủ gỗ cao gần bằng người, mặt đồng hồ sáng vàng, quả lắc đồng đung đưa sau ô kính. Dùng khi lời kể có đồng hồ quả lắc, đồng hồ điểm giờ; đi cùng `sfx_clock_chime` | Tất cả 5 Ground Slots, sát tường trống |
 | `detail_landline_phone_base` | Máy điện thoại bàn cố định kiểu cũ | Đế máy điện thoại bàn bấm nút màu ngà/xám cũ kỹ kèm dây xoắn ốc đặt trên mặt bàn gỗ (hỗ trợ `offsetY` âm `-75`) | Tất cả 5 Ground Slots |
 | `detail_ghost_hand_gentle_pat` | Bàn tay người già mờ ảo vỗ nhẹ mu bàn tay | Cánh tay và bàn tay người già gầy guộc nổi gân mờ ảo sắc trắng xám lạnh `#E2E8F0` (opacity 0.45–0.65), ngón tay thả lỏng hiền từ hạ xuống vỗ nhẹ ba cái trong bóng tối | Cả 5 Ground & 3 Air Slots |
 

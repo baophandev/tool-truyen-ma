@@ -362,12 +362,12 @@ Mỗi mục: `do`, `atSec` hoặc `onWords`, và nếu cần `lastsSec`, `facing
 | Chỉ, chào | `point`, `wave`, `nod`, `shake_head`, `bow`, `shrug`, `pray` |
 | Nhìn, nghe | `look_at`, `look_up`, `look_down`, `look_back`, `look_around`, `peek`, `listen` |
 | Thân người | `lean_in`, `lean_back`, `think`, `cross_arms`, `hands_on_hips`, `check_watch`, `fix_clothes`, `rub_eyes`, `yawn` |
-| Phản ứng | `freeze`, `startle`, `recoil`, `shiver`, `clutch_chest`, `hold_head`, `cover_mouth`, `hug_self`, `cough` |
+| Phản ứng | `freeze`, `startle`, `scream`, `recoil`, `shiver`, `clutch_chest`, `hold_head`, `cover_mouth`, `hug_self`, `cough` |
 | Khóc, cười, thở | `cover_face`, `sob`, `wipe_tears`, `sigh`, `laugh` |
 | Nói | `talk`, `talk_low` |
 
 ### 8.5d. Tâm trạng (`mood`)
-`neutral`, `sad`, `crying`, `afraid`, `shocked`, `angry`, `happy`, `suspicious`, `determined`, `tired`, `pain`, `cold`. Bỏ trống thì công cụ đoán theo `face`. Mã khác bị bỏ qua. Ma quỷ và người bị che mặt giữ mắt riêng của `face`.
+`neutral`, `sad`, `crying`, `afraid`, `shocked`, `screaming`, `angry`, `happy`, `suspicious`, `determined`, `tired`, `pain`, `cold`. Bỏ trống thì công cụ đoán theo `face`. Mã khác bị bỏ qua. Ma quỷ và người bị che mặt giữ mắt riêng của `face`.
 
 ### 8.5c. Sự kiện (`events[].do`)
 Mỗi mục: `do`, `atSec` hoặc `onWords`, `target` (bỏ trống ở nhóm đèn = cả phòng), và nếu cần `lastsSec`.

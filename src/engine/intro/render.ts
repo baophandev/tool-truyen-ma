@@ -57,6 +57,7 @@ export function introSegment(spec: IntroSpec, film: ThumbFilm): { segment: Video
     segment: {
       scene: introSound(spec, film.scenes),
       durationSec: introSeconds(spec),
+      sameAs: JSON.stringify([spec, film.cast, film.scenes.map(({ audio: _a, by_hand: _b, ...s }) => s)]),
       draw: async (ctx, time, width, height) => {
         const { shot, local } = shotAt(spec, time);
         composeIntro(ctx, width, height, spec, time, await source.picture(shot, local));

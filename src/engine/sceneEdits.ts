@@ -1,8 +1,9 @@
 import { detailKey, hangScene, isWindowItem, structureKey } from "./hangings";
-import type { ActorConfig, ActorMotionConfig, DetailItemConfig, DirectorSceneScript, EnvironmentItemConfig, GroundSlotId, SelectedEntity } from "./types";
+import type { ActorConfig, ActorMotionConfig, DetailItemConfig, DirectorSceneScript, EnvironmentItemConfig, GroundSlotId, SelectedEntity, SlotId } from "./types";
 import { getSlotCoordinates } from "./layoutRouter";
+import { GROUND_Y } from "./constants";
 import {
-  findNearestAllowedSlot, getAllowedSlotsForActor, getAllowedSlotsForDetail, getAllowedSlotsForStructure, getSlotType, isAirPose, isSlotAllowed, supportsVerticalOffset,
+  coordsToSlotAssignment, findNearestAllowedSlot, getAllowedSlotsForActor, getAllowedSlotsForDetail, getAllowedSlotsForStructure, getSlotType, isAirPose, isSlotAllowed, supportsVerticalOffset,
 } from "./placementRules";
 
 /**
@@ -94,6 +95,31 @@ export function setSceneDuration(scene: DirectorSceneScript, seconds: number): D
     return { ...ac, motion: { ...ac.motion, startTimeSec: tenth(start), endTimeSec: tenth(end) } };
   });
   return { ...scene, duration_sec: length, actors, ...(scene.events ? { events: fit(scene.events) } : {}), ...(scene.car?.events ? { car: { ...scene.car, events: fit(scene.car.events) } } : {}) };
+}
+
+/** Đặt một người, một món đồ vào điểm (x, y) trên sân khấu, ở nguyên loại chỗ đang ở: mặt đất hoặc trên không */
+export function placeEntity(scene: DirectorSceneScript, entity: SceneEntity, x: number, y: number): DirectorSceneScript {
+  if (entity.type === "tabletop_prop") {
+    const table = scene.tabletop_config;
+    return table ? { ...scene, tabletop_config: { ...table, props: table.props.map((p) => (p.id === entity.id ? { ...p, x: Math.round(x), y: Math.round(y) } : p)) } } : scene;
+  }
+  const item = whereEntity(scene, entity);
+  if (!item) return scene;
+  const { allowedSlots } = entity.type === "actor" ? getAllowedSlotsForActor(scene.actors.find((a) => a.id === entity.id)!) : entity.type === "structure" ? getAllowedSlotsForStructure(scene.environment_items[entity.index].asset_id) : getAllowedSlotsForDetail(scene.details!.find((d) => d.id === entity.id)!.asset_id);
+  const ground = getSlotType(item.slot) === "ground";
+  const to = coordsToSlotAssignment(x, ground ? GROUND_Y : y, allowedSlots.filter((s) => (getSlotType(s) === "ground") === ground));
+  const patch = { slot: to.slot, offsetX: to.offsetX, offsetY: ground ? Math.min(0, Math.round(y - GROUND_Y)) : to.offsetY };
+  if (entity.type === "actor") return patchActor(scene, entity.id, patch);
+  return entity.type === "structure" ? patchStructure(scene, entity.index, { ...patch, slot: patch.slot as GroundSlotId }) : patchDetail(scene, entity.id, patch);
+}
+/** Món này đang ở đâu trên hình, đồ treo tường thì tính cả chỗ công cụ tự xếp */
+export function whereEntity(scene: DirectorSceneScript, entity: SceneEntity): { slot: SlotId; x: number; y: number } | null {
+  if (entity.type === "tabletop_prop") {
+    const p = scene.tabletop_config?.props.find((o) => o.id === entity.id);
+    return p ? { slot: "center", x: p.x, y: p.y } : null;
+  }
+  const item = entity.type === "actor" ? scene.actors.find((a) => a.id === entity.id) : entity.type === "structure" ? hangScene(scene).environment_items[entity.index] : hangScene(scene).details.find((d) => d.id === entity.id);
+  return item ? { slot: item.slot, ...getSlotCoordinates(item.slot, item.offsetX, item.offsetY) } : null;
 }
 
 export type SceneEntity = Exclude<SelectedEntity, null>;

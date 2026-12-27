@@ -38,7 +38,7 @@ export const FaceDetail: React.FC<{ mood: MoodSpec; blink: number; gaze: { x: nu
         <path d={`M12,${f(back)}C16,-2.4 23,-2.4 27.5,${f(front)}`} fill="none" stroke={LIGHT} strokeWidth="1.3" strokeLinecap="round" />
       )}
       <path d={`M9.5,${f(browY - mood.brow * 1.8 + 1.4)}Q18,${f(browY - 2.6)} 29,${f(browY + mood.brow * 4.4)}`} fill="none" stroke={LIGHT} strokeOpacity="0.62" strokeWidth="2.1" strokeLinecap="round" />
-      <path d={`M${f(33 - mood.jaw * 3)},${f(24 + mood.jaw * 3)}Q${f(27 - mood.jaw * 3)},${f(24.6 + mood.jaw * 3)} 21,${f(corner)}`} fill="none" stroke={LIGHT} strokeOpacity="0.55" strokeWidth="1.5" strokeLinecap="round" />
+      <path d={`M${f(33 - mood.jaw * 3)},${f(24 + mood.jaw * 3)}Q${f(27 - mood.jaw * 3)},${f(24.6 + mood.jaw * 3)} 21,${f(corner)}`} fill="none" stroke={LIGHT} strokeOpacity={mood.jaw > 1.05 ? 0 : 0.55} strokeWidth="1.5" strokeLinecap="round" />
       {mood.tear > 0.3 && <g opacity={f(mood.tear)}>{drip(0)}{drip(0.55)}</g>}
     </g>
   );

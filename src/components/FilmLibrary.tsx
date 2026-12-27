@@ -111,14 +111,13 @@ export const FilmLibrary: React.FC<Props> = ({ store, showVignette, onNewFilm, o
             const now = performance.now();
             if (now - lastUiAt < 1000) return;
             lastUiAt = now;
-            const total = segments.reduce((s, x) => s + x.durationSec, 0);
-            const done = info ? info.globalTimeSec / total : 0;
             const spent = (now - startedAt) / 60000;
-            setJob({ name: f.name, index: k + 1, total: queue.length, pct, minutesLeft: spent > 0.1 && done > 0 ? Math.ceil((spent * (1 - done)) / done) : undefined });
+            setJob({ name: f.name, index: k + 1, total: queue.length, pct, minutesLeft: info && spent > 0.1 ? Math.ceil((spent * info.leftFrames) / info.madeFrames) : undefined });
           },
           (sceneIndex, localTimeSec) => shown.show(scenes[sceneIndex - lead].scene, localTimeSec),
           "landscape_16_9",
-          () => preview.current
+          () => preview.current,
+          { keep: { showVignette } }
         );
         const path = await saveVideo(f.id, `${fileNameOf(film.name)}.${extension}`, blob);
         setResults((r) => [...r, { name: f.name, ok: !silentReason, text: silentReason ? `Đã xuất nhưng KHÔNG CÓ TIẾNG. ${silentReason} ${path}` : path }]);

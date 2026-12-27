@@ -1,11 +1,13 @@
 import React from "react";
 import type { DirectorSceneScript } from "../../engine/types";
-import { checkScene, fillScene, type SceneCheck, type SceneProblem } from "../../engine/autoDirect";
+import { checkScene, fillFilm, fillScene, type SceneCheck, type SceneProblem } from "../../engine/autoDirect";
 import { repairFilm, type RepairResult } from "../../engine/repairFilm";
+import { varyMusic } from "../../engine/soundDirect";
+import { isByHand } from "../../engine/handEdits";
 import { storyScenes } from "../../engine/footage";
 import { loadStoredNamedCharacters } from "../../engine/characterPresets";
 import { CopyButton } from "../CopyButton";
-import { button, Note } from "./ui";
+import { button, Note, primary } from "./ui";
 
 const checked = new WeakMap<DirectorSceneScript, SceneCheck>();
 /** Chấm cả phần công cụ đã tự thêm, vì đó là thứ người xem sẽ thấy. Cảnh không đổi thì không chấm lại */
@@ -43,6 +45,29 @@ export const weakScenes = (scenes: DirectorSceneScript[], seen: ReadonlySet<Dire
   }).filter((c) => c.problems.length && !c.scene.footage && !seen.has(c.scene)).sort((a, b) => a.score - b.score || a.index - b.index);
 };
 
+/** Bao nhiêu cảnh công cụ tự làm được, phần còn lại phải do người dùng quyết */
+export const fixable = (weak: ReturnType<typeof weakScenes>) => weak.filter((w) => w.fixes.length || fill(w.scene).helps).length;
+/** Bao nhiêu cảnh nên đổi nhạc vì một bản đang chạy quá lâu */
+export function musicToVary(scenes: DirectorSceneScript[]): number {
+  const story = storyScenes(scenes);
+  return varyMusic(story, story.find((s) => s.genre)?.genre).filter((m, i) => m && m !== story[i].audio?.music).length;
+}
+/** Sửa và bù một lượt cho mọi cảnh còn trong danh sách. Cảnh đã bấm Đã ổn thì không đụng tới, trừ khi một bản nhạc đang chạy quá lâu */
+export function mendAll(scenes: DirectorSceneScript[], weak: ReturnType<typeof weakScenes>): DirectorSceneScript[] {
+  const listed = new Map(weak.map((w) => [w.index, w.mended]));
+  const mended = scenes.map((s, i) => listed.get(i) ?? s);
+  const story = storyScenes(mended);
+  const filled = new Map(fillFilm(story).scenes.map((s, i) => [story[i], s]));
+  return mended.map((s, i) => {
+    const full = filled.get(s);
+    if (!full) return s;
+    if (listed.has(i)) return check(full).score >= check(s).score ? full : s;
+    if (!full.audio || full.audio.music === s.audio?.music || isByHand(s, "music")) return s;
+    const { auto_music: _old, ...audio } = s.audio ?? {};
+    return { ...s, audio: { ...audio, music: full.audio.music, ...(full.audio.auto_music ? { auto_music: full.audio.auto_music } : {}) } } as DirectorSceneScript;
+  });
+}
+
 const secondOf = (p: SceneProblem) => (p.at === undefined ? "" : `, giây ${(Math.round(p.at * 10) / 10).toLocaleString("vi-VN")}`);
 /** Ghi chú kèm tên cảnh và lời kể, để dán ra ngoài vẫn biết đang nói về cảnh nào */
 export const noteText = (scene: DirectorSceneScript, index: number, problems: SceneProblem[]): string =>
@@ -56,14 +81,23 @@ interface Props {
   onOpen: (index: number, problem?: SceneProblem) => void;
   onSeen: (scene: DirectorSceneScript) => void;
   onFix: (index: number, scene: DirectorSceneScript, label: string) => void;
+  onFixAll: () => void;
+  /** Bao nhiêu cảnh nên đổi nhạc vì một bản chạy quá lâu */
+  musicStuck: number;
   onAskGemini: (index: number, wish: string) => void;
 }
 
-export const ReviewPanel: React.FC<Props> = ({ weak, total, current, picture, onOpen, onSeen, onFix, onAskGemini }) => (
+export const ReviewPanel: React.FC<Props> = ({ weak, total, current, picture, onOpen, onSeen, onFix, onFixAll, musicStuck, onAskGemini }) => (
   <>
     <Note>{weak.length ? `${weak.length} trên ${total} cảnh có chỗ nên xem lại. Bấm vào một dòng để tới đúng chỗ đó.` : "Không còn cảnh nào cần xem lại."}</Note>
+    {musicStuck > 0 && (
+      <div className="flex flex-col items-start gap-1.5">
+        <Note>Một bản nhạc đang chạy quá lâu nên nghe dễ chán. Công cụ đổi được nhạc ở {musicStuck} cảnh, theo từng đoạn truyện.</Note>
+        {fixable(weak) === 0 && <button type="button" className={primary} title="Bấm Hoàn tác nếu không ưng" onClick={onFixAll}>Đổi nhạc cho đỡ đều</button>}
+      </div>
+    )}
     <Note>Đây là máy chấm theo số động tác, góc máy và lời kể, và so với cảnh bên cạnh, nên cảnh bạn thấy ổn thì cứ bấm Đã ổn.</Note>
-    {weak.length > 0 && <div><CopyButton text={[...weak].sort((a, b) => a.index - b.index).map((w) => noteText(w.scene, w.index, w.problems)).join("\n\n")} label="Chép tất cả ghi chú" /></div>}
+    {weak.length > 0 && <div className="flex flex-wrap gap-1.5">{fixable(weak) > 0 && <button type="button" className={primary} title="Bấm Hoàn tác nếu không ưng" onClick={onFixAll}>Để công cụ sửa hết {fixable(weak)} cảnh</button>}<CopyButton text={[...weak].sort((a, b) => a.index - b.index).map((w) => noteText(w.scene, w.index, w.problems)).join("\n\n")} label="Chép tất cả ghi chú" /></div>}
     {weak.map(({ scene, index, problems, mended, fixes }) => {
       const src = picture(scene);
       const { scene: filled, added, helps } = fill(scene);

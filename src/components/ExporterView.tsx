@@ -10,9 +10,11 @@ import {
   drawCinemaSubtitle,
   exportSvgFile,
   exportPngSnapshot,
+  ExportStopped,
   recordScenesToVideo,
   type VideoExportFormat,
 } from "../engine/exportUtils";
+import { clearParts, partKeys, partsSize, whichSaved } from "../engine/exportParts";
 import { introSegment } from "../engine/intro/render";
 import { introSeconds, type IntroSpec } from "../engine/intro/spec";
 import { castOf } from "../engine/thumbnail/spec";
@@ -100,6 +102,22 @@ export const ExporterView: React.FC<ExporterViewProps> = ({
   const [exportSecondsLeft, setExportSecondsLeft] = useState<number | null>(null);
   const [exportFormat, setExportFormat] = useState<VideoExportFormat>("landscape_16_9");
 
+  /** Đang giữ bao nhiêu phần đã xuất: byte trong máy, và mấy cảnh của phim này dùng lại được */
+  const [kept, setKept] = useState<{ bytes: number; scenes: number }>({ bytes: 0, scenes: 0 });
+  const [exportNotice, setExportNotice] = useState<{ tone: "good" | "danger"; text: string } | null>(null);
+  const stopper = useRef<AbortController | null>(null);
+  useEffect(() => {
+    if (isRecording) return;
+    let live = true;
+    // Đang sửa liên tục thì chờ yên rồi mới dò
+    const timer = window.setTimeout(async () => {
+      const list = (scenes?.length ? scenes : [currentScene]).map((scene) => ({ scene, durationSec: Math.max(0.5, scene.duration_sec || 6) }));
+      const [bytes, found] = await Promise.all([partsSize(), partKeys(list, exportFormat, showVignette).then(whichSaved)]);
+      if (live) setKept({ bytes, scenes: found });
+    }, 300);
+    return () => { live = false; window.clearTimeout(timer); };
+  }, [scenes, currentScene, exportFormat, showVignette, isRecording]);
+
   const [copiedYtField, setCopiedYtField] = useState<string | null>(null);
 
   const retentionReport = auditYouTubeRetention(sceneList);
@@ -181,6 +199,8 @@ export const ExporterView: React.FC<ExporterViewProps> = ({
   // Handle Video Recording
   const handleRecordVideo = async () => {
     const stage = createExportStage(showVignette);
+    const stop = (stopper.current = new AbortController());
+    setExportNotice(null);
     const opening = exportMode === "all_scenes" && intro && withIntro ? introSegment(intro, { scenes: sceneList, cast: castOf(sceneList, characters) }) : null;
     /** Số đoạn đứng trước cảnh 1 */
     const lead = opening ? 1 : 0;
@@ -218,13 +238,13 @@ export const ExporterView: React.FC<ExporterViewProps> = ({
           lastUiAt = now;
           setRecordProgress(pct);
           if (info) setExportSceneIndex(info.sceneIndex - lead);
-          const done = info ? info.globalTimeSec / totalSec : 0;
           const spent = (now - startedAt) / 1000;
-          if (spent > 5 && done > 0) setExportSecondsLeft(Math.round((spent * (1 - done)) / done));
+          if (info && spent > 5) setExportSecondsLeft(Math.round((spent * info.leftFrames) / info.madeFrames));
         },
         (sceneIdx, localTimeSec) => stage.show(segments[sceneIdx - lead].scene, localTimeSec),
         exportFormat,
-        () => exportPreviewRef.current
+        () => exportPreviewRef.current,
+        { signal: stop.signal, keep: { showVignette } }
       );
 
       const formatTag = exportFormat === "shorts_9_16" ? "_shorts9x16" : "";
@@ -243,8 +263,11 @@ export const ExporterView: React.FC<ExporterViewProps> = ({
       URL.revokeObjectURL(url);
       if (silentReason) alert(`Phim vừa tải về KHÔNG CÓ TIẾNG.\n\n${silentReason}`);
     } catch (err) {
-      console.error("Lỗi khi quay video:", err);
-      alert(`Quá trình xuất video gặp lỗi: ${err instanceof Error ? err.message : err}`);
+      if (err instanceof ExportStopped) setExportNotice({ tone: "good", text: "Đã dừng. Các cảnh đã xong vẫn được giữ, bấm Xuất là làm tiếp từ chỗ dở." });
+      else {
+        console.error("Lỗi khi quay video:", err);
+        setExportNotice({ tone: "danger", text: `Xuất phim gặp lỗi: ${err instanceof Error ? err.message : err}. Các cảnh đã xong vẫn được giữ, bấm Xuất lại là làm tiếp từ chỗ dở.` });
+      }
     } finally {
       stage.destroy();
       opening?.close();
@@ -450,11 +473,17 @@ HÃY XUẤT RA CHÍNH XÁC MỘT ĐOẠN JSON DUY NHẤT theo cấu trúc Direct
               <>
                 <Progress value={recordProgress} />
                 <Note>Để nguyên tab này và đừng cho máy ngủ tới khi file được tải về.</Note>
+                <button type="button" className={button} onClick={() => stopper.current?.abort()}>Dừng, lần sau làm tiếp</button>
               </>
             )}
+            {exportNotice && <Notice tone={exportNotice.tone}>{exportNotice.text}</Notice>}
+            {!isRecording && wholeFilm && kept.scenes > 0 && <Note>{kept.scenes === sceneList.length ? "Hình của cả phim đã xuất sẵn, chỉ còn ghép với tiếng." : `${kept.scenes} trên ${sceneList.length} cảnh đã xuất sẵn, lần này chỉ làm các cảnh còn lại.`}</Note>}
             <button type="button" className={primary} onClick={handleRecordVideo} disabled={isRecording}>
               <Download className="w-4 h-4" />{isRecording ? `Đang xuất ${recordProgress}%` : wholeFilm ? "Xuất cả phim" : `Xuất cảnh ${currentSceneIndex + 1}`}
             </button>
+            {!isRecording && kept.bytes > 0 && (
+              <Note>Trình duyệt đang giữ {kept.bytes >= 1e9 ? `${(kept.bytes / 1e9).toLocaleString("vi-VN", { maximumFractionDigits: 1 })} GB` : `${Math.max(1, Math.round(kept.bytes / 1e6))} MB`} hình đã xuất để lần sau khỏi làm lại. <button type="button" className={link} onClick={async () => { await clearParts().catch(() => {}); setKept({ bytes: 0, scenes: 0 }); }}>Xoá phần đang giữ</button></Note>
+            )}
             <div className="border-t border-line pt-3.5 flex flex-col gap-2.5">
               <div className="flex items-center justify-between gap-2">
                 <Heading>Khả năng giữ người xem</Heading>

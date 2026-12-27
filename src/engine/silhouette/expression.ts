@@ -40,6 +40,7 @@ export const MOODS: Record<MoodId, MoodSpec> = {
   crying: { ...base, name: "Khóc", brow: -1, lid: 0.32, squint: 0.4, mouth: -1, jaw: 0.25, tear: 1, lean: 7, nod: 17, shrug: 6, rate: 2.1, depth: 1.9, tremble: 0.35 },
   afraid: { ...base, name: "Sợ", brow: -0.9, lift: 0.7, lid: 1.4, pupil: 0.62, mouth: -0.5, jaw: 0.18, lean: -5, nod: -4, shrug: 15, rate: 2.3, depth: 1.1, tremble: 0.5 },
   shocked: { ...base, name: "Sững sờ", brow: -0.3, lift: 1, lid: 1.6, pupil: 0.5, jaw: 0.75, lean: -5, nod: -7, shrug: 10, rate: 0.5, depth: 0.4 },
+  screaming: { ...base, name: "Thét", brow: -0.95, lift: 0.9, lid: 1.5, squint: 0.15, pupil: 0.42, mouth: -0.4, jaw: 1.4, lean: -4, nod: -6, shrug: 14, rate: 2.6, depth: 1.2, tremble: 0.8 },
   angry: { ...base, name: "Giận", brow: 1, lift: -0.4, lid: 0.8, squint: 0.35, pupil: 0.85, mouth: -0.6, lean: 7, nod: -3, shrug: 11, rate: 1.7, depth: 2.1 },
   happy: { ...base, name: "Vui", brow: -0.1, lift: 0.4, lid: 0.8, squint: 0.75, mouth: 1, jaw: 0.12, lean: -2, nod: -5, rate: 1.2 },
   suspicious: { ...base, name: "Nghi ngờ", brow: 0.6, lid: 0.52, squint: 0.4, mouth: -0.2, lean: 5, nod: 5, rate: 0.8 },

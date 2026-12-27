@@ -1,6 +1,7 @@
-import React from "react";
-import { AlertTriangle, Check, FilePlus2, FolderOpen, Loader2, Redo2, Trash2, Undo2 } from "lucide-react";
+import React, { useState } from "react";
+import { AlertTriangle, Bookmark, Check, FilePlus2, FolderOpen, Loader2, Redo2, Trash2, Undo2 } from "lucide-react";
 import type { useFilm } from "./useFilm";
+import { MarksDialog } from "./MarksDialog";
 import { button, link } from "./studio/ui";
 
 type Store = ReturnType<typeof useFilm>;
@@ -22,6 +23,7 @@ interface Props {
 /** Thanh trên cùng, giống nhau ở mọi màn hình: phim nào, lưu chưa, hoàn tác, và các bước làm phim */
 export const FilmBar: React.FC<Props> = ({ store, screen, onScreen, onOpenLibrary, onNewFilm, onReset, onUndo, onRedo }) => {
   const { film, saveState, saveError, notice } = store;
+  const [marking, setMarking] = useState(false);
   return (
     <header className="shrink-0 bg-panel border-b border-line px-3 py-2 flex flex-wrap items-center gap-x-3 gap-y-2 text-[13px] text-ink3">
       <span className="flex gap-1.5">
@@ -41,8 +43,10 @@ export const FilmBar: React.FC<Props> = ({ store, screen, onScreen, onOpenLibrar
       <span className="flex items-center gap-1.5 min-w-0">
         <button type="button" className={button} onClick={onUndo} disabled={!store.canUndo} title="Hoàn tác (Ctrl+Z)" aria-label="Hoàn tác"><Undo2 className="w-4 h-4" /></button>
         <button type="button" className={button} onClick={onRedo} disabled={!store.canRedo} title="Làm lại (Ctrl+Y)" aria-label="Làm lại"><Redo2 className="w-4 h-4" /></button>
+        <button type="button" className={button} onClick={() => setMarking(true)} aria-haspopup="dialog" title="Lưu lại phim như lúc này, sau không ưng thì quay về"><Bookmark className="w-4 h-4" />Mốc</button>
         <span role="status" className="hidden xl:block max-w-56 truncate">{store.lastAction}</span>
       </span>
+      {marking && <MarksDialog store={store} onClose={() => setMarking(false)} />}
       <nav aria-label="Các bước làm phim" className="ml-auto flex gap-1 rounded-lg bg-well border border-edge p-0.5">
         {SCREENS.map(([id, name], i) => (
           <button key={id} type="button" aria-current={id === screen ? "page" : undefined} onClick={() => onScreen(id)}

@@ -673,6 +673,11 @@ export const DETAIL_RULES: Record<DetailId, DetailRule> = {
     allowedSlots: ALL_SLOT_IDS,
     reason: "Mạng nhện mỏng giăng góc trần/vách cùng các hạt bụi li ti trôi chậm trong luồng sáng mờ, hỗ trợ mọi slot.",
   },
+  detail_pendulum_clock: {
+    name: "Đồng hồ quả lắc tủ đứng",
+    allowedSlots: ALL_GROUND_SLOT_IDS,
+    reason: "Đồng hồ quả lắc tủ gỗ cao gần bằng người, đứng trên sàn Y=800px sát tường.",
+  },
   detail_wall_calendar_2017: {
     name: "Tờ lịch treo tường năm 2017",
     allowedSlots: ALL_SLOT_IDS,
