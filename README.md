@@ -1,32 +1,37 @@
-# React + TypeScript + Vite
+# Công cụ làm phim hoạt hình bóng đen
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Dán kịch bản đã chia cảnh (JSON do Gemini viết) vào, công cụ dựng thành phim 2D bóng đen viền sáng, có giọng đọc, nhạc, tiếng động, phụ đề, rồi xuất ra MP4. Mọi việc chạy trên máy, trong trình duyệt Chrome hoặc Edge.
 
-Currently, two official plugins are available:
+## Chạy công cụ
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
-
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```bash
+npm install     # chỉ cần lần đầu
+npm run dev     # rồi mở địa chỉ hiện ra trong trình duyệt
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+## Làm một phim
+
+1. Dán các file trong `skill/` vào Gemini theo thứ tự: viết kịch bản, chấm kịch bản, bóc tách nhân vật và bối cảnh, đạo diễn chia cảnh.
+2. Trong công cụ, đi lần lượt sáu bước: Nạp phim, Xem phim, Sửa cảnh, Ảnh bìa, Intro, Xuất phim.
+
+## Thư mục
+
+| Thư mục | Bên trong |
+| --- | --- |
+| `src/components` | Các màn hình |
+| `src/engine` | Dựng hình, đọc và sửa JSON, giọng đọc, âm thanh, xuất phim, kèm bài kiểm tra `*.test.ts` |
+| `skill` | Hướng dẫn cho Gemini |
+| `director_assets` | Danh sách bối cảnh, đồ vật, nhân vật để Gemini chọn |
+| `public/sfx` | Nhạc nền và tiếng động |
+| `scripts` | Lệnh tạo âm thanh và cập nhật danh sách asset |
+| `kich-ban` | Kịch bản. Mỗi phim một thư mục con, xem `kich-ban/DOC-TRUOC.md` |
+| `json` | JSON chia cảnh, đặt tên trùng với kịch bản |
+| `raccord_exports` | Nhân vật và bối cảnh đang dùng |
+| `kho-phim` | Phim đang làm: cảnh, giọng đọc, video. Không đưa lên GitHub, nên nhớ tự sao lưu |
+
+## Cho người sửa mã
+
+- `npm run build` kiểm tra kiểu và đóng gói.
+- `npx tsx src/engine/<tên>.test.ts` chạy một bài kiểm tra.
+- Mở `/asset-gallery.html` khi đang chạy `npm run dev` để xem mọi asset trên một bảng.
+- Muốn thêm hoặc sửa asset thì đọc `GEMINI.md` trước.

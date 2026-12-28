@@ -92,7 +92,6 @@ Mọi loại đều phải có đủ 4 chỗ chung, cộng thêm chỗ riêng c�
 - Món phát sáng đặt trong cảnh: thêm mã vào `LIGHT_SOURCES` trong `style.ts` để viền sáng của nhân vật quay về phía nó.
 - **Không cần vẽ bản cũ** trong `graphics/`. Đó là phong cách `artStyle: "classic"` chỉ để mở phim cũ.
 - Mục 7 của `GEMINI_DIRECTOR_ASSETS_03.md` (danh sách asset bản cũ) tự cập nhật khi `npm run build`. Không sửa tay phần giữa hai mốc `ban-cu`. Vẽ lại một món đang có trong danh sách đó thì bỏ câu khuyên dùng món thay thế cho nó, nếu có.
-- `geminiDirector.ts` có danh sách mã rút gọn cho nút đạo diễn trong công cụ. Muốn nút đó dùng được món mới thì thêm vào đó, không bắt buộc.
 - Repo có thể đang có thay đổi chưa commit. Chỉ thêm phần của mình, đừng định dạng lại file, đừng hoàn tác phần khác.
 
 ---

@@ -1,0 +1,87 @@
+{
+ "missingAssets": [
+  {
+   "id": "detail_biscuit_tray",
+   "name": "Khay bánh quy đổ lăn lóc",
+   "category": "Detail",
+   "fallback_id": "detail_steaming_teacup_tray",
+   "priority": "bắt buộc",
+   "used_in": "bánh đổ lăn lóc mà không thấy hộp",
+   "description": "Khay dẹt rộng khoảng 100px, cao 24px, trên có bảy tám chiếc bánh tròn dẹt nằm chồng nghiêng, hai chiếc rơi ra ngoài khay. Không có hộp, không khói, không màu nhấn."
+  },
+  {
+   "id": "structure_border_line",
+   "name": "Vạch sơn biên giới",
+   "category": "Structure",
+   "fallback_id": "none",
+   "priority": "cao",
+   "used_in": "Một vạch sơn trắng chạy xuyên qua sảnh",
+   "description": "Vệt trắng mảnh rộng 14px chạy dọc trên sàn từ chân tường ra sát khung hình theo phối cảnh, đặt ở X=960. Hơi phát sáng để đọc được trên sàn tối."
+  },
+  {
+   "id": "detail_tape_recorder",
+   "name": "Máy ghi âm băng cát xét",
+   "category": "Detail",
+   "fallback_id": "detail_vintage_radio",
+   "priority": "cao",
+   "used_in": "Một sĩ quan Kalát bấm máy",
+   "description": "Hộp dẹt nằm ngang rộng 80px, cao 34px, một quai xách, hai cuộn băng tròn nhìn thấy trên mặt và quay được. Một chấm đèn đỏ nhỏ."
+  },
+  {
+   "id": "structure_open_window",
+   "name": "Cửa sổ gỗ mở toang",
+   "category": "Structure",
+   "fallback_id": "structure_wooden_window",
+   "priority": "cao",
+   "used_in": "Cửa sổ mở toang",
+   "description": "Khung cao 220px, hai cánh mở hẳn ra hai bên, rèm bay vào phòng, ngoài cửa là đêm và núi, không song sắt."
+  },
+  {
+   "id": "item_suitcase",
+   "name": "Vali xách tay",
+   "category": "HeldItem",
+   "fallback_id": "item_delivery_parcel",
+   "priority": "vừa",
+   "used_in": "tay còn xách vali",
+   "description": "Hộp chữ nhật bo góc cao 70px, rộng 95px, có quai trên, xách thõng bên hông."
+  },
+  {
+   "id": "item_teacup_plain",
+   "name": "Chén trà cầm tay",
+   "category": "HeldItem",
+   "fallback_id": "item_beer_glass",
+   "priority": "vừa",
+   "used_in": "Mara cầm bằng cả hai tay",
+   "description": "Chén nhỏ miệng loe cao 26px, có một làn khói mỏng, không màu nhấn."
+  },
+  {
+   "id": "structure_border_station",
+   "name": "Nhà ga trên đèo có tháp đồng hồ",
+   "category": "Structure",
+   "fallback_id": "structure_villa",
+   "priority": "vừa",
+   "used_in": "Nhà ga Số Không nằm giữa đèo",
+   "description": "Nhà dài hai tầng rộng 520px, giữa có tháp vuông cao 420px gắn mặt đồng hồ sáng, nửa trái bắc trên đường ray, nửa phải ăn vào vách đá."
+  }
+ ],
+ "redrawAssets": [
+  {
+   "id": "rusty_train_tracks_tunnel",
+   "used_in": "Bên dưới là đường ray",
+   "scenes": "2 cảnh ở tập 1, trở lại ở các tập sau",
+   "reason": "Là lối ném chiếc hộp bánh, chìa khoá của cả bộ phim"
+  },
+  {
+   "id": "detail_sweet_soup_pot",
+   "used_in": "Bà bếp đang cạo một cái nồi",
+   "scenes": "Khoảng 10 cảnh",
+   "reason": "Nồi cơm khê là manh mối, được quay cận nhiều lần"
+  },
+  {
+   "id": "structure_locked_storage_locker",
+   "used_in": "Người lính gác chìa ra một ngăn tủ sắt",
+   "scenes": "3 cảnh",
+   "reason": "Là chỗ mọi người gửi đồng hồ đeo tay"
+  }
+ ]
+}
