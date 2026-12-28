@@ -21,11 +21,12 @@ export interface KeyLight {
 
 const FALLBACK: Win = { x: 1240, y: 230, w: 260, h: 280, style: "grid", view: "none" };
 
-export function resolveKeyLight(place: PlaceId, id: KeyLightId, side: "left" | "right", lighting: DirectorLightingConfig): KeyLight | null {
+export function resolveKeyLight(place: PlaceId, id: KeyLightId, side: "left" | "right", lighting: DirectorLightingConfig, /** Cửa sổ mở toang: vệt sáng liền một mảng, không có bóng song */ open = false): KeyLight | null {
   if (id === "none") return null;
   const color = outsideColor(lighting.sky_preset);
   if (id === "top") return { id, x: 960, y: 60, dir: -1, color: LAMP_CORE };
-  const w = WINDOWS[place] ?? FALLBACK;
+  const known = WINDOWS[place] ?? FALLBACK;
+  const w: Win = open ? { ...known, style: "slit" } : known;
   const win = side === "left" ? { ...w, x: CANVAS_WIDTH - w.x - w.w } : w;
   return { id, x: win.x + win.w / 2, y: win.y + win.h / 2, dir: side === "left" ? 1 : -1, color, win };
 }

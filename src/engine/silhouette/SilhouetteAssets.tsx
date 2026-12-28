@@ -9,8 +9,8 @@ import { RIG_SCALE, seatLift } from "./skeleton";
 import { SilhouetteCharacter } from "./SilhouetteCharacter";
 import { SilhouetteHeldItem } from "./SilhouetteHeldItem";
 import { blob, ribbon, seededRandom } from "./geometry";
-import { BigBlock, HillVilla, Pagoda, Villa } from "./Buildings";
-import { CLOTH_RED, INK, INK_SOFT, LAMP, LAMP_CORE, PAPER } from "./style";
+import { BigBlock, BorderStation, HillVilla, Pagoda, Villa } from "./Buildings";
+import { CLOTH_RED, INK, INK_SOFT, KRAMA, LAMP, LAMP_CORE, PAPER } from "./style";
 
 /**
  * CÔNG TRÌNH & ĐẠO CỤ VẼ RIÊNG CHO PHONG CÁCH BÓNG ĐEN.
@@ -77,6 +77,26 @@ const STRUCTURES: Partial<Record<StructureId, Draw>> = {
   structure_villa: (_, __, { lit }) => <Villa lit={lit > 0.5} />,
   structure_big_block: (_, __, { lit }) => <BigBlock lit={lit > 0.5} />,
   structure_pagoda: (_, __, { lit }) => <Pagoda lit={lit > 0.5} />,
+  structure_border_station: (_, __, { lit }) => <BorderStation lit={lit > 0.5} />,
+  // Trên sàn thì to dần về phía máy, tới chân tường thì trèo thẳng lên, mòn và nhạt dần
+  structure_border_line: () => (
+    <>
+      <path fill={PAPER} opacity="0.45" d="M-6,-1000H6V-86H-6Z" />
+      <path fill={PAPER} opacity="0.92" d="M-6,-88H6V0H-6ZM-7,0H7L13,58L-12,60ZM-13,68L13,66L22,154L-21,156ZM-22,166L23,163L35,300H-34Z" />
+    </>
+  ),
+  // Trong nhà thì phông tự mở cửa sổ của phòng (Scenery.tsx). Hình này dùng khi cửa sổ nằm trên tường nhà ở ngoài trời
+  structure_open_window: (t) => {
+    const blow = Math.sin(t * 1.3) * 7 + Math.sin(t * 2.9) * 3;
+    return (
+      <>
+        <path fill={INK} d="M-76,-268H76V-108H-76ZM-84,-110H84V-98H-84Z" />
+        <path fill="#22313A" d="M-62,-256H62V-120H-62Z" />
+        <path fill={INK} fillRule="evenodd" d="M-76,-268L-134,-284V-88L-76,-108ZM-84,-250L-125,-261V-190L-84,-190ZM-84,-180H-125V-112L-84,-124ZM76,-268L134,-284V-88L76,-108ZM84,-250L125,-261V-190H84ZM84,-180H125V-112L84,-124Z" />
+        <path fill={PAPER} d={`M-60,-256H-22C-26,-220 ${-14 + blow},-190 ${4 + blow * 2},-138C${-18 + blow},-146 -40,-140 -60,-132Z`} />
+      </>
+    );
+  },
   structure_two_story_abandoned_alley_house: () => (
     <>
       <path fill={INK_SOFT} d="M-140,0V-190H-134V-372L0,-420L134,-372V-190H140V0Z" />
@@ -398,6 +418,37 @@ const DETAILS: Partial<Record<DetailId, Draw>> = {
         <path fill={LAMP} opacity="0.75" d="M-1.2,-144H1.2V-58H-1.2ZM-9,-52a9,9 0 1,0 18,0a9,9 0 1,0 -18,0Z" />
       </g>
       <path fill="none" stroke="#4A3A2E" strokeWidth="1.6" d="M-22,-144H22V-26H-22Z" />
+    </>
+  ),
+  // Nhận ra nhờ mấy chiếc bánh tròn dẹt nằm chồng nghiêng và hai chiếc rơi ngoài khay
+  detail_biscuit_tray: () => (
+    <>
+      <path fill={INK} d="M-62,-13H-50L-46,-6H30L34,-13H46L38,0H-54Z" />
+      {([[-36, -10], [-12, -9], [13, -10], [-24, -19], [1, -20], [-12, -29]] as const).map(([x, y], i) => (
+        <g key={x + y * 100} transform={`translate(${x},${y}) rotate(${[-6, 4, 9, -13, 8, -4][i]})`}>
+          <path fill={INK} d="M-15.5,0V-2C-15.5,-12 15.5,-12 15.5,-2V0C15.5,9 -15.5,9 -15.5,0Z" />
+          <ellipse cy="-2.4" rx="13" ry="5.8" fill={KRAMA} />
+          <path fill={INK} d="M-7,-4.4h3v2.4h-3ZM2,-5.6h3v2.4h-3ZM0,-1h3v2.4h-3Z" />
+        </g>
+      ))}
+      <path fill={INK} d="M51,-1a12.5,12.5 0 1,1 22,-6l-6,7h-12Z" />
+      <circle cx="61" cy="-11" r="9.6" fill={KRAMA} />
+      <path fill={INK} d="M58,-14h2.6v2.6h-2.6ZM63,-10h2.6v2.6h-2.6ZM57,-8h2.6v2.6h-2.6ZM76,-4h6v4h-6Z" />
+    </>
+  ),
+  // Mặt máy hơi ngửa về phía người xem để thấy hai cuộn băng quay
+  detail_tape_recorder: (t) => (
+    <>
+      <path fill={INK} fillRule="evenodd" d="M-30,-56V-70H30V-56H24V-64H-24V-56ZM-50,-58H50L54,-3V0H-54V-3Z" />
+      <path fill={INK_SOFT} d="M-45,-53H45L47,-17H-47Z" />
+      {[-21, 21].map((x) => (
+        <g key={x} transform={`translate(${x},-35)`}>
+          <circle r="14.5" fill={PAPER} />
+          <circle r={x < 0 ? 9.5 : 7} fill={INK} />
+          <path transform={`rotate(${((t * 95) % 360).toFixed(1)})`} fill={PAPER} d="M-1.6,-6H1.6V6H-1.6ZM-6,-1.6H6V1.6H-6Z" />
+        </g>
+      ))}
+      <path fill="#8FA3AB" d="M-42,-13H-30V-6H-42ZM-26,-13H-14V-6H-26ZM-10,-13H2V-6H-10ZM6,-13H18V-6H6ZM30,-13H42V-6H30Z" />
     </>
   ),
   detail_sleeping_pill_bottle: () => (

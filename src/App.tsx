@@ -26,6 +26,7 @@ import { SceneStrip } from "./components/studio/SceneStrip";
 import { button } from "./components/studio/ui";
 import { useThumbnails } from "./components/studio/useThumbnails";
 import { CoverView } from "./components/cover/CoverView";
+import { CastView } from "./components/cast/CastView";
 import { IntroView } from "./components/intro/IntroView";
 import { usedIntro } from "./engine/intro/spec";
 import { ExporterView } from "./components/ExporterView";
@@ -514,6 +515,18 @@ export function App() {
           />
           </main>
           </div>
+        )}
+
+        {activeTab === "cast" && (
+          <CastView
+            key={film.id}
+            filmId={film.id}
+            scenes={film.placeholder ? NO_SCENES : scenes}
+            characters={film.raccord.characters}
+            onChange={store.setCast}
+            onOpenScene={(index) => { setCurrentSceneIndex(index); showTab("editor"); }}
+            onLoadFilm={() => showTab("load")}
+          />
         )}
 
         {activeTab === "cover" && (

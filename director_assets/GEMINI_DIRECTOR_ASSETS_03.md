@@ -256,6 +256,8 @@ Dùng được ngay như mọi mã trong phần 01 và 02.
 | `item_silver_spoon` | chiếc thìa bạc ngả màu xám: cán mảnh, đầu thìa tròn bầu tối màu xám xịt, cầm tay săm soi |
 | `item_iron_fireplace_poker` | thanh sắt lò sưởi phá khóa: thanh sắt dài thẳng có vòng tay cầm và đầu dẹt hơi cong để cạy phá khóa |
 | `item_spare_key` | chìa khóa dự phòng nhỏ: một chiếc chìa khóa đồng nhỏ đơn lẻ kẹp giữa hai ngón tay |
+| `item_suitcase` | vali xách tay: thân chữ nhật bo góc, hai nẹp dọc, xách thõng dưới tay |
+| `item_teacup` | chén trà sứ trắng miệng loe, có quai và làn khói mỏng. Dùng khi nhân vật cầm chén, uống trà |
 
 ### 8.3. Nhạc nền (`audio.music`, `audio.music_volume`)
 Nhạc do chính công cụ tổng hợp ra, không lấy từ bản thu nào. Cảnh liền nhau cùng một mã thì nhạc chạy liền mạch. `music_volume` mặc định 0.4, tự nhỏ lại khi có giọng đọc.
@@ -449,5 +451,10 @@ Ví dụ, phần liên quan của một cảnh:
 | `detail_steaming_teacup_tray` | Khay trà nóng, tách gốm bốc khói, đĩa chanh & thìa bạc | Khay nhỏ đặt bàn rộng ~104px, tách trà gốm có quai C bên trái bốc làn khói trắng mỏng bay lên, đĩa nhỏ đựng lát chanh và thìa bạc bên phải | Đất (`ALL_GROUND_SLOT_IDS`) | Đặt trên mặt bàn (dùng `offsetY` âm, ví dụ `-75`) |
 | `detail_sleeping_pill_bottle` | Lọ thuốc an thần nhỏ đổ lăn lóc | Lọ thủy tinh nhỏ có nhãn trắng nằm nghiêng đổ ngang, nắp lọ bật rời bên cạnh cùng hai viên thuốc nhỏ | Đất (`ALL_GROUND_SLOT_IDS`) | Đặt trên mặt bàn (`offsetY` âm) hoặc trên sàn |
 | `detail_ceramic_tea_warmer` | Đế hâm nóng gốm sứ cắm điện dưới gầm bàn | Đế tròn dẹt cao ~24px rộng ~56px có chấm đèn báo đỏ/vàng rất yếu và dây cắm gọn vào ổ điện âm tường bên phải | Đất (`ALL_GROUND_SLOT_IDS`) | Đặt dưới gầm bàn hoặc sát chân tường ở trục Ground `Y=800` |
+| `structure_border_station` | Nhà ga trên đèo có tháp đồng hồ | Tháp vuông cao ~500px gắn mặt đồng hồ sáng, cánh trái hai tầng bắc trên vòm đường ray, cánh phải ăn vào vách đá, rộng ~700px | Đất (`ALL_GROUND_SLOT_IDS`) | Chỉ ngoài trời, hợp với `place: "hillside"`. Dùng được làm `building` của `outside` |
+| `structure_border_line` | Vạch sơn ranh giới | Vạch trắng trên sàn, to dần về phía máy, tới chân tường thì trèo thẳng lên và nhạt dần | Đất (`ALL_GROUND_SLOT_IDS`) | Biên giới, vạch chia hai phe, vạch cấm. Ghi **sau** quầy, bàn trong `environment_items` thì vạch trèo lên cả mặt quầy |
+| `structure_open_window` | Cửa sổ mở toang | Hai cánh mở hẳn, rèm bay theo gió | `far_left`, `mid_left`, `mid_right`, `far_right` | Trong nhà: cửa sổ có sẵn của phòng tự mở ra, song sắt và rèm lá tự mất. Không có tác dụng với `corridor`, `container`, `temple`, `thatched_house` |
+| `detail_biscuit_tray` | Khay bánh quy đổ lăn lóc | Khay dẹt rộng ~108px, sáu chiếc bánh tròn vàng nâu chồng nghiêng, một chiếc rơi ngoài khay, không có hộp | Đất (`ALL_GROUND_SLOT_IDS`) | Đặt trên mặt bàn (`offsetY` âm). Tính là một món có màu |
+| `detail_tape_recorder` | Máy ghi âm băng cát xét | Máy rộng ~108px cao 70px có quai, hai cuộn băng trắng quay liên tục | Đất (`ALL_GROUND_SLOT_IDS`) | Đặt trên mặt bàn (`offsetY` âm). Dùng khi lời kể có máy ghi âm, cuộn băng |
 
 `"actors": []` nghĩa là cảnh không có người: công cụ để trống, không tự thêm ai.

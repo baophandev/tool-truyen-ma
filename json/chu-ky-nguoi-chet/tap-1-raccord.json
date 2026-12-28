@@ -214,10 +214,10 @@
    },
    "environment_items": [
     {
-     "asset_id": "structure_villa",
+     "asset_id": "structure_border_station",
      "slot": "far_right",
-     "offsetX": -110,
-     "scale": 1.4
+     "offsetX": -170,
+     "scale": 0.95
     }
    ],
    "details": [
@@ -246,6 +246,12 @@
     "key_side": "left"
    },
    "environment_items": [
+    {
+     "asset_id": "structure_border_line",
+     "slot": "center",
+     "offsetX": 0,
+     "scale": 1.0
+    },
     {
      "asset_id": "structure_small_wooden_table",
      "slot": "mid_right",
@@ -281,11 +287,11 @@
     },
     {
      "id": "det_may_ghi_am",
-     "asset_id": "detail_vintage_radio",
+     "asset_id": "detail_tape_recorder",
      "slot": "mid_right",
      "offsetX": -10,
      "offsetY": -75,
-     "scale": 0.85
+     "scale": 0.95
     }
    ]
   },
@@ -309,6 +315,12 @@
      "slot": "center",
      "offsetX": 0,
      "scale": 1.15
+    },
+    {
+     "asset_id": "structure_border_line",
+     "slot": "center",
+     "offsetX": 0,
+     "scale": 1.0
     }
    ],
    "details": [
@@ -375,9 +387,9 @@
   {
    "id": "env_phong_lam_viec",
    "name": "Phòng làm việc của tổng thống",
-   "description": "Tầng hai cánh Vênia. Dùng place bedroom vì cửa sổ ở đó mở thoáng, không có rèm lá. Cửa gỗ ở mid_left, bàn làm việc ở center, cửa sổ ở far_right. Trên bàn có điện thoại đỏ và khay bánh. Đồng hồ quả lắc sát tường trái. Lối đi trống giữa cửa và bàn. Nguồn sáng chính: trăng qua cửa sổ bên phải. Nghe đồng hồ tích tắc.",
+   "description": "Tầng hai cánh Vênia. Cửa sổ mở toang bằng structure_open_window. Cửa gỗ ở mid_left, bàn làm việc ở center, cửa sổ ở far_right. Trên bàn có điện thoại đỏ và khay bánh. Đồng hồ quả lắc sát tường trái. Lối đi trống giữa cửa và bàn. Nguồn sáng chính: trăng qua cửa sổ bên phải. Nghe đồng hồ tích tắc.",
    "theme": "modern_indoor",
-   "place": "bedroom",
+   "place": "living_room",
    "lighting": {
     "sky_preset": "dim_indoor_night",
     "fog_density": 0.15,
@@ -400,10 +412,10 @@
      "scale": 1.05
     },
     {
-     "asset_id": "structure_wooden_window",
+     "asset_id": "structure_open_window",
      "slot": "far_right",
      "offsetX": -40,
-     "scale": 1.1
+     "scale": 1.0
     }
    ],
    "details": [
@@ -417,7 +429,7 @@
     },
     {
      "id": "det_khay_banh",
-     "asset_id": "detail_steaming_teacup_tray",
+     "asset_id": "detail_biscuit_tray",
      "slot": "center",
      "offsetX": 40,
      "offsetY": -86,

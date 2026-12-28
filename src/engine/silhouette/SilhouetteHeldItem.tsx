@@ -153,6 +153,31 @@ const NATIVE: Partial<Record<HeldItemId, { follow: boolean; draw: (t: number) =>
       </>
     ),
   },
+  // Quai nằm trong lòng bàn tay, thân treo phía dưới
+  item_suitcase: {
+    follow: false,
+    draw: () => (
+      <>
+        <path fill={INK} fillRule="evenodd" d="M-24,26V-4C-24,-10 -18,-12 -12,-12H20C26,-12 32,-10 32,-4V26H22V-2H-14V26Z" />
+        <path fill={INK} d="M-66,20H74C80,20 84,24 84,30V112C84,118 80,122 74,122H-66C-72,122 -76,118 -76,112V30C-76,24 -72,20 -66,20Z" />
+        <path fill={INK_SOFT} d="M-64,30H-44V112H-64ZM-32,30H40V112H-32ZM52,30H72V112H52Z" />
+        <path fill="#8FA3AB" d="M-18,18H-6V30H-18ZM14,18H26V30H14Z" />
+      </>
+    ),
+  },
+  item_teacup: {
+    follow: false,
+    draw: (t) => (
+      <g transform="translate(16,-8)">
+        {[-7, 6].map((x, i) => {
+          const sway = Math.sin(t * 1.7 + i * 2) * 5;
+          return <path key={x} fill={PAPER} opacity="0.28" d={ribbon([[x, -30, 1], [x + sway, -48, 3.4], [x - sway, -68, 2.6], [x + sway, -88, 0.6]])} />;
+        })}
+        <path fill={PAPER} fillRule="evenodd" d="M-26,-24H26C26,0 17,16 8,19H-8C-17,16 -26,0 -26,-24ZM22,-16C42,-20 42,8 17,8V2C32,2 32,-12 22,-10Z" />
+        <path fill={INK} d="M-28,-27H28V-21H-28ZM-11,17H11V23H-11Z" />
+      </g>
+    ),
+  },
   item_spare_key: {
     follow: true,
     draw: () => (

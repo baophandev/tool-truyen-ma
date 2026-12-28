@@ -165,8 +165,27 @@ const GlassRain: React.FC<{ win: Win; time: number }> = ({ win: { x, y, w, h }, 
   );
 };
 
-const WindowPane: React.FC<{ win: Win; sky: SkyPresetId; c: Tint; time: number; rain: boolean; flash: number; id: string }> = ({ win, sky, c, time, rain, flash, id }) => {
-  const { x, y, w, h, style } = win;
+/** Khung cửa sổ có hai cánh mở hẳn vào phòng và một tấm rèm mỏng bị gió thổi */
+const OpenSashes: React.FC<{ win: Win; c: Tint; time: number }> = ({ win: { x, y, w, h }, c, time }) => {
+  const sash = (at: number, dir: 1 | -1) => {
+    const [a, b] = [at + dir * 12, at + dir * w * 0.42];
+    const [n, f] = [a + dir * 13, b - dir * 13];
+    const pane = (k0: number, k1: number) => `M${n},${y + h * k0}L${f},${y - 20 + (h + 40) * k0}V${y - 20 + (h + 40) * k1}L${n},${y + h * k1}Z`;
+    return `M${a},${y - 12}L${b},${y - 38}V${y + h + 34}L${a},${y + h + 12}Z${pane(0.05, 0.36)}${pane(0.41, 0.94)}`;
+  };
+  const blow = Math.sin(time * 1.4) * 22 + Math.sin(time * 3.1) * 9;
+  return (
+    <>
+      <path fill={c.deep} d={`${frame(x - 12, y - 12, w + 24, h + 24, 13)}${R(x - 22, y + h + 10, w + 44, 12)}`} />
+      <path fill={c.deep} fillRule="evenodd" d={sash(x, -1) + sash(x + w, 1)} />
+      <path fill={c.pale} opacity="0.8" d={`M${x + 4},${y}H${x + w * 0.4}C${x + w * 0.34},${y + h * 0.3} ${x + w * 0.16 - blow},${y + h * 0.55} ${x - w * 0.14 - blow * 1.6},${y + h * 0.98}C${x - w * 0.2 - blow},${y + h * 0.8} ${x - w * 0.1 - blow * 0.6},${y + h * 0.55} ${x + 4},${y + h * 0.3}Z`} />
+    </>
+  );
+};
+
+const WindowPane: React.FC<{ win: Win; sky: SkyPresetId; c: Tint; time: number; rain: boolean; flash: number; id: string; /** Hai cánh mở hẳn vào phòng, rèm bay */ open?: boolean }> = ({ win, sky, c, time, rain, flash, id, open }) => {
+  const { x, y, w, h } = win;
+  const style = open && win.style !== "slit" && win.style !== "hole" ? "open" : win.style;
   const out = outsideColor(sky);
   if (style === "slit") return (
     <>
@@ -189,7 +208,9 @@ const WindowPane: React.FC<{ win: Win; sky: SkyPresetId; c: Tint; time: number; 
         {style === "blinds" && <path fill={c.deep} d={row(y, y + h, 15, (q) => R(x, q, w, 7))} />}
         {style === "grille" && <path fill={c.deep} d={row(x + 22, x + w, 26, (q) => R(q, y, 3.5, h)) + R(x, y + h * 0.3, w, 4) + R(x, y + h * 0.7, w, 4)} />}
       </g>
-      {style === "hole" ? (
+      {style === "open" ? (
+        <OpenSashes win={win} c={c} time={time} />
+      ) : style === "hole" ? (
         <path fill={c.deep} d={`${frame(x - 9, y - 9, w + 18, h + 18, 10)}${row(x + 30, x + w - 10, 38, (q) => R(q, y, 7, h))}`} />
       ) : (
         <path fill={c.deep} d={`${frame(x - 12, y - 12, w + 24, h + 24, 13)}${R(x - 22, y + h + 10, w + 44, 12)}${style === "blinds" ? R(x - 16, y - 24, w + 32, 16) : `${R(x + w / 2 - 4, y, 8, h)}${R(x, y + h * 0.36, w, 7)}`}`} />
@@ -357,7 +378,7 @@ export const Room: React.FC<{ place: PlaceId; sky: SkyPresetId; p: SilhouettePal
       <RoomShapes place={place} c={c} />
       {doors.map((d) => <path key={d.x} fill={c.piece} d={door(d.x, d.w, d.h) + (d.piece ?? "")} />)}
       {place === "vehicle" && <Cabin sky={sky} c={c} t={time} rain={rain} ahead={(front === "right") !== flip ? 1 : -1} />}
-      {win && <WindowPane win={win} sky={sky} c={c} time={time} rain={rain} flash={flash} id={`set-win-${place}`} />}
+      {win && <WindowPane win={win} sky={sky} c={c} time={time} rain={rain} flash={flash} id={`set-win-${place}`} open={yielded?.has("window")} />}
       <RoomNear place={place} c={c} />
       {doors.map((d) => d.pale && <path key={d.x} fill={c.pale} opacity="0.5" d={d.pale} />)}
       <RoomLive place={place} p={p} t={time} lit={lit} c={c} yielded={yielded} />

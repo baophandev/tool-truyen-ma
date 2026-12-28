@@ -98,6 +98,23 @@ export const ActorPicture: React.FC<{ actor: ActorConfig; crop?: Crop; action?: 
   return <svg viewBox={[x * size * side - (across * size) / 2, y * size - (w * size) / 2, across * size, w * size].map((n) => n.toFixed(1)).join(" ")} className={frame} aria-hidden="true">{figure}</svg>;
 });
 
+/** Hai người đứng cạnh nhau đúng cỡ thật, để biết ai cao ai thấp */
+export const SideBySide: React.FC<{ actor: ActorConfig; beside?: ActorConfig }> = React.memo(({ actor, beside }) => {
+  const place = (a: ActorConfig, x: number) => {
+    const who: ActorConfig = { ...a, slot: "center", offsetX: 0, offsetY: 0 };
+    return <g transform={`translate(${x},0)`}><SilhouetteCharacter actor={who} state={evaluateActorAtTime(who, 1.3, 8)} time={1.3} duration={8} faceDetail={0.6} /></g>;
+  };
+  // Khung ôm vừa người cao nhất ở cỡ 100%, to hơn nữa thì khung lùi ra theo
+  const tall = Math.max(1, actor.scale ?? 1, beside?.scale ?? 1) * RIG_SCALE * 640;
+  const wide = tall * 0.8;
+  return (
+    <svg viewBox={[-wide / 2, -tall * 0.95, wide, tall].map((n) => n.toFixed(1)).join(" ")} className={frame} aria-hidden="true">
+      {beside && <g opacity={0.45}>{place(beside, wide * 0.25)}</g>}
+      {place(actor, beside ? -wide * 0.2 : 0)}
+    </svg>
+  );
+});
+
 /** Món cầm tay: hình món đó thật to, kèm hình người đang cầm ở góc */
 export const HeldPicture: React.FC<{ actor: ActorConfig }> = ({ actor }) => {
   const item = actor.heldItem;

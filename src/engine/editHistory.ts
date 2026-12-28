@@ -1,4 +1,4 @@
-import type { DirectorSceneScript } from "./types";
+import type { DirectorSceneScript, NamedCharacterPreset, NamedEnvironmentPreset } from "./types";
 import type { IntroSpec } from "./intro/spec";
 import type { ThumbnailSpec } from "./thumbnail/spec";
 
@@ -11,6 +11,8 @@ export interface Step {
   label: string;
   /** Đặt lại giọng đọc như lúc đó. Chỉ có khi việc đó đụng tới giọng */
   voices?: () => void;
+  /** Rắc-co lúc đó. Chỉ có khi việc đó đổi cả nhân vật trong rắc-co */
+  raccord?: { characters: NamedCharacterPreset[]; environments: NamedEnvironmentPreset[] };
 }
 export interface History { past: Step[]; future: Step[]; key: string; at: number }
 
@@ -50,7 +52,7 @@ export function thumbKey(before: { id: string }[], after: { id: string }[]): str
 
 /** Ghi một bước. Trả về lịch sử mới */
 export function record(h: History, before: Step, after: DirectorSceneScript[], now = Date.now(), thumbnails = before.thumbnails, intros = before.intros): History {
-  const key = before.voices ? "" : thumbnails !== before.thumbnails ? thumbKey(before.thumbnails, thumbnails) : intros !== before.intros ? thumbKey(before.intros, intros) : changeKey(before.scenes, after);
+  const key = before.voices || before.raccord ? "" : thumbnails !== before.thumbnails ? thumbKey(before.thumbnails, thumbnails) : intros !== before.intros ? thumbKey(before.intros, intros) : changeKey(before.scenes, after);
   if (key && key === h.key && now - h.at < MERGE_MS && h.past.length) return { ...h, future: [], at: now };
   return { past: [...h.past, before].slice(-LIMIT), future: [], key, at: now };
 }

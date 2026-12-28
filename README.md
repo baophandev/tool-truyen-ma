@@ -12,7 +12,7 @@ npm run dev     # rồi mở địa chỉ hiện ra trong trình duyệt
 ## Làm một phim
 
 1. Dán các file trong `skill/` vào Gemini theo thứ tự: viết kịch bản, chấm kịch bản, bóc tách nhân vật và bối cảnh, đạo diễn chia cảnh.
-2. Trong công cụ, đi lần lượt sáu bước: Nạp phim, Xem phim, Sửa cảnh, Ảnh bìa, Intro, Xuất phim.
+2. Trong công cụ, đi lần lượt bảy bước: Nạp phim, Nhân vật, Xem phim, Sửa cảnh, Ảnh bìa, Intro, Xuất phim.
 
 ## Thư mục
 

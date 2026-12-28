@@ -299,6 +299,21 @@ export const STRUCTURE_RULES: Record<StructureId, StructureRule> = {
     allowedSlots: ALL_GROUND_SLOT_IDS,
     reason: "Ngôi chùa hai tầng mái cong nhìn từ ngoài, cửa giữa có ánh đèn. Chỉ dùng ngoài trời, neo mặt đất Y=800px.",
   },
+  structure_border_station: {
+    name: "Nhà ga trên đèo có tháp đồng hồ",
+    allowedSlots: ALL_GROUND_SLOT_IDS,
+    reason: "Nhà ga hai tầng có tháp đồng hồ, cánh trái bắc trên vòm đường ray, cánh phải ăn vào vách đá. Chỉ dùng ngoài trời, neo mặt đất Y=800px.",
+  },
+  structure_border_line: {
+    name: "Vạch sơn ranh giới",
+    allowedSlots: ALL_GROUND_SLOT_IDS,
+    reason: "Vạch sơn trắng chạy từ sát máy tới chân tường rồi trèo lên tường, chia khung hình làm hai bên. Nằm trên sàn, dưới chân nhân vật.",
+  },
+  structure_open_window: {
+    name: "Cửa sổ mở toang",
+    allowedSlots: ["far_left", "mid_left", "mid_right", "far_right"],
+    reason: "Cửa sổ hai cánh mở hẳn, rèm bay. Trong nhà thì cửa sổ có sẵn của phòng tự mở ra, không đặt ở giữa khung hình.",
+  },
   structure_two_story_abandoned_alley_house: {
     name: "Mặt tiền nhà 1 trệt 1 lầu bỏ hoang rêu phong cuối hẻm",
     allowedSlots: ALL_GROUND_SLOT_IDS,
@@ -677,6 +692,16 @@ export const DETAIL_RULES: Record<DetailId, DetailRule> = {
     name: "Đồng hồ quả lắc tủ đứng",
     allowedSlots: ALL_GROUND_SLOT_IDS,
     reason: "Đồng hồ quả lắc tủ gỗ cao gần bằng người, đứng trên sàn Y=800px sát tường.",
+  },
+  detail_biscuit_tray: {
+    name: "Khay bánh quy đổ lăn lóc",
+    allowedSlots: ALL_GROUND_SLOT_IDS,
+    reason: "Khay bánh quy đặt trên mặt bàn bằng offsetY âm, vài chiếc rơi ra ngoài khay.",
+  },
+  detail_tape_recorder: {
+    name: "Máy ghi âm băng cát xét",
+    allowedSlots: ALL_GROUND_SLOT_IDS,
+    reason: "Máy ghi âm xách tay có hai cuộn băng quay, đặt trên mặt bàn bằng offsetY âm.",
   },
   detail_wall_calendar_2017: {
     name: "Tờ lịch treo tường năm 2017",

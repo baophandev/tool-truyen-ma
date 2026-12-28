@@ -99,6 +99,31 @@ export const BigBlock: React.FC<{ lit: boolean }> = ({ lit }) => (
   </>
 );
 
+/** Nhà ga trên đèo: tháp đồng hồ ở giữa, cánh trái bắc trên vòm đường ray, cánh phải ăn vào vách đá */
+export const BorderStation: React.FC<{ lit: boolean }> = ({ lit }) => (
+  <>
+    <path fill={INK} d="M150,0L168,-196L190,-262L214,-288L236,-352L268,-374L292,-330L318,-300L330,-214L362,-150L374,-64L404,0Z" />
+    <path fill={INK_SOFT} fillRule="evenodd" d="M-270,0V-262H-40V0ZM-236,0H-74V-52C-74,-112 -236,-112 -236,-52Z" />
+    <path fill={INK_SOFT} d="M40,0V-206H232V0ZM-48,0V-388H48V0Z" />
+    <path fill={INK} d="M-292,-256L-250,-312H-40V-256ZM40,-200V-262H214L250,-200ZM-284,-126H-40V-112H-284ZM-280,0V-262H-268V0ZM40,-104H232V-97H40Z" />
+    <path fill={INK} d="M-62,-392H62V-376H-62ZM-58,-390L0,-478L58,-390ZM-2.5,-506H2.5V-470H-2.5ZM-52,-388H-44V0H-52ZM44,-388H52V0H44ZM-56,-266H56V-256H-56ZM-206,-344H-190V-300H-206ZM150,-296H166V-254H150Z" />
+    {lit && <circle cy="-320" r="120" fill="url(#sil-glow)" opacity="0.6" />}
+    <circle cy="-320" r="38" fill={INK} />
+    <circle cy="-320" r="31" fill={lit ? LAMP : GLASS} />
+    <path fill={INK} d="M-2.6,-346H2.6V-318H-2.6ZM-2,-322L15,-311L12.5,-307L-3,-317ZM-2,-350H2V-344H-2ZM-2,-296H2V-290H-2ZM-31,-322H-25V-318H-31ZM25,-322H31V-318H25Z" />
+    <Pane x={-236} y={-232} w={38} h={62} />
+    <Pane x={-176} y={-232} w={38} h={62} lit={lit} />
+    <Pane x={-116} y={-232} w={38} h={62} />
+    <Pane x={74} y={-180} w={38} h={52} />
+    <Pane x={150} y={-180} w={38} h={52} />
+    <Pane x={74} y={-76} w={38} h={52} />
+    <Pane x={150} y={-76} w={38} h={52} />
+    <path fill={INK} d="M-34,0V-78C-34,-116 34,-116 34,-78V0ZM-54,-120H54V-110H-54Z" />
+    <path fill={GLASS} d="M-25,-2V-76C-25,-102 25,-102 25,-76V-2Z" />
+    <path fill={INK} d="M-2,-100H2V0H-2ZM-25,-70H25V-65H-25Z" />
+  </>
+);
+
 /** Ngôi chùa hai tầng mái cong, có bậc tam cấp */
 const roof = (y: number, w: number, h: number) =>
   `M${-w - 34},${y - 26}Q${-w},${y + 2} ${-w * 0.6},${y}H${w * 0.6}Q${w},${y + 2} ${w + 34},${y - 26}Q${w - 6},${y - 20} ${w * 0.62},${y - h}H${-w * 0.62}Q${-w + 6},${y - 20} ${-w - 34},${y - 26}Z`;

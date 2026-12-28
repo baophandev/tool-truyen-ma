@@ -9,7 +9,7 @@ export const THINGS: [string, ItemDetailId][] = [
   ["tấm ảnh", "item_framed_old_photo"], ["bức ảnh", "item_framed_old_photo"], ["khung ảnh", "item_framed_old_photo"], ["tấm hình", "item_framed_old_photo"], ["chìa khóa", "item_bunch_of_keys"], ["chìa khoá", "item_bunch_of_keys"],
   ["ly bia", "item_beer_glass"], ["ly nước", "item_beer_glass"], ["cái ly", "item_beer_glass"], ["chiếc ly", "item_beer_glass"], ["cốc nước", "item_beer_glass"], ["chén chè", "item_black_bean_sweet_soup"], ["chai dầu", "item_green_medicated_oil"],
   ["hộp thiếc", "item_tin_cookie_box"], ["hộp bánh", "item_tin_cookie_box"], ["gói hàng", "item_delivery_parcel"], ["hũ tro", "item_ceramic_ash_urn_held"], ["hũ cốt", "item_ceramic_ash_urn_held"], ["cái hũ", "item_ceramic_ash_urn_held"], ["chiếc hũ", "item_ceramic_ash_urn_held"],
-  ["bàn tính", "item_wooden_abacus"], ["cờ lê", "item_wrench"], ["mỏ hàn", "item_cutting_torch"], ["bình giữ nhiệt", "item_thermos_flask"], ["phích nước", "item_thermos_flask"], ["cây kìm", "item_insulated_pliers"], ["con dao", "item_scalpel"], ["cây rìu", "item_axe"], ["chiếc rìu", "item_axe"], ["lưỡi liềm", "item_rusty_sickle"], ["cây dù", "item_tattered_umbrella"], ["chiếc ô", "item_tattered_umbrella"],
+  ["bàn tính", "item_wooden_abacus"], ["cờ lê", "item_wrench"], ["mỏ hàn", "item_cutting_torch"], ["bình giữ nhiệt", "item_thermos_flask"], ["phích nước", "item_thermos_flask"], ["vali", "item_suitcase"], ["va li", "item_suitcase"], ["chén trà", "item_teacup"], ["cây kìm", "item_insulated_pliers"], ["con dao", "item_scalpel"], ["cây rìu", "item_axe"], ["chiếc rìu", "item_axe"], ["lưỡi liềm", "item_rusty_sickle"], ["cây dù", "item_tattered_umbrella"], ["chiếc ô", "item_tattered_umbrella"],
   ["con búp bê", "item_tattered_doll"], ["búp bê", "item_tattered_doll"], ["lá bùa", "item_yellow_talisman"], ["cây nhang", "item_incense_sticks"], ["nén nhang", "item_incense_sticks"], ["quạt mo", "item_areca_palm_fan"], ["cái quạt", "item_folded_paper_fan"],
   ["xấp tiền", "item_folded_cash_bundle"], ["cọc tiền", "item_folded_cash_bundle"], ["vé số", "item_lottery_tickets"], ["chiếc khăn", "item_hand_towel"], ["cái chuông", "item_ritual_bell"], ["chiếc chuông", "item_ritual_bell"], ["đèn", "item_oil_lamp"], ["sổ", "item_ledger_book"],
 ];
@@ -22,6 +22,8 @@ const CALLED: Partial<Record<DetailId | StructureId, string[]>> = {
   detail_steaming_teacup_tray: ["tách trà", "chén trà", "ly trà", "cốc trà", "khay trà", "ấm trà", "tách trà gốm"],
   detail_sleeping_pill_bottle: ["lọ thuốc", "thuốc an thần", "thuốc ngủ", "chai thuốc", "vỉ thuốc", "viên thuốc"],
   detail_ceramic_tea_warmer: ["đế hâm", "đế sứ", "đế giữ ấm", "bếp hâm"],
+  detail_biscuit_tray: ["khay bánh", "đĩa bánh", "bánh quy"], detail_tape_recorder: ["máy ghi âm", "máy cát xét", "cuộn băng", "chiếc máy"],
+  structure_border_line: ["vạch sơn"], structure_open_window: ["cửa sổ"], structure_border_station: ["nhà ga"],
   detail_pendulum_clock: ["đồng hồ quả lắc", "quả lắc", "đồng hồ tủ", "đồng hồ cây", "chiếc đồng hồ", "cái đồng hồ"],
   detail_cctv_monitor: ["màn hình", "đường hình", "khung hình camera"], detail_surveillance_camera: ["chiếc camera", "ống kính camera"],
   detail_vintage_framed_photo: ["khung ảnh", "tấm ảnh", "bức ảnh", "di ảnh", "tấm hình"], detail_two_bw_altar_photos: ["di ảnh", "hai tấm ảnh", "tấm ảnh thờ"],

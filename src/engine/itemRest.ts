@@ -62,6 +62,8 @@ export const ITEM_REST: Record<ItemDetailId, [number, number, number, number, nu
   item_silver_spoon: [0, 1, -12, -6, 36, 6],
   item_iron_fireplace_poker: [0, 1, -20, -10, 95, 8],
   item_spare_key: [0, 0.5, -8, -6, 22, 6],
+  item_suitcase: [0, 1, -36, -6, 39, 57],
+  item_teacup: [0, 1, -5, -17, 23, 7],
 };
 
 export const isItem = (id: string): id is ItemDetailId => id in ITEM_REST;
@@ -78,7 +80,7 @@ const CARRY: Partial<Record<DetailId, "one" | "two">> = {
   detail_wall_calendar_2017: "one", detail_open_krama_cloth: "one", detail_landline_phone_base: "two", detail_vintage_radio: "two", detail_cctv_monitor: "two", detail_cookie_tin_box: "two",
   detail_ceramic_ash_urn: "two", detail_krama_bundle_altar: "two", detail_incense_bowl: "two", detail_offering_tray_toys: "two", detail_porridge_bowl: "two", detail_sweet_soup_pot: "two",
   detail_vegetable_basket: "two", detail_small_stone_plaque: "two", detail_coal_stove_alley: "two", detail_broken_mirror: "two",
-  detail_steaming_teacup_tray: "two", detail_sleeping_pill_bottle: "one", detail_ceramic_tea_warmer: "one",
+  detail_steaming_teacup_tray: "two", detail_sleeping_pill_bottle: "one", detail_ceramic_tea_warmer: "one", detail_biscuit_tray: "two", detail_tape_recorder: "two",
 };
 export const carryOf = (id: DetailId): "one" | "two" | undefined => (isItem(id) ? "one" : CARRY[id]);
 

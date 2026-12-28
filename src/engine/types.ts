@@ -138,7 +138,10 @@ export type StructureId =
   | "structure_hill_villa"
   | "structure_villa"
   | "structure_big_block"
-  | "structure_pagoda";
+  | "structure_pagoda"
+  | "structure_border_station"
+  | "structure_border_line"
+  | "structure_open_window";
 
 export type DetailId =
   | "detail_black_crow"
@@ -209,6 +212,8 @@ export type DetailId =
   | "detail_sleeping_pill_bottle"
   | "detail_ceramic_tea_warmer"
   | "detail_pendulum_clock"
+  | "detail_biscuit_tray"
+  | "detail_tape_recorder"
   | ItemDetailId;
 
 /** Món cầm tay cũng đặt được lên bàn, lên sàn như một đạo cụ */
@@ -394,7 +399,9 @@ export type HeldItemId =
   | "item_ceramic_ash_urn_held" // Hũ gốm nhỏ đựng tro cốt (cầm tay)
   | "item_silver_spoon"         // Chiếc thìa bạc ngả màu xám
   | "item_iron_fireplace_poker" // Thanh sắt lò sưởi phá khóa
-  | "item_spare_key";           // Chìa khóa dự phòng nhỏ
+  | "item_spare_key"            // Chìa khóa dự phòng nhỏ
+  | "item_suitcase"             // Vali xách tay
+  | "item_teacup";              // Chén trà cầm tay
 
 export type ShoulderItemId =
   | "none"

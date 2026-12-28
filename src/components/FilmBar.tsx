@@ -5,9 +5,9 @@ import { MarksDialog } from "./MarksDialog";
 import { button, link } from "./studio/ui";
 
 type Store = ReturnType<typeof useFilm>;
-export type Screen = "load" | "player" | "editor" | "cover" | "intro" | "exporter";
+export type Screen = "load" | "cast" | "player" | "editor" | "cover" | "intro" | "exporter";
 /** Theo đúng thứ tự làm một phim */
-const SCREENS: readonly (readonly [id: Screen, name: string])[] = [["load", "Nạp phim"], ["player", "Xem phim"], ["editor", "Sửa cảnh"], ["cover", "Ảnh bìa"], ["intro", "Intro"], ["exporter", "Xuất phim"]];
+const SCREENS: readonly (readonly [id: Screen, name: string])[] = [["load", "Nạp phim"], ["cast", "Nhân vật"], ["player", "Xem phim"], ["editor", "Sửa cảnh"], ["cover", "Ảnh bìa"], ["intro", "Intro"], ["exporter", "Xuất phim"]];
 
 interface Props {
   store: Store;

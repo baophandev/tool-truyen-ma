@@ -66,6 +66,8 @@ export const HELD_ITEM_CATALOG: HeldItemMeta[] = [
   { id: "item_silver_spoon", name: "Chiếc thìa bạc ngả màu xám", desc: "Chiếc thìa kim loại dài cầm săm soi tại Hand Socket, đầu thìa tròn bầu tối màu xám xịt" },
   { id: "item_iron_fireplace_poker", name: "Thanh sắt lò sưởi phá khóa", desc: "Thanh sắt dài thẳng đầu hơi cong dẹt dùng để cạy phá khóa cửa" },
   { id: "item_spare_key", name: "Chìa khóa dự phòng nhỏ", desc: "Chiếc chìa khóa đồng nhỏ đơn lẻ kẹp giữa hai ngón tay" },
+  { id: "item_suitcase", name: "Vali xách tay", desc: "Vali chữ nhật bo góc, có quai trên, xách thõng dưới tay" },
+  { id: "item_teacup", name: "Chén trà cầm tay", desc: "Chén trà sứ nhỏ miệng loe, có làn khói mỏng" },
 ];
 
 interface HandheldItemRendererProps {

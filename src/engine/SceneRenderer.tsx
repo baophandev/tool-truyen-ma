@@ -195,7 +195,7 @@ const SceneStage: React.FC<SceneRendererProps> = ({
   const indoor = isIndoor(place);
   const rustic = RUSTIC_PLACES.has(place);
   const keySide = keySideOf(script);
-  const keyLight = isSilhouette && indoor && place !== "car" ? resolveKeyLight(place, keyLightOf(script), keySide, lighting) : null;
+  const keyLight = isSilhouette && indoor && place !== "car" ? resolveKeyLight(place, keyLightOf(script), keySide, lighting, hung.yielded.has("window")) : null;
   const rimFilterAt = (x: number): string => {
     const nearest = lightXs.length ? lightXs.reduce((a, b) => (Math.abs(b - x) < Math.abs(a - x) ? b : a)) : null;
     if (nearest !== null && Math.abs(nearest - x) < 620) {
@@ -1052,7 +1052,7 @@ const SceneStage: React.FC<SceneRendererProps> = ({
                       <rect x="-130" y="-280" width="260" height="290" fill="transparent" />
                     )}
 
-                    {isSilhouette && !LIGHT_SOURCES.has(item.asset_id) && (() => {
+                    {isSilhouette && !LIGHT_SOURCES.has(item.asset_id) && item.asset_id !== "structure_border_line" && (() => {
                       const cast = shadowAt(displayCoords.x);
                       return (
                         <g transform={`skewX(${cast.skew.toFixed(1)}) scale(1,${(-cast.length * 0.7).toFixed(2)})`} opacity={cast.alpha * 0.8} filter="url(#sil-shadow)" pointerEvents="none">

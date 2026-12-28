@@ -217,6 +217,9 @@ const VALID_STRUCTURES: StructureId[] = [
   "structure_villa",
   "structure_big_block",
   "structure_pagoda",
+  "structure_border_station",
+  "structure_border_line",
+  "structure_open_window",
   "structure_office_desk_files",
   "structure_metal_filing_cabinet",
   "structure_locked_storage_locker",
@@ -406,6 +409,8 @@ export const VALID_HELD_ITEMS: HeldItemId[] = [
   "item_silver_spoon",
   "item_iron_fireplace_poker",
   "item_spare_key",
+  "item_suitcase",
+  "item_teacup",
 ];
 export const VALID_SHOULDER_ITEMS: ShoulderItemId[] = [
   "none",
@@ -508,6 +513,8 @@ const VALID_DETAILS: DetailId[] = [
   "detail_sleeping_pill_bottle",
   "detail_ceramic_tea_warmer",
   "detail_pendulum_clock",
+  "detail_biscuit_tray",
+  "detail_tape_recorder",
   "detail_landline_phone_base",
   "detail_ghost_hand_gentle_pat",
 ];

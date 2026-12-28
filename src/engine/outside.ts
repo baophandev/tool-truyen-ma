@@ -26,6 +26,7 @@ const BUILDINGS: Partial<Record<StructureId, Building>> = {
   structure_villa: { name: "căn biệt thự", scale: 1.7, window: [-84, -145], middle: -140, home: "forest" },
   structure_big_block: { name: "toà nhà nhiều tầng", scale: 1.6, window: [-87, -260], middle: -200, home: "city" },
   structure_pagoda: { name: "ngôi chùa", scale: 1.6, window: [0, -66], middle: -160, home: "village" },
+  structure_border_station: { name: "nhà ga có tháp đồng hồ", scale: 1.5, window: [-157, -201], middle: -200, home: "hillside" },
   structure_thatched_tile_house: { name: "căn nhà mái lá", scale: 1.7, middle: -90, home: "village" },
   structure_two_story_abandoned_alley_house: { name: "căn nhà một trệt một lầu bỏ hoang", scale: 1.5, window: [0, -292], middle: -200, home: "alley" },
   structure_alley_shophouse_facade: { name: "căn nhà phố", scale: 1.6, window: [-75, -246], middle: -170, home: "alley" },
@@ -319,7 +320,7 @@ export function missingOutside(scenes: DirectorSceneScript[]): Missing[] {
   return out;
 }
 
-const FACADES: StructureId[] = ["structure_hill_villa", "structure_villa", "structure_big_block", "structure_pagoda"];
+const FACADES: StructureId[] = ["structure_hill_villa", "structure_villa", "structure_big_block", "structure_pagoda", "structure_border_station"];
 /** Cả ngôi nhà nhìn từ ngoài lại đặt trong phòng: đưa nó ra thành hình nhìn từ bên ngoài */
 export function facadeIndoors(scene: DirectorSceneScript): { building: StructureId; scene: DirectorSceneScript } | null {
   const wrong = PLACES[placeOf(scene)].indoor ? scene.environment_items.find((e) => FACADES.includes(e.asset_id)) : undefined;

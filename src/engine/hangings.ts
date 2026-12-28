@@ -25,7 +25,7 @@ export interface HungScene {
   gone: ReadonlySet<string>;
   /** Cửa sổ ngoài trời mà cảnh không có nhà: vẽ thêm một căn nhà phía sau nó */
   housed: ReadonlySet<string>;
-  /** Thứ của phông nhường chỗ cho món trong cảnh: `door0`, `door1`…, `fan`, `lamp` */
+  /** Thứ của phông nhường chỗ cho món trong cảnh: `door0`, `door1`…, `fan`, `lamp`. `window`: cửa sổ của phòng mở toang */
   yielded: ReadonlySet<string>;
   /** Khoang xe: dãy ghế, buồng lái và nhân vật đã ngồi vào ghế */
   cabin?: Cabin;
@@ -34,10 +34,10 @@ export interface HungScene {
 export const structureKey = (index: number) => `structure:${index}`;
 export const detailKey = (id: string) => `detail:${id}`;
 
-const WINDOW_ITEMS = ["structure_wooden_window", "detail_warm_lit_frosted_window", "detail_curtain_silhouette"];
+const WINDOW_ITEMS = ["structure_wooden_window", "structure_open_window", "detail_warm_lit_frosted_window", "detail_curtain_silhouette"];
 export const isWindowItem = (id: string) => WINDOW_ITEMS.includes(id);
 /** Ô kính của từng loại cửa sổ, gốc ở chân món: [giữa theo chiều cao, rộng, cao] */
-const glassOf = (id: string) => (id === "structure_wooden_window" ? { mid: -188, w: 124, h: 136 } : { mid: -54, w: 92, h: 100 });
+const glassOf = (id: string) => (id === "structure_wooden_window" || id === "structure_open_window" ? { mid: -188, w: 124, h: 136 } : { mid: -54, w: 92, h: 100 });
 
 /** Những ô cửa đã vẽ sẵn trên từng căn nhà ở scale 1: [trái, trên, phải, dưới]. `lit`: ô đã sáng đèn sẵn */
 const HOUSE_PANES: Partial<Record<StructureId, { box: [number, number, number, number]; lit?: boolean }[]>> = {
@@ -48,6 +48,7 @@ const HOUSE_PANES: Partial<Record<StructureId, { box: [number, number, number, n
   structure_villa: [{ box: [-116, -176, -52, -114], lit: true }, { box: [62, -152, 100, -106] }],
   structure_big_block: [{ box: [-216, -278, -186, -242] }, { box: [-102, -278, -72, -242], lit: true }],
   structure_pagoda: [{ box: [-30, -112, 30, -20], lit: true }],
+  structure_border_station: [{ box: [-176, -232, -138, -170], lit: true }, { box: [74, -180, 112, -128] }],
   dilapidated_hut: [{ box: [77, -95, 129, -41] }],
 };
 
@@ -166,6 +167,7 @@ function arrange(scene: SceneLike): HungScene {
       to = roomWindow(place, mirror, from.x);
       w.put(moveTo(w.it, to.x, to.y - glass.mid * (w.it.scale ?? 1)));
       gone.add(w.key);
+      if (w.it.asset_id === "structure_open_window") yielded.add("window");
     } else {
       const scale = w.it.scale ?? 1;
       to = { x: Math.max(240, Math.min(CANVAS_WIDTH - 240, from.x)), y: GROUND_Y - 188 };

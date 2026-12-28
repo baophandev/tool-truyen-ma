@@ -9,6 +9,8 @@ import { clearFootage, markAllFootageUnsaved, markFootageSaved, restoreFootage, 
 import type { IntroSpec } from "../engine/intro/spec";
 import type { ThumbnailSpec } from "../engine/thumbnail/spec";
 import { emptyHistory, firstDifference, record, type Step } from "../engine/editHistory";
+import type { CastState } from "../engine/castEdit";
+import { saveRaccordFilesToDisk } from "../engine/raccordStorage";
 
 const LAST_FILM = "limbo_last_film";
 
@@ -332,21 +334,41 @@ export function useFilm(placeholderScenes: DirectorSceneScript[], firstPlacehold
     setLastAction(label);
   }, [update]);
 
+  /** Ghi rắc-co của phim vào chỗ các màn hình khác đọc, và vào thư mục raccord_exports */
+  const publishRaccord = useCallback((raccord: Raccord) => {
+    switching.current = true;
+    writeRaccord(raccord);
+    switching.current = false;
+    void saveRaccordFilesToDisk(raccord.environments, raccord.characters);
+  }, []);
+  /** Đổi nhân vật ở mọi cảnh và trong rắc-co, hoàn tác một lần là trả lại cả hai */
+  const setCast = useCallback((change: (now: CastState) => CastState, label: string) => {
+    const { scenes, thumbnails, intros, placeholder, raccord } = latest.current;
+    // Cảnh mẫu không phải cảnh của phim
+    const next = change({ scenes: placeholder ? [] : scenes, characters: raccord.characters });
+    const to = { ...raccord, characters: next.characters };
+    publishRaccord(to);
+    update((f) => ({ ...f, scenes: placeholder ? scenes : next.scenes, raccord: to }));
+    history.current = record(history.current, { scenes, thumbnails, intros, placeholder, label, raccord }, latest.current.scenes);
+    setLastAction(label);
+  }, [publishRaccord, update]);
+
   /** Lùi hoặc tiến một bước. Trả về cảnh vừa đổi, hoặc null khi hết bước */
   const travel = useCallback((from: "past" | "future", viewing: number): number | null => {
     const h = history.current;
     const step = from === "past" ? h.past.at(-1) : h.future[0];
     if (!step) return null;
-    const now: Step = { scenes: latest.current.scenes, thumbnails: latest.current.thumbnails, intros: latest.current.intros, placeholder: latest.current.placeholder, label: step.label, voices: step.voices && rememberVoices() };
+    const now: Step = { scenes: latest.current.scenes, thumbnails: latest.current.thumbnails, intros: latest.current.intros, placeholder: latest.current.placeholder, label: step.label, voices: step.voices && rememberVoices(), raccord: step.raccord && latest.current.raccord };
     history.current = from === "past"
       ? { past: h.past.slice(0, -1), future: [now, ...h.future], key: "", at: 0 }
       : { past: [...h.past, now], future: h.future.slice(1), key: "", at: 0 };
     step.voices?.();
-    update((f) => ({ ...f, scenes: step.scenes, thumbnails: step.thumbnails, intros: step.intros, placeholder: step.placeholder }));
+    if (step.raccord) publishRaccord(step.raccord);
+    update((f) => ({ ...f, scenes: step.scenes, thumbnails: step.thumbnails, intros: step.intros, placeholder: step.placeholder, ...(step.raccord ? { raccord: step.raccord } : {}) }));
     setLastAction(`${from === "past" ? "Đã hoàn tác" : "Đã làm lại"}: ${step.label.replace(/^Đã /, "")}`);
     // Bước chỉ sửa ảnh bìa hay intro thì vẫn đứng ở cảnh đang xem
     return now.scenes === step.scenes ? viewing : Math.max(0, firstDifference(now.scenes, step.scenes, viewing));
-  }, [update]);
+  }, [publishRaccord, update]);
   const undo = useCallback((viewing: number) => travel("past", viewing), [travel]);
   const redo = useCallback((viewing: number) => travel("future", viewing), [travel]);
 
@@ -361,5 +383,5 @@ export function useFilm(placeholderScenes: DirectorSceneScript[], firstPlacehold
   const setScript = useCallback((script: string) => update((f) => ({ ...f, script })), [update]);
   const currentId = useCallback(() => latest.current.id, []);
 
-  return { film, saveState, saveError, notice, clearNotice: () => setNotice(""), save, openFilm, newFilm, eraseFilm, saveAsNew, setScenes, setThumbnails, setIntros, undo, redo, canUndo: history.current.past.length > 0, canRedo: history.current.future.length > 0, lastAction, originalOf, setName, setScript, currentId, listMarks, addMark, restoreMark, removeMark };
+  return { film, saveState, saveError, notice, clearNotice: () => setNotice(""), save, openFilm, newFilm, eraseFilm, saveAsNew, setScenes, setThumbnails, setIntros, setCast, undo, redo, canUndo: history.current.past.length > 0, canRedo: history.current.future.length > 0, lastAction, originalOf, setName, setScript, currentId, listMarks, addMark, restoreMark, removeMark };
 }
