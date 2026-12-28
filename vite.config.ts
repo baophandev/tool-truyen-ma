@@ -4,6 +4,7 @@ import tailwindcss from '@tailwindcss/vite'
 import fs from 'node:fs'
 import path from 'node:path'
 import { filmStoragePlugin } from './filmStoragePlugin.ts'
+import { readyFilmsPlugin } from './readyFilmsPlugin.ts'
 
 function raccordStoragePlugin(): Plugin {
   const raccordDir = path.resolve(__dirname, 'raccord_exports')
@@ -94,11 +95,12 @@ export default defineConfig({
     tailwindcss(),
     react(),
     raccordStoragePlugin(),
-    filmStoragePlugin(__dirname)
+    filmStoragePlugin(__dirname),
+    readyFilmsPlugin(__dirname)
   ],
   server: {
     watch: {
-      ignored: ["**/public/sfx/**", "**/raccord_exports/**", "**/kho-phim/**"],
+      ignored: ["**/public/sfx/**", "**/raccord_exports/**", "**/kho-phim/**", "**/json/**", "**/kich-ban/**"],
     },
   },
 })

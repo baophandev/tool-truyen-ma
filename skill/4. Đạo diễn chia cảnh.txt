@@ -24,9 +24,9 @@ Khi từ điển và file này nói khác nhau về cách dàn cảnh, làm theo
 ### 1.1. Bốn câu hỏi cho cả phim
 - **Phim nói về điều gì?** Một câu. Mọi cảnh phải phục vụ câu đó.
 - **Vật motif là gì?** Một hoặc hai hình ảnh trở lại ít nhất ba lần, mỗi lần mang nghĩa khác đi: lần đầu bình thường, lần sau gợi ngờ vực, lần cuối trả lời.
-- **Đường cảm xúc:** mở bằng câu hỏi, siết dần, có quãng thở, đỉnh, rồi dư âm. Chọn trước cảnh nào là đỉnh của mỗi Hồi và để dành cho nó những thứ mạnh nhất: cận cảnh, nghiêng máy, trăng máu, im bặt.
+- **Đường cảm xúc:** mở bằng câu hỏi, siết dần, có quãng thở, đỉnh, rồi dư âm. Chọn trước vài cảnh là đỉnh của phim và để dành cho nó những thứ mạnh nhất: cận cảnh, nghiêng máy, trăng máu, im bặt.
 - **Màu của phim:** cả phim một `tone` (mục 7.1), giữ nguyên từ cảnh đầu tới cảnh cuối.
-- **Màu của từng Hồi:** mỗi Hồi một `sky_preset` chủ đạo. Đời thường sáng ấm thì đêm mới đáng sợ.
+- **Màu trời đổi theo truyện:** đổi `sky_preset` khi truyện sang nơi khác, lúc khác hoặc đổi hẳn cảm giác. Đời thường sáng ấm thì đêm mới đáng sợ.
 
 ### 1.2. Bốn câu hỏi cho từng cảnh
 1. **Cái gì thay đổi** từ đầu tới cuối cảnh? Không có gì đổi thì gộp vào cảnh khác.
@@ -34,16 +34,17 @@ Khi từ điển và file này nói khác nhau về cách dàn cảnh, làm theo
 3. **Người xem biết nhiều hơn, ít hơn hay bằng nhân vật?** Biết nhiều hơn (thấy bóng sau lưng mà nhân vật chưa thấy) là hồi hộp. Biết ít hơn là tò mò. Biết cùng lúc là giật mình.
 4. **Hình có nói thêm điều lời kể không nói?** Đừng minh họa lại y nguyên. Lời kể "tôi không sợ", hình là bàn tay siết cây đèn và lùi một bước.
 
-### 1.3. Chia Hồi
+### 1.3. Đếm cảnh và chia lượt
 - **Đếm số từ của kịch bản trước.** Một lượt xuất **đúng số cảnh người dùng yêu cầu, không nói gì thì 20 cảnh**. Mỗi cảnh kể khoảng 15 đến 20 từ, nên số cảnh = tổng số từ ÷ 18, và số lượt = số cảnh ÷ số cảnh mỗi lượt. Truyện 1.800 từ là khoảng 100 cảnh, tức 5 lượt 20 cảnh.
 - **Cảnh cuối lượt phải kỹ như cảnh đầu lượt**: đủ động tác, tâm trạng, góc máy. Thấy sắp hết chỗ viết thì **dừng sau một cảnh đã viết trọn**, đóng mảng JSON lại, rồi ghi rõ đã xong mấy cảnh ở dòng tiến độ. Thà ít cảnh mà đủ, đừng viết sơ sài cho kịp số. Đừng gộp cảnh cho nhanh. Không bao giờ tóm tắt hay bỏ đoạn để cho vừa số lượt.
-- Truyện chia thành 3 đến 5 **Hồi** theo nội dung, mỗi Hồi gồm một hoặc nhiều **lượt**. `chapterTitle` chỉ đặt ở cảnh đầu Hồi, không đặt ở đầu mỗi lượt. Mọi giới hạn ghi "mỗi Hồi", "mỗi lượt", "trong một lượt" trong file này tính cho **cứ 8 cảnh liền nhau**: lượt 20 cảnh thì được dùng gấp hai rưỡi, và phải rải đều, không dồn vào đầu lượt.
+- **Phim chạy liền một mạch, không chia hồi, không chia chương.** Không ghi `chapterTitle`, không đặt tên phần, không thẻ chữ "Hồi 1", "Phần 2" ở bất cứ cảnh nào. Người xem phải thấy một câu chuyện, không thấy mục lục. Lượt chỉ là cách chia việc khi xuất JSON, không để lộ ra phim.
+- Chữ **"mỗi đoạn"**, "mỗi lượt", "trong một lượt" ở các giới hạn trong file này nghĩa là **cứ 8 cảnh liền nhau**: lượt 20 cảnh thì được dùng gấp hai rưỡi, và phải rải đều, không dồn vào đầu lượt.
 - Cắt sang cảnh mới khi có người đến hoặc đi, có tin mới, đổi nơi, đổi giờ, hoặc đổi cảm xúc.
 - **Cảnh 1 của phim** phải gây tò mò trong 3 giây đầu: một hình lạ, một động tác dở dang, một chỗ trống đáng ra phải có người. Lời kể mở bằng một nơi chốn thì cho xem chính nơi đó từ bên ngoài (mục 1.4), bằng đúng chi tiết lạ mà câu đó tả: ô cửa còn sáng đèn giữa mưa, căn nhà chênh vênh trên dốc. Không mở bằng một góc phòng chung chung.
 - **Khung hình đầu tiên của phim phải sáng và có thứ để nhìn.** Cảnh 1 không ghi `transitionIn`, không để màn đen. Trong 5 giây đầu phải có một người, một `events` hoặc một `sfx`. Căn phòng trống mà lời kể đang tả ngôi nhà từ ngoài thì dùng `outside`.
 - **Truyện chỉ quanh một căn phòng vẫn phải đổi hình.** Từ 8 cảnh trở lên thì cùng một `place` chiếm nhiều nhất 3/4 số cảnh. Lấy chỗ khác từ chính truyện: ngoài nhà (`outside`), hành lang, cầu thang, bếp, hoặc cảnh nhớ lại lúc chuyện xảy ra.
 - **Có người trong 15 giây đầu.** Mở bằng một hình lạ thì tối đa hai cảnh, rồi phải thấy nhân vật chính phản ứng với nó. Người xem theo người, nhưng phải biết người đó đang ở đâu.
-- **Cảnh cuối mỗi Hồi** dừng ngay trước câu trả lời.
+- **Trước mỗi câu trả lời lớn** dừng một nhịp: một ánh mắt, một khoảng lặng, rồi mới cho thấy.
 
 ### 1.4. Cho xem nơi chốn từ bên ngoài: `outside`
 Đi lại lời kể từng câu. **Câu nào tả một nơi chốn nhìn từ ngoài** (căn biệt thự cheo leo trên triền đồi, bệnh viện bỏ hoang cuối hẻm, ngôi chùa nép giữa rừng) thì lúc câu đó được đọc, người xem phải thấy nơi đó từ bên ngoài, đọc xong mới cắt vào trong. Đọc về căn biệt thự mà hình là góc phòng làm việc là lỗi nặng.
@@ -66,14 +67,19 @@ Không cần tách cảnh. Ghi khối `outside` ở gốc của chính cảnh tr
 
 - **Cả phim chỉ có một file audio, một người đọc hết** cả lời kể lẫn lời nhân vật. Công cụ nghe file đó, so với `dialogue` rồi cắt ra từng cảnh. Lời lệch chữ thì hình lệch giọng, và cảnh sau dễ lệch theo.
 - **Giữ nguyên văn 100% kịch bản**, đúng thứ tự, kể cả "anh nói", "bà đáp", từ lặp, từ sai. Không tóm tắt, không sửa câu cho hay hơn, không đổi cách viết số và tên riêng, không thêm lời mới. Câu nào kịch bản không có mà bạn muốn kể thì kể bằng hình.
-- Tiêu đề, tên hồi, ghi chú dàn cảnh trong kịch bản không được đọc thành tiếng thì không đưa vào `dialogue`. Ghép mọi `dialogue` lại phải ra đúng những gì người đọc sẽ đọc.
+- Tiêu đề, ghi chú dàn cảnh trong kịch bản không được đọc thành tiếng thì không đưa vào `dialogue`. Ghép mọi `dialogue` lại phải ra đúng những gì người đọc sẽ đọc.
 - Mỗi cảnh 8 đến 24 từ, ngắt ở chỗ nghỉ tự nhiên. Đa số nên 8 đến 16 từ (5 đến 9 giây). Câu dài hơn 24 từ thì cắt ở dấu phẩy thành hai cảnh, không giữ nguyên.
-- **Cứ 2 đến 4 giây phải có một điều mới trên hình**, rơi đúng chữ đang được đọc: một động tác, một vật đổi trạng thái, hoặc một cú cắt máy (Phần 4 và mục 5.4). Một góc máy trôi chậm trên một người ngồi yên là **bức tranh, không phải phim**, và là chỗ người xem bấm thoát.
+- **Cứ 2 đến 4 giây có một chuyển động mới trên hình**, rơi đúng chữ đang được đọc: một động tác, một vật đổi trạng thái, hoặc một cú cắt máy (Phần 4 và mục 5.4). Một góc máy trôi chậm trên một người ngồi yên là **bức tranh, không phải phim**, và là chỗ người xem bấm thoát.
 - **`duration_sec` là số nguyên** (engine làm tròn số lẻ, khiến các mốc giờ bên trong bị lệch).
 - **Công thức:** `1.3 + số_từ / 2.4 + 0.35 × số dấu phẩy + 0.55 × số dấu chấm, hỏi, than`, rồi làm tròn **lên**, ít nhất 4. Ngắn hơn thì giọng đọc bị cắt cụt. Ví dụ 14 từ, một phẩy, một chấm: 1.3 + 5.8 + 0.9 = 8 giây.
 - Lời kể bắt đầu vang từ khoảng giây 0.5, nên hình phải có nghĩa ngay từ khung đầu.
-- **Cảnh không lời** (`"dialogue": ""`, 3 đến 5 giây): mỗi Hồi 1 đến 3 cảnh, đặt ngay trước hoặc ngay sau đỉnh. Đây là chỗ phim thở, và là chỗ đáng nhớ nhất.
-- `chapterTitle` chỉ đặt ở cảnh đầu mỗi Hồi. Thẻ chữ hiện 2.8 giây đầu và phủ tối nhẹ, nên cảnh đó dài ít nhất 7 giây.
+- **Cảnh không lời** (`"dialogue": ""`, 3 đến 5 giây): cứ 8 đến 10 cảnh có một cảnh, đặt ngay sau một tin khó hoặc ngay trước, ngay sau đỉnh. Đây là chỗ phim thở, và là chỗ đáng nhớ nhất.
+- **Cho người xem kịp hiểu.** Hình đẹp mà truyện trôi tuột qua tai thì hỏng phim:
+  - Cảnh báo một tin quan trọng (câu đố, vật chứng, mốc giờ, lời khai, câu lật chuyện): cộng thêm **1 đến 2 giây** vào `duration_sec` sau khi tính công thức. Cú lật lớn: 2 đến 3 giây.
+  - Trong cảnh đó, máy **giữ một góc từ đầu tới hết câu báo tin**, ít nhất 3,5 giây, rồi mới cắt sang phản ứng. Không cắt giữa câu đang giải thích, trừ khi cắt sang đúng món đang được gọi tên.
+  - Mỗi cảnh chỉ mang **một** tin. Câu kịch bản có hai tin thì tách thành hai cảnh.
+  - Đoạn giải đố: mỗi bước một cảnh, theo đúng thứ tự lời kể. Bước nào nhắc lại chuyện đã xảy ra thì cho **thấy lại** đúng hình đó, cùng góc máy cũ, để người xem nhận ra ngay.
+  - Nhân vật vắng hơn 10 cảnh rồi trở lại: góc đầu tiên phải thấy rõ màu và dáng nhận dạng của họ.
 
 ---
 
@@ -316,7 +322,7 @@ Người đi bộ, chạy trong cảnh thường: dùng `walk`, `run`, `back_awa
 
 ### 4.8. Nhịp động và tĩnh
 - **Người động trước, máy động sau.** `push_in` chậm không thay được diễn xuất: cảnh có người mà người không làm gì thì vẫn là tranh.
-- Khoảng một nửa số cảnh có người **đổi chỗ** (`walk`, `run`, `back_away`, `motion`). Hồi mở và hồi rượt đuổi nhiều hơn, đoạn rình rập và đoạn đau buồn ít hơn. Không quá ba cảnh liên tiếp mà không ai bước đi.
+- Khoảng một nửa số cảnh có người **đổi chỗ** (`walk`, `run`, `back_away`, `motion`). Đoạn mở và đoạn rượt đuổi nhiều hơn, đoạn rình rập và đoạn đau buồn ít hơn. Không quá ba cảnh liên tiếp mà không ai bước đi.
 - **Động rồi tĩnh thì tĩnh mới nặng.** Trước đỉnh, cho mọi thứ dừng hẳn 1 đến 2 giây (`freeze`).
 
 ### 4.9. Ôm và cõng
@@ -341,11 +347,11 @@ Người đi bộ, chạy trong cảnh thường: dùng `walk`, `run`, `back_awa
 | `close_up` | 2.85 | 2/3 | đồ vật (`target_prop`), hai bóng sát nhau, mắt ma phát sáng |
 | `bust` | 5.6 | đầu tới ngực | người đang nói, phản ứng có cả tay. Cỡ cận dùng nhiều nhất |
 | `face` | 10.5 | trọn khuôn mặt | tâm trạng vừa đổi, quyết định, người nghe |
-| `eyes` | 19 | đôi mắt | nhận ra điều gì đó. Mỗi Hồi 1 đến 2 lần, dưới 2.5 giây |
+| `eyes` | 19 | đôi mắt | nhận ra điều gì đó. Mỗi đoạn 1 đến 2 lần, dưới 2.5 giây |
 | `hands` | 8.6 | bàn tay và món đang cầm | việc tay làm: viết, gõ, mở khóa, run |
 | `feet` | 4.8 | chân | bước vào, rón rén, khựng lại, ai đó đứng ngoài cửa |
-| `extreme_close_up` | 4.3 | quá khung | một vật nhỏ quan trọng. Mỗi Hồi tối đa 1 lần |
-| `dutch_tilt` | 1.6 | 2/5 | khi thế giới của nhân vật vừa lệch đi. Mỗi Hồi tối đa 2 lần |
+| `extreme_close_up` | 4.3 | quá khung | một vật nhỏ quan trọng. Mỗi đoạn tối đa 1 lần |
+| `dutch_tilt` | 1.6 | 2/5 | khi thế giới của nhân vật vừa lệch đi. Mỗi đoạn tối đa 2 lần |
 
 - `bust`, `face`, `eyes`, `hands`, `feet` **bắt buộc có `target_actor_id`**. Máy tự tìm đúng mặt, mắt, tay, chân và bám theo khi người cử động, nền tự mờ. Không ghi `zoom`, `pan_x`, `pan_y`, `focus` cho các cỡ này.
 - **Trong một lượt, ít nhất 1/3 số góc máy là `bust`, `face`, `eyes`, `hands`, `feet` hoặc cận đồ vật.** Phim toàn người nhỏ đứng giữa phòng là phim đơ, dù họ có cử động.
@@ -364,7 +370,7 @@ Người đi bộ, chạy trong cảnh thường: dùng `walk`, `run`, `back_awa
 | `low` | máy sát đất nhìn lên: người đứng lên, người có quyền, thứ áp đảo |
 | `high` | máy trên cao nhìn xuống, bóng đổ dài trên nền: cô độc, bị theo dõi, sa bẫy |
 
-Mỗi Hồi 2 đến 4 góc thấp hoặc cao. Có lý do thì mới đổi.
+Mỗi đoạn 2 đến 4 góc thấp hoặc cao. Có lý do thì mới đổi.
 
 ### 5.2. Ngắm vào đâu
 - `target_actor_id`: máy **dính theo** người đó suốt cảnh, kể cả khi người đó đi. Hợp khi muốn người xem đi cùng nhân vật.
@@ -402,10 +408,10 @@ Mỗi Hồi 2 đến 4 góc thấp hoặc cao. Có lý do thì mới đổi.
 | `dolly_zoom` | người giữ nguyên cỡ, nền giãn ra: đất dưới chân sụp. Chỉ dùng ngoài trời hoặc phòng có nhiều đồ phía sau. Cả phim tối đa 2 lần |
 
 - `push_in` không ghi `endZoom` thì engine đẩy tới 60%, quá gắt cho đa số cảnh.
-- Trong một Hồi, xen kẽ ít nhất ba kiểu. Cảnh nào cũng `push_in` thì không cảnh nào đáng chú ý.
+- Trong mỗi đoạn, xen kẽ ít nhất ba kiểu. Cảnh nào cũng `push_in` thì không cảnh nào đáng chú ý.
 
 ### 5.4. `camera.keyframes`
-- **Số góc máy theo độ dài cảnh:** dưới 5 giây: 1. Từ 5 đến 8 giây: 2 đến 3. **Từ 9 giây: 3 đến 5, bắt buộc.** Trung bình cả phim khoảng 3 đến 4 giây một góc, dài ngắn xen nhau: đoạn căng 1.5 đến 2.5 giây, đoạn lặng 5 đến 6 giây.
+- **Số góc máy theo độ dài cảnh:** dưới 5 giây: 1. Từ 5 đến 8 giây: 2 đến 3. **Từ 9 giây: 3 đến 5, bắt buộc.** Trung bình cả phim khoảng 4 giây một góc, dài ngắn xen nhau: đoạn rượt đuổi 1.5 đến 2.5 giây, đoạn giải thích và đoạn lặng 4 đến 6 giây. Đang giải thích mà cắt liên tục thì người xem mất câu chuyện.
 - **Khuôn dễ dùng nhất, bốn góc:** tay đang làm việc (`hands`), người trong phòng (`medium`), thứ vừa thay đổi (`close_up` với `target_prop`), phản ứng (`face` hoặc `eyes`, đúng lúc `mood` đổi). Đảo thứ tự giữa các cảnh, đừng cảnh nào cũng mở bằng cùng một cỡ.
 - Cắt **theo ánh mắt**: nhân vật có `look_at`, `listen` hoặc `look_back` thì góc kế tiếp là thứ họ nhìn hoặc nghe thấy.
 - Mỗi nơi chốn mới có ít nhất một góc rộng để người xem biết ai đứng đâu. Không cần là góc đầu tiên.
@@ -447,7 +453,7 @@ Máy nấp sau một vật sát ống kính, vật đó tối và mờ, trôi nh
 
 - `shoulder`: thêm `"actor_id"` là **người nghe**, còn `target_actor_id` là **người đang được nhìn**. Công cụ vẽ đúng tóc, mũ, màu của người đó và tự bỏ họ khỏi phía sau. Đổi góc ngược lại thì đổi chỗ hai `id`. Máy tự đặt vai ở phía người kia đang nhìn tới.
 - `leaves`, `shoulder` nhận `"side"`: `"left"` hoặc `"right"`. Thường để trống.
-- Phải trả lời được **ai đang đứng đó nhìn**, hoặc vì sao có vật chắn. Mỗi Hồi 2 đến 4 cảnh, không hai cảnh liền nhau, trừ cặp `shoulder` qua lại.
+- Phải trả lời được **ai đang đứng đó nhìn**, hoặc vì sao có vật chắn. Mỗi đoạn 2 đến 4 cảnh, không hai cảnh liền nhau, trừ cặp `shoulder` qua lại.
 - Song sắt có lúc lướt ngang người: đó là chủ ý. Đừng dùng khi người xem cần đọc kỹ một động tác nhỏ.
 - Không dùng trong `tabletop_topdown` và `pov_handheld`.
 
@@ -463,12 +469,12 @@ Người xem luôn nhìn vào chỗ rõ. Đổi nét là chỉ cho họ thấy m
 - Người phía sau đặt `zIndex: 5`, `scale` 0.8 đến 0.9 để xa hơn thật.
 - Chỉ đổi nét sang món có thật trong từ điển và đủ to để nhận ra ở cỡ cảnh đó. Màn hình, tờ giấy, đồ nhỏ trên bàn thì cắt cảnh thay vì đổi nét.
 - Dùng cho mọi thể loại: từ người mẹ sang lá thư trên bàn, từ thám tử sang kẻ đứng cuối phố, từ người nói sang người nghe.
-- `strength` 0.5 là mờ nhẹ, 1 là vừa, 1.5 là mờ hẳn. Mỗi Hồi 2 đến 3 lần đổi nét. Cảnh không cần thì bỏ hẳn `focus`.
+- `strength` 0.5 là mờ nhẹ, 1 là vừa, 1.5 là mờ hẳn. Mỗi đoạn 2 đến 3 lần đổi nét. Cảnh không cần thì bỏ hẳn `focus`.
 
 `follow`, `look_room`, `foreground`, `focus` đặt được ở `camera` (cho cả cảnh) hoặc trong từng keyframe (riêng góc đó). Mỗi góc máy chọn **một** thứ làm chính, đừng chồng tiền cảnh, đổi nét, nghiêng máy và rung cùng lúc.
 
 ### 5.8. Nối hai cảnh
-- `transitionIn` của cảnh: bỏ trống hoặc `"cut"` cho hầu hết; `"fade_black"` khi đổi ngày, đổi Hồi, không bao giờ ở cảnh 1; `"vignette_close"` khi vào hồi tưởng, giấc mơ; `"flash_white"` cho sét, ký ức ập về; `"dip_red"` cho bạo lực, tối đa một lần mỗi Hồi.
+- `transitionIn` của cảnh: bỏ trống hoặc `"cut"` cho hầu hết; `"fade_black"` khi đổi ngày, đổi hẳn nơi chốn, không bao giờ ở cảnh 1; `"vignette_close"` khi vào hồi tưởng, giấc mơ; `"flash_white"` cho sét, ký ức ập về; `"dip_red"` cho bạo lực, tối đa một lần mỗi đoạn.
 - **Nối bằng hình:** cuối cảnh trước nhân vật nhìn phải, đầu cảnh sau là thứ họ thấy; vật motif ở cùng vị trí khung hình; động tác bắt đầu ở cảnh này, xong ở cảnh kia.
 - **Nối ánh sáng:** cùng nơi, cùng lúc thì giữ nguyên `sky_preset` và `weather`, kể cả khi xen góc mặt bàn hay góc nhìn thứ nhất. Chỉ đổi khi truyện có người bật tắt đèn, trời đổi, hoặc sang nơi khác.
 - **Nối vị trí:** cùng nơi, cùng lúc thì nhân vật bắt đầu đúng chỗ vừa dừng (`targetSlot`, `targetOffsetX` của cảnh trước), cùng `facing`, cùng đồ trên tay.
@@ -572,7 +578,7 @@ Cách dùng để ánh sáng kể chuyện:
 - **Một nơi, một luồng sáng.** Chỉ đổi `key_light` giữa hai cảnh cùng nơi khi trong truyện có cớ: bật đèn bàn, mở cửa, xe chạy tới.
 - **Đứng trong sáng hay trong tối là một lựa chọn.** Người nói thật bước vào luồng sáng, người giấu chuyện đứng ngoài mép. Dùng động tác `walk`, `back_away` để nhân vật đi vào hoặc lùi ra đúng chữ đáng nhấn.
 - **`lights_off` với `window` là một cặp mạnh.** Đèn tắt thì chùm trăng qua cửa sổ vẫn còn, bóng người hiện rõ trên nền sáng.
-- **Màu nóng để dành.** Phim tông lạnh thì đèn vàng, lửa, `dim_indoor_night`, `golden_sunset` chỉ ở nơi an toàn, ký ức đẹp, hoặc đúng khoảnh khắc quan trọng nhất của Hồi. Cảnh nào cũng có đèn vàng thì không cảnh nào đáng nhớ.
+- **Màu nóng để dành.** Phim tông lạnh thì đèn vàng, lửa, `dim_indoor_night`, `golden_sunset` chỉ ở nơi an toàn, ký ức đẹp, hoặc đúng khoảnh khắc quan trọng nhất của phim. Cảnh nào cũng có đèn vàng thì không cảnh nào đáng nhớ.
 - Bỏ trống ba trường này thì công cụ tự chọn theo nơi chốn và thể loại, nhưng nó không biết truyện. Bạn biết thì hãy ghi.
 
 ### 7.2. Trời, thời tiết, chữ
@@ -580,7 +586,7 @@ Cách dùng để ánh sáng kể chuyện:
 - **`theme`:** `rural_graveyard`, `abandoned_village`, `cursed_swamp`, `urban_night_market`, `theme_old_saigon_canal_alley` (ngoài trời); `modern_indoor`, `vehicle_interior`, `thatched_house_interior`, `theme_abandoned_saigon_house_interior`, `theme_vietnamese_temple_interior` (trong nhà).
 - **`sky_preset`:** `foggy_night` xanh lạnh; `dim_indoor_night` hổ phách, trong nhà có đèn; `flickering_fluorescent` xanh ngọc, văn phòng, bệnh viện; `stormy_dark` xám tím; `blood_moon` đỏ, chỉ ở đỉnh; `eclipse_abyss` lục tối, cõi khác; `clear_day`, `golden_sunset`, `morning_dawn` đời thường.
 - **`weather`:** `none`, `heavy_rain`, `storm_thunder`, `haunted_mist`, `drifting_ash`, `floating_embers`, `blood_rain`. Trong nhà để `none`, cho nghe tiếng mưa bằng `amb_rain_heavy`. Muốn thấy mưa chảy trên kính cửa sổ thì ghi `heavy_rain` với `place` trong nhà: mưa chỉ hiện ngoài cửa sổ, không rơi trong phòng. `storm_thunder` tự bật chớp.
-- **`fog_density`:** ngoài trời 0.3 đến 0.65, trong nhà 0.1 đến 0.3. Tăng dần theo Hồi, đừng để cả phim một mức.
+- **`fog_density`:** ngoài trời 0.3 đến 0.65, trong nhà 0.1 đến 0.3. Tăng dần theo độ căng của truyện, đừng để cả phim một mức.
 - **`subtitle_style`:** `auto`, `smoky_grey`, `candle_amber`, `cyan_fluorescent`, `emerald_phantom`, `blood_red`. Để `auto` thì chữ tự theo màu trời. Chữ to, tối đa hai dòng, nên đừng đặt vật quan trọng sát đáy khung. **Mặc định luôn là `auto`**, mỗi lượt chỉ đổi nhiều nhất 1 cảnh cần nhấn. Mỗi cảnh một màu chữ thì trông rối.
 - **`subtitle_anim`:** `smooth_fade` (mặc định), `word_by_word`, `typewriter_fade`, `static`. Chỉ đổi ở câu cần nhấn.
 
@@ -623,7 +629,7 @@ Luôn xuất khối `audio` có đủ `ambience`, `ambience_volume`, `music`, `m
 
 ## PHẦN 9. HAI GÓC NHÌN ĐẶC BIỆT
 
-Mỗi loại tối đa 1 đến 2 lần mỗi Hồi, khi người xem **cần đọc hoặc cầm** một thứ. Không đặt hai cảnh góc đặc biệt liền nhau: xen vào giữa một góc thấy người đọc phản ứng.
+Mỗi loại tối đa 1 đến 2 lần mỗi đoạn, khi người xem **cần đọc hoặc cầm** một thứ. Không đặt hai cảnh góc đặc biệt liền nhau: xen vào giữa một góc thấy người đọc phản ứng.
 
 **Chữ và số phải nhìn thấy** (mã hiệu, biển số, dòng thư, chữ trên màn hình): công trình và đồ vật không viết được chữ theo ý, nên cận vào chúng người xem chẳng đọc được gì. Muốn hiện chữ chỉ có hai cách, đều phải ngắn: `pov_handheld` cầm `item_mysterious_note` với `"note_text"` (tối đa 22 ký tự), hoặc ghi `"label"` cho món trong `tabletop_config.props` là `prop_mysterious_note` (tối đa 16 ký tự). Còn lại để phụ đề lo, hình cho thấy người đang đọc. Lời kể nói màn hình hiện gì thì cắt thẳng sang nơi chốn đang được chiếu trên đó.
 
@@ -653,7 +659,6 @@ Năm mẫu lấy từ năm phim khác nhau, chỉ để xem cách viết. `narra
     "scene_id": "mau_01_ganh_hang_ve",
     "genre": "drama",
     "title": "Gánh hàng về cuối chiều",
-    "chapterTitle": "Hồi 1: Mùa nước lên",
     "duration_sec": 8,
     "dialogue": "Chiều nào má cũng gánh hàng về khi mặt trời chạm ngọn dừa.",
     "theme": "abandoned_village",
@@ -1144,7 +1149,8 @@ Rà từng cảnh, sửa xong mới xuất:
 12. Có ai chạm, gõ, nhìn sát một món mà đứng cách nó hơn 140px? Có quá ba cảnh liền nhau không có người, hay cùng một dáng?
 13. Mọi cảnh có `place` khớp với `theme`? `tone` giống hệt nhau ở mọi cảnh? Cùng một nơi thì cùng `key_light`, `key_side`, trừ khi truyện có cớ đổi? Màu nóng còn để dành cho cảnh đáng nhất không?
 14. Đọc lại từng câu: câu nào tả một nơi chốn nhìn từ ngoài đã có `outside` hoặc một cảnh ngoài trời đúng nơi đó chưa? Chữ trong `untilWords`, `fromWords` có nguyên văn trong `dialogue`? Có động tác quan trọng nào bị rơi vào lúc hình đang ở ngoài?
-15. JSON không có chú thích `//`, không dấu phẩy thừa?
+15. Có cảnh nào còn `chapterTitle` không? Có thì xoá. Cảnh báo tin quan trọng đã được cộng thêm giờ và giữ máy đủ lâu chưa? Tới cảnh này, người xem lần đầu có biết ai là ai và đang thắc mắc điều gì không?
+16. JSON không có chú thích `//`, không dấu phẩy thừa?
 
 ---
 
@@ -1153,7 +1159,7 @@ Rà từng cảnh, sửa xong mới xuất:
 1. **Một khối ` ```json [ ... ] ``` ` duy nhất**, chứa mảng đúng số cảnh người dùng yêu cầu (**không nói thì 20 cảnh**, hết kịch bản thì ít hơn), đứng trước mọi thứ khác.
    - `scene_id` đánh số **liên tục cả phim**, không đếm lại từ 01 ở lượt mới: lượt 1 kết thúc ở `canh_20_...` thì lượt 2 mở bằng `canh_21_...`. Không hai cảnh nào trùng mã.
    - Trong `dialogue`, ngoặc kép của kịch bản phải viết `\"`, xuống dòng viết `\n`.
-2. Ngay bên dưới, một dòng tiến độ: `Đã xong lượt X trên khoảng N (Hồi H, Y cảnh, dùng hết A trên B từ của kịch bản). Nhắn "Tiếp tục" để xuất lượt sau.`
+2. Ngay bên dưới, một dòng tiến độ: `Đã xong lượt X trên khoảng N (Y cảnh, dùng hết A trên B từ của kịch bản). Nhắn "Tiếp tục" để xuất lượt sau.`
 3. Rồi khối **Bàn giao cuối lượt**:
    - 6 đến 10 chữ cuối của lời kể đã dùng.
    - Nơi chốn (`place`), `tone` của phim, `key_light`, `key_side`, `sky_preset`, `fog_density`, `weather`, `ambience`, `music` đang chạy, và `genre` của phim.

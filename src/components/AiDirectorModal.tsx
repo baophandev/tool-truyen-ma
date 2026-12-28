@@ -4,15 +4,16 @@ import type {
   NamedEnvironmentPreset,
   NamedCharacterPreset,
 } from "../engine/types";
-import { validateDirectorScript } from "../engine/layoutRouter";
 import { dressFilm } from "../engine/places";
 import { fillFilm } from "../engine/autoDirect";
 import { repairFilm, repairIncoming } from "../engine/repairFilm";
 import { rawScenesOf, readGeminiReply, type GeminiReply } from "../engine/geminiReply";
-import { isSameScene, lookalikes, tellsNewPart, uniqueIds, type JoinResult } from "../engine/filmAssembly";
+import { isSameScene, lookalikes, tellsNewPart, type JoinResult } from "../engine/filmAssembly";
+import { scenesFromReply, type LoadedEpisode, type SceneWarnings } from "../engine/readyFilms";
 import { getCachedVoiceEntry } from "../engine/ttsService";
 import { FilmCheckPanel } from "./FilmCheckPanel";
 import { CopyButton } from "./CopyButton";
+import { ReadyFilms } from "./ReadyFilms";
 import { ScriptProgressPanel } from "./ScriptProgressPanel";
 import {
   loadStoredNamedEnvironments,
@@ -35,6 +36,7 @@ import { Check, ClipboardPaste, Copy, Trash2, Upload } from "lucide-react";
 import { button, Heading, input, link, Note, Notice, primary, Segments, sidebar } from "./studio/ui";
 
 export type AiModalMode =
+  | "ready"
   | "pre_production"
   | "description_film"
   | "environments_manager"
@@ -51,14 +53,8 @@ interface ParsedRaccordData {
   environments: NamedEnvironmentPreset[];
 }
 
-/** Những món trong một cảnh mà công cụ không có nên đã bỏ hoặc thay */
 type SceneChoice = "replace" | "new";
 const SCENE_CHOICES = [["replace", "Thay cảnh cũ"], ["new", "Thêm cảnh mới"]] as const;
-
-interface SceneWarnings {
-  label: string;
-  items: string[];
-}
 
 interface AiDirectorModalProps {
   isOpen: boolean;
@@ -76,13 +72,16 @@ interface AiDirectorModalProps {
   onApplyAsNewFilm: (scenes: DirectorSceneScript[]) => Promise<boolean>;
   onReplaceFilm: (scenes: DirectorSceneScript[]) => void;
   onJoinScenes: (scenes: DirectorSceneScript[], replacing?: ReadonlyMap<string, string>) => JoinResult;
+  /** Nạp một tập có sẵn trong thư mục json/ thành phim mới */
+  onLoadReady: (name: string, episode: LoadedEpisode) => Promise<boolean>;
+  onOpenFilm: (filmId: string) => Promise<void>;
   initialMode?: AiModalMode;
 }
 
-type StepMode = "pre_production" | "description_film";
+type StepMode = "ready" | "pre_production" | "description_film";
 
 function normalizeStepMode(m?: AiModalMode): StepMode {
-  if (m === "pre_production") return "pre_production";
+  if (m === "ready" || m === "pre_production") return m;
   return "description_film";
 }
 
@@ -114,11 +113,19 @@ export const AiDirectorModal: React.FC<AiDirectorModalProps> = ({
   onApplyAsNewFilm,
   onReplaceFilm,
   onJoinScenes,
+  onLoadReady,
+  onOpenFilm,
   initialMode = "pre_production",
 }) => {
   const [mode, setMode] = useState<StepMode>(() => normalizeStepMode(initialMode));
 
+  /** Đang nạp rắc-co cho phim mới: phim đổi nhưng người dùng vẫn đang làm dở bước này */
+  const midStep = useRef(false);
   useEffect(() => {
+    if (midStep.current) {
+      midStep.current = false;
+      return;
+    }
     if (isOpen) {
       setMode(normalizeStepMode(initialMode));
     }
@@ -196,42 +203,6 @@ export const AiDirectorModal: React.FC<AiDirectorModalProps> = ({
     }
   };
 
-  const extractScenes = (
-    reply: GeminiReply
-  ): { scenes: DirectorSceneScript[]; errors: string[]; warnings: SceneWarnings[]; cutId: string | null } => {
-    const all = rawScenesOf(reply.values);
-    const rawScenes = all.filter((s) => !reply.cut.has(s));
-    const broken = all.find((s) => reply.cut.has(s));
-    const lastWhole = rawScenes[rawScenes.length - 1]?.scene_id;
-    // Ngắt ngay giữa hai cảnh thì không có cảnh nào dở, nhưng lượt vẫn thiếu
-    const cutId = reply.wasCut ? broken?.scene_id ?? (lastWhole ? `ngay sau ${lastWhole}` : "đầu tiên") : null;
-
-    const validScenes: DirectorSceneScript[] = [];
-    const errors: string[] = [];
-    const warnings: SceneWarnings[] = [];
-
-    rawScenes.forEach((s, idx) => {
-      const cloned = { ...s };
-      if (!cloned.scene_id) {
-        cloned.scene_id = `scene_${String(idx + 1).padStart(2, "0")}_${Date.now().toString().slice(-4)}`;
-      }
-      if (!cloned.duration_sec) {
-        cloned.duration_sec = 6;
-      }
-      const val = validateDirectorScript(cloned);
-      if (val.normalized) {
-        validScenes.push(val.normalized);
-        if (val.warnings.length > 0) {
-          warnings.push({ label: `Cảnh ${idx + 1}. ${val.normalized.title || val.normalized.scene_id}`, items: val.warnings });
-        }
-      } else {
-        errors.push(`Cảnh ${idx + 1}: ${val.errors.join("; ")}`);
-      }
-    });
-
-    return { scenes: uniqueIds(validScenes), errors, warnings, cutId };
-  };
-
   // --- STEP 0 HANDLERS (JSON RACCORD) ---
   const processRaccordJsonText = (rawText: string) => {
     setRaccordError(null);
@@ -302,7 +273,11 @@ export const AiDirectorModal: React.FC<AiDirectorModalProps> = ({
 
     // Phim đang mở đã có cảnh thì cất nó vào Kho Phim, rắc-co mới thuộc về phim mới
     if (filmScenes.length > 0) {
-      if (!(await onStartFilm(parsedRaccord.title || undefined))) return;
+      midStep.current = true;
+      if (!(await onStartFilm(parsedRaccord.title || undefined))) {
+        midStep.current = false;
+        return;
+      }
     } else if (parsedRaccord.title) {
       onRenameFilm(parsedRaccord.title);
     }
@@ -400,7 +375,7 @@ export const AiDirectorModal: React.FC<AiDirectorModalProps> = ({
       return;
     }
 
-    const { scenes, errors, warnings, cutId } = extractScenes(reply);
+    const { scenes, errors, warnings, cutId } = scenesFromReply(reply);
     if (scenes.length === 0) {
       setScenesError(
         errors.length > 0
@@ -520,6 +495,7 @@ export const AiDirectorModal: React.FC<AiDirectorModalProps> = ({
 
   const hasRaccord = namedCharacters.length + namedEnvironments.length > 0;
   const steps = [
+    { id: "ready" as const, name: "Phim có sẵn", note: "Nạp bằng một nút" },
     { id: "pre_production" as const, name: "Bước 0: Rắc-co", note: hasRaccord ? `${namedCharacters.length} nhân vật, ${namedEnvironments.length} bối cảnh` : "Chưa có" },
     { id: "description_film" as const, name: "Bước 1: Cảnh quay", note: filmHasScenes ? `Phim có ${filmScenes.length} cảnh` : "Chưa có" },
   ];
@@ -542,7 +518,7 @@ export const AiDirectorModal: React.FC<AiDirectorModalProps> = ({
       <main className="min-w-0 min-h-0 flex flex-col">
         <div className="flex-1 min-h-0 overflow-y-auto">
           <div className="max-w-4xl mx-auto p-5 flex flex-col gap-4">
-            <div role="group" aria-label="Các bước nạp phim" className="grid grid-cols-2 gap-2">
+            <div role="group" aria-label="Các bước nạp phim" className="grid grid-cols-3 gap-2">
               {steps.map((s) => (
                 <button key={s.id} type="button" aria-pressed={mode === s.id} onClick={() => setMode(s.id)}
                   className={`rounded-lg border-2 px-4 py-2.5 text-left focus-visible:outline-2 focus-visible:outline-white ${mode === s.id ? "bg-panel border-pick" : "bg-rail border-line hover:border-ink3"}`}>
@@ -551,6 +527,8 @@ export const AiDirectorModal: React.FC<AiDirectorModalProps> = ({
                 </button>
               ))}
             </div>
+
+            {mode === "ready" && <ReadyFilms onLoad={onLoadReady} onOpen={onOpenFilm} onWatch={onWatch} />}
 
             {mode === "pre_production" && (
               <>

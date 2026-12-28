@@ -110,7 +110,6 @@ export const FootagePanel: React.FC<Props> = ({ scene, number, onTake, onChange,
       </div>
       {!clip.inserted && isVideo && left < length - 0.05 && <Notice tone="warn">Video ngắn hơn cảnh {seconds(length - left)}. Hết video thì hình cuối đứng yên tới hết cảnh.</Notice>}
       {!clip.inserted && isVideo && left > length + 0.05 && <Note>Cảnh chỉ dài {seconds(length)} nên phần sau của video không hiện.</Note>}
-      {!clip.inserted && scene.chapterTitle?.trim() && <Note>Tên hồi "{scene.chapterTitle.trim()}" không hiện trên hình của bạn.</Note>}
       {clip.inserted && <Text name="Tên đoạn" value={scene.title ?? ""} onSet={(title) => onChange({ ...scene, title }, "Đã đổi tên đoạn chèn")} />}
       <button type="button" className={button} disabled={busy} onClick={() => choose("replace")}><Replace className="w-4 h-4" />Đổi file khác</button>
       {!clip.inserted && <button type="button" className={button} onClick={() => onChange({ ...scene, footage: undefined }, `Đã lấy lại hình vẽ cảnh ${number}`)}><Undo2 className="w-4 h-4" />Bỏ, dùng lại hình vẽ</button>}

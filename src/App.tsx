@@ -31,6 +31,8 @@ import { IntroView } from "./components/intro/IntroView";
 import { usedIntro } from "./engine/intro/spec";
 import { ExporterView } from "./components/ExporterView";
 import { AiDirectorModal, type AiModalMode } from "./components/AiDirectorModal";
+import { saveRaccordFilesToDisk } from "./engine/raccordStorage";
+import type { LoadedEpisode } from "./engine/readyFilms";
 
 function createTemplateScene(sceneNumber: number): DirectorSceneScript {
   const presets: Array<{
@@ -133,7 +135,7 @@ export function App() {
       return true;
     }
   });
-  const [aiModalMode, setAiModalMode] = useState<AiModalMode>("pre_production");
+  const [aiModalMode, setAiModalMode] = useState<AiModalMode>("ready");
   const [ttsStatus, setTtsStatus] = useState<{
     state: "idle" | "dubbing" | "ready" | "error";
     message: string;
@@ -284,6 +286,15 @@ export function App() {
     return true;
   };
 
+  /** Một tập có sẵn trong thư mục json/: thành phim mới có đủ rắc-co, kịch bản và cảnh */
+  const handleLoadReady = async (name: string, { characters, environments, script, scenes: newScenes }: LoadedEpisode) => {
+    if (newScenes.length === 0 || !(await store.newFilm({ name, script, raccord: { characters, environments } }))) return false;
+    void saveRaccordFilesToDisk(environments, characters);
+    setScenes(newScenes, { label: "Đã nạp phim", loaded: true });
+    setCurrentSceneIndex(0);
+    return true;
+  };
+
   /** Ghép một lượt Gemini: cảnh đã có thì thay đúng chỗ, cảnh mới thì nối tiếp hoặc chèn vào đoạn bị sót */
   const handleJoinScenes = (newScenes: DirectorSceneScript[], replacing?: ReadonlyMap<string, string>): JoinResult => {
     const joined = joinScenes(film.placeholder ? [] : scenes, newScenes, film.script, replacing);
@@ -409,7 +420,7 @@ export function App() {
 
   const handleNewFilm = async () => {
     if (!(await store.newFilm())) return;
-    handleOpenAiDirector("pre_production");
+    handleOpenAiDirector("ready");
     setIsLibraryOpen(false);
   };
 
@@ -447,8 +458,8 @@ export function App() {
   const inStudio = activeTab === "editor" && !inFullPanel;
   const picture = useThumbnails(scenes, !inFullPanel);
   const showTab = (tab: Screen) => {
-    // Phim đã có rắc-co hoặc đã có cảnh thì việc tiếp theo là nạp cảnh
-    if (tab === "load") setAiModalMode(film.placeholder && !film.raccord.characters.length && !film.raccord.environments.length ? "pre_production" : "description_film");
+    // Mới có rắc-co mà chưa có cảnh là đang nạp tay dở dang. Còn lại thì mở danh sách phim có sẵn
+    if (tab === "load") setAiModalMode(film.placeholder && (film.raccord.characters.length || film.raccord.environments.length) ? "description_film" : "ready");
     setActiveTab(tab);
     setFullPanel(false);
   };
@@ -590,6 +601,8 @@ export function App() {
         onApplyAsNewFilm={handleApplyAsNewFilm}
         onReplaceFilm={handleReplaceFilm}
         onJoinScenes={handleJoinScenes}
+        onLoadReady={handleLoadReady}
+        onOpenFilm={async (id) => { if (await store.openFilm(id)) showScene(0); }}
         initialMode={aiModalMode}
       />
 

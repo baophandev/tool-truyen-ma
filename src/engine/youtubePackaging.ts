@@ -193,16 +193,15 @@ export function generateYouTubePackaging(
     const start = cursor;
     cursor += Math.max(0.5, s.duration_sec || 6);
     // Đoạn chèn vẫn tính giờ, nhưng tên của nó là tên file nên không đưa vào mục lục
-    if (isInserted(s) && !s.chapterTitle?.trim()) return;
-    if (!isInserted(s)) idx++;
+    if (isInserted(s)) return;
+    idx++;
     const first = !chapters.length;
     const cleanTitle =
-      s.chapterTitle?.trim() ||
       s.title?.trim() ||
       `Phân cảnh ${idx + 1}`;
 
-    // Luôn có mốc 00:00 đầu tiên, và ưu tiên đưa các cảnh có chapterTitle hoặc cách nhau hợp lý
-    if (first || s.chapterTitle?.trim() || story.length <= 15 || idx % 3 === 0) {
+    // Luôn có mốc 00:00 đầu tiên, và các mốc sau cách nhau vài cảnh
+    if (first || story.length <= 15 || idx % 3 === 0) {
       chapters.push({
         // YouTube chỉ nhận danh sách mốc khi mốc đầu là 00:00, nên intro và đoạn chèn đứng trước gộp vào mốc đầu
         timecode: formatYouTubeTimecode(first ? 0 : start),
@@ -216,7 +215,6 @@ export function generateYouTubePackaging(
 
   const leadSceneTitle =
     projectTitle?.trim() ||
-    story[0]?.chapterTitle?.trim() ||
     story[0]?.title?.trim() ||
     pack.fallbackTitle;
 

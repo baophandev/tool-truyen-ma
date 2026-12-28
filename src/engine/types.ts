@@ -958,6 +958,7 @@ export interface DirectorSceneScript {
   scene_id: string;
   genre?: FilmGenreId; // Chỉ cần ghi ở cảnh đầu phim
   title?: string;
+  /** Tên hồi của phim cũ. Phim chạy liền một mạch nên công cụ không hiện và không dùng tới nữa */
   chapterTitle?: string;
   transitionIn?: CameraTransitionType;
   duration_sec?: number;

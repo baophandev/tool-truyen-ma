@@ -1,54 +1,477 @@
 [
   {
-    "id": "env_phong_lam_viec",
-    "name": "Phòng làm việc biệt thự Đà Lạt",
-    "description": "Không gian phòng làm việc gỗ sồi sang trọng nhưng u ám trong đêm mưa lớn. Điểm đến A là bàn làm việc (structure_office_desk_files) ở mid_left nơi ông Hoàng nằm gục; điểm đến B là cánh cửa gỗ khóa trái (structure_wooden_latch_door) ở far_right; điểm đến C là khung cửa sổ đóng kín (structure_wooden_window) ở far_left có vệt mưa chảy trên kính. Lối đi trống ở center rộng hơn 300px cho việc di chuyển và đối chất. Nguồn sáng chính là ánh đèn vàng mờ ấm trong phòng (dim_indoor_night) kết hợp luồng sáng từ cửa sổ bên trái. Âm thanh nền là tiếng mưa rào đập lộp bộp vào kính và đồng hồ tích tắc.",
+    "id": "env_bac_them_ga",
+    "name": "Bậc thềm nhà ga Số Không",
+    "description": "Trước nhà ga giữa đèo núi, nửa đêm, sương lạnh. Nhà ga ở bìa phải, cột đèn ở bìa trái, khoảng giữa trống để đi. Nguồn sáng chính: đèn đường. Nghe gió đêm.",
+    "theme": "abandoned_village",
+    "place": "hillside",
+    "lighting": {
+      "sky_preset": "foggy_night",
+      "fog_density": 0.5,
+      "thunder_flash": false,
+      "weather": "none",
+      "key_light": "none",
+      "key_side": "left"
+    },
+    "environment_items": [
+      {
+        "asset_id": "structure_border_station",
+        "slot": "far_right",
+        "offsetX": -170,
+        "scale": 0.95
+      }
+    ],
+    "details": [
+      {
+        "id": "det_den_duong",
+        "asset_id": "detail_alley_street_lamp",
+        "slot": "far_left",
+        "offsetX": 50,
+        "offsetY": 0,
+        "scale": 1
+      }
+    ]
+  },
+  {
+    "id": "env_sanh_ga",
+    "name": "Sảnh nhà ga Số Không",
+    "description": "Sảnh rộng, vạch sơn biên giới ở chính giữa (X=960). Bên trái là Vênia, bên phải là Kalát, mỗi bên một đồng hồ quả lắc sát rìa. Bàn máy ghi âm và ghế của Rađu ở mid_right. Lối đi trống ở giữa. Nguồn sáng chính: chụp đèn trần. Nghe đồng hồ tích tắc.",
     "theme": "modern_indoor",
-    "place": "office",
+    "place": "corridor",
+    "lighting": {
+      "sky_preset": "flickering_fluorescent",
+      "fog_density": 0.18,
+      "thunder_flash": false,
+      "weather": "none",
+      "key_light": "top",
+      "key_side": "left"
+    },
+    "environment_items": [
+      {
+        "asset_id": "structure_border_line",
+        "slot": "center",
+        "offsetX": 0,
+        "scale": 1
+      },
+      {
+        "asset_id": "structure_small_wooden_table",
+        "slot": "mid_right",
+        "offsetX": -10,
+        "scale": 1
+      },
+      {
+        "asset_id": "structure_wooden_chair",
+        "slot": "mid_right",
+        "offsetX": 160,
+        "scale": 1,
+        "facing": "left"
+      }
+    ],
+    "details": [
+      {
+        "id": "det_dong_ho_venia",
+        "asset_id": "detail_pendulum_clock",
+        "slot": "far_left",
+        "offsetX": -35,
+        "offsetY": 0,
+        "scale": 1,
+        "zIndex": 15
+      },
+      {
+        "id": "det_dong_ho_kalat",
+        "asset_id": "detail_pendulum_clock",
+        "slot": "far_right",
+        "offsetX": 60,
+        "offsetY": 0,
+        "scale": 1,
+        "zIndex": 15
+      },
+      {
+        "id": "det_may_ghi_am",
+        "asset_id": "detail_tape_recorder",
+        "slot": "mid_right",
+        "offsetX": -10,
+        "offsetY": -75,
+        "scale": 0.95
+      }
+    ]
+  },
+  {
+    "id": "env_quay_ve",
+    "name": "Quầy vé giữa sảnh",
+    "description": "Vẫn là sảnh nhà ga, nhìn thẳng vào quầy vé nằm đè lên vạch sơn. Vênia bên trái, Kalát bên phải. Nguồn sáng chính: một chụp đèn rọi xuống quầy. Khuya thì tắt bớt đèn, chỉ còn chụp đèn này. Nghe đồng hồ tích tắc.",
+    "theme": "modern_indoor",
+    "place": "corridor",
+    "lighting": {
+      "sky_preset": "flickering_fluorescent",
+      "fog_density": 0.2,
+      "thunder_flash": false,
+      "weather": "none",
+      "key_light": "top",
+      "key_side": "left"
+    },
+    "environment_items": [
+      {
+        "asset_id": "structure_grocery_counter",
+        "slot": "center",
+        "offsetX": 0,
+        "scale": 1.15
+      },
+      {
+        "asset_id": "structure_border_line",
+        "slot": "center",
+        "offsetX": 0,
+        "scale": 1
+      }
+    ],
+    "details": [
+      {
+        "id": "det_dong_ho_venia",
+        "asset_id": "detail_pendulum_clock",
+        "slot": "far_left",
+        "offsetX": -35,
+        "offsetY": 0,
+        "scale": 1,
+        "zIndex": 15
+      },
+      {
+        "id": "det_dong_ho_kalat",
+        "asset_id": "detail_pendulum_clock",
+        "slot": "far_right",
+        "offsetX": 60,
+        "offsetY": 0,
+        "scale": 1,
+        "zIndex": 15
+      }
+    ]
+  },
+  {
+    "id": "env_tu_sat",
+    "name": "Góc gửi đồ",
+    "description": "Góc sảnh có dãy tủ sắt gửi đồ ở mid_left và cửa kính ở mid_right. Lối đi trống ở giữa. Nguồn sáng chính: chụp đèn trần.",
+    "theme": "modern_indoor",
+    "place": "corridor",
+    "lighting": {
+      "sky_preset": "flickering_fluorescent",
+      "fog_density": 0.18,
+      "thunder_flash": false,
+      "weather": "none",
+      "key_light": "top",
+      "key_side": "left"
+    },
+    "environment_items": [
+      {
+        "asset_id": "structure_locked_storage_locker",
+        "slot": "mid_left",
+        "offsetX": -40,
+        "scale": 1
+      },
+      {
+        "asset_id": "structure_frosted_glass_door",
+        "slot": "mid_right",
+        "offsetX": 130,
+        "scale": 1.1
+      }
+    ],
+    "details": [
+      {
+        "id": "det_dong_ho_venia",
+        "asset_id": "detail_pendulum_clock",
+        "slot": "far_left",
+        "offsetX": -35,
+        "offsetY": 0,
+        "scale": 1,
+        "zIndex": 15
+      }
+    ]
+  },
+  {
+    "id": "env_phong_lam_viec",
+    "name": "Phòng làm việc của tổng thống",
+    "description": "Tầng hai cánh Vênia. Cửa sổ mở toang bằng structure_open_window. Cửa gỗ ở mid_left, bàn làm việc ở center, cửa sổ ở far_right. Trên bàn có điện thoại đỏ và khay bánh. Đồng hồ quả lắc sát tường trái. Lối đi trống giữa cửa và bàn. Nguồn sáng chính: trăng qua cửa sổ bên phải. Nghe đồng hồ tích tắc.",
+    "theme": "modern_indoor",
+    "place": "living_room",
+    "lighting": {
+      "sky_preset": "dim_indoor_night",
+      "fog_density": 0.15,
+      "thunder_flash": false,
+      "weather": "none",
+      "key_light": "window",
+      "key_side": "right"
+    },
+    "environment_items": [
+      {
+        "asset_id": "structure_wooden_latch_door",
+        "slot": "mid_left",
+        "offsetX": -80,
+        "scale": 1.1
+      },
+      {
+        "asset_id": "structure_office_desk_files",
+        "slot": "center",
+        "offsetX": 0,
+        "scale": 1.05
+      },
+      {
+        "asset_id": "structure_open_window",
+        "slot": "far_right",
+        "offsetX": -40,
+        "scale": 1
+      }
+    ],
+    "details": [
+      {
+        "id": "det_dien_thoai",
+        "asset_id": "detail_landline_phone_base",
+        "slot": "center",
+        "offsetX": -45,
+        "offsetY": -86,
+        "scale": 1
+      },
+      {
+        "id": "det_khay_banh",
+        "asset_id": "detail_biscuit_tray",
+        "slot": "center",
+        "offsetX": 40,
+        "offsetY": -86,
+        "scale": 0.9
+      },
+      {
+        "id": "det_dong_ho_venia",
+        "asset_id": "detail_pendulum_clock",
+        "slot": "far_left",
+        "offsetX": -35,
+        "offsetY": 0,
+        "scale": 1,
+        "zIndex": 15
+      }
+    ]
+  },
+  {
+    "id": "env_duong_ray",
+    "name": "Đường ray dưới chân nhà ga",
+    "description": "Đường ray chạy vào hầm núi ngay dưới cửa sổ phòng tổng thống, sâu bằng ba tầng nhà. Đường hầm ở mid_right, khoảng trái trống. Nguồn sáng chính: trăng. Nghe gió đêm.",
+    "theme": "abandoned_village",
+    "place": "hillside",
+    "lighting": {
+      "sky_preset": "foggy_night",
+      "fog_density": 0.6,
+      "thunder_flash": false,
+      "weather": "none",
+      "key_light": "none",
+      "key_side": "left"
+    },
+    "environment_items": [
+      {
+        "asset_id": "rusty_train_tracks_tunnel",
+        "slot": "mid_right",
+        "offsetX": -120,
+        "scale": 1
+      },
+      {
+        "asset_id": "structure_utility_pole_transformer",
+        "slot": "far_left",
+        "offsetX": 50,
+        "scale": 1
+      }
+    ],
+    "details": []
+  },
+  {
+    "id": "env_hanh_lang",
+    "name": "Hành lang tầng hai",
+    "description": "Hành lang trước phòng tổng thống. Cửa phòng ở mid_right, cầu thang ở far_left, khoảng giữa trống. Nguồn sáng chính: vệt sáng từ cửa hé. Nghe đồng hồ tích tắc.",
+    "theme": "modern_indoor",
+    "place": "corridor",
     "lighting": {
       "sky_preset": "dim_indoor_night",
       "fog_density": 0.2,
       "thunder_flash": false,
-      "weather": "heavy_rain",
+      "weather": "none",
+      "key_light": "doorway",
+      "key_side": "right"
+    },
+    "environment_items": [
+      {
+        "asset_id": "structure_wooden_latch_door",
+        "slot": "mid_right",
+        "offsetX": 60,
+        "scale": 1.15
+      },
+      {
+        "asset_id": "structure_wooden_stairs",
+        "slot": "far_left",
+        "offsetX": -90,
+        "scale": 1
+      }
+    ],
+    "details": []
+  },
+  {
+    "id": "env_phong_tra",
+    "name": "Phòng trà cánh Kalát",
+    "description": "Phòng nằm trong lòng núi. Bàn trà ở center, hai ghế hai bên, đồng hồ Kalát sát tường trái. Hai thư ký đứng làm nền bên phải. Nguồn sáng chính: chụp đèn trần rọi xuống bàn. Nghe đồng hồ tích tắc.",
+    "theme": "modern_indoor",
+    "place": "living_room",
+    "lighting": {
+      "sky_preset": "dim_indoor_night",
+      "fog_density": 0.18,
+      "thunder_flash": false,
+      "weather": "none",
+      "key_light": "top",
+      "key_side": "left"
+    },
+    "environment_items": [
+      {
+        "asset_id": "structure_small_wooden_table",
+        "slot": "center",
+        "offsetX": 0,
+        "scale": 1.1
+      },
+      {
+        "asset_id": "structure_wooden_chair",
+        "slot": "center",
+        "offsetX": -160,
+        "scale": 1
+      },
+      {
+        "asset_id": "structure_wooden_chair",
+        "slot": "center",
+        "offsetX": 160,
+        "scale": 1,
+        "facing": "left"
+      }
+    ],
+    "details": [
+      {
+        "id": "det_khay_tra",
+        "asset_id": "detail_steaming_teacup_tray",
+        "slot": "center",
+        "offsetX": 35,
+        "offsetY": -83,
+        "scale": 1
+      },
+      {
+        "id": "det_dong_ho_phong_tra",
+        "asset_id": "detail_pendulum_clock",
+        "slot": "far_left",
+        "offsetX": 80,
+        "offsetY": 0,
+        "scale": 1,
+        "zIndex": 15
+      },
+      {
+        "id": "det_thu_ky_1",
+        "asset_id": "detail_npc_silhouette_standing",
+        "slot": "mid_right",
+        "offsetX": 120,
+        "offsetY": 0,
+        "scale": 0.85,
+        "zIndex": 5
+      },
+      {
+        "id": "det_thu_ky_2",
+        "asset_id": "detail_npc_silhouette_standing",
+        "slot": "far_right",
+        "offsetX": -90,
+        "offsetY": 0,
+        "scale": 0.85,
+        "zIndex": 5
+      }
+    ]
+  },
+  {
+    "id": "env_bep",
+    "name": "Bếp nhà ga",
+    "description": "Bếp cánh Vênia, ngay dưới phòng tổng thống, sát đường tàu. Bàn bếp có nồi cơm và ngọn đèn ở mid_right, bếp than ở far_right, cửa ở mid_left. Nguồn sáng chính: đèn dầu ấm, nơi ấm nhất phim.",
+    "theme": "modern_indoor",
+    "place": "kitchen",
+    "lighting": {
+      "sky_preset": "dim_indoor_night",
+      "fog_density": 0.15,
+      "thunder_flash": false,
+      "weather": "none",
       "key_light": "window",
       "key_side": "left"
     },
     "environment_items": [
       {
-        "asset_id": "structure_wooden_window",
-        "slot": "far_left",
-        "offsetX": -20,
-        "scale": 1
-      },
-      {
-        "asset_id": "structure_office_desk_files",
-        "slot": "mid_left",
-        "offsetX": 40,
-        "scale": 1.2
-      },
-      {
         "asset_id": "structure_wooden_latch_door",
-        "slot": "mid_right",
-        "offsetX": 220,
+        "slot": "mid_left",
+        "offsetX": -40,
         "scale": 1.05
+      },
+      {
+        "asset_id": "structure_small_wooden_table",
+        "slot": "mid_right",
+        "offsetX": -120,
+        "scale": 1.1
       }
     ],
     "details": [
       {
-        "id": "det_ban_tra_am_chen",
-        "asset_id": "detail_porridge_bowl",
-        "slot": "mid_left",
-        "offsetX": 90,
-        "offsetY": -75,
+        "id": "det_noi_com",
+        "asset_id": "detail_sweet_soup_pot",
+        "slot": "mid_right",
+        "offsetX": -145,
+        "offsetY": -83,
+        "scale": 0.9
+      },
+      {
+        "id": "det_den_bep",
+        "asset_id": "detail_oil_lamp",
+        "slot": "mid_right",
+        "offsetX": -58,
+        "offsetY": -83,
         "scale": 0.85
       },
       {
-        "id": "det_lo_thuoc",
-        "asset_id": "detail_matchbox",
-        "slot": "mid_left",
-        "offsetX": 140,
-        "offsetY": -75,
-        "scale": 0.8
+        "id": "det_bep_than",
+        "asset_id": "detail_coal_stove_alley",
+        "slot": "far_right",
+        "offsetX": -30,
+        "offsetY": 0,
+        "scale": 1
+      }
+    ]
+  },
+  {
+    "id": "env_phong_dong_ho",
+    "name": "Phòng đồng hồ mẹ",
+    "description": "Phòng tối trên đỉnh cầu thang đá. Đồng hồ mẹ rất lớn ở center, cầu thang ở far_left, bóng đèn treo ở far_right. Lối đi trống bên trái đồng hồ. Nguồn sáng chính: bóng đèn treo. Nghe quả lắc nặng nề.",
+    "theme": "modern_indoor",
+    "place": "warehouse",
+    "lighting": {
+      "sky_preset": "dim_indoor_night",
+      "fog_density": 0.28,
+      "thunder_flash": false,
+      "weather": "none",
+      "key_light": "top",
+      "key_side": "left"
+    },
+    "environment_items": [
+      {
+        "asset_id": "structure_wooden_stairs",
+        "slot": "far_left",
+        "offsetX": -50,
+        "scale": 1
+      },
+      {
+        "asset_id": "structure_wooden_stool_hanging_bulb",
+        "slot": "far_right",
+        "offsetX": -30,
+        "scale": 1
+      }
+    ],
+    "details": [
+      {
+        "id": "det_dong_ho_me",
+        "asset_id": "detail_pendulum_clock",
+        "slot": "center",
+        "offsetX": 20,
+        "offsetY": 0,
+        "scale": 1.6,
+        "zIndex": 15
       }
     ]
   }

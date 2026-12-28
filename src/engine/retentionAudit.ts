@@ -236,15 +236,6 @@ export function auditYouTubeRetention(scenes: DirectorSceneScript[]): RetentionA
     issues.push({ severity: "tip", title: `${Math.round((most / scenes.length) * 100)}% số cảnh ở cùng một nơi`, suggestion: "Nhìn mãi một căn phòng dễ chán. Xen cảnh ngoài nhà, hành lang, hoặc hình nhân vật nhớ lại chuyện cũ." });
   }
 
-  // 3. Kiểm tra chuyển cảnh / Chapter Card cho phim dài
-  if (scenes.length >= 6 && !scenes.some((s) => Boolean(s.chapterTitle))) {
-    issues.push({
-      severity: "tip",
-      title: "Chưa đặt Thẻ Hồi (Chapter Title Card)",
-      suggestion: "Với video nhiều phân cảnh, đặt thêm chapterTitle ở các mốc chuyển biến chính giúp người xem theo dõi mạch truyện dễ hơn.",
-    });
-  }
-
   const score = Math.max(15, Math.min(100, 100 - penalty));
   return {
     score,

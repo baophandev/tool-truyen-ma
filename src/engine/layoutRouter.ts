@@ -1714,9 +1714,6 @@ export function validateDirectorScript(script: any): {
     scene_id,
     ...(VALID_GENRES.includes(script.genre) ? { genre: script.genre } : {}),
     title,
-    ...(typeof script.chapterTitle === "string" && script.chapterTitle.trim()
-      ? { chapterTitle: script.chapterTitle.trim() }
-      : {}),
     ...(script.transitionIn ? { transitionIn: script.transitionIn } : {}),
     duration_sec,
     ...(script.artStyle === "classic" || script.artStyle === "silhouette" ? { artStyle: script.artStyle } : {}),

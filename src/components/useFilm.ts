@@ -242,14 +242,14 @@ export function useFilm(placeholderScenes: DirectorSceneScript[], firstPlacehold
   }, [mustSave, read]);
   const removeMark = useCallback((mark: string) => deleteMark(latest.current.id, mark), []);
 
-  const newFilm = useCallback(async (options: { name?: string; keepRaccord?: boolean; keepScript?: boolean } = {}) => {
+  const newFilm = useCallback(async (options: { name?: string; keepRaccord?: boolean; keepScript?: boolean; raccord?: Raccord; script?: string } = {}) => {
     if (!(await leave())) return false;
     const old = latest.current;
     clearAllVoices();
     clearFootage();
     show({
-      ...blankFilm(placeholderScenes, options.keepRaccord ? old.raccord : { characters: [], environments: [] }, options.name),
-      script: options.keepScript ? old.script : "",
+      ...blankFilm(placeholderScenes, options.raccord ?? (options.keepRaccord ? old.raccord : { characters: [], environments: [] }), options.name),
+      script: options.script ?? (options.keepScript ? old.script : ""),
     }, false, 0);
     setNotice("");
     return true;

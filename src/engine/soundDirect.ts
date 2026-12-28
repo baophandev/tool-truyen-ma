@@ -102,11 +102,11 @@ function varyRun(scenes: DirectorSceneScript[], from: number, to: number, only: 
     return want === only ? undefined : want;
   };
   const partner = to - from >= LONG_RUN ? PARTNER[only] : undefined;
-  // Chia đoạn: đủ dài mà sang nơi khác hoặc sang hồi mới thì ngắt, quá dài thì cũng ngắt
+  // Chia đoạn: đủ dài mà sang nơi khác thì ngắt, quá dài thì cũng ngắt
   let start = from, odd = false;
   for (let i = from; i < to; i++) {
     const long = i - start;
-    if (long >= SECTION[1] || (long >= SECTION[0] && (scenes[i].chapterTitle || scenes[i].place !== scenes[i - 1].place))) { start = i; odd = !odd; }
+    if (long >= SECTION[1] || (long >= SECTION[0] && scenes[i].place !== scenes[i - 1].place)) { start = i; odd = !odd; }
     if (!free(i)) continue;
     const want = wanted(i);
     if (want) out[i] = want;

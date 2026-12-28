@@ -1829,34 +1829,6 @@ const SceneStage: React.FC<SceneRendererProps> = ({
           return null;
         })()}
 
-        {/* CHAPTER TITLE CARD OVERLAY (Thẻ hồi điện ảnh đầu cảnh) */}
-        {script.chapterTitle && script.chapterTitle.trim() && (currentTime ?? 0) < 2.8 && (() => {
-          const t = Math.max(0, currentTime ?? 0);
-          const fadeIn = Math.min(1, t / 0.45);
-          const fadeOut = t > 2.2 ? Math.max(0, 1 - (t - 2.2) / 0.6) : 1;
-          const op = Math.min(fadeIn, fadeOut);
-          return (
-            <g id="chapter-title-card" opacity={op} pointerEvents="none">
-              <rect x="0" y="0" width={CANVAS_WIDTH} height={CANVAS_HEIGHT} fill="#050507" opacity={0.42 * op} />
-              <line x1="660" y1="485" x2="1260" y2="485" stroke="#991B1B" strokeWidth="2" opacity="0.85" />
-              <text
-                x="960"
-                y="545"
-                textAnchor="middle"
-                fill="#F8FAFC"
-                fontSize="44"
-                fontWeight="bold"
-                letterSpacing="5"
-                fontFamily="Georgia, 'Times New Roman', serif"
-                style={{ filter: "drop-shadow(0 4px 14px rgba(0,0,0,0.95))" }}
-              >
-                {script.chapterTitle.trim().toUpperCase()}
-              </text>
-              <line x1="660" y1="575" x2="1260" y2="575" stroke="#991B1B" strokeWidth="2" opacity="0.85" />
-            </g>
-          );
-        })()}
-
         {/* DEBUG GIZMO OVERLAY: GROUND PLANE & ALLOWED/LOCKED SLOT MARKERS */}
         {perspective !== "tabletop_topdown" && showGizmo && (
           <g id="debug-gizmo-layer" pointerEvents="all" transform={cameraState.worldTransform}>

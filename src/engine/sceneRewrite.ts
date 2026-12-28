@@ -57,7 +57,7 @@ export function readRewrite(text: string, current: DirectorSceneScript): Rewrite
   const { normalized, errors, warnings } = validateDirectorScript({ ...raw, scene_id: current.scene_id, duration_sec: raw.duration_sec ?? current.duration_sec });
   if (!normalized) return fail(`Cảnh chưa dùng được: ${errors.join("; ")}`);
   // Những phần Gemini hay bỏ quên thì lấy lại từ cảnh cũ
-  const kept = Object.fromEntries((["title", "chapterTitle", "genre", "place", "outside", "tone", "artStyle", "transitionIn"] as const).filter((k) => raw[k] === undefined && current[k] !== undefined).map((k) => [k, current[k]]));
+  const kept = Object.fromEntries((["title", "genre", "place", "outside", "tone", "artStyle", "transitionIn"] as const).filter((k) => raw[k] === undefined && current[k] !== undefined).map((k) => [k, current[k]]));
   return { scene: { ...normalized, ...kept }, warnings };
 }
 
