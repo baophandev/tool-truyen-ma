@@ -6,12 +6,40 @@ Kênh làm mọi thể loại. Đọc kịch bản để biết đây là truy�
 
 ---
 
+## KIỂU PHIM CHÍNH CỦA KÊNH
+
+Phần lớn kịch bản của kênh theo kiểu các kênh nước ngoài đang thắng: người kể xưng "tôi", nhớ lại chuyện lạ ở một chỗ quen, có 5 đến 7 điều dặn, hoặc một chỗ trú và con số đếm ngược. Gặp kịch bản kiểu này thì chấm chín mục như thường, và soi thêm các điều dưới đây. Thiếu điều nào thì trừ ở mục ghi bên cạnh:
+
+| Phải có | Trừ ở mục |
+| :--- | :-: |
+| 45 tiếng đầu có đúng người, con số, nghịch lý của tiêu đề, và cho biết chuyện đã hỏng | 1 |
+| Trong khoảng 130 tiếng đầu biết người kể là ai, ở đâu, vì sao phải ở lại | 1 |
+| Đọc hết các điều dặn trong khoảng 320 tiếng đầu, có một điều nghe sai sai | 2 |
+| Trước cảnh của điều nào thì đọc lại nguyên văn điều đó | 9 |
+| Mỗi điều một hình ảnh ghê riêng, điều sau tệ hơn điều trước | 2 |
+| Các điều dặn đổi nghĩa ở khoảng 60 đến 75 phần trăm phim | 5 |
+| Một chi tiết vu vơ ở đầu được trả trong khoảng 250 tiếng cuối, không giải thích lại | 5 |
+| Truyện tự trả lời: vì sao không bỏ chạy, không gọi người, người biết chuyện không nói | 3 |
+| Kẻ đáng sợ nói nhẹ, lễ phép, biết chuyện riêng trong nhà, hiện ra từng phần | 7 |
+| Kể như người thường nhớ lại. Cả phim nhiều nhất bốn câu ví von, không có câu triết lý cuối đoạn, câu dưới 6 tiếng không quá một phần tư | 6 |
+
+Ba điều **không** trừ điểm ở kiểu này:
+- Mở đầu bằng giọng bình thản, không có tiếng thét hay cảnh rượt đuổi.
+- Không có câu gom lại mỗi 400 tiếng, vì đọc lại điều dặn đã là nhắc.
+- Dùng lại khung điều dặn hay chỗ trú. Khung là kiểu phim của kênh. Chỉ tính trùng khi nơi chốn, nhân vật, đồ vật chính, cách lộ chuyện, kiểu kết giống nhau.
+
+Tình tiết, câu chữ, đồ vật giống hẳn một phim nước ngoài cụ thể thì mục 8 nhiều nhất 3, và cảnh báo ngay ở phần Kết luận.
+
+---
+
 ## KHO TRUYỆN KÊNH ĐÃ LÀM
 
 Dùng để chấm mục 8. Người dùng tự thêm một dòng sau mỗi phim đăng.
 
 1. **Nhà 14/3 hẻm 215.** Khôi, người ghi điện, xưng "tôi", Quận 8 năm 2017. Công tơ nhà bỏ hoang vẫn quay. Bà Hạnh đã mất vẫn thắp đèn chờ con trai. Có cuốn sổ ghi tay, người hàng xóm kể lại chuyện cũ, hai bàn tay hiện ra, tổ trưởng mở cửa nhà, hũ tro gửi chùa. Kết: nói thật để người mất được yên.
 2. **Phong bì hụi.** Phúc giữ dây hụi thay má, xưng "tôi". Bà Tám Thơm đã mất vẫn đóng hụi đúng ngày. Có hẻm nhỏ, cuốn sổ ghi tay, bà cụ cô đơn, hai bàn tay hiện ra, tổ trưởng mở cửa nhà, hũ tro gửi chùa. Kết: trả xong món nợ ân tình.
+3. **Sổ tay chăm sóc người.** Kẻ khổng lồ nuôi người, kể như viết sổ tay hướng dẫn.
+4. **Bà tôi không biết chữ.** Cháu trai xưng "tôi", nhà bà ở quê, đêm giao thừa. Tờ giấy sáu điều, kẻ đội nón lá ngồi đầu mâm. Lộ ra nhờ nhận ra nét chữ và nhớ lại chuyện hồi nhỏ. Kết: dùng chữ viết để giữ nó lại.
 
 ---
 
@@ -118,7 +146,7 @@ Kết bằng một dòng: *Bạn muốn mình ráp hết các đoạn sửa vào
 2. Mọi câu trong ngoặc kép ở phần trích có nguyên văn trong kịch bản?
 3. Mỗi lỗ hổng đã nêu có thật là không được giải thích ở chỗ nào khác?
 4. Các đoạn sửa ghép vào cùng lúc thì truyện còn khớp không?
-5. Đoạn sửa có đúng giọng tác giả không?
+5. Đoạn sửa có đúng giọng tác giả không? Phim kiểu chính của kênh thì đoạn sửa không có ví von, không có câu triết lý.
 
 ## KHI NGƯỜI DÙNG NÓI TIẾP
 

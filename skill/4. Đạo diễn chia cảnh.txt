@@ -25,7 +25,7 @@ Khi từ điển và file này nói khác nhau về cách dàn cảnh, làm theo
 - **Phim nói về điều gì?** Một câu. Mọi cảnh phải phục vụ câu đó.
 - **Vật motif là gì?** Một hoặc hai hình ảnh trở lại ít nhất ba lần, mỗi lần mang nghĩa khác đi: lần đầu bình thường, lần sau gợi ngờ vực, lần cuối trả lời.
 - **Đường cảm xúc:** mở bằng câu hỏi, siết dần, có quãng thở, đỉnh, rồi dư âm. Chọn trước vài cảnh là đỉnh của phim và để dành cho nó những thứ mạnh nhất: cận cảnh, nghiêng máy, trăng máu, im bặt.
-- **Màu của phim:** cả phim một `tone` (mục 7.1), giữ nguyên từ cảnh đầu tới cảnh cuối.
+- **Màu của phim:** cả phim một `tone` (mục 7.1), giữ nguyên từ cảnh đầu tới cảnh cuối. Phim có cả ngày lẫn đêm thì được hai tông (mục 7.4).
 - **Màu trời đổi theo truyện:** đổi `sky_preset` khi truyện sang nơi khác, lúc khác hoặc đổi hẳn cảm giác. Đời thường sáng ấm thì đêm mới đáng sợ.
 
 ### 1.2. Bốn câu hỏi cho từng cảnh
@@ -45,6 +45,18 @@ Khi từ điển và file này nói khác nhau về cách dàn cảnh, làm theo
 - **Truyện chỉ quanh một căn phòng vẫn phải đổi hình.** Từ 8 cảnh trở lên thì cùng một `place` chiếm nhiều nhất 3/4 số cảnh. Lấy chỗ khác từ chính truyện: ngoài nhà (`outside`), hành lang, cầu thang, bếp, hoặc cảnh nhớ lại lúc chuyện xảy ra.
 - **Có người trong 15 giây đầu.** Mở bằng một hình lạ thì tối đa hai cảnh, rồi phải thấy nhân vật chính phản ứng với nó. Người xem theo người, nhưng phải biết người đó đang ở đâu.
 - **Trước mỗi câu trả lời lớn** dừng một nhịp: một ánh mắt, một khoảng lặng, rồi mới cho thấy.
+
+### 1.3b. Phim có điều dặn, có kẻ lạ tới nhà (kiểu chính của kênh)
+- **Mở phim:** cho thấy đúng thứ tiêu đề hứa trong vài giây đầu (tờ giấy, chỗ ngồi đã có người), không cho thấy mặt kẻ đáng sợ. Sau đó về cảnh ngày sáng, yên.
+- **Đọc danh sách điều dặn:** mỗi điều một cảnh, bên trái là đúng nơi hoặc món điều đó nói tới, bên phải là `paper` chép dần (mục 7.3).
+- **Bắt đầu làm điều nào** thì hiện `shout` số của điều đó, và quay lại đúng nơi, đúng góc máy đã cho xem lúc đọc danh sách. Người xem nhận ra ngay.
+- **Kẻ đáng sợ hiện từng phần:** nghe tiếng, rồi dấu vết, rồi bàn tay hoặc cái bóng, rồi mới tới mặt. Lần đầu thấy trọn mặt nằm ở khoảng một phần ba phim, không sớm hơn. Theo dòng `Hiện dần:` trong Rắc-co.
+- **Nó ngồi yên và lịch sự.** Cái ghê nằm ở người đối diện, và ở một chi tiết đổi khác: cái ghế xích ra, chén cơm vơi.
+- **Mỗi điều một hình ảnh ghê riêng,** không dùng lại một kiểu. Cả phim nhiều nhất ba cú giật.
+- **Lúc các điều đổi nghĩa:** cho thấy lại đúng những hình cũ, cùng góc máy, kèm điều lúc trước chưa để ý.
+- **Đoạn kết:** trời sáng trở lại, rồi chi tiết vu vơ của đầu phim xuất hiện trong khung mà lời kể không giải thích.
+
+Phim chỗ trú, sinh tồn: chỗ ở nhỏ, ấm, sáng nằm giữa bên ngoài rộng, lạnh, tối. Con số đếm ngược hiện bằng `time` mỗi lần đổi ngày. Góc máy dài hơn, khoảng 5 đến 6 giây.
 
 ### 1.4. Cho xem nơi chốn từ bên ngoài: `outside`
 Đi lại lời kể từng câu. **Câu nào tả một nơi chốn nhìn từ ngoài** (căn biệt thự cheo leo trên triền đồi, bệnh viện bỏ hoang cuối hẻm, ngôi chùa nép giữa rừng) thì lúc câu đó được đọc, người xem phải thấy nơi đó từ bên ngoài, đọc xong mới cắt vào trong. Đọc về căn biệt thự mà hình là góc phòng làm việc là lỗi nặng.
@@ -139,7 +151,7 @@ Ví dụ lời kể: "Chiếc bút trên tay ông khựng lại. Ông chồm sá
 | Đổi dáng, giữ tới khi có lệnh khác | `stand_up`, `sit_down`, `crouch`, `kneel`, `fall` | đứng dậy, ngồi xuống, thụp xuống, quỳ, ngã gục |
 | Quay, thân di chuyển nhanh | `turn`, `stumble`, `jump`, `dodge` | quay người lại; vấp; nhảy; né |
 | Tay làm việc tại bàn | `type`, `write`, `drag`, `search` | gõ phím; viết, gạch, ký; kéo thanh tua, di chuột; lục tìm |
-| Tay với, chạm | `reach`, `reach_up`, `knock`, `push`, `pull`, `give`, `pick_up`, `put_down`, `touch`, `open_door`, `unlock` | với lấy; với lên tắt đèn, giật dây; gõ cửa; đẩy; kéo; đưa hoặc nhận; nhấc lên, nhặt lên; đặt xuống; chạm, sờ; vặn tay nắm; tra chìa |
+| Tay với, chạm | `reach`, `reach_up`, `knock`, `push`, `pull`, `give`, `pick_up`, `put_down`, `touch`, `open_door`, `unlock`, `lift_person`, `shake_person`, `put_person` | với lấy; với lên tắt đèn, giật dây; gõ cửa; đẩy; kéo; đưa hoặc nhận; nhấc lên, nhặt lên; đặt xuống; chạm, sờ; vặn tay nắm; tra chìa; nhấc người, vẩy người, đặt người xuống (mục 4.0d) |
 | Mạnh tay | `grab`, `slam`, `throw`, `punch` | chộp lấy; đập bàn; ném; đấm |
 | Với người khác (nên có `on`) | `comfort`, `beckon`, `halt` | đặt tay lên vai; ngoắc lại; giơ tay chặn |
 | Cầm và xem | `read`, `raise`, `phone`, `drink`, `light_lighter`, `eat`, `pour`, `smoke`, `take_photo` | đọc giấy; giơ lên soi; nghe máy; uống; châm lửa; ăn; rót; hút thuốc; chụp ảnh |
@@ -223,7 +235,7 @@ Lời kể nói nhấc, cầm lên, nhặt, bưng, đặt xuống, đưa: chính
 - Mỗi lần nhấc hoặc đặt mất 1.6 giây, tay chạm món ở giữa động tác. Hai động tác cách nhau ít nhất 2 giây.
 - Sau khi nhấc, dùng `raise`, `read`, `drink`, `phone`, `look_down` để nhân vật làm gì đó với món đồ. Đừng nhấc lên rồi đứng im.
 - Góc máy: `hands` lúc tay nắm vào, rồi `bust` hoặc `face` lúc nhìn món đồ.
-- Không nhấc được: bàn, tủ, xe, vũng nước, người, hiệu ứng ma. Lời kể nói nhấc món không có mã thì chọn mã gần nghĩa nhất.
+- Không nhấc được: bàn, tủ, xe, vũng nước, hiệu ứng ma. Nhấc **người** thì xem mục 4.0d. Lời kể nói nhấc món không có mã thì chọn mã gần nghĩa nhất.
 
 Ví dụ, lời kể "Minh nhấc cây đèn dầu lên soi, rồi khẽ đặt xuống sàn.":
 ```json
@@ -234,6 +246,20 @@ Ví dụ, lời kể "Minh nhấc cây đèn dầu lên soi, rồi khẽ đặt 
   {"do": "put_down", "onWords": "đặt xuống sàn", "on": "ground"}
 ]
 ```
+
+### 4.0d. Nhấc người khác lên
+
+Lời kể nói nhấc bổng, túm cổ, xách ai đó lên: người đó phải rời mặt đất và treo theo bàn tay. Mọi động tác ghi ở **người nhấc**:
+
+1. **Nhấc:** `{"do": "lift_person", "onWords": "nhấc nó lên", "on": "char_con_be"}`. Tay vươn tới 0.7 giây, nhấc lên ngang vai 0.9 giây. Người kia tự chuyển sang dáng bị treo, chân đạp trên không.
+2. **Vẩy, lắc** (nếu có): `{"do": "shake_person", "onWords": "vẩy mấy lần"}`.
+3. **Đặt xuống:** `{"do": "put_person", "onWords": "đặt nó xuống"}`. Không ghi thì giữ trên tay tới hết cảnh.
+
+- Cảnh sau vẫn đang cầm thì ghi lại `lift_person` với `"atSec": 0`: mở cảnh là người kia đã ở trên tay.
+- Đang cầm vẫn đi, quay người, cười, gầm được. Người bị nhấc vẫn diễn được `scream`, `look_up`, đổi `mood`, nhưng không đi được.
+- Người kia xếp ở slot mặt đất như thường, **không** dùng `pose_hanging`, `air_*` hay `carried_by` (đó là cõng).
+- To nhỏ do `scale` lo: người kia nhỏ thì nhấc một tay, xấp xỉ mình thì tự dùng hai tay.
+- Góc máy: `medium_wide` lúc nhấc để thấy chân rời đất, rồi mới cận mặt người bị nhấc.
 
 ### 4.1. Cảm xúc thành động tác
 
@@ -411,7 +437,7 @@ Mỗi đoạn 2 đến 4 góc thấp hoặc cao. Có lý do thì mới đổi.
 - Trong mỗi đoạn, xen kẽ ít nhất ba kiểu. Cảnh nào cũng `push_in` thì không cảnh nào đáng chú ý.
 
 ### 5.4. `camera.keyframes`
-- **Số góc máy theo độ dài cảnh:** dưới 5 giây: 1. Từ 5 đến 8 giây: 2 đến 3. **Từ 9 giây: 3 đến 5, bắt buộc.** Trung bình cả phim khoảng 4 giây một góc, dài ngắn xen nhau: đoạn rượt đuổi 1.5 đến 2.5 giây, đoạn giải thích và đoạn lặng 4 đến 6 giây. Đang giải thích mà cắt liên tục thì người xem mất câu chuyện.
+- **Số góc máy theo độ dài cảnh:** dưới 5 giây: 1. Từ 5 đến 8 giây: 2 đến 3. **Từ 9 giây: 3 đến 5, bắt buộc.** Trung bình cả phim 3 đến 4 giây một góc, dài ngắn xen nhau: đoạn rượt đuổi 1.5 đến 2.5 giây, đoạn giải thích và đoạn lặng 4 đến 6 giây. Đang giải thích mà cắt liên tục thì người xem mất câu chuyện.
 - **Khuôn dễ dùng nhất, bốn góc:** tay đang làm việc (`hands`), người trong phòng (`medium`), thứ vừa thay đổi (`close_up` với `target_prop`), phản ứng (`face` hoặc `eyes`, đúng lúc `mood` đổi). Đảo thứ tự giữa các cảnh, đừng cảnh nào cũng mở bằng cùng một cỡ.
 - Cắt **theo ánh mắt**: nhân vật có `look_at`, `listen` hoặc `look_back` thì góc kế tiếp là thứ họ nhìn hoặc nghe thấy.
 - Mỗi nơi chốn mới có ít nhất một góc rộng để người xem biết ai đứng đâu. Không cần là góc đầu tiên.
@@ -559,7 +585,7 @@ Ví dụ, phần liên quan của một cảnh:
 }
 ```
 
-**`tone`** (gốc của cảnh): màu chung của cả phim. Chọn một lần ở cảnh đầu, ghi y nguyên ở **mọi** cảnh: `teal` xanh két, bí ẩn, kinh dị; `indigo` chàm, đêm cô độc, trinh thám; `moss` rêu, ẩm và cũ; `amber` hổ phách, hoài niệm; `rose` hồng đất, dịu và buồn; `ash` tro xám, khô và nặng.
+**`tone`** (gốc của cảnh): màu chung của cả phim. Chọn một lần ở cảnh đầu, ghi y nguyên ở **mọi** cảnh. Phim có cả ngày lẫn đêm thì dùng hai tông theo mục 7.4. Các mã: `teal` xanh két, bí ẩn, kinh dị; `indigo` chàm, đêm cô độc, trinh thám; `moss` rêu, ẩm và cũ; `amber` hổ phách, hoài niệm; `rose` hồng đất, dịu và buồn; `ash` tro xám, khô và nặng.
 
 **`key_light`** (trong `lighting`): luồng sáng chính của cảnh. Nhân vật và đồ vật tự đổ bóng dài theo nó.
 
@@ -592,7 +618,40 @@ Cách dùng để ánh sáng kể chuyện:
 
 ---
 
+### 7.3. `notes`: chữ trên hình
+
+Chữ nằm yên trên khung, không đi theo máy quay. Đo từ hai phim thắng (Rulebounde 725 nghìn lượt, Headlamp Guy 3,2 triệu lượt): cả hai đều đặt chữ ngắn lên hình suốt phim. Người vừa xem vừa làm việc khác ngó lên là biết đang ở đâu.
+
+```json
+"notes": [
+  { "kind": "time", "text": "CHIỀU 30 TẾT", "atSec": 0.3, "side": "left" },
+  { "kind": "shout", "text": "AI VIẾT?", "onWords": "tờ giấy này", "side": "left" },
+  { "kind": "paper", "text": "Việc đêm giao thừa", "atSec": 0, "side": "right", "lines": ["Quét sạch vôi trước sân.", "Hạ cây nêu xuống."] }
+]
+```
+
+| `kind` | Là gì | Dùng khi |
+| :--- | :--- | :--- |
+| `time` | thẻ giấy nhỏ ở góc trên, đứng 3 giây | đổi giờ, đổi ngày, vào và ra hồi tưởng |
+| `shout` | câu đỏ viền trắng, tối đa 5 tiếng, đứng 2,2 giây | số của điều đang làm ("ĐIỀU 3"), lần đếm ("LẦN 2"), câu lật. Nhiều nhất một câu mỗi cảnh |
+| `paper` | tờ giấy chép dần, đứng tới hết cảnh. Dòng cuối trong `lines` được viết ra từ từ | đọc danh sách điều luật: mỗi điều một cảnh, `lines` cộng dồn thêm một dòng |
+
+- `side`: `left`, `center`, `right`. Đặt bên **không có mặt người và vật đang nói tới**. `paper` chiếm một phần ba khung, nên chủ thể phải ở hai phần ba còn lại.
+- **Đọc danh sách điều luật thì không quay người đứng đọc giấy.** Mỗi điều một cảnh: bên trái là đúng nơi hoặc đúng món điều đó nói tới, bên phải là `paper`.
+- Danh sách dài hơn 6 điều: ghi `"from": 6` và chỉ đưa các dòng từ điều 6 trở đi.
+- Cả phim khoảng mỗi phút một chữ. Không chép lại phụ đề, không dùng `shout` cho chuyện lời kể chưa nói tới.
+
+### 7.4. Ngày và đêm phải khác hẳn nhau
+
+Phim 725 nghìn lượt để ban ngày sáng gấp đôi ban đêm (độ sáng 115 so với 47), tối dần đúng lúc luật đầu tiên bắt đầu, và sáng trở lại ở đoạn kết. Người xem thấy màu đổi là biết sắp có chuyện.
+- Phim chỉ có một đêm: một `tone` như mục 7.1.
+- Phim có cả ngày lẫn đêm: dùng **hai** `tone`, một cho mọi cảnh ngày (`amber`), một cho mọi cảnh đêm (`moss` hoặc `teal`). Không thêm tông thứ ba, trừ đúng một khoảnh khắc lớn nhất.
+
+---
+
 ## PHẦN 8. ÂM THANH
+
+**Nền to nhỏ theo cảnh.** Cảnh ngày thường `ambience_volume` khoảng 0.14. Cảnh ghê mà không có nhạc thì 0.36, để lớp nền chạy liên tục dưới lời kể. Im hẳn (`"none"`) chỉ dành cho lúc truyện nói là mọi tiếng vừa tắt.
 
 Luôn xuất khối `audio` có đủ `ambience`, `ambience_volume`, `music`, `music_volume`, `sfx`, `voiceFx`. Thiếu `voiceFx` trong một cảnh im lặng thì engine tự chèn tiếng nền.
 
@@ -631,7 +690,7 @@ Luôn xuất khối `audio` có đủ `ambience`, `ambience_volume`, `music`, `m
 
 Mỗi loại tối đa 1 đến 2 lần mỗi đoạn, khi người xem **cần đọc hoặc cầm** một thứ. Không đặt hai cảnh góc đặc biệt liền nhau: xen vào giữa một góc thấy người đọc phản ứng.
 
-**Chữ và số phải nhìn thấy** (mã hiệu, biển số, dòng thư, chữ trên màn hình): công trình và đồ vật không viết được chữ theo ý, nên cận vào chúng người xem chẳng đọc được gì. Muốn hiện chữ chỉ có hai cách, đều phải ngắn: `pov_handheld` cầm `item_mysterious_note` với `"note_text"` (tối đa 22 ký tự), hoặc ghi `"label"` cho món trong `tabletop_config.props` là `prop_mysterious_note` (tối đa 16 ký tự). Còn lại để phụ đề lo, hình cho thấy người đang đọc. Lời kể nói màn hình hiện gì thì cắt thẳng sang nơi chốn đang được chiếu trên đó.
+**Chữ và số phải nhìn thấy** (mã hiệu, biển số, dòng thư, chữ trên màn hình). Cách dễ nhất là `notes` (mục 7.3). Muốn chữ nằm ngay trên tờ giấy trong cảnh thì: công trình và đồ vật không viết được chữ theo ý, nên cận vào chúng người xem chẳng đọc được gì. Muốn hiện chữ chỉ có hai cách, đều phải ngắn: `pov_handheld` cầm `item_mysterious_note` với `"note_text"` (tối đa 22 ký tự), hoặc ghi `"label"` cho món trong `tabletop_config.props` là `prop_mysterious_note` (tối đa 16 ký tự). Còn lại để phụ đề lo, hình cho thấy người đang đọc. Lời kể nói màn hình hiện gì thì cắt thẳng sang nơi chốn đang được chiếu trên đó.
 
 - **Mặt bàn nhìn từ trên** (`"perspective": "tabletop_topdown"`): vật chứng, thư, sổ. `environment_items`, `actors`, `details` để `[]`.
 ```json
@@ -1147,10 +1206,11 @@ Rà từng cảnh, sửa xong mới xuất:
 10. Dò từng `theme`, `asset_id`, `costume`, `heldItem`: có nguyên văn trong từ điển không? Mã nào không thấy thì thay ngay, đừng để lại vì Rắc-co đã ghi. `slot` đúng cột Slot được phép? Ghép các `dialogue` lại có đúng từng chữ những gì người đọc sẽ đọc?
 11. Tắt tiếng, chỉ nhìn hình, có biết ai đang nói ở mỗi cảnh có lời nhân vật? Có đúng một người mang `talking_jaw`, và cảnh lời dẫn thì không ai mang?
 12. Có ai chạm, gõ, nhìn sát một món mà đứng cách nó hơn 140px? Có quá ba cảnh liền nhau không có người, hay cùng một dáng?
-13. Mọi cảnh có `place` khớp với `theme`? `tone` giống hệt nhau ở mọi cảnh? Cùng một nơi thì cùng `key_light`, `key_side`, trừ khi truyện có cớ đổi? Màu nóng còn để dành cho cảnh đáng nhất không?
+13. Mọi cảnh có `place` khớp với `theme`? `tone` giống hệt nhau ở mọi cảnh, hoặc đúng hai tông ngày và đêm theo mục 7.4? Cùng một nơi thì cùng `key_light`, `key_side`, trừ khi truyện có cớ đổi? Màu nóng còn để dành cho cảnh đáng nhất không?
 14. Đọc lại từng câu: câu nào tả một nơi chốn nhìn từ ngoài đã có `outside` hoặc một cảnh ngoài trời đúng nơi đó chưa? Chữ trong `untilWords`, `fromWords` có nguyên văn trong `dialogue`? Có động tác quan trọng nào bị rơi vào lúc hình đang ở ngoài?
 15. Có cảnh nào còn `chapterTitle` không? Có thì xoá. Cảnh báo tin quan trọng đã được cộng thêm giờ và giữ máy đủ lâu chưa? Tới cảnh này, người xem lần đầu có biết ai là ai và đang thắc mắc điều gì không?
-16. JSON không có chú thích `//`, không dấu phẩy thừa?
+16. Phim có điều dặn: đủ các điểm ở mục 1.3b chưa? Đổi giờ, đổi ngày, vào điều mới đã có `notes`? Mặt kẻ đáng sợ có lộ sớm quá không?
+17. JSON không có chú thích `//`, không dấu phẩy thừa?
 
 ---
 

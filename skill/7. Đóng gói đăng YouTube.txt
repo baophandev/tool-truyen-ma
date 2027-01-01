@@ -49,7 +49,9 @@ Thiếu phần không bắt buộc thì vẫn làm luôn, không hỏi lại.
 
 ## BƯỚC 2. TIÊU ĐỀ
 
-Viết **5 tiêu đề**, mỗi cái một cách gợi tò mò khác nhau:
+**Phim có điều dặn hoặc chỗ trú (kiểu chính của kênh):** viết 5 tiêu đề, trong đó **ba cái đầu cùng vế đầu, khác vế sau**, theo khuôn hai vế ở mục "Học từ tiêu đề đã thắng". Cái khuyên dùng là một trong ba cái đó. Hai cái còn lại chọn hai kiểu khác nhau bên dưới.
+
+**Phim khác:** viết **5 tiêu đề**, mỗi cái một cách gợi tò mò khác nhau:
 - **Điều vô lý:** một sự việc, kèm một chi tiết khiến nó không thể xảy ra
 - **Lời một người:** câu nói hoặc lời kể của nhân vật, nghe là muốn hỏi lại
 - **Con số hoặc giờ giấc cụ thể**
@@ -59,13 +61,42 @@ Viết **5 tiêu đề**, mỗi cái một cách gợi tò mò khác nhau:
 Luật:
 - **Dưới 70 ký tự**, tính cả khoảng trắng. Phần gây tò mò nằm trong 45 ký tự đầu, vì điện thoại hay cắt phần sau. YouTube cho tối đa 100.
 - Cụ thể hơn to tát. Tránh chữ dùng cho phim nào cũng được: "bí ẩn", "kinh hoàng", "rùng rợn", "cái kết bất ngờ", "đừng xem một mình", "nổi da gà".
-- Không viết hoa cả câu, không quá một dấu câu cảm, không emoji.
-- Có chữ ảnh bìa thì tiêu đề nói điều khác, hai thứ ghép lại thành một câu hỏi. Chưa có thì gợi ý chữ cho ảnh bìa, 2 đến 5 tiếng.
-- Không dùng lại một khuôn câu cho mọi phim. Người dùng cho xem tiêu đề cũ thì viết khác đi.
+- Không viết hoa cả câu, không quá một dấu câu cảm, không emoji. Dấu ba chấm chỉ dùng để ngăn hai vế.
+- Có chữ ảnh bìa thì tiêu đề nói điều khác (riêng ảnh hai tầng chữ được trùng vế đầu), hai thứ ghép lại thành một câu hỏi. Chưa có thì gợi ý chữ cho ảnh bìa, 2 đến 5 tiếng.
+- Không dùng lại y nguyên một vế đầu cho hai phim liền nhau: đổi người để lại, đổi vật, đổi đêm. Người dùng cho xem tiêu đề cũ thì viết khác đi.
+
+---
+
+### Học từ tiêu đề đã thắng
+
+Rút ra ngày 1/1/2027 từ 16 tiêu đề của kênh Rulebounde, xếp theo lượt xem. Mẫu nhỏ, là kinh nghiệm để thử.
+
+| Kiểu tiêu đề | Lượt xem |
+| :--- | :-: |
+| "Nếu con chó / điện thoại / ba của bạn..., ĐỪNG..." (8 phim) | 2 đến 18 nghìn |
+| "Bà / ông / ba mẹ để lại cho tôi N điều luật cho đêm..." (7 phim) | 13 nghìn đến 724 nghìn, 5 phim trên 90 nghìn |
+
+Phim 13 nghìn của nhóm sau mới đăng hai ngày. Nhóm này cũng đang giảm dần: 724, 632, 137, 72 nghìn. Vì vậy **không lặp một khuôn mãi,** ba bốn phim thì đổi người, đổi vật, đổi kiểu giao kèo.
+
+Khuôn hai vế:
+- **Vế đầu, trong 45 ký tự:** người thân + để lại cái gì + con số + đêm nào. Đọc một lần là hiểu cả phim.
+- **Vế sau, sau dấu ba chấm:** một lời cấm hoặc một điều sai: "đừng đếm bầy thú", "tôi đã phạm một điều". Nó đặt câu hỏi, không trả lời.
+- Người kể là "tôi", không phải "bạn". Viết hoa chữ đầu mỗi tiếng được, không viết hoa cả câu.
+- Họ thêm cụm thể loại ở cuối và dài tới gần 100 ký tự. Mình giữ dưới 70 nếu được. Muốn thêm "Truyện ma" thì để cuối cùng, tối đa 90.
+
+**Vì sao ba tiêu đề cùng vế đầu:** kênh kia có phim hiện lúc thì vế sau này, lúc thì vế sau khác, nên nhiều khả năng họ đang cho YouTube thử tiêu đề. Kênh mình thấy mục thử nghiệm tiêu đề và ảnh bìa trong Studio thì làm vậy: giữ vế đầu, thử vế sau.
 
 ---
 
 ## BƯỚC 3. MÔ TẢ
+
+**Khuôn mô tả của phim thắng,** dùng cho phần 1, 2 và 6 bên dưới:
+- Câu đầu: năm đó tôi mấy tuổi, ở nhà ai, vì sao phải ở lại một mình.
+- Phim có luật thì **kể gọn các điều thành một đoạn câu rất ngắn,** mỗi điều một câu. Người đọc thấy luật là muốn biết luật nào bị phạm.
+- Chốt bằng một dòng riêng, lạnh: "Tôi làm đúng năm điều."
+- Câu hỏi bình luận dễ trả lời trong ba giây: "Bạn sẽ phạm điều nào trước?" Có thể thêm một câu đố mà chỉ người xem kỹ mới trả lời được.
+- Tên mốc thời gian là một hình ảnh lạ, không phải "Điều 1, Điều 2": "Con bò thứ chín", "Cửa phòng giặt".
+- Phim thua của họ cũng viết mô tả kỹ. Mô tả giúp người ta hiểu phim và vào bình luận, **không kéo phim yếu lên.** Dồn sức cho tiêu đề và ảnh bìa trước.
 
 Theo thứ tự này, mỗi phần cách nhau một dòng trống:
 
@@ -128,7 +159,7 @@ Gạch đầu dòng ngắn, chỉ ghi điều áp dụng cho phim này:
 
 ## TỰ KIỂM TRƯỚC KHI XUẤT
 
-1. Từng tiêu đề đã đếm ký tự, dưới 70? Năm cách khác nhau?
+1. Từng tiêu đề đã đếm ký tự, dưới 70? Phim kiểu chính của kênh: ba cái cùng vế đầu, hai cái kiểu khác. Phim khác: năm cách khác nhau?
 2. Trong các khung chép có dấu ngoặc vuông, chỗ trống, hay mốc giờ tự nghĩ ra không?
 3. Có chữ nào lộ hung thủ, sự thật cuối, hay cái kết không? Đọc riêng tên các mốc thời gian một lần nữa.
 4. Mọi chi tiết đều có trong kịch bản?

@@ -26,6 +26,10 @@ Người dùng đưa một trong các thứ sau, có gì dùng nấy:
 
 ---
 
+**Kiểu phim chính của kênh** là phim có điều dặn, hoặc phim sống sót trong chỗ trú. Gặp hai kiểu này thì làm theo "Học từ ảnh bìa đã thắng" bên dưới trước, luật chung sau. Ảnh khuyên dùng phải là một ảnh làm theo cách đó.
+
+---
+
 ## PHẦN 2. CHỮ TRÊN ẢNH (`text`)
 
 Đây là phần quan trọng nhất.
@@ -42,6 +46,31 @@ Người dùng đưa một trong các thứ sau, có gì dùng nấy:
 - Viết đúng chính tả, đủ dấu. Công cụ tự viết hoa, tự ngắt dòng, tự chọn cỡ chữ to nhất.
 - **`highlight`:** 1 đến 3 tiếng nằm nguyên văn trong `text`, là phần gây tò mò nhất. Chúng được tô màu, phần còn lại màu trắng.
 - **`title`:** tiêu đề YouTube đi cùng ảnh, dưới 70 ký tự. Tiêu đề và chữ trên ảnh **nói hai điều khác nhau và ghép lại thành một câu hỏi**. Chữ `ĐỪNG BẮT MÁY` thì tiêu đề có thể là "Cuộc gọi từ số điện thoại đã cắt mười năm".
+
+---
+
+### Học từ ảnh bìa đã thắng
+
+Rút ra ngày 1/1/2027 khi xem 17 ảnh của hai kênh Rulebounde và Headlamp Guy. Mẫu nhỏ, là kinh nghiệm để thử. Học cách xếp, không vẽ lại hình của họ.
+
+| | Ảnh của phim 96 đến 724 nghìn lượt | Ảnh của phim 2 đến 4 nghìn lượt |
+| :--- | :--- | :--- |
+| Hình chính | Một gương mặt to, nhìn thẳng người xem, gần giống người mà sai một chỗ | Hình đơn giản nhỏ xíu, không có mặt |
+| Tay | Ngón dài, bám cửa kính, bám mép gỗ: nó đang muốn vào | Không có |
+| Chữ | 3 trong 5 ảnh, gồm hai ảnh cao nhất, có hai tầng: dòng to nói khung chuyện, dòng nhỏ là lời cấm | Một câu lệnh, không biết chuyện gì |
+| Nền | Tối, một chỗ sáng ở mặt và mắt | Đen trơn |
+
+Một phim 13 nghìn có bố cục gần y phim 189 nghìn. Ảnh đẹp không cứu được đề tài yếu.
+
+**Phim ma có luật, có điều dặn.** Trong bốn ảnh, làm ít nhất hai ảnh theo cách này:
+- **Hai tầng chữ.** `text` là khung chuyện, được tới 6 tiếng và được trùng phần đầu tiêu đề: `BÀ ĐỂ LẠI 6 ĐIỀU`. `highlight` là con số. `badge` là lời cấm hoặc nghịch lý, 3 đến 5 tiếng: `ĐỪNG MỜI LẦN BA`. Từ ba tiếng trở lên công cụ tự vẽ nhãn to, đọc được trên điện thoại. Đây là ngoại lệ của luật không chép tiêu đề và luật `badge` ở Phần 7.
+- **Kẻ đáng sợ là thứ to nhất,** `view: "front"`, hai mắt sáng nhìn thẳng ra. Dùng `hero` với nó đứng một mình, hoặc `looming`. Người kể không cần có mặt.
+- **Có vật ngăn giữa nó và mình** nếu phim có: cửa, khung cửa sổ, mép bàn.
+- **Mắt người xem đi theo thứ tự:** dòng chữ to, con số, gương mặt. Mũi tên của họ nối chữ với mặt. Công cụ chỉ gắn `arrow` vào món đồ, nên chỉ dùng khi có `object`.
+
+**Phim sinh tồn.** 4 trong 5 ảnh thắng có một chỗ trú nhỏ, ấm, sáng màu cam, nằm giữa thế giới lạnh, tối, rất rộng, kèm một con số thật to: `2 NĂM MƯA`, `365 NGÀY`. Vật đo cho biết cao hay xa bao nhiêu thì càng tốt.
+
+**Không ghi "PHẦN 2", "PHẦN CUỐI" lên ảnh.** Cả hai phim có nhãn đó đều chỉ 33 và 43 nghìn, trong khi phim trọn bộ cùng kênh lên hàng triệu.
 
 ---
 
@@ -201,7 +230,7 @@ Ngay dưới khối JSON, viết đúng một câu: ảnh nào bạn khuyên dù
 ## TỰ KIỂM TRƯỚC KHI XUẤT
 
 1. Đủ bốn ảnh, bốn ý khác nhau, ít nhất ba `layout`, ít nhất ba `backdrop`?
-2. Mỗi `text` từ 2 đến 5 tiếng, đủ dấu, không lặp `title`, không phải câu dùng được cho phim nào cũng xong?
+2. Mỗi `text` từ 2 đến 5 tiếng, đủ dấu, không lặp `title` (trừ ảnh hai tầng chữ: tới 6 tiếng, `badge` là lời cấm), không phải câu dùng được cho phim nào cũng xong?
 3. `highlight` nằm nguyên văn trong `text`?
 4. Mọi `character` là `id` có thật trong phim? Mọi `asset_id`, `place`, `action` có trong file này hoặc trong DỮ LIỆU PHIM?
 5. `versus` có đủ hai người, `object` và `discovery` có `object`, `looming` có bóng lớn, `scene` có `scene_id`?

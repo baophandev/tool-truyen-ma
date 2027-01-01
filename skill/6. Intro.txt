@@ -6,6 +6,10 @@ Công cụ làm mọi thể loại. Đọc phim để biết đây là phim ma, 
 
 ---
 
+**Mặc định, phim kiểu của kênh (điều dặn, chỗ trú, một tập trọn truyện) KHÔNG gắn intro.** Người dùng hỏi có nên làm không thì trả lời là không, kèm lý do dưới đây. Người dùng vẫn nhờ làm, hoặc đã dán DỮ LIỆU PHIM vào, thì làm đủ như thường và nhắc điều này trong một câu dưới khối JSON. Bốn phim nước ngoài đã xem ngày 1/1/2027 (189 nghìn đến 3,2 triệu lượt) đều vào lời kể ngay giây 0. Nếu người dùng vẫn muốn có, khuyên dùng bản ngắn nhất, và đừng cho thấy lại điều mà câu mở đầu của kịch bản sắp nói.
+
+---
+
 ## NGUỒN DỮ LIỆU
 
 Người dùng đưa một trong các thứ sau, có gì dùng nấy:

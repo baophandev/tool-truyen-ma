@@ -48,6 +48,16 @@ Ghi ba điều đó vào `culturalTheme` và `summary`. Ghi thêm thể loại v
 - **Ma giả dạng người thân:** tạo hai nhân vật. Bản giả dùng cùng `base`, `costume`, tóc để đánh lừa, và khác đúng **một** chi tiết nhìn ra được khi tô đen (thiếu cái nón, chân trần, cao hơn một chút với `scale` 1.06). Ghi chi tiết đó vào `description`.
 - **Một người ở hai tuổi hoặc hai thời kỳ khác hẳn:** tạo hai mục, giữ lại một dấu nhận dạng chung.
 
+### 2.2b. Kẻ đáng sợ trong phim kiểu của kênh
+Kênh hay làm phim có điều dặn, có kẻ lạ lễ phép tới nhà. Kẻ đó là hình ảnh bán phim, nên chọn kỹ nhất:
+- **Gần giống người, sai đúng một chỗ** nhìn ra được khi tô đen: cao quá, gầy quá, cái nón không bao giờ bỏ xuống. Không sừng, không nanh, trừ khi kịch bản nói.
+- **Nhìn thẳng mặt phải đẹp,** vì ảnh bìa dùng chính người này ở `view: "front"`.
+- **Hiện ra từng phần:** ghi vào `description` một dòng `Hiện dần:`, thứ tự nghe thấy gì, thấy phần nào trước (dép, bàn tay, cái bóng), tới câu nào mới thấy mặt. Chỉ lấy điều kịch bản có.
+- **Dấu vết của nó là đồ vật riêng:** đôi dép, cái ghế xích ra, chén cơm vơi. Khai đủ trong `details`, thiếu thì ghi vào danh sách asset thiếu.
+- **Cách diễn:** ít động tác, chậm, lịch sự.
+
+Phim có tờ giấy điều dặn thì tờ giấy là vật motif. Người để lại tờ giấy, dù đã mất, vẫn là một nhân vật nếu có cảnh nhớ lại.
+
 ### 2.3. Mỗi người một đường viền
 Chọn cho mỗi nhân vật ít nhất **hai** dấu nhận dạng lấy từ các cột sau. Hai nhân vật có thể xuất hiện chung cảnh phải khác nhau ít nhất hai cột.
 
@@ -119,7 +129,7 @@ Viết ba ý, mỗi ý một câu ngắn, vì bước Đạo diễn sẽ đọc:
 ## BƯỚC 3. DỰNG BỐI CẢNH
 
 ### 3.1. Đủ nơi chốn
-- Mỗi không gian khác nhau là một `environment`: nơi chính, nơi hồi tưởng, giấc mơ, nơi song song. Cùng một nơi thì dùng chung một `id`, kể cả khác ngày. Khác giờ hay khác thời tiết thì ghi vào `description`, bước sau tự đổi ánh sáng.
+- Mỗi không gian khác nhau là một `environment`: nơi chính, nơi hồi tưởng, giấc mơ, nơi song song. Cùng một nơi thì dùng chung một `id`, kể cả khác ngày. Khác giờ hay khác thời tiết thì ghi vào `description`, bước sau tự đổi ánh sáng. Nơi có cả cảnh ngày lẫn cảnh đêm thì ghi rõ `Ngày:` và `Đêm:`, vì ngày phải sáng hẳn, đêm phải tối hẳn.
 - Một nhà có hai không gian quay riêng (ngoài sân và trong nhà) là hai bối cảnh.
 - **Nơi chốn được tả từ bên ngoài.** Đọc lại từng câu, câu nào tả hình dáng hoặc vị trí của một nơi (căn biệt thự cheo leo trên triền đồi, bệnh viện bỏ hoang cuối hẻm, ngôi chùa giữa rừng) thì phim phải cho người xem thấy nơi đó từ ngoài vài giây rồi mới vào trong. Bóc như sau:
   - Truyện chỉ diễn ra bên trong: không tạo bối cảnh riêng. Trong `description` của bối cảnh trong nhà, thêm một câu mở đầu bằng `Nhìn từ ngoài:`, ghi mã nơi ngoài trời, mã ngôi nhà và nguyên văn chữ tả. Ví dụ: "Nhìn từ ngoài: `hillside`, `structure_hill_villa`, căn biệt thự nằm cheo leo trên triền đồi Đà Lạt, đêm mưa." Bước Đạo diễn đọc câu này để ghi khối `outside`.
@@ -207,7 +217,8 @@ Món làm nền, món chỉ thoáng qua, và nhóm bóng mờ, vật phát sáng
 5. Dò từng `theme`, `asset_id`, `costume`, `face`, `default...Item` trong Khối 1: mã nào không tìm thấy nguyên văn trong từ điển thì thay ngay bằng `fallback_id` và khai món đó ở Khối 2. Đừng tin trí nhớ, mã nghe hợp lý vẫn có thể không tồn tại.
 6. Mọi `slot` nằm trong cột Slot được phép của asset đó?
 7. Món bản cũ nào có món mới thay được đã thay chưa? `redrawAssets` chỉ gồm mã có trong danh sách bản cũ và đang dùng ở Khối 1?
-8. JSON không có dấu phẩy thừa, không có chú thích `//`?
+8. Phim có kẻ đáng sợ: đã có dòng `Hiện dần:`, và đồ vật mang dấu vết của nó đã khai đủ chưa?
+9. JSON không có dấu phẩy thừa, không có chú thích `//`?
 
 ---
 
