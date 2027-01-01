@@ -229,6 +229,9 @@ export const GESTURES: Partial<Record<ActorActionId, GestureSpec>> = {
   pour: { name: "Rót nước", attack: 0.5, draw: (p, u) => { const lean = seated(p) ? 12 : 22; return { lean, nod: 18, handF: [112, onDesk(p, lean, 0, 66 + Math.sin(u * 2) * 5)[1]], handB: onDesk(p, lean, 96, 6), restB: [96, 6] }; } },
   smoke: { name: "Hút thuốc", attack: 0.6, draw: (_, u) => { const k = smoothstep(Math.sin(u * 1.5) * 2 + 0.6); return { lean: lerp(-3, 2, k), nod: lerp(-12, 7, k), handF: [lerp(66, 50, k), lerp(88, -36, k)], handB: [8, 150] }; } },
   take_photo: { name: "Chụp ảnh", attack: 0.4, draw: (_, u) => ({ lean: 5 + Math.sin(u * 0.9), nod: 2, handF: [84, -36], handB: [76, -28] }) },
+  lift_person: { name: "Nhấc người khác lên", attack: 0.5, draw: () => ({ lean: 3, nod: 2 }) },
+  shake_person: { name: "Vẩy, lắc người đang cầm trên tay", mood: "angry", lasts: 1.4, attack: 0.15, draw: (_, u) => ({ lean: 5 + Math.sin(u * 13) * 5, nod: 4, shrug: 8 }) },
+  put_person: { name: "Đặt người đang cầm xuống", lasts: 1.2, attack: 0.4, draw: () => ({ lean: 8, nod: 12 }) },
   talk_low: { name: "Nói nhỏ, ghé sát", draw: (_, u) => ({ lean: 14, nod: 4 + Math.sin(u * 4.6) * 2, handF: [54, 6 + Math.sin(u * 2) * 3], handB: [4, 166] }) },
 };
 

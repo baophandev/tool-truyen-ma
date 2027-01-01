@@ -9,6 +9,7 @@ import { coordsToSlotAssignment, getAllowedSlotsForActor, isAirPose } from "./pl
 import { smoothstep } from "./silhouette/geometry";
 import { wordTimes } from "./speechTiming";
 import { mustRise } from "./acting";
+import { NOTE_SECONDS } from "./types";
 import type { ActorAction, ActorConfig, CameraKeyframe, CameraOperatorOptions, CarEvent, DetailItemConfig, DirectorSceneScript, EasingType, SceneEvent, SceneEventId } from "./types";
 
 /**
@@ -138,6 +139,8 @@ function splitActor(raw: ActorConfig, settled: ActorConfig, at: number, duration
   const ends = leg && (leg.action?.toPose ?? (leg.action ? undefined : raw.motion?.endPose));
   second.pose = !leg ? now.pose : mustRise(leg.rest) && ends ? "pose_standing" : leg.rest;
 
+  if (second.pose === "pose_held") second.pose = "pose_standing";
+
   const acting = compileActing(raw, duration);
   const mood = [...acting.moods].reverse().find((m) => m.at >= 0 && m.at <= at)?.mood;
   if (mood) second.mood = mood;
@@ -146,6 +149,8 @@ function splitActor(raw: ActorConfig, settled: ActorConfig, at: number, duration
     const going = raw.actions.filter((a) => a.atSec < at).flatMap((a): ActorAction[] => {
       if (leg?.action && leg.action.do === a.do && leg.action.atSec === a.atSec) return [{ ...a, atSec: 0, lastsSec: cents(leg.end - at) }];
       // Đã nhấc lên, đặt xuống, trao đi rồi thì không làm lại lần nữa
+      // Đang cầm người trên tay thì nửa sau mở ra vẫn đang cầm
+      if (a.do === "lift_person") return raw.actions!.some((b) => b.do === "put_person" && b.atSec > a.atSec && b.atSec < at) ? [] : [{ do: a.do, on: a.on, atSec: 0 }];
       if (["pick_up", "put_down", "give", "grab", "reach"].includes(a.do) && gripTime(a) <= at) return [];
       const g = acting.gestures.find((x) => x.action === a);
       if (!g || g.end <= at + 0.4) return [];
@@ -279,12 +284,19 @@ export function splitScene(scene: DirectorSceneScript, at: number, words: number
   }
   const footage = scene.footage;
   const common = { events: undefined, camera: undefined, outside: undefined } satisfies Partial<DirectorSceneScript>;
+  // Chữ đang hiện lúc cắt thì sang cảnh sau vẫn còn
+  const notesB = (scene.notes ?? []).flatMap((n) => {
+    if (n.atSec >= at) return [{ ...n, atSec: cents(n.atSec - at) }];
+    const left = n.atSec + (n.lastsSec ?? NOTE_SECONDS[n.kind]) - at;
+    return left > 0.4 ? [{ ...n, atSec: 0, ...(Number.isFinite(left) ? { lastsSec: cents(left) } : {}), ...(n.kind === "paper" ? { written: true } : {}) }] : [];
+  });
+  const notesA = (scene.notes ?? []).filter((n) => n.atSec < at);
   const first: DirectorSceneScript = {
-    ...scene, ...common, title: scene.title || undefined, dialogue: before, duration_sec: at, actors: people.map(([a]) => a), events: eventsA, camera: cameraA, car: carA, ...sound(sfx?.filter((c) => c.atTimeSec < at) ?? []),
+    ...scene, ...common, notes: notesA.length ? notesA : undefined, title: scene.title || undefined, dialogue: before, duration_sec: at, actors: people.map(([a]) => a), events: eventsA, camera: cameraA, car: carA, ...sound(sfx?.filter((c) => c.atTimeSec < at) ?? []),
     outside: outside && span && span[0] < at - 0.3 ? outside : undefined,
   };
   const second: DirectorSceneScript = {
-    ...scene, ...common, scene_id: newId, title: `${title} (phần ${part})`, chapterTitle: undefined, transitionIn: undefined, dialogue: after, duration_sec: cents(duration - at), actors: actorsB, details, events: eventsB, camera: cameraB && { ...aimed(cameraB), keyframes: cameraB.keyframes?.map(aimed) }, car: carB,
+    ...scene, ...common, notes: notesB.length ? notesB : undefined, scene_id: newId, title: `${title} (phần ${part})`, chapterTitle: undefined, transitionIn: undefined, dialogue: after, duration_sec: cents(duration - at), actors: actorsB, details, events: eventsB, camera: cameraB && { ...aimed(cameraB), keyframes: cameraB.keyframes?.map(aimed) }, car: carB,
     ...sound((sfx ?? []).flatMap((c) => (c.atTimeSec >= at ? [{ ...c, atTimeSec: cents(c.atTimeSec - at) }] : c.durationSec && c.atTimeSec + c.durationSec > at + 0.5 ? [{ ...c, atTimeSec: 0, durationSec: cents(c.atTimeSec + c.durationSec - at) }] : []))),
     outside: outside && span && span[1] > at + 0.3 ? { ...outside, ...(span[0] < at ? { fromWords: undefined } : {}) } : undefined,
     ...(footage ? { footage: { ...footage, ...(footage.kind === "video" ? { startSec: cents((footage.startSec ?? 0) + at) } : {}) } } : {}),

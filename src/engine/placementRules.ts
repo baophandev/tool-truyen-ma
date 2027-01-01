@@ -703,6 +703,71 @@ export const DETAIL_RULES: Record<DetailId, DetailRule> = {
     allowedSlots: ALL_GROUND_SLOT_IDS,
     reason: "Máy ghi âm xách tay có hai cuộn băng quay, đặt trên mặt bàn bằng offsetY âm.",
   },
+  detail_neu_pole: {
+    name: "Cây nêu ngày Tết",
+    allowedSlots: ALL_GROUND_SLOT_IDS,
+    reason: "Cây tre cao khoảng 470px, ngọn cong có lá, treo mấy miếng đất nung đung đưa. Dựng giữa sân ở trục Ground Y=800px, chỉ dùng ngoài trời.",
+  },
+  detail_neu_pole_down: {
+    name: "Cây nêu đã hạ, nằm dưới đất",
+    allowedSlots: ALL_GROUND_SLOT_IDS,
+    reason: "Cây tre dài khoảng 440px nằm ngang mặt đất, ngọn lá và miếng đất nung ở đầu phải. Nằm sát đất ở trục Ground Y=800px, chỉ dùng ngoài trời.",
+  },
+  detail_neu_pole_shadow: {
+    name: "Bóng cây nêu in trên vách",
+    allowedSlots: ALL_GROUND_SLOT_IDS,
+    reason: "Cái bóng mờ của cây nêu, cao khoảng 470px, đứng yên không đung đưa. Đặt sau lưng nhân vật, trước mặt tiền nhà; dùng events show/hide để bóng hiện ra hoặc biến mất.",
+  },
+  detail_lime_arrow: {
+    name: "Cung tên rắc bằng vôi trên sân",
+    allowedSlots: ALL_GROUND_SLOT_IDS,
+    reason: "Vệt vôi trắng hình cung tên nằm bẹt trên đất, rộng khoảng 300px. Nằm bẹt ở trục Ground Y=800px ngoài sân; dùng events hide khi bị quét sạch.",
+  },
+  detail_straw_sandals: {
+    name: "Đôi dép cỏ bện rơm",
+    allowedSlots: ALL_GROUND_SLOT_IDS,
+    reason: "Hai chiếc dép rơm cỡ người lớn nhìn từ phía gót, rộng khoảng 76px, không có chân người. Tiếp đất Y=800px hoặc nằm trên bậc thềm (xem detail_door_steps).",
+  },
+  detail_meal_tray: {
+    name: "Mâm cơm",
+    allowedSlots: ALL_GROUND_SLOT_IDS,
+    reason: "Mâm tròn có tô thịt kho, đĩa dưa, chén nước mắm, chén cơm và đôi đũa, rộng khoảng 130px. Đặt trên bàn bằng offsetY âm (bàn gỗ nhỏ: -75) hoặc trên đất Y=800px.",
+  },
+  detail_rice_jar: {
+    name: "Chum gạo",
+    allowedSlots: ALL_GROUND_SLOT_IDS,
+    reason: "Chum sành bụng tròn có nắp gỗ, cao khoảng 96px. Đặt trên đất ở trục Ground Y=800px, thường ở góc bếp.",
+  },
+  detail_low_chair: {
+    name: "Ghế thấp của con nít",
+    allowedSlots: ALL_GROUND_SLOT_IDS,
+    reason: "Ghế gỗ có lưng tựa, cao khoảng 84px, bằng nửa ghế người lớn. Đặt trên đất ở trục Ground Y=800px.",
+  },
+  detail_bamboo_fence: {
+    name: "Hàng rào tre thấp",
+    allowedSlots: ALL_GROUND_SLOT_IDS,
+    reason: "Hàng rào cọc tre thưa, rộng khoảng 320px, cao khoảng 92px, nhìn xuyên qua được. Đặt trên đất ở trục Ground Y=800px ngoài trời.",
+  },
+  detail_door_steps: {
+    name: "Bậc thềm ba bậc",
+    allowedSlots: ALL_GROUND_SLOT_IDS,
+    reason: "Ba bậc gạch đi xuống về phía người xem, mỗi bậc 24px, rộng nhất 350px. Đặt cùng chỗ với cửa, offsetY 0. Đồ nằm trên bậc trên cùng thì offsetY 16, bậc giữa 40, bậc dưới 64, dưới chân thềm 92.",
+  },
+  detail_smoke_crawling: {
+    name: "Khói nhang bẻ ngang, bò về bên phải",
+    allowedSlots: ALL_GROUND_SLOT_IDS,
+    reason: "Ba sợi khói bốc lên rồi gãy ngang, bò khoảng 430px sang phải và hạ dần xuống đất. Đặt trùng chỗ với bát nhang nhỏ (scale 0.6), cùng offsetY.",
+  },
+  detail_house_back_wall: {
+    name: "Vách sau nhà lá",
+    allowedSlots: ALL_GROUND_SLOT_IDS,
+    reason: "Mảng vách ván và mái lá rộng khoảng 1240px, cao khoảng 560px, đặt sau lưng cánh cửa khi quay cửa nhà từ bên ngoài. zIndex thấp nhất cảnh.",
+  },
+  detail_bare_footprints: {
+    name: "Dấu chân trần lún trong đất",
+    allowedSlots: ALL_GROUND_SLOT_IDS,
+    reason: "Hàng dấu chân trần lún trong đất ướt, đủ năm ngón, mũi chân quay về bên phải, rộng khoảng 300px. Nằm bẹt ở trục Ground Y=800px.",
+  },
   detail_wall_calendar_2017: {
     name: "Tờ lịch treo tường năm 2017",
     allowedSlots: ALL_SLOT_IDS,

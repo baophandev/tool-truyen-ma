@@ -94,7 +94,7 @@ export function setSceneDuration(scene: DirectorSceneScript, seconds: number): D
     const end = Math.min(length, Math.max(start + 0.3, ac.motion.endTimeSec ?? length));
     return { ...ac, motion: { ...ac.motion, startTimeSec: tenth(start), endTimeSec: tenth(end) } };
   });
-  return { ...scene, duration_sec: length, actors, ...(scene.events ? { events: fit(scene.events) } : {}), ...(scene.car?.events ? { car: { ...scene.car, events: fit(scene.car.events) } } : {}) };
+  return { ...scene, duration_sec: length, actors, ...(scene.events ? { events: fit(scene.events) } : {}), ...(scene.notes ? { notes: fit(scene.notes) } : {}), ...(scene.car?.events ? { car: { ...scene.car, events: fit(scene.car.events) } } : {}) };
 }
 
 /** Đặt một người, một món đồ vào điểm (x, y) trên sân khấu, ở nguyên loại chỗ đang ở: mặt đất hoặc trên không */

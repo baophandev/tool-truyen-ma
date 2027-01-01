@@ -72,6 +72,7 @@ import { CeilingCord, HouseBehind, SilhouetteDetail, SilhouetteStructure } from 
 import { SilhouetteCharacter } from "./silhouette/SilhouetteCharacter";
 import { attachCarriedActors } from "./pairPoses";
 import { propStateAt, roomLightAt } from "./sceneEvents";
+import { SceneNotes } from "./graphics/SceneNotes";
 
 /** Nơi hợp với cửa ván then cài */
 const RUSTIC_PLACES = new Set<string>(["thatched_house", "temple", "guard_hut", "village", "field", "forest", "graveyard", "riverside", "warehouse"]);
@@ -1175,7 +1176,7 @@ const SceneStage: React.FC<SceneRendererProps> = ({
                     )}
 
                     {/* Bóng người đổ dài trên sàn, ngả ra xa nguồn sáng. Máy đặt cao thì thấy rõ hơn */}
-                    {isSilhouette && !isGhost && (() => {
+                    {isSilhouette && !isGhost && evaluated.pose !== "pose_held" && (() => {
                       const cast = shadowAt(displayCoords.x);
                       const high = Math.max(0, cameraState.pitch);
                       return (
@@ -1190,6 +1191,7 @@ const SceneStage: React.FC<SceneRendererProps> = ({
                       evaluated.pose !== "pose_lying_ground" &&
                       evaluated.pose !== "pose_floating_corpse" &&
                       evaluated.pose !== "pose_hanging" &&
+                      evaluated.pose !== "pose_held" &&
                       evaluated.pose !== "pose_floating" &&
                       evaluated.pose !== "pose_piggyback_ride" &&
                       evaluated.pose !== "pose_swimming" &&
@@ -2057,6 +2059,8 @@ const SceneStage: React.FC<SceneRendererProps> = ({
             )}
           </g>
         )}
+
+        <SceneNotes notes={script.notes} time={currentTime ?? 0} />
 
         {/* CINEMATIC CAMERA HUD OVERLAY (Visible when Gizmo is on or custom/multi-shot camera is active, unless hidden for export) */}
         {showCameraHud &&

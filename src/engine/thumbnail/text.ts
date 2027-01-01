@@ -26,6 +26,9 @@ const AREA: Record<ThumbnailSpec["textSide"], TextArea> = {
   bottom: { x: 90, y: 640, w: 1740, h: 400, lines: 2 },
 };
 
+/** Nhãn "TẬP 3" thì nhỏ. Nhãn từ ba tiếng là tầng chữ thứ hai của ảnh, phải đọc được trên điện thoại */
+export const badgeSize = (badge: string) => (badge.trim().split(/\s+/).length >= 3 ? { font: 88, height: 126, room: 150 } : { font: 54, height: 84, room: 104 });
+
 /**
  * Tự ngắt dòng và chọn cỡ chữ lớn nhất còn vừa chỗ. Thử mọi cách ngắt, vì ảnh bìa chỉ có vài từ.
  * Dòng ngắn được phóng to hơn dòng dài, để khối chữ đầy đặn và chữ quan trọng thật to.
@@ -36,7 +39,7 @@ export function layoutText(spec: Pick<ThumbnailSpec, "text" | "highlight" | "tex
   if (!words.length) return undefined;
   const hot = hotWords(words.join(" "), spec.highlight);
   const beside = spec.textSide === "left" || spec.textSide === "right";
-  const badge = beside && spec.badge.trim() ? 104 : 0;
+  const badge = beside && spec.badge.trim() ? badgeSize(spec.badge).room : 0;
   const { lineHeight } = FONTS[spec.font];
   const room = area.h - badge;
 

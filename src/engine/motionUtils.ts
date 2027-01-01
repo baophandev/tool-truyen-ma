@@ -1,3 +1,4 @@
+import { applyHolds } from "./holdPeople";
 import type {
   ActorAction,
   ActorActionId,
@@ -227,7 +228,7 @@ export function evaluateActorAtTime(
   // True Gait Bobbing (chỉ kiểu hình cũ dùng): nhịp nhún trọng tâm khi nhân vật bước đi/leo cầu thang
   const bobs = isMoving && (pose === "pose_walking" || pose === "pose_running" || pose === "pose_climbing_stairs" || pose === "pose_crawling");
 
-  return {
+  const now: EvaluatedActorState = {
     ...still,
     coords: bobs ? { x: groundCoords.x, y: round(groundCoords.y - Math.abs(Math.sin(t * 7.2)) * 4.2) } : groundCoords,
     groundCoords,
@@ -247,4 +248,5 @@ export function evaluateActorAtTime(
     flip: side * -Math.cos(turned * Math.PI),
     heldItem: holds.reduce<HeldItemId | undefined>((last, h) => (h.at <= t ? h.item : last), undefined),
   };
+  return actor.held ? applyHolds(actor, now, t, sceneDurationSec) : now;
 }

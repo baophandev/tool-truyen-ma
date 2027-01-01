@@ -72,6 +72,11 @@ const canopy = [
   clump(-150, -400, 122, 84, 1), clump(-60, -478, 128, 86, 2), clump(70, -484, 124, 80, 3), clump(168, -410, 114, 82, 4), clump(10, -400, 150, 74, 5), clump(-206, -352, 66, 42, 6), clump(218, -356, 62, 42, 7),
 ].join("");
 
+/** Cây nêu: thân tre, ngọn cong có lá. Bóng của nó trên vách dùng lại đúng hai đường này */
+const NEU_POLE = ribbon([[0, 2, 7], [-2, -160, 6], [0, -320, 5], [10, -400, 4], [44, -440, 3], [84, -436, 2]]);
+const NEU_LEAVES = [[6, -380, -46, -404], [8, -396, -30, -440], [22, -424, 6, -470], [44, -440, 48, -478], [64, -440, 94, -468], [82, -436, 118, -430], [74, -438, 104, -408], [2, -350, 40, -366]]
+  .map(([x, y, a, b]) => `M${x},${y}Q${(x + a) / 2 + (b - y) * 0.16},${(y + b) / 2 - (a - x) * 0.16} ${a},${b}Q${(x + a) / 2 - (b - y) * 0.16},${(y + b) / 2 + (a - x) * 0.16} ${x},${y}Z`).join("");
+
 const STRUCTURES: Partial<Record<StructureId, Draw>> = {
   structure_hill_villa: (_, __, { lit }) => <HillVilla lit={lit > 0.5} />,
   structure_villa: (_, __, { lit }) => <Villa lit={lit > 0.5} />,
@@ -462,6 +467,143 @@ const DETAILS: Partial<Record<DetailId, Draw>> = {
       <circle cx="21" cy="-1.5" r="2.5" fill={PAPER} />
     </>
   ),
+  detail_neu_pole: (t) => {
+    const sway = Math.sin(t * 1.4) * 5 + Math.sin(t * 3.1) * 2;
+    return (
+      <>
+        <path fill={INK} d={NEU_POLE} />
+        <path fill={INK} d={NEU_LEAVES} transform={`rotate(${(sway * 0.25).toFixed(2)},0,-380)`} />
+        {[[40, -424, 30], [56, -410, 42], [72, -392, 28]].map(([x, y, len], i) => (
+          <g key={x} transform={`translate(${x},${y}) rotate(${(sway * (1.6 + i * 0.5)).toFixed(1)})`}>
+            <path stroke={INK} strokeWidth="2" d={`M0,0V${len}`} />
+            <path fill={INK} stroke="#6B4A33" strokeWidth="1.5" d={`M-7,${len}H7L9,${len + 17}H-9Z`} />
+          </g>
+        ))}
+      </>
+    );
+  },
+  detail_neu_pole_down: () => (
+    <>
+      <path fill={INK} d="M-220,-9L60,-14L150,-16V-6L60,-2L-220,1Z" />
+      <path stroke="#36434A" strokeWidth="2" d="M-160,-9V-1M-90,-10V-2M-20,-12V-3M50,-13V-3" />
+      <path fill={INK} d="M120,-12C150,-34 180,-32 204,-20C180,-22 166,-14 150,-8ZM130,-8C160,-20 196,-16 220,-2C190,-8 160,-4 134,-2ZM96,-10C118,-28 138,-30 156,-26C136,-20 120,-12 106,-6Z" />
+      <path fill={INK} stroke="#6B4A33" strokeWidth="1.5" d="M172,-10L188,-12L191,1H170ZM200,-7L214,-5L212,4H198Z" />
+    </>
+  ),
+  // Bóng in trên vách: mờ, không đung đưa theo gió
+  detail_neu_pole_shadow: () => <path fill={INK} opacity="0.62" d={NEU_POLE + NEU_LEAVES + "M36,-420H40V-394H46V-376H30V-394H36ZM54,-408H58V-368H65V-350H48V-368H54Z"} />,
+  // Nằm bẹt trên sân nên ép dẹt theo chiều dọc
+  detail_lime_arrow: () => (
+    <g fill="none" stroke={PAPER} strokeLinecap="round" opacity="0.92">
+      <path strokeWidth="5" d="M-128,8C-90,-9 90,-9 128,8" />
+      <path strokeWidth="3" d="M-128,8H128" />
+      <path strokeWidth="5" d="M0,10V-7M-15,-3L0,-9L15,-3" />
+      <path strokeWidth="2.5" strokeDasharray="1 9" d="M-146,11C-100,-14 100,-14 146,11M-60,5H70M-100,11H110" />
+    </g>
+  ),
+  // Nhìn từ phía gót, mũi dép quay vào trong
+  detail_straw_sandals: () => (
+    <>
+      {[-20, 20].map((x) => (
+        <g key={x} transform={`translate(${x},0) rotate(${x * 0.15})`}>
+          <path fill={INK} d="M-15,9C-19,-3 -14,-23 0,-23C14,-23 19,-3 15,9C10,15 -10,15 -15,9Z" />
+          <path fill="#A5874E" d="M-13,7C-17,-4 -12,-21 0,-21C12,-21 17,-4 13,7C9,12 -9,12 -13,7Z" />
+          <path fill="none" stroke="#5E4A28" strokeWidth="1.5" d="M-10,-14Q0,-11 10,-14M-13,-8Q0,-5 13,-8M-14,-2Q0,1 14,-2M-13,4Q0,7 13,4M0,-21V10" />
+          <path fill="none" stroke="#3A2C16" strokeWidth="3.4" strokeLinecap="round" d="M0,-16Q-4,-12 -14,-1M0,-16Q4,-12 14,-1" />
+        </g>
+      ))}
+    </>
+  ),
+  // Dép nhựa con nít, sáng màu để nhận ra ngay khi quay cận
+  detail_child_sandals: () => (
+    <>
+      {[-13, 13].map((x) => (
+        <g key={x} transform={`translate(${x},0) rotate(${x * 0.25})`}>
+          <path fill={INK} d="M-10,6C-13,-2 -10,-16 0,-16C10,-16 13,-2 10,6C7,10 -7,10 -10,6Z" />
+          <path fill={CLOTH_RED} d="M-8.5,5C-11,-3 -8,-14 0,-14C8,-14 11,-3 8.5,5C6,8 -6,8 -8.5,5Z" />
+          <path fill="none" stroke={PAPER} strokeWidth="3.4" strokeLinecap="round" d="M-9,-3Q0,-11 9,-3" />
+          <circle cy="-7" r="2.4" fill={LAMP_CORE} />
+        </g>
+      ))}
+    </>
+  ),
+  detail_meal_tray: (t) => (
+    <>
+      <path fill={INK} d="M-66,-10H66L56,0H-56Z" />
+      <path fill="#50646D" d="M-66,-12H66V-9H-66Z" />
+      <path fill={INK_SOFT} d="M-22,-33H22C21,-20 13,-12 8,-12H-8C-13,-12 -21,-20 -22,-33Z" />
+      <path fill="#7A4A22" d="M-20,-33C-14,-40 -6,-36 0,-39C7,-41 14,-35 20,-33Z" />
+      <path fill={PAPER} d="M-56,-26H-30C-31,-17 -36,-12 -40,-12H-46C-50,-12 -55,-17 -56,-26ZM-54,-26C-50,-36 -36,-36 -32,-26Z" />
+      <path fill={PAPER} d="M28,-20H46C45,-15 42,-12 40,-12H34C32,-12 29,-15 28,-20Z" />
+      <path fill={KRAMA} d="M47,-16L64,-16L61,-12H50Z" />
+      <path stroke="#A98A5A" strokeWidth="2.4" strokeLinecap="round" d="M-62,-29L-22,-37M-62,-26L-21,-33" />
+      <path fill="none" stroke={PAPER} strokeWidth="2" opacity="0.35" d={`M-4,-42C${(-10 + Math.sin(t * 1.6) * 4).toFixed(1)},-54 ${(6 + Math.sin(t * 1.3) * 4).toFixed(1)},-62 0,-76`} />
+    </>
+  ),
+  detail_bamboo_fence: () => (
+    <>
+      <path fill={INK} d={[-150, -118, -88, -54, -22, 12, 44, 78, 110, 144].map((x, i) => `M${x - 4},2L${x - 5 + (i % 3)},${-84 - (i % 4) * 5}L${x + 1},${-90 - (i % 4) * 5}L${x + 5},${-82 - (i % 4) * 5}V2Z`).join("")} />
+      <path fill={INK} d="M-162,-68L160,-64V-57L-162,-61ZM-162,-32L160,-29V-22L-162,-25Z" />
+    </>
+  ),
+  // Bậc trên cùng ngang chân cửa, hai bậc kia đi xuống về phía người xem
+  detail_door_steps: () => (
+    <>
+      <path fill={INK} d="M-175,48H175V74H-175Z" />
+      <path fill="#50646D" d="M-175,48H175L172,62H-172Z" />
+      <path fill={INK} d="M-148,24H148V50H-148Z" />
+      <path fill="#5B7079" d="M-148,24H148L145,38H-145Z" />
+      <path fill={INK} d="M-122,0H122V26H-122Z" />
+      <path fill="#677D86" d="M-122,0H122L119,14H-119Z" />
+    </>
+  ),
+  detail_house_back_wall: () => (
+    <>
+      <path fill="#33454B" d="M-560,-420H560V0H-560Z" />
+      <path fill="none" stroke="#26353B" strokeWidth="4" d={Array.from({ length: 21 }, (_, i) => `M${-520 + i * 52},-420V0`).join("")} />
+      <path fill="#26353B" d="M-560,-214H560V-202H-560ZM-560,-14H560V0H-560Z" />
+      <path fill={INK} d={"M-470,-620H470L660,-372" + Array.from({ length: 33 }, (_, i) => `L${640 - i * 40},${i % 2 ? -372 : -392 + (i % 3) * 5}`).join("") + "Z"} />
+      <path fill={INK} d="M-560,-400H-544V0H-560ZM544,-400H560V0H544Z" />
+    </>
+  ),
+  // Gốc (0,0) là đáy bát nhang. Khói lên được một đoạn thì gãy ngang rồi bò về bên phải, thấp dần
+  detail_smoke_crawling: (t) => (
+    <g fill="none" stroke={PAPER} strokeLinecap="round" transform="translate(0,-24)">
+      {[0, 1, 2].map((i) => {
+        const w = (k: number) => Math.sin(t * 2.2 - k + i * 1.7) * 5;
+        const y = -46 - i * 11;
+        const d = `M${i * 7 - 7},0C${i * 7 - 9 + w(0)},-20 ${i * 7 - 5},${y + 6} ${26 + i * 4},${y + w(1)}C90,${y - 4 + w(1)} 130,${y + 22 + w(2)} 190,${y + 34 + w(2)}S330,${30 + i * 5 + w(3)} 430,${66 + i * 3}`;
+        return (
+          <g key={i}>
+            <path d={d} strokeWidth="7" opacity="0.16" />
+            <path d={d} strokeWidth="2.6" opacity="0.7" strokeDasharray="46 9 22 7" strokeDashoffset={(-t * 62 - i * 23).toFixed(1)} />
+          </g>
+        );
+      })}
+    </g>
+  ),
+  // Nằm bẹt trên đất ướt, mép sáng vì đọng nước. Mũi chân quay về bên phải
+  detail_bare_footprints: () => (
+    <>
+      {[[-125, 20], [-72, 6], [-16, 21], [38, 7], [96, 22]].map(([x, y]) => (
+        <g key={x} transform={`translate(${x},${y})`} fill="#05080A" stroke="#7F959C" strokeWidth="1.3">
+          <path d="M-24,0C-25,-7 -15,-8 -7,-5C1,-3 6,-8 13,-7C21,-6 21,5 13,6C6,8 1,3 -7,5C-15,8 -23,7 -24,0Z" />
+          <ellipse cx="25" cy="-5.5" rx="4.6" ry="2.7" />
+          <ellipse cx="26" cy="-1.4" rx="3.4" ry="1.8" />
+          <ellipse cx="25" cy="2" rx="3.1" ry="1.6" />
+          <ellipse cx="23" cy="5" rx="2.7" ry="1.5" />
+          <ellipse cx="20" cy="7.6" rx="2.3" ry="1.3" />
+        </g>
+      ))}
+    </>
+  ),
+  detail_rice_jar: () => (
+    <>
+      <path fill={INK} d="M-30,-82C-52,-66 -52,-22 -28,0H28C52,-22 52,-66 30,-82ZM-36,-90H36V-80H-36ZM-10,-97H10V-89H-10Z" />
+      <path fill="none" stroke="#4B585F" strokeWidth="2.5" strokeLinecap="round" d="M-36,-58C-42,-42 -38,-22 -28,-10M-34,-70H34" />
+    </>
+  ),
+  detail_low_chair: () => <path fill={INK} d="M-27,-84H-20L-18,-40H25V-32H21L24,0H17L14,-31H-16L-20,0H-27L-24,-35ZM-26,-76H-20V-44H-25ZM-30,-82L-16,-87V-79L-28,-75Z" />,
   detail_ceramic_tea_warmer: (t, _, { lit }) => (
     <>
       <circle cx="0" cy="-12" r={56 + Math.sin(t * 4) * 2} fill="url(#sil-glow)" opacity={0.28 * lit} />

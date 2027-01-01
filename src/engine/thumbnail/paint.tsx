@@ -8,7 +8,7 @@ import baloo from "../../assets/fonts/Baloo2-ExtraBold.woff2";
 import playfair from "../../assets/fonts/PlayfairDisplay-Black.woff2";
 import { ObjectArt, placeFigure, placeObject, ThumbArt, type Box } from "./ThumbArt";
 import { BACKDROPS, FONTS, TEXT_COLORS, THUMB_H, THUMB_W, type CastMember, type ThumbnailSpec } from "./spec";
-import { layoutText, type TextLayout } from "./text";
+import { badgeSize, layoutText, type TextLayout } from "./text";
 
 /** Vẽ ảnh bìa ra canvas. Hình xem thử và ảnh tải về đi chung một đường này nên luôn giống hệt nhau */
 export interface PaintedThumb {
@@ -170,9 +170,9 @@ function drawText(ctx: CanvasRenderingContext2D, spec: ThumbnailSpec, text: Text
 function drawBadge(ctx: CanvasRenderingContext2D, spec: ThumbnailSpec, text: TextLayout | undefined) {
   const label = spec.badge.toLocaleUpperCase("vi");
   ctx.save();
-  ctx.font = `54px "${FONTS[spec.font === "story" ? "round" : spec.font].family}"`;
+  const { font, height: h } = badgeSize(spec.badge);
+  ctx.font = `${font}px "${FONTS[spec.font === "story" ? "round" : spec.font].family}"`;
   const w = ctx.measureText(label).width + 52;
-  const h = 84;
   // Nằm ngay trên khối chữ khi chữ ở một bên, còn không thì ở góc trống
   const beside = text && (spec.textSide === "left" || spec.textSide === "right");
   const x = beside ? Math.max(48, Math.min(THUMB_W - w - 48, text.align === "left" ? text.box.x : text.box.x + text.box.w - w)) : 48;
@@ -186,7 +186,8 @@ function drawBadge(ctx: CanvasRenderingContext2D, spec: ThumbnailSpec, text: Tex
   ctx.shadowColor = "transparent";
   ctx.fillStyle = spec.backdrop === "red" || spec.backdrop === "orange" ? "#1B0B02" : "#FFFFFF";
   ctx.textBaseline = "middle";
-  ctx.fillText(label, x + 26, y + h / 2 + 4);
+  // Hạ xuống một chút để dấu tiếng Việt không lòi khỏi nhãn
+  ctx.fillText(label, x + 26, y + h / 2 + font * 0.2);
   ctx.restore();
 }
 

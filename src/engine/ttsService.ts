@@ -1086,6 +1086,7 @@ export function rescaleSceneToVoiceDuration(
     duration_sec: newDuration,
     actors: rescaledActors,
     ...(scene.events ? { events: rescaleBeats(scene.events) } : {}),
+    ...(scene.notes ? { notes: rescaleBeats(scene.notes) } : {}),
     ...(scene.car?.events ? { car: { ...scene.car, events: rescaleBeats(scene.car.events) } } : {}),
     ...(rescaledCamera ? { camera: rescaledCamera } : {}),
     ...(rescaledAudio ? { audio: rescaledAudio } : {}),

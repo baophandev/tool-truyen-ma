@@ -214,6 +214,19 @@ export type DetailId =
   | "detail_pendulum_clock"
   | "detail_biscuit_tray"
   | "detail_tape_recorder"
+  | "detail_neu_pole"
+  | "detail_neu_pole_down"
+  | "detail_neu_pole_shadow"
+  | "detail_lime_arrow"
+  | "detail_straw_sandals"
+  | "detail_meal_tray"
+  | "detail_rice_jar"
+  | "detail_low_chair"
+  | "detail_bamboo_fence"
+  | "detail_door_steps"
+  | "detail_house_back_wall"
+  | "detail_bare_footprints"
+  | "detail_smoke_crawling"
   | ItemDetailId;
 
 /** Món cầm tay cũng đặt được lên bàn, lên sàn như một đạo cụ */
@@ -322,6 +335,7 @@ export type CharacterPoseId =
   | "pose_crawling"
   | "pose_reaching"
   | "pose_hanging"
+  | "pose_held" // Đang bị tay người khác nhấc lên. Công cụ tự đặt, JSON không ghi
   | "pose_holding"
   | "pose_lying_down"
   | "pose_lying_hammock"
@@ -397,6 +411,8 @@ export type HeldItemId =
   | "item_insulated_pliers"     // Kìm điện cách điện cầm tay
   | "item_beer_glass"           // Ly bia đá vỉa hè cầm tay
   | "item_ceramic_ash_urn_held" // Hũ gốm nhỏ đựng tro cốt (cầm tay)
+  | "item_handwritten_page"     // Tờ giấy viết tay có nếp gấp tư
+  | "item_straw_broom"          // Cây chổi rơm quét sân
   | "item_silver_spoon"         // Chiếc thìa bạc ngả màu xám
   | "item_iron_fireplace_poker" // Thanh sắt lò sưởi phá khóa
   | "item_spare_key"            // Chìa khóa dự phòng nhỏ
@@ -512,7 +528,9 @@ export type ActorActionId =
   // Thân người
   | "shrug" | "cross_arms" | "hands_on_hips" | "hug_self" | "fix_clothes" | "check_watch" | "peek" | "stumble" | "jump" | "dodge"
   // Tay làm việc, chạm người
-  | "touch" | "comfort" | "grab" | "slam" | "throw" | "punch" | "beckon" | "halt" | "open_door" | "unlock" | "eat" | "pour" | "smoke" | "take_photo" | "pace";
+  | "touch" | "comfort" | "grab" | "slam" | "throw" | "punch" | "beckon" | "halt" | "open_door" | "unlock" | "eat" | "pour" | "smoke" | "take_photo" | "pace"
+  // Tay người này nhấc người kia: cần `on` là id người bị nhấc
+  | "lift_person" | "shake_person" | "put_person";
 
 /** Cảm xúc của nhân vật: đổi mắt, miệng, vai, nhịp thở */
 export type MoodId =
@@ -548,7 +566,30 @@ export interface HandState {
   carry?: { id: string; grip: "one" | "two" };
 }
 
+/** Một lần nhấc người: holdPeople.ts tự tính lúc vẽ. Không ghi vào JSON */
+export interface PersonHold {
+  holder: ActorConfig;
+  /** Tay bắt đầu vươn tới, tay nắm được, tay bắt đầu hạ, tay buông */
+  start: number;
+  grip: number;
+  down?: number;
+  release: number;
+  /** Chỗ nắm lúc còn dưới đất, chỗ nắm lúc đặt xuống, chỗ chân đứng sau khi được thả */
+  from: { x: number; y: number };
+  to?: { x: number; y: number };
+  land?: { x: number; y: number };
+  floor: number;
+  /** Tư thế trước khi bị nhấc */
+  pose: CharacterPoseId;
+  shakes: [number, number][];
+  both: boolean;
+  low: boolean;
+}
+
 export interface ActorConfig {
+  /** holdPeople.ts tự điền lúc vẽ: đang bị ai nhấc, đang nhấc ai. Không ghi vào JSON */
+  held?: PersonHold[];
+  holding?: PersonHold[];
   /** carry.ts tự điền lúc vẽ, thay cho chuỗi `hold`. Không ghi vào JSON */
   hands?: HandState[];
   /** cabin.ts tự điền lúc vẽ cho người ngồi ghế trên xe: hông và chỗ để chân cao hơn sàn bao nhiêu px, vô lăng ở đâu so với gốc nhân vật. Không ghi vào JSON */
@@ -604,6 +645,20 @@ export interface SceneEvent {
   toOffsetY?: number;
   auto?: boolean;       // Công cụ tự thêm vì JSON thiếu
 }
+
+/** Chữ trên hình. paper: tờ giấy chép dần các dòng trong `lines`. time: thẻ giờ. shout: câu ngắn đập vào mắt */
+export type SceneNoteKind = "paper" | "time" | "shout";
+export interface SceneNote {
+  kind: SceneNoteKind;
+  text: string;         // paper: dòng tựa trên đầu tờ giấy
+  atSec: number;
+  lastsSec?: number;    // Bỏ trống: theo NOTE_SECONDS. paper đứng tới hết cảnh
+  lines?: string[];     // Chỉ cho "paper". Dòng cuối được viết ra từ từ
+  from?: number;        // Chỉ cho "paper": số thứ tự của dòng đầu, mặc định 1
+  written?: boolean;    // Chỉ cho "paper": dòng cuối đã viết sẵn
+  side?: "left" | "center" | "right";
+}
+export const NOTE_SECONDS: Record<SceneNoteKind, number> = { paper: Infinity, time: 3, shout: 2.2 };
 
 export type WeatherEffectId =
   | "none"
@@ -976,6 +1031,7 @@ export interface DirectorSceneScript {
   actors: ActorConfig[];
   details?: DetailItemConfig[];
   events?: SceneEvent[]; // Đèn, màn hình, cửa, đồ vật thay đổi giữa cảnh
+  notes?: SceneNote[]; // Chữ trên hình: tờ giấy, thẻ giờ, câu đập vào mắt
   space_divider?: SpaceDividerConfig | boolean | GroundSlotId; // Cột / Vách ngăn kiến trúc chia 2 không gian độc lập
   pov_config?: POVConfig;
   tabletop_config?: TabletopConfig;

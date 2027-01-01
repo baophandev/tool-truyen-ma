@@ -225,6 +225,11 @@ export function getPoseTargets(pose: CharacterPoseId, ctx: PoseContext): PoseTar
       return { hipX: -8, hipH: 292, lean: 9, nod: 20, handF: [70, 130 + breathe * 7], handB: [44, 142 - breathe * 7], footF: [-26, 34, 66], footB: [-46, 44, 70] };
     case "pose_hanging":
       return { hipX: 0, hipH: 300, lean: 0, nod: 40, handF: [10, 178], handB: [-8, 178], footF: [12, 22, 58], footB: [-6, 18, 62] };
+    case "pose_held": {
+      // Bị túm ngực áo nhấc bổng: thân đung đưa, hai chân đạp vào khoảng không, tay quờ quạng
+      const kick = Math.sin(t * 7.5);
+      return { hipX: 0, hipH: 292, lean: Math.sin(t * 3.1) * 7, nod: 8 + Math.sin(t * 4.3) * 7, handF: [92 + kick * 16, 18 - kick * 34], handB: [58 - kick * 20, 30 + kick * 34], footF: [34 + kick * 34, 38 + kick * 18, 34], footB: [-22 - kick * 34, 38 - kick * 18, 46] };
+    }
     case "pose_lying_down":
     case "pose_lying_ground":
     case "pose_floating_corpse":

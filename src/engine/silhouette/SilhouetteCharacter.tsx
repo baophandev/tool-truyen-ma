@@ -1,3 +1,4 @@
+import { drawnFlip, TURN_WIDTH } from "../holdPeople";
 import React from "react";
 import type { ActorConfig, CharacterPoseId, HeadItemId, ShoulderItemId } from "../types";
 import { getDefaultCostumeForBase } from "../layoutRouter";
@@ -168,8 +169,7 @@ export interface SilhouetteCharacterProps {
 }
 
 /** Lúc xoay ngang, người và đầu còn rộng ít nhất bấy nhiêu phần */
-const TURN_WIDTH = 0.76;
-const UNGROUNDED: CharacterPoseId[] = ["pose_floating", "pose_hanging"];
+const UNGROUNDED: CharacterPoseId[] = ["pose_floating", "pose_hanging", "pose_held"];
 
 export const SilhouetteCharacter: React.FC<SilhouetteCharacterProps> = ({ actor, state, time, duration, speaking, faceDetail = 0, rimFilter }) => {
   const body: BodyProfile = BODY_PROFILES[actor.base] ?? BODY_PROFILES.male_adult;
@@ -180,7 +180,7 @@ export const SilhouetteCharacter: React.FC<SilhouetteCharacterProps> = ({ actor,
   const back = actor.view === "back" && ["pose_standing", "pose_holding", "pose_walking"].includes(state.pose);
   const side = state.facing === "left" ? -1 : 1;
   // Đang xoay người: bóng chỉ thu vào chừng một phần tư rồi mở ra phía kia. Hẹp hơn nữa thì nhìn như tờ giấy
-  const flip = state.flip === undefined ? side : (state.flip < 0 ? -1 : 1) * Math.max(TURN_WIDTH, Math.abs(state.flip));
+  const flip = state.flip === undefined ? side : drawnFlip(state.flip);
 
   const { palm, targets, sk, skull, acted, breath, held, heldFront, talking } = poseActor(actor, state, time, duration, speaking);
   // Nói thì hàm mấp máy theo từng tiếng, có lúc ngậm lại

@@ -291,7 +291,7 @@ function destination(scene: DirectorSceneScript, who: ActorConfig, move: ActorAc
 
 /** Các việc cùng loại: JSON ghi "reach" cho chữ "với tay" hay "grab" cho chữ "nắm chặt" đều tính là đã có */
 const KIN: ActorActionId[][] = [
-  ["walk", "run", "sneak", "stagger", "limp", "pace", "back_away"], ["reach", "reach_up", "touch", "grab", "pick_up", "pull", "push"], ["freeze", "startle", "recoil", "shiver", "feel"],
+  ["walk", "run", "sneak", "stagger", "limp", "pace", "back_away"], ["reach", "reach_up", "touch", "grab", "pick_up", "lift_person", "pull", "push"], ["freeze", "startle", "recoil", "shiver", "feel"],
   ["look_at", "look_up", "look_down", "look_back", "look_around", "turn", "peek", "listen"], ["type", "drag", "write", "search", "read"], ["sob", "cover_face", "wipe_tears", "hold_head"], ["talk", "talk_low"], ["slam", "punch", "knock"], ["open_door", "unlock", "push", "pull", "reach"], ["lean_in", "look_at"],
 ];
 const akin = (a: ActorActionId, b: ActorActionId) => a === b || KIN.some((g) => g.includes(a) && g.includes(b));
@@ -626,7 +626,7 @@ export function fillScene(input: DirectorSceneScript, film: { genre?: FilmGenreI
       if (a.view === "back") continue;
       const id = { target_actor_id: a.id };
       for (const x of a.actions ?? []) {
-        if (["type", "write", "drag", "slam", "knock", "unlock", "open_door", "light_lighter", "pick_up", "grab", "reach", "search", "touch", "read"].includes(x.do)) beats.push({ at: x.atSec - 0.2, frame: { shot: "hands", ...id }, text: `cận tay ${who(a)}`, weight: 3 });
+        if (["type", "write", "drag", "slam", "knock", "unlock", "open_door", "light_lighter", "pick_up", "lift_person", "grab", "reach", "search", "touch", "read"].includes(x.do)) beats.push({ at: x.atSec - 0.2, frame: { shot: "hands", ...id }, text: `cận tay ${who(a)}`, weight: 3 });
         else if (x.mood || GESTURES[x.do]?.mood) beats.push({ at: x.atSec - 0.3, frame: { shot: x.mood === "shocked" ? "eyes" : "face", ...id }, text: `cận ${x.mood === "shocked" ? "mắt" : "mặt"} ${who(a)}`, weight: 4 });
         else if (MOVES[x.do]) beats.push({ at: x.atSec + 0.1, frame: { shot: "feet", ...id }, text: `cận chân ${who(a)}`, weight: 2 });
         else if (x.on && x.on !== "none" && propIds.has(x.on)) beats.push({ at: x.atSec + 0.7, frame: { shot: "close_up", target_prop: x.on }, text: `cận ${nameOf(x.on)}`, weight: 2 });

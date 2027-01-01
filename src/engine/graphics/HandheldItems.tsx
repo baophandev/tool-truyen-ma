@@ -63,6 +63,8 @@ export const HELD_ITEM_CATALOG: HeldItemMeta[] = [
   { id: "item_insulated_pliers", name: "Kìm điện cách điện cầm tay", desc: "Cây kìm thép mũi bằng cán bọc nhựa cách điện sẫm màu dành cho thợ kỹ thuật" },
   { id: "item_beer_glass", name: "Ly bia đá vỉa hè cầm tay", desc: "Chiếc ly thủy tinh dày đựng bia màu vàng hổ phách lẫn viên đá trắng" },
   { id: "item_ceramic_ash_urn_held", name: "Hũ gốm nhỏ đựng tro cốt (cầm tay)", desc: "Chiếc hũ gốm men sứ nhỏ có nắp kín được ôm bằng hai tay" },
+  { id: "item_handwritten_page", name: "Tờ giấy viết tay gấp tư", desc: "Tờ giấy trắng ngả vàng có nếp gấp tư, sáu dòng chữ viết tay" },
+  { id: "item_straw_broom", name: "Cây chổi rơm", desc: "Chổi rơm cán tre ngắn, đầu bông xoè, cầm một tay để quét sân" },
   { id: "item_silver_spoon", name: "Chiếc thìa bạc ngả màu xám", desc: "Chiếc thìa kim loại dài cầm săm soi tại Hand Socket, đầu thìa tròn bầu tối màu xám xịt" },
   { id: "item_iron_fireplace_poker", name: "Thanh sắt lò sưởi phá khóa", desc: "Thanh sắt dài thẳng đầu hơi cong dẹt dùng để cạy phá khóa cửa" },
   { id: "item_spare_key", name: "Chìa khóa dự phòng nhỏ", desc: "Chiếc chìa khóa đồng nhỏ đơn lẻ kẹp giữa hai ngón tay" },

@@ -15,6 +15,7 @@ import type {
   ActorAction,
   ActorActionId,
   SceneEvent,
+  SceneNote,
   SceneEventId,
   DirectorSceneScript,
   SlotId,
@@ -407,6 +408,8 @@ export const VALID_HELD_ITEMS: HeldItemId[] = [
   "item_beer_glass",
   "item_ceramic_ash_urn_held",
   "item_silver_spoon",
+  "item_straw_broom",
+  "item_handwritten_page",
   "item_iron_fireplace_poker",
   "item_spare_key",
   "item_suitcase",
@@ -515,6 +518,19 @@ const VALID_DETAILS: DetailId[] = [
   "detail_pendulum_clock",
   "detail_biscuit_tray",
   "detail_tape_recorder",
+  "detail_neu_pole",
+  "detail_neu_pole_down",
+  "detail_neu_pole_shadow",
+  "detail_lime_arrow",
+  "detail_straw_sandals",
+  "detail_meal_tray",
+  "detail_rice_jar",
+  "detail_low_chair",
+  "detail_bamboo_fence",
+  "detail_door_steps",
+  "detail_house_back_wall",
+  "detail_bare_footprints",
+  "detail_smoke_crawling",
   "detail_landline_phone_base",
   "detail_ghost_hand_gentle_pat",
 ];
@@ -1648,6 +1664,26 @@ export function validateDirectorScript(script: any): {
     events.sort((a, b) => a.atSec - b.atSec);
   }
 
+  // Chữ trên hình
+  const notes: SceneNote[] = (Array.isArray(script.notes) ? script.notes : []).flatMap((raw: any): SceneNote[] => {
+    if (!raw || typeof raw !== "object" || typeof raw.text !== "string" || !raw.text.trim() || !["paper", "time", "shout"].includes(raw.kind)) {
+      warn(`Chữ trên hình "${String(raw?.text ?? "")}" thiếu kind (paper, time, shout) hoặc text, đã bỏ`);
+      return [];
+    }
+    const lines = (Array.isArray(raw.lines) ? raw.lines : []).filter((l: any) => typeof l === "string" && l.trim()).slice(0, 8).map((l: string) => l.trim().slice(0, 60));
+    const lastsSec = Number(raw.lastsSec);
+    return [{
+      kind: raw.kind,
+      text: raw.text.trim().slice(0, raw.kind === "shout" ? 42 : 24),
+      atSec: Math.max(0, Math.min(duration_sec, Number(raw.atSec) || 0)),
+      ...(lastsSec > 0 ? { lastsSec } : {}),
+      ...(raw.kind === "paper" && lines.length ? { lines } : {}),
+      ...(raw.kind === "paper" && Number.isInteger(raw.from) && raw.from > 1 ? { from: raw.from } : {}),
+      ...(raw.kind === "paper" && raw.written === true ? { written: true } : {}),
+      ...(["left", "center", "right"].includes(raw.side) ? { side: raw.side } : {}),
+    }];
+  });
+
   // Audio & SFX Normalization
   let audio: SceneAudioConfig | undefined = undefined;
   if (script.audio && typeof script.audio === "object") {
@@ -1738,6 +1774,7 @@ export function validateDirectorScript(script: any): {
     actors,
     details,
     ...(events.length ? { events } : {}),
+    ...(notes.length ? { notes } : {}),
     ...(space_divider ? { space_divider } : {}),
     ...(pov_config ? { pov_config } : {}),
     ...(tabletop_config ? { tabletop_config } : {}),

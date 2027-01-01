@@ -1,3 +1,4 @@
+import { linkHolds } from "./holdPeople";
 import { getSlotCoordinates } from "./layoutRouter";
 import { hangScene } from "./hangings";
 import { evaluateActorAtTime } from "./motionUtils";
@@ -41,6 +42,8 @@ const DETAIL_BOX: Partial<Record<DetailId, Box>> = {
   detail_shopping_cart: [-43, -85, 36, 0], detail_small_stone_plaque: [-33, -54, 33, 0], detail_sweet_soup_pot: [-51, -69, 56, 0], detail_two_bw_altar_photos: [-52, -60, 52, 0],
   detail_vegetable_basket: [-28, -31, 33, 0], detail_vintage_framed_photo: [-21, -51, 22, 0], detail_wall_calendar_2017: [-23, -57, 23, 0], detail_wooden_abacus: [-35, -45, 35, 0],
   detail_warm_lit_frosted_window: [-48, -106, 48, -3], detail_curtain_silhouette: [-48, -106, 48, -3], detail_open_krama_cloth: [-50, -14, 50, 10], detail_child_sandals: [-45, -14, 45, 5],
+  detail_neu_pole: [-16, -470, 16, 0], detail_neu_pole_down: [-220, -26, 220, 0], detail_bare_footprints: [-150, -4, 160, 34], detail_lime_arrow: [-150, -10, 150, 12], detail_straw_sandals: [-38, -23, 38, 14],
+  detail_meal_tray: [-66, -36, 66, 0], detail_rice_jar: [-46, -96, 46, 0], detail_low_chair: [-27, -84, 25, 0], detail_bamboo_fence: [-160, -92, 160, 0], detail_door_steps: [-175, 0, 175, 72],
   detail_npc_silhouette_standing: [-28, -262, 28, 0], detail_npc_silhouette_walking: [-40, -262, 40, 0], detail_pendulum_clock: [-36, -236, 36, 0], detail_blood_lantern: [-20, -100, 18, 0],
 };
 /** Mặt phẳng đặt tay được: [trái, phải, cao] */
@@ -64,7 +67,7 @@ const OPENABLE = ["structure_frosted_glass_door", "structure_wooden_latch_door"]
 
 const ON_TABLE: ActorActionId[] = ["type", "write", "drag", "search", "slam", "pour", "eat"];
 const AT_DOOR: ActorActionId[] = ["knock", "open_door", "unlock"];
-const WITH_PERSON: ActorActionId[] = ["comfort", "give"];
+const WITH_PERSON: ActorActionId[] = ["comfort", "give", "lift_person"];
 /** Chỉ nhìn hoặc hướng về phía đó, không phải chạm */
 const FAR: ActorActionId[] = ["look_at", "point", "listen", "wave", "beckon", "halt", "talk", "talk_low", "throw", "feel", "freeze", "startle", "recoil", "take_photo", "raise", "nod", "shake_head", "peek", "look_up", "look_down", "look_back", "bow", "laugh"];
 
@@ -211,6 +214,18 @@ function settleActor(actor: ActorConfig, duration: number, targetsAt: (t: number
 
   for (const a of [...me.actions!].sort((p, q) => p.atSec - q.atSec)) {
     const wants = a.on === "none" || a.on === "ground" ? undefined : a.on;
+    // "Nhấc lên", "đặt xuống" mà chỉ vào một người thì là nhấc người
+    if ((a.do === "pick_up" || a.do === "put_down") && people().some((p) => p.id === wants && p.id !== actor.id)) a.do = a.do === "pick_up" ? "lift_person" : "put_person";
+    if (a.do === "shake_person" || a.do === "put_person") {
+      if (!done.some((d) => d.do === "lift_person" && d.onActor)) notes.push({ actorId: actor.id, atSec: a.atSec, moved: 0, miss: true, text: `${actionName(a.do)}: trước đó chưa nhấc ai lên` });
+      done.push(a);
+      continue;
+    }
+    // Nhấc người từ giây 0 nghĩa là mở cảnh đã đang cầm trên tay
+    if (a.do === "lift_person" && a.atSec <= 0.05) {
+      const held = people().find((p) => p.id === wants && p.id !== actor.id);
+      if (held) { a.onActor = held; done.push(a); continue; }
+    }
     const all = targetsAt(a.atSec);
     if (a.on === "none" || !GESTURES[a.do]) { done.push(a); continue; }
     const state = evaluateActorAtTime(me, a.atSec + 0.3, duration);
@@ -288,7 +303,7 @@ function settleActor(actor: ActorConfig, duration: number, targetsAt: (t: number
       a.onPoint = { x: (seen.box.x0 + seen.box.x1) / 2, y: (seen.box.y0 + seen.box.y1) / 2 };
     } else if (look) a.onPoint = look;
     if (!target && !a.onActor) {
-      const need = needsTable(a.do) ? "mặt bàn" : needsDoor(a.do) ? "cánh cửa" : a.do === "comfort" || a.do === "give" ? "người ở gần" : undefined;
+      const need = needsTable(a.do) ? "mặt bàn" : needsDoor(a.do) ? "cánh cửa" : a.do === "comfort" || a.do === "give" || a.do === "lift_person" ? "người ở gần" : undefined;
       if (need && !a.auto) notes.push({ actorId: actor.id, atSec: a.atSec, moved: 0, miss: true, text: `${actionName(a.do)}: tay chưa chạm vào đâu, cảnh không có ${need}` });
       done.push(a);
       continue;
@@ -330,7 +345,7 @@ function settleActor(actor: ActorConfig, duration: number, targetsAt: (t: number
     }
 
     // 3. Dời chỗ hoặc quay người
-    const [near, ideal, far] = comfort(kind, seated, a.onActor ? ((k + sizeOf(a.onActor)) / 2) * (a.do === "give" ? 1.14 : 1) : k);
+    const [near, ideal, far] = a.do === "lift_person" ? [110 * k, 155 * k, 200 * k] : comfort(kind, seated, a.onActor ? ((k + sizeOf(a.onActor)) / 2) * (a.do === "give" ? 1.14 : 1) : k);
     const aheadMin = Math.min((zone.x0 - x) * dir, (zone.x1 - x) * dir);
     const aheadMax = Math.max((zone.x0 - x) * dir, (zone.x1 - x) * dir);
     // Đứng thì chân phải ở ngoài bàn, không lọt vào giữa gầm bàn
@@ -473,6 +488,7 @@ export function settleScene(script: Pick<DirectorSceneScript, "actors" | "detail
   // Trỏ lại tới bản đã dời chỗ của người kia
   const linked = actors.map((a) => ({ ...a, ...(hands.has(a.id) ? { hands: hands.get(a.id) } : {}), ...(a.actions?.some((x) => x.onActor) ? { actions: a.actions.map((x) => ({ ...x })) } : {}) }));
   linked.forEach((a) => a.actions?.forEach((x) => { if (x.onActor) x.onActor = linked.find((o) => o.id === x.onActor!.id) ?? x.onActor; }));
+  linkHolds(linked, duration);
 
   // Đồ vật phản ứng lại
   // JSON tự ghi "ẩn món đó đi" lúc nhấc lên thì bỏ, vì món đồ giờ đi theo tay

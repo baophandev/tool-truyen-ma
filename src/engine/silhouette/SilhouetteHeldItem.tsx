@@ -131,6 +131,27 @@ const NATIVE: Partial<Record<HeldItemId, { follow: boolean; draw: (t: number) =>
       </g>
     ),
   },
+  item_handwritten_page: {
+    follow: false,
+    draw: () => (
+      <g transform="translate(20,-38) rotate(9)">
+        <path d="M-34,-50L35,-53L38,46L-31,50Z" fill={PAPER} stroke={INK} strokeWidth="2" />
+        <path d="M1,-52L3,48M-33,0L37,-3" stroke="#8FA09A" strokeWidth="1.6" />
+        <path fill="none" stroke="#26323A" strokeWidth="2.6" strokeLinecap="round" d="M-25,-38q4,-4 8,0t8,0t8,0t8,0t8,-1M-25,-24q4,-4 8,0t8,0t8,0M-24,-10q4,-4 8,0t8,0t8,0t8,0M-24,10q4,-4 8,0t8,0t8,0t8,0t8,-1M-23,23q4,-4 8,0t8,0t8,0M-23,36q4,-4 8,0t8,0t8,0t8,0" />
+      </g>
+    ),
+  },
+  item_straw_broom: {
+    follow: false,
+    draw: () => (
+      <g transform="rotate(-14)">
+        <path fill={INK} d={ribbon([[0, -62, 5], [0, 0, 5.5], [2, 96, 6]])} />
+        <path fill={INK} d="M-10,88H14L34,172L24,166L18,182L8,170L-2,184L-12,168L-24,178L-30,166Z" />
+        <path fill="none" stroke={KRAMA} strokeWidth="3.5" d="M-12,98H16M-15,108H19" />
+        <path fill="none" stroke="#4B585F" strokeWidth="2" d="M-8,116L-18,164M2,116V170M10,116L22,160" />
+      </g>
+    ),
+  },
   item_silver_spoon: {
     follow: true,
     draw: () => (

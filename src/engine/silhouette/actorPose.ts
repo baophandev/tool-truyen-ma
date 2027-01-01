@@ -1,5 +1,6 @@
 import type { ActorAction, ActorConfig, CharacterPoseId } from "../types";
 import { evaluateActorAtTime, type EvaluatedActorState } from "../motionUtils";
+import { holdingHand, type HoldingHand } from "../holdPeople";
 import { applyActing, carryingAt, type ActedPose, type HandContact } from "../acting";
 import { smoothstep, type Pt } from "./geometry";
 import { applyEmotion, blendPose, BODY_PROFILES, getPoseTargets, lieOnDesk, RIG_SCALE, sitOnSeat, solveSkeleton, type BodyProfile, type PoseContext, type PoseTargets, type SolvedSkeleton } from "./skeleton";
@@ -64,6 +65,13 @@ export function placeSkull(sk: Pick<SolvedSkeleton, "head" | "headDeg">, scale: 
   return { at: { x: joint.x - back.x, y: joint.y - back.y }, joint, deg, flip, aim: { x: joint.x - side.x, y: joint.y - side.y }, look: t };
 }
 
+/** Người kia nhỏ thì nhấc bằng một tay, xấp xỉ mình thì phải hai tay */
+function holdContacts({ at, w, both, low }: HoldingHand): HandContact[] {
+  const touch: HandContact["touch"] = { kind: "point", x0: at.x - 3, x1: at.x + 3, y: 0, y0: at.y, y1: at.y, ...(low ? { low } : {}) };
+  const one: HandContact = { hand: "F", touch, action: { do: "lift_person", atSec: 0 }, w, dx: 0, dy: 0, level: 0 };
+  return both ? [one, { ...one, hand: "B", dx: -14, dy: 26 }] : [one];
+}
+
 export function poseActor(actor: ActorConfig, state: ActorPoseState, time: number, duration?: number, speaking?: boolean): PosedActor {
   const body = BODY_PROFILES[actor.base] ?? BODY_PROFILES.male_adult;
   const size = RIG_SCALE * body.stature * (actor.scale ?? 1);
@@ -112,7 +120,7 @@ export function poseActor(actor: ActorConfig, state: ActorPoseState, time: numbe
     return to && { x: ((to.x - ground.x) * side) / size, y: (to.y - ground.y) / size };
   };
   const acted = directed
-    ? applyActing(targets, actor, { time, duration, moving: Boolean(state.isMoving), pose: state.pose, gait: state.gait, distance: inRig(state.travelled), locate })
+    ? applyActing(targets, actor, { time, duration, moving: Boolean(state.isMoving) || state.pose === "pose_held", pose: state.pose, gait: state.gait, distance: inRig(state.travelled), locate })
     : undefined;
   if (acted) targets = acted.targets;
   // Dừng bước: thân còn trôi tới một chút rồi mới đứng vững
@@ -125,7 +133,10 @@ export function poseActor(actor: ActorConfig, state: ActorPoseState, time: numbe
   };
   let sk = solveSkeleton(targets, body);
   let palm = { F: 0, B: 0 };
-  if (acted?.contacts.length && ground) ({ targets, sk, palm } = reachFor(acted.contacts));
+  // Đang nhấc người khác: bàn tay đi theo người đó, việc khác của tay này để sau
+  const grip = directed && ground && actor.holding ? holdingHand(actor, time, duration) : undefined;
+  const contacts = acted && grip ? [...holdContacts(grip), ...acted.contacts.filter((c) => c.hand === "B" && !grip.both)] : acted?.contacts;
+  if (contacts?.length && ground) ({ targets, sk, palm } = reachFor(contacts));
 
   /**
    * Đưa tay tới đúng mặt vật. Vai không với tới thì cúi thêm thân và chùng gối, đúng như người thật với xuống bàn thấp.

@@ -59,6 +59,8 @@ export const ITEM_REST: Record<ItemDetailId, [number, number, number, number, nu
   item_insulated_pliers: [-55, 1, -17, -6, 19, 7],
   item_beer_glass: [0, 1, -6, -13, 5, 4],
   item_ceramic_ash_urn_held: [0, 1, -14, -33, 13, 8],
+  item_handwritten_page: [0, 0.4, -14, -7, 13, 4],
+  item_straw_broom: [-76, 1, -34, -8, 70, 10],
   item_silver_spoon: [0, 1, -12, -6, 36, 6],
   item_iron_fireplace_poker: [0, 1, -20, -10, 95, 8],
   item_spare_key: [0, 0.5, -8, -6, 22, 6],
@@ -81,6 +83,7 @@ const CARRY: Partial<Record<DetailId, "one" | "two">> = {
   detail_ceramic_ash_urn: "two", detail_krama_bundle_altar: "two", detail_incense_bowl: "two", detail_offering_tray_toys: "two", detail_porridge_bowl: "two", detail_sweet_soup_pot: "two",
   detail_vegetable_basket: "two", detail_small_stone_plaque: "two", detail_coal_stove_alley: "two", detail_broken_mirror: "two",
   detail_steaming_teacup_tray: "two", detail_sleeping_pill_bottle: "one", detail_ceramic_tea_warmer: "one", detail_biscuit_tray: "two", detail_tape_recorder: "two",
+  detail_straw_sandals: "one", detail_meal_tray: "two", detail_rice_jar: "two", detail_low_chair: "two",
 };
 export const carryOf = (id: DetailId): "one" | "two" | undefined => (isItem(id) ? "one" : CARRY[id]);
 
